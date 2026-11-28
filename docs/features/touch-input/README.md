@@ -190,6 +190,8 @@ For editor-to-keyboard state wiring and shift callback ordering:
 
 Keep E2E scenarios independent and named. Do not place unrelated gestures in
 one test, because an early failure prevents later behavior from being checked.
+After seeding editor text, wait for editor/window focus, a fresh live connection,
+and the IME's published snapshot before dispatching the next event.
 
 ## Debugging and fault injection
 

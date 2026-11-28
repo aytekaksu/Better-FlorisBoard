@@ -24,6 +24,8 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
@@ -446,6 +448,17 @@ class TextKeyboardTouchE2eTest {
     @Before
     fun setUp() {
         instrumentation = InstrumentationRegistry.getInstrumentation()
+        val application = instrumentation.targetContext.applicationContext as FlorisApplication
+        runBlocking {
+            assertEquals(
+                PreferenceStoreInitializationState.READY,
+                withTimeout(20_000L) {
+                    application.preferenceStoreInitializationState.first {
+                        it != PreferenceStoreInitializationState.LOADING
+                    }
+                },
+            )
+        }
         val packageName = instrumentation.targetContext.packageName
         val ime = "$packageName/${FlorisImeService::class.java.name}"
         testedIme = ime
@@ -916,17 +929,6 @@ class TextKeyboardTouchE2eTest {
     @Test
     fun appCandidateOwnerFeedsTheVisibleRowAndHiddenSeparatorCommit() {
         val context = instrumentation.targetContext
-        val application = context.applicationContext as FlorisApplication
-        runBlocking {
-            assertEquals(
-                PreferenceStoreInitializationState.READY,
-                withTimeout(20_000L) {
-                    application.preferenceStoreInitializationState.first {
-                        it != PreferenceStoreInitializationState.LOADING
-                    }
-                },
-            )
-        }
         val nlp by context.nlpManager()
         val candidates by context.smartbarCandidateController()
         val editorInstance by context.editorInstance()
@@ -967,6 +969,10 @@ class TextKeyboardTouchE2eTest {
 
         fun publishForDraft() {
             setEditorText("draft")
+            instrumentation.runOnMainSync {
+                keyboardManager.activeState.isComposingEnabled = true
+                keyboardManager.activeState.isIncognitoMode = false
+            }
             waitUntil("the IME did not acknowledge the synthetic draft") {
                 val content = editorInstance.activeContentFlow.value
                 content.text == "draft" && content.selection == EditorRange.cursor(5)
@@ -1006,10 +1012,6 @@ class TextKeyboardTouchE2eTest {
                 prefs.smartbar.enabled.set(true).getOrThrow()
                 prefs.smartbar.layout.set(SmartbarLayout.SUGGESTIONS_ONLY).getOrThrow()
                 prefs.smartbar.motionMode.set(SmartbarMotionMode.OFF).getOrThrow()
-            }
-            instrumentation.runOnMainSync {
-                keyboardManager.activeState.isComposingEnabled = true
-                keyboardManager.activeState.isIncognitoMode = false
             }
             automation.serviceInfo = automation.serviceInfo.apply {
                 flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
@@ -1188,12 +1190,10 @@ class TextKeyboardTouchE2eTest {
         }
 
         try {
-            setEditorText("abcd")
             instrumentation.runOnMainSync {
                 keyboardManager.activeState.isManualSelectionMode = false
-                editor.setSelection(2)
             }
-            instrumentation.waitForIdleSync()
+            setEditorText("abcd", cursor = 2)
             instrumentation.runOnMainSync {
                 keyboardManager.onInputKeyDown(TextKeyData.ARROW_LEFT)
                 keyboardManager.onInputKeyUp(TextKeyData.ARROW_LEFT)
@@ -1865,12 +1865,45 @@ class TextKeyboardTouchE2eTest {
         instrumentation.waitForIdleSync()
     }
 
-    private fun setEditorText(text: String) {
+    private fun setEditorText(text: String, cursor: Int = text.length) {
+        val context = instrumentation.targetContext
+        val editorInstance by context.editorInstance()
+        val selection = EditorRange.cursor(cursor)
+        lateinit var previousConnection: InputConnection
         instrumentation.runOnMainSync {
+            previousConnection = requireNotNull(FlorisImeService.currentInputConnection())
             editor.setText(text)
-            editor.setSelection(text.length)
+            assertTrue("the seeded editor did not accept focus", editor.requestFocus())
+            editor.setSelection(cursor)
+            // setText can restart input before assigning its buffer. Restart after the final cursor too.
+            activity.getSystemService(InputMethodManager::class.java).restartInput(editor)
         }
-        instrumentation.waitForIdleSync()
+        fun published(): Boolean {
+            val info = editorInstance.activeInfoFlow.value
+            val content = editorInstance.activeContentFlow.value
+            return editor.hasFocus() && editor.hasWindowFocus() &&
+                info.packageName == context.packageName && info.base.fieldId == editor.id &&
+                info.isRichInputEditor && info.initialSelection == selection &&
+                content.text == text && content.offset == 0 && content.selection == selection
+        }
+        waitUntil("the IME did not acknowledge the seeded editor") {
+            var connection: InputConnection? = null
+            instrumentation.runOnMainSync {
+                val current = FlorisImeService.currentInputConnection()
+                if (current != null && current !== previousConnection && published()) connection = current
+            }
+            val current = connection ?: return@waitUntil false
+            // A stale connection can look empty in the editor cache. Require an actual live read.
+            val extracted = current.getExtractedText(ExtractedTextRequest(), 0) ?: return@waitUntil false
+            if (extracted.text?.toString() != text || extracted.startOffset != 0 ||
+                extracted.selectionStart != cursor || extracted.selectionEnd != cursor
+            ) return@waitUntil false
+            var acknowledged = false
+            instrumentation.runOnMainSync {
+                acknowledged = FlorisImeService.currentInputConnection() === current && published()
+            }
+            acknowledged
+        }
     }
 
     private fun readEditorText(): String {
