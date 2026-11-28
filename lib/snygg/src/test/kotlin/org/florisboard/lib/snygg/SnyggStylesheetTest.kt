@@ -84,18 +84,10 @@ class SnyggStylesheetTest {
 
         @Test
         fun `basic deserialization with missing schema`() {
-            val json = """
-            {
-              "@defines": {
-                "--test": "transparent"
-              },
-              "smartbar": {
-                "background": "#00000000",
-                "border-color": "var(--test)",
-                "shadow-elevation": "3dp"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                TEST_DEFINES,
+                """"smartbar": {"background": "#00000000", "border-color": "var(--test)", "shadow-elevation": "3dp"}""",
+            )
             assertThrows<SnyggMissingSchemaException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -103,19 +95,17 @@ class SnyggStylesheetTest {
 
         @Test
         fun `basic deserialization with invalid rule`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "not valid !!!!!": {
-                "background": "#00000000",
-                "border-color": "var(--test)",
-                "shadow-elevation": "3dp"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """
+                "not valid !!!!!": {
+                  "background": "#00000000",
+                  "border-color": "var(--test)",
+                  "shadow-elevation": "3dp"
+                }
+                """,
+            )
             assertThrows<SnyggInvalidRuleException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -123,19 +113,11 @@ class SnyggStylesheetTest {
 
         @Test
         fun `basic deserialization with invalid property`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#00000000",
-                "border-color": "var(--test)",
-                "schatten-erhebung": "3dp"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """"element": {"background": "#00000000", "border-color": "var(--test)", "schatten-erhebung": "3dp"}""",
+            )
             assertThrows<SnyggInvalidPropertyException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -143,19 +125,17 @@ class SnyggStylesheetTest {
 
         @Test
         fun `basic deserialization with invalid value`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#00000000",
-                "border-color": "var(--test)",
-                "shadow-elevation": "some invalid text that shouldn't be here"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """
+                "element": {
+                  "background": "#00000000",
+                  "border-color": "var(--test)",
+                  "shadow-elevation": "some invalid text that shouldn't be here"
+                }
+                """,
+            )
             assertThrows<SnyggInvalidValueException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -188,19 +168,11 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with src in element`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "smartbar": {
-                "background": "#00000000",
-                "shadow-elevation": "3dp",
-                "src": "uri(`path/to/file`)"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """"smartbar": {"background": "#00000000", "shadow-elevation": "3dp", "src": "uri(`path/to/file`)"}""",
+            )
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -245,14 +217,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with invalid defines rule should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines variables": {
-                "--test": "transparent"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@defines variables": {"--test": "transparent"}""")
             assertThrows<SerializationException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -260,14 +225,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with invalid variable name should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "test": "transparent"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@defines": {"test": "transparent"}""")
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -275,19 +233,11 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with variable in font should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "@font `My Font`": [
-                {
-                  "--test": "transparent"
-                }
-              ]
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """"@font `My Font`": [{"--test": "transparent"}]""",
+            )
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -295,19 +245,11 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with variable in element should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "smartbar": {
-                "background": "#00000000",
-                "shadow-elevation": "3dp",
-                "--test": "transparent"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(
+                SCHEMA_LINE,
+                TEST_DEFINES,
+                """"smartbar": {"background": "#00000000", "shadow-elevation": "3dp", "--test": "transparent"}""",
+            )
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -343,14 +285,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization as single set should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@font `Comic Sans`": {
-                "src": "uri(`flex:/path/to/file`)"
-              }
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@font `Comic Sans`": {"src": "uri(`flex:/path/to/file`)"}""")
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -358,15 +293,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization of font without required src should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@font `Comic Sans`": [
-                {
-                }
-              ]
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@font `Comic Sans`": [{}]""")
             assertThrows<SerializationException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -374,16 +301,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with missing font name should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@font": [
-                {
-                  "src": "uri(`flex:/path/to/file`)"
-                }
-              ]
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@font": [{"src": "uri(`flex:/path/to/file`)"}]""")
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -391,16 +309,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with empty font name should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@font ``": [
-                {
-                  "src": "uri(`flex:/path/to/file`)"
-                }
-              ]
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@font ``": [{"src": "uri(`flex:/path/to/file`)"}]""")
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -408,16 +317,7 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with invalid font name should fail`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@font `Test ^$%\\``": [
-                {
-                  "src": "uri(`flex:/path/to/file`)"
-                }
-              ]
-            }
-            """.trimIndent()
+            val json = stylesheetJson(SCHEMA_LINE, """"@font `Test ^$%\\``": [{"src": "uri(`flex:/path/to/file`)"}]""")
             assertThrows<IllegalArgumentException> {
                 SnyggStylesheet.fromJson(json).getOrThrow()
             }
@@ -474,137 +374,84 @@ class SnyggStylesheetTest {
 
     @Nested
     inner class LenientDeserialization {
+        private val pressedRule = SnyggElementRule("element", selector = SnyggSelector.PRESSED)
+        private val recoveredRules: Map<SnyggRule, SnyggPropertySet> = mapOf(
+            SnyggAnnotationRule.Defines to SnyggSinglePropertySet(
+                mapOf("--test" to SnyggStaticColorValue(Color.Transparent)),
+            ),
+            SnyggElementRule("element") to SnyggSinglePropertySet(
+                mapOf("background" to SnyggStaticColorValue(Color.Red)),
+            ),
+            pressedRule to SnyggSinglePropertySet(mapOf("foreground" to SnyggStaticColorValue(Color.Red))),
+        )
+
+        private fun recoveryJson(
+            schemaLine: String? = SCHEMA_LINE,
+            element: String = """"element": {"background": "#ff0000"}""",
+            pressed: String = """"element:pressed": {"foreground": "#ff0000"}""",
+        ) = stylesheetJson(schemaLine, TEST_DEFINES, element, pressed)
+
+        private inline fun <reified T : SerializationException> assertRecovered(
+            json: String,
+            config: SnyggJsonConfiguration,
+            schema: String = "https://schemas.florisboard.org/snygg/v2/stylesheet",
+            rules: Map<SnyggRule, SnyggPropertySet> = recoveredRules,
+        ) {
+            assertThrows<T> { SnyggStylesheet.fromJson(json).getOrThrow() }
+            assertEquals(SnyggStylesheet(schema, rules), SnyggStylesheet.fromJson(json, config).getOrThrow())
+        }
+
         @Test
         fun `deserialization with missing schema but ignoreMissingSchema=true should succeed`() {
-            val json = """
-            {
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000"
-              },
-              "element:pressed": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreMissingSchema = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(3, stylesheet.rules.size)
+            assertRecovered<SnyggMissingSchemaException>(
+                recoveryJson(schemaLine = null),
+                SnyggJsonConfiguration.of(ignoreMissingSchema = true),
+            )
         }
 
         @Test
         fun `deserialization with invalid schema but ignoreInvalidSchema=true should succeed`() {
-            val json = """
-            {
-              "${'$'}schema": "local/path/to/stylesheet.schema.json",
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000"
-              },
-              "element:pressed": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreInvalidSchema = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(3, stylesheet.rules.size)
+            assertRecovered<SnyggInvalidSchemaException>(
+                recoveryJson(schemaLine = """"${'$'}schema": "local/path/to/stylesheet.schema.json""""),
+                SnyggJsonConfiguration.of(ignoreInvalidSchema = true),
+            )
         }
 
         @Test
         fun `deserialization with unsupported schema but ignoreUnsupportedSchema=true should succeed`() {
-            val json = """
-            {
-              "${'$'}schema": "https://schemas.florisboard.org/snygg/v1/stylesheet",
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000"
-              },
-              "element:pressed": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreUnsupportedSchema = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(3, stylesheet.rules.size)
+            val unsupported = "https://schemas.florisboard.org/snygg/v1/stylesheet"
+            assertRecovered<SnyggUnsupportedSchemaException>(
+                recoveryJson(schemaLine = """"${'$'}schema": "$unsupported""""),
+                SnyggJsonConfiguration.of(ignoreUnsupportedSchema = true),
+                schema = unsupported,
+            )
         }
 
         @Test
         fun `deserialization with invalid rule but ignoreInvalidRules=true should succeed`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000"
-              },
-              "elem-invalid{prop=name}": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreInvalidRules = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(2, stylesheet.rules.size)
+            assertRecovered<SnyggInvalidRuleException>(
+                recoveryJson(pressed = """"elem-invalid{prop=name}": {"foreground": "#ff0000"}"""),
+                SnyggJsonConfiguration.of(ignoreInvalidRules = true),
+                rules = recoveredRules - pressedRule,
+            )
         }
 
         @Test
         fun `deserialization with invalid property but ignoreInvalidProperties=true should succeed`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000",
-                "sunshine": "#ffff00"
-              },
-              "element:pressed": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreInvalidProperties = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(3, stylesheet.rules.size)
+            assertRecovered<SnyggInvalidPropertyException>(
+                recoveryJson(element = """"element": {"background": "#ff0000", "sunshine": "#ffff00"}"""),
+                SnyggJsonConfiguration.of(ignoreInvalidProperties = true),
+            )
         }
 
         @Test
         fun `deserialization with invalid value but ignoreInvalidValues=true should succeed`() {
-            val json = """
-            {
-              $SCHEMA_LINE,
-              "@defines": {
-                "--test": "transparent"
-              },
-              "element": {
-                "background": "#ff0000",
-                "foreground": "sunshine-heaven"
-              },
-              "element:pressed": {
-                "foreground": "#ff0000"
-              }
-            }
-            """.trimIndent()
-            val config = SnyggJsonConfiguration.of(ignoreInvalidValues = true)
-            val stylesheet = SnyggStylesheet.fromJson(json, config).getOrThrow()
-
-            assertEquals(3, stylesheet.rules.size)
+            assertRecovered<SnyggInvalidValueException>(
+                recoveryJson(
+                    element = """"element": {"background": "#ff0000", "foreground": "sunshine-heaven"}""",
+                ),
+                SnyggJsonConfiguration.of(ignoreInvalidValues = true),
+            )
         }
     }
 
@@ -634,3 +481,8 @@ class SnyggStylesheetTest {
         }
     }
 }
+
+private const val TEST_DEFINES = """"@defines": {"--test": "transparent"}"""
+
+private fun stylesheetJson(vararg entries: String?) =
+    entries.filterNotNull().joinToString(prefix = "{", postfix = "}")
