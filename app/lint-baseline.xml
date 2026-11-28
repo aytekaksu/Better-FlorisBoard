@@ -865,17 +865,6 @@
     </issue>
 
     <issue
-        id="HandlerLeak"
-        message="This `Handler` class should be static or leaks might occur (dev.patrickgold.florisboard.ime.nlp.plugin.AutocorrectPluginManager.ReplyHandler)"
-        errorLine1="    private inner class ReplyHandler("
-        errorLine2="                        ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/dev/patrickgold/florisboard/ime/nlp/plugin/AutocorrectPluginManager.kt"
-            line="2153"
-            column="25"/>
-    </issue>
-
-    <issue
         id="TypographyEllipsis"
         message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
         errorLine1="    &lt;string name=&quot;emoji__history__empty_message&quot; comment=&quot;Message if the emoji history is empty&quot;>Nenhum emoji usado ainda... Que tal começar agora? Eles aparecerão aqui.&lt;/string>"

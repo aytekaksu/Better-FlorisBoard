@@ -98,6 +98,12 @@ internal class AutocorrectPluginDiagnostics(private val capacity: Int = DEFAULT_
         )
     }
 
+    fun recordRejectedReply(
+        bindingEpoch: Long,
+        operation: AutocorrectPluginDiagnosticOperation,
+        error: AutocorrectPluginDiagnosticError,
+    ) = record(AutocorrectPluginDiagnosticEvent.ReplyRejected(bindingEpoch, operation, error))
+
     @Synchronized
     fun snapshot() = AutocorrectPluginDiagnosticSnapshot(
         records = records.toList(),
