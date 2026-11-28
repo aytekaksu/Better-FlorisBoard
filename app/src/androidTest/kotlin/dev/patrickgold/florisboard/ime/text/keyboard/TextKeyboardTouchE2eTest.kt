@@ -745,14 +745,7 @@ class TextKeyboardTouchE2eTest {
     fun distinctPointersLiftInOrderWithoutDuplicatingTheFirstKey() {
         clearEditor()
         clearPredictionHints()
-        val downTime = SystemClock.uptimeMillis()
-        val first = InjectedPointer(DUPLICATE_POINTER_ID_1, points.n.center)
-        val second = InjectedPointer(DUPLICATE_POINTER_ID_2, points.b.center)
-
-        injectPointers(MotionEvent.ACTION_DOWN, 0, listOf(first), downTime)
-        injectPointers(MotionEvent.ACTION_POINTER_DOWN, 1, listOf(first, second), downTime)
-        injectPointers(MotionEvent.ACTION_POINTER_UP, 1, listOf(first, second), downTime)
-        injectPointers(MotionEvent.ACTION_UP, 0, listOf(first), downTime)
+        injectTwoPointerGesture(SystemClock.uptimeMillis(), points.n.center, points.b.center)
 
         waitForText("nb")
         assertTextRemains(
@@ -1465,97 +1458,46 @@ class TextKeyboardTouchE2eTest {
         return keys.maxOf { it.touchBounds.top } + rowHeight
     }
 
-    private fun injectDenseStationaryGesture(center: PointF, pointerId: Int = 0) {
-        val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            center.x,
-            center.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
-        repeat(DENSE_MOVE_COUNT) { index ->
+    private fun injectDenseStationaryGesture(center: PointF, pointerId: Int = 0) =
+        injectDenseGesture(center, center, pointerId) { index ->
             val radians = index * Math.PI * 2.0 / DENSE_MOVE_COUNT
-            inject(
-                MotionEvent.ACTION_MOVE,
-                center.x + cos(radians).toFloat(),
-                center.y + sin(radians).toFloat(),
-                downTime,
-                pointerId,
-                waitForFinish = false,
-            )
+            PointF(center.x + cos(radians).toFloat(), center.y + sin(radians).toFloat())
         }
-        inject(
-            MotionEvent.ACTION_UP,
-            center.x,
-            center.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
-        instrumentation.waitForIdleSync()
-    }
 
-    private fun injectDenseDriftGesture(start: PointF, end: PointF) {
-        val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            start.x,
-            start.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
-        repeat(DENSE_MOVE_COUNT) { index ->
+    private fun injectDenseDriftGesture(start: PointF, end: PointF) =
+        injectDenseGesture(start, end) { index ->
             val fraction = (index + 1f) / DENSE_MOVE_COUNT
-            inject(
-                MotionEvent.ACTION_MOVE,
+            PointF(
                 start.x + (end.x - start.x) * fraction,
                 start.y + (end.y - start.y) * fraction,
-                downTime,
-                pointerId = 0,
-                waitForFinish = false,
             )
         }
-        inject(
-            MotionEvent.ACTION_UP,
-            end.x,
-            end.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
+
+    private fun injectDenseCancel(center: PointF, pointerId: Int) =
+        injectDenseGesture(center, center, pointerId, terminalAction = MotionEvent.ACTION_CANCEL) { center }
+
+    private fun injectDenseGesture(
+        start: PointF,
+        end: PointF,
+        pointerId: Int = 0,
+        terminalAction: Int = MotionEvent.ACTION_UP,
+        movePoint: (Int) -> PointF,
+    ) {
+        val downTime = SystemClock.uptimeMillis()
+        inject(MotionEvent.ACTION_DOWN, start, downTime, pointerId)
+        repeat(DENSE_MOVE_COUNT) { index ->
+            inject(MotionEvent.ACTION_MOVE, movePoint(index), downTime, pointerId, waitForFinish = false)
+        }
+        inject(terminalAction, end, downTime, pointerId)
         instrumentation.waitForIdleSync()
     }
 
     private fun injectTransferGesture(start: PointF, targetCode: Int) {
         val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            start.x,
-            start.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
+        inject(MotionEvent.ACTION_DOWN, start, downTime)
         val end = awaitStableKeyCenter(targetCode)
-        inject(
-            MotionEvent.ACTION_MOVE,
-            end.x,
-            end.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
-        inject(
-            MotionEvent.ACTION_UP,
-            end.x,
-            end.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
+        inject(MotionEvent.ACTION_MOVE, end, downTime)
+        inject(MotionEvent.ACTION_UP, end, downTime)
         instrumentation.waitForIdleSync()
     }
 
@@ -1605,122 +1547,39 @@ class TextKeyboardTouchE2eTest {
         return center!!
     }
 
-    private fun injectDenseCancel(center: PointF, pointerId: Int) {
-        val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            center.x,
-            center.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
-        repeat(DENSE_MOVE_COUNT) {
-            inject(
-                MotionEvent.ACTION_MOVE,
-                center.x,
-                center.y,
-                downTime,
-                pointerId,
-                waitForFinish = false,
-            )
-        }
-        inject(
-            MotionEvent.ACTION_CANCEL,
-            center.x,
-            center.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
+    private fun injectDuplicatePointerGesture(center: PointF) {
+        injectTwoPointerGesture(SystemClock.uptimeMillis(), center, center)
         instrumentation.waitForIdleSync()
     }
 
-    private fun injectDuplicatePointerGesture(center: PointF) {
-        val downTime = SystemClock.uptimeMillis()
-        val first = InjectedPointer(DUPLICATE_POINTER_ID_1, center)
-        val second = InjectedPointer(DUPLICATE_POINTER_ID_2, center)
-        injectPointers(
-            actionMasked = MotionEvent.ACTION_DOWN,
-            actionIndex = 0,
-            pointers = listOf(first),
-            downTime = downTime,
-        )
-        injectPointers(
-            actionMasked = MotionEvent.ACTION_POINTER_DOWN,
-            actionIndex = 1,
-            pointers = listOf(first, second),
-            downTime = downTime,
-        )
-        injectPointers(
-            actionMasked = MotionEvent.ACTION_POINTER_UP,
-            actionIndex = 1,
-            pointers = listOf(first, second),
-            downTime = downTime,
-        )
-        injectPointers(
-            actionMasked = MotionEvent.ACTION_UP,
-            actionIndex = 0,
-            pointers = listOf(first),
-            downTime = downTime,
-        )
-        instrumentation.waitForIdleSync()
+    private fun injectTwoPointerGesture(downTime: Long, firstPoint: PointF, secondPoint: PointF) {
+        val first = InjectedPointer(DUPLICATE_POINTER_ID_1, firstPoint)
+        val second = InjectedPointer(DUPLICATE_POINTER_ID_2, secondPoint)
+        injectPointers(MotionEvent.ACTION_DOWN, 0, listOf(first), downTime)
+        injectPointers(MotionEvent.ACTION_POINTER_DOWN, 1, listOf(first, second), downTime)
+        injectPointers(MotionEvent.ACTION_POINTER_UP, 1, listOf(first, second), downTime)
+        injectPointers(MotionEvent.ACTION_UP, 0, listOf(first), downTime)
     }
 
     private fun startTransferredHold(start: PointF, end: PointF, pointerId: Int): Long {
         val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            start.x,
-            start.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
-        inject(
-            MotionEvent.ACTION_MOVE,
-            end.x,
-            end.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
+        inject(MotionEvent.ACTION_DOWN, start, downTime, pointerId)
+        inject(MotionEvent.ACTION_MOVE, end, downTime, pointerId)
         instrumentation.waitForIdleSync()
         return downTime
     }
 
     private fun startHold(center: PointF, pointerId: Int): Long {
         val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            center.x,
-            center.y,
-            downTime,
-            pointerId,
-            waitForFinish = true,
-        )
+        inject(MotionEvent.ACTION_DOWN, center, downTime, pointerId)
         instrumentation.waitForIdleSync()
         return downTime
     }
 
     private fun tap(point: PointF) {
         val downTime = SystemClock.uptimeMillis()
-        inject(
-            MotionEvent.ACTION_DOWN,
-            point.x,
-            point.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
-        inject(
-            MotionEvent.ACTION_UP,
-            point.x,
-            point.y,
-            downTime,
-            pointerId = 0,
-            waitForFinish = true,
-        )
+        inject(MotionEvent.ACTION_DOWN, point, downTime)
+        inject(MotionEvent.ACTION_UP, point, downTime)
         instrumentation.waitForIdleSync()
     }
 
@@ -1789,6 +1648,14 @@ class TextKeyboardTouchE2eTest {
         }
         return requireNotNull(previous)
     }
+
+    private fun inject(
+        action: Int,
+        point: PointF,
+        downTime: Long,
+        pointerId: Int = 0,
+        waitForFinish: Boolean = true,
+    ) = inject(action, point.x, point.y, downTime, pointerId, waitForFinish)
 
     private fun inject(
         action: Int,
