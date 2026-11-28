@@ -49,16 +49,5 @@
     },
 @@COMMON_RIGHT_POPUP@@
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".pl" },
-        { "code": -255, "label": ".gov" },
-        { "code": -255, "label": ".edu" },
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".com", ".pl", ".gov", ".edu", ".org", ".net"]
 }

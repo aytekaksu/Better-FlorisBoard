@@ -98,6 +98,9 @@ manifest paths, preset order, and JSON Unicode code points; malformed/missing in
 fails before packaging. Output replacement rejects task-owned path links and never
 follows nested links while deleting.
 
+Bundled popup sources can list URI suffixes as an ordered array. The first
+suffix is the main popup, and the remaining suffixes are alternatives.
+
 ## Runtime owners
 
 [KeyboardExtensionRepository](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/KeyboardExtensionRepository.kt) publishes metadata/sources together, including archive-only
