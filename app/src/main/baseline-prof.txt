@@ -1,4 +1,4 @@
-# wildcard-coverage-v1 classes=1011 methods=5522 sha256=7b637719c606f77c5f070d6c211c0d18feee565b4893104a3fe4920214b2c040
+# wildcard-coverage-v1 classes=1011 methods=5522 sha256=b18588f5299029a413eeda2b1aa35ddb7de1cd24b7d016b3a5414a602e75af3a
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
@@ -7141,7 +7141,7 @@ HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda4;->in
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda5;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda6;-><init>()V
+HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda6;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda6;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda7;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda7;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
@@ -7229,7 +7229,7 @@ HSPLdev/patrickgold/florisboard/FlorisApplication;->smartbarCandidateController$
 HSPLdev/patrickgold/florisboard/FlorisApplication;->smartbarCandidateController$lambda$0$1(Ldev/patrickgold/florisboard/FlorisApplication;)Z
 HSPLdev/patrickgold/florisboard/FlorisApplication;->smartbarCandidateController$lambda$0$2(Ldev/patrickgold/florisboard/FlorisApplication;)Ldev/patrickgold/florisboard/ime/editor/EditorContent;
 HSPLdev/patrickgold/florisboard/FlorisApplication;->smartbarCandidateController$lambda$0$3(Ldev/patrickgold/florisboard/FlorisApplication;)Z
-HSPLdev/patrickgold/florisboard/FlorisApplication;->subtypeManager$lambda$0()Ldev/patrickgold/florisboard/ime/core/SubtypeManager;
+HSPLdev/patrickgold/florisboard/FlorisApplication;->subtypeManager$lambda$0(Ldev/patrickgold/florisboard/FlorisApplication;)Ldev/patrickgold/florisboard/ime/core/SubtypeManager;
 HSPLdev/patrickgold/florisboard/FlorisApplication;->suggestionScope_delegate$lambda$0()Lkotlinx/coroutines/CoroutineScope;
 HSPLdev/patrickgold/florisboard/FlorisApplication;->themeManager$lambda$0(Ldev/patrickgold/florisboard/FlorisApplication;)Ldev/patrickgold/florisboard/ime/theme/ThemeManager;
 Ldev/patrickgold/florisboard/FlorisApplicationKt;
@@ -8770,16 +8770,14 @@ HSPLdev/patrickgold/florisboard/ime/core/SubtypeLayoutMap;->hashCode()I
 Ldev/patrickgold/florisboard/ime/core/SubtypeManager$1;
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager$1;->**(**)**
 Ldev/patrickgold/florisboard/ime/core/SubtypeManager$evaluateActiveSubtype$1;
-HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager$evaluateActiveSubtype$1;-><init>(Ldev/patrickgold/florisboard/ime/core/SubtypeManager;Ljava/util/List;Lkotlin/coroutines/Continuation;)V
-HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager$evaluateActiveSubtype$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
+HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager$evaluateActiveSubtype$1;-><init>(Ldev/patrickgold/florisboard/ime/core/SubtypeManager;Lkotlin/coroutines/Continuation;)V
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager$evaluateActiveSubtype$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/core/SubtypeManager;
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;-><clinit>()V
-HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;-><init>()V
+HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;-><init>(Ldev/patrickgold/florisboard/app/FlorisPreferenceModel$Localization;Lkotlinx/coroutines/CoroutineScope;)V
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->access$*(**)**
-HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->evaluateActiveSubtype(Ljava/util/List;)Lkotlinx/coroutines/Job;
+HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->evaluateActiveSubtype(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->getActiveSubtypeFlow()Lkotlinx/coroutines/flow/StateFlow;
-HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->getPrefs()Ldev/patrickgold/florisboard/app/FlorisPreferenceModel;
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManager;->getSubtypesFlow()Lkotlinx/coroutines/flow/StateFlow;
 Ldev/patrickgold/florisboard/ime/core/SubtypeManagerKt$$ExternalSyntheticLambda0;
 HSPLdev/patrickgold/florisboard/ime/core/SubtypeManagerKt$$ExternalSyntheticLambda0;-><init>()V
