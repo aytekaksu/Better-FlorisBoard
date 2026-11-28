@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.ime.clipboard.provider
 
+import android.content.Context
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
@@ -29,6 +30,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ClipboardFileStorageAndroidTest {
+    private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
     @Test
     fun pendingShareSurvivesStartupStyleReconciliationOnlyUntilItsExpiry() {
         withInstalledImage(byteArrayOf(1, 2, 3), "c".repeat(64)) { context, installed ->
@@ -39,27 +42,13 @@ class ClipboardFileStorageAndroidTest {
             val bootCount = requireNotNull(info.sharePendingBootCount)
             val deadline = info.sharePendingDeadlineElapsedRealtimeMs
 
-            ClipboardFileStorage.reconcileOwnership(
-                context = context,
-                historyRoots = emptySet(),
-                observedSystemRoots = emptySet(),
-                systemClipboardObserved = false,
-                observedBootCount = bootCount,
-                shareElapsedRealtimeMs = deadline - 1L,
-            )
+            reconcilePendingShare(context, bootCount, deadline - 1L)
             assertEquals(
                 ClipboardMediaOwnershipState.PENDING,
                 ClipboardFileStorage.fileInfo(context, owned)?.ownershipState,
             )
 
-            ClipboardFileStorage.reconcileOwnership(
-                context = context,
-                historyRoots = emptySet(),
-                observedSystemRoots = emptySet(),
-                systemClipboardObserved = false,
-                observedBootCount = bootCount,
-                shareElapsedRealtimeMs = deadline,
-            )
+            reconcilePendingShare(context, bootCount, deadline)
             assertNull(ClipboardFileStorage.fileInfo(context, owned))
         }
     }
@@ -72,27 +61,13 @@ class ClipboardFileStorageAndroidTest {
             val bootCount = requireNotNull(info.sharePendingBootCount)
             val beforeDeadline = info.sharePendingDeadlineElapsedRealtimeMs - 1L
 
-            ClipboardFileStorage.reconcileOwnership(
-                context = context,
-                historyRoots = emptySet(),
-                observedSystemRoots = emptySet(),
-                systemClipboardObserved = false,
-                observedBootCount = -1,
-                shareElapsedRealtimeMs = beforeDeadline,
-            )
+            reconcilePendingShare(context, -1, beforeDeadline)
             assertEquals(
                 ClipboardMediaOwnershipState.PENDING,
                 ClipboardFileStorage.fileInfo(context, owned)?.ownershipState,
             )
 
-            ClipboardFileStorage.reconcileOwnership(
-                context = context,
-                historyRoots = emptySet(),
-                observedSystemRoots = emptySet(),
-                systemClipboardObserved = false,
-                observedBootCount = bootCount,
-                shareElapsedRealtimeMs = beforeDeadline,
-            )
+            reconcilePendingShare(context, bootCount, beforeDeadline)
             assertEquals(
                 ClipboardMediaOwnershipState.PENDING,
                 ClipboardFileStorage.fileInfo(context, owned)?.ownershipState,
@@ -109,14 +84,7 @@ class ClipboardFileStorageAndroidTest {
             val nextBootCount =
                 if (bootCount == Int.MAX_VALUE) bootCount - 1 else bootCount + 1
 
-            ClipboardFileStorage.reconcileOwnership(
-                context = context,
-                historyRoots = emptySet(),
-                observedSystemRoots = emptySet(),
-                systemClipboardObserved = false,
-                observedBootCount = nextBootCount,
-                shareElapsedRealtimeMs = info.sharePendingDeadlineElapsedRealtimeMs - 1L,
-            )
+            reconcilePendingShare(context, nextBootCount, info.sharePendingDeadlineElapsedRealtimeMs - 1L)
 
             assertNull(ClipboardFileStorage.fileInfo(context, owned))
         }
@@ -124,7 +92,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun shareOperationTokenResolvesOneExactTypedInstall() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val firstBytes = byteArrayOf(1, 2, 3)
         val laterBytes = byteArrayOf(7, 8, 9, 10)
         val firstSource =
@@ -140,23 +107,13 @@ class ClipboardFileStorageAndroidTest {
         var installed: InstalledClipboardMedia? = null
 
         try {
-            installed = ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = firstSource,
-                expectedBytes = firstBytes.size.toLong(),
-                type = ItemType.IMAGE,
-                mimeTypes = listOf("image/png"),
-                shareOperationToken = token,
-                shareRequestFingerprint = fingerprint,
-            )
-            val retried = ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = laterSource,
-                expectedBytes = laterBytes.size.toLong(),
-                type = ItemType.IMAGE,
+            installed = installMedia(firstSource, firstBytes.size.toLong(), token = token, fingerprint = fingerprint)
+            val retried = installMedia(
+                laterSource,
+                laterBytes.size.toLong(),
                 mimeTypes = listOf("image/jpeg"),
-                shareOperationToken = token,
-                shareRequestFingerprint = fingerprint,
+                token = token,
+                fingerprint = fingerprint,
             )
 
             assertEquals(installed.ownedUri, retried.ownedUri)
@@ -179,26 +136,23 @@ class ClipboardFileStorageAndroidTest {
             )
 
             val mismatchedType = runCatching {
-                ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = laterSource,
-                    expectedBytes = laterBytes.size.toLong(),
+                installMedia(
+                    laterSource,
+                    laterBytes.size.toLong(),
                     type = ItemType.VIDEO,
                     mimeTypes = listOf("video/mp4"),
-                    shareOperationToken = token,
-                    shareRequestFingerprint = fingerprint,
+                    token = token,
+                    fingerprint = fingerprint,
                 )
             }.exceptionOrNull() as? ClipboardMediaStorageException
             assertEquals(ClipboardMediaStorageFailure.INVALID_METADATA, mismatchedType?.failure)
             val mismatchedFingerprint = runCatching {
-                ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = laterSource,
-                    expectedBytes = laterBytes.size.toLong(),
-                    type = ItemType.IMAGE,
+                installMedia(
+                    laterSource,
+                    laterBytes.size.toLong(),
                     mimeTypes = listOf("image/jpeg"),
-                    shareOperationToken = token,
-                    shareRequestFingerprint = requireNotNull(
+                    token = token,
+                    fingerprint = requireNotNull(
                         ClipboardShareRequestFingerprint.parse("b".repeat(64)),
                     ),
                 )
@@ -218,7 +172,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun pendingSharePublicationClaimIsExactDurableAndOneShot() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source =
             Files.createTempFile(context.cacheDir.toPath(), "clipboard-share-claim-", ".bin")
         Files.write(source, byteArrayOf(1, 2, 3))
@@ -230,15 +183,7 @@ class ClipboardFileStorageAndroidTest {
         var claimedBootCount: Int? = null
 
         try {
-            installed = ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = source,
-                expectedBytes = 3L,
-                type = ItemType.IMAGE,
-                mimeTypes = listOf("image/png"),
-                shareOperationToken = token,
-                shareRequestFingerprint = fingerprint,
-            )
+            installed = installMedia(source, 3L, token = token, fingerprint = fingerprint)
             val owned = requireNotNull(installed).ownedUri
             assertNull(
                 ClipboardFileStorage.claimPendingShareForPublication(
@@ -302,7 +247,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun installsTypedMediaDurablyAndCleansUpOnlyItsReceipt() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val sourceBytes = byteArrayOf(1, 3, 3, 7)
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-source-", ".bin")
         Files.write(source, sourceBytes)
@@ -311,17 +255,14 @@ class ClipboardFileStorageAndroidTest {
 
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                image = ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = source,
-                    expectedBytes = sourceBytes.size.toLong(),
-                    type = ItemType.IMAGE,
+                image = installMedia(
+                    source,
+                    sourceBytes.size.toLong(),
                     mimeTypes = listOf("application/octet-stream", "IMAGE/PNG"),
                 )
-                video = ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = source,
-                    expectedBytes = sourceBytes.size.toLong(),
+                video = installMedia(
+                    source,
+                    sourceBytes.size.toLong(),
                     type = ItemType.VIDEO,
                     mimeTypes = listOf("video/mp4"),
                 )
@@ -440,7 +381,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun directDeletionCannotUnlinkDurableDeliveryRoots() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-durable-", ".bin")
         Files.write(source, byteArrayOf(1))
         val installed = mutableListOf<InstalledClipboardMedia>()
@@ -450,13 +390,7 @@ class ClipboardFileStorageAndroidTest {
                 ItemType.IMAGE to "image/png",
                 ItemType.VIDEO to "video/mp4",
             )) {
-                installed += ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = source,
-                    expectedBytes = 1L,
-                    type = type,
-                    mimeTypes = listOf(mimeType),
-                )
+                installed += installMedia(source, 1L, type = type, mimeTypes = listOf(mimeType))
             }
             val systemRoot = installed[0].ownedUri
             val pasteRoot = installed[1].ownedUri
@@ -558,19 +492,12 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun rejectedPasteRestoresOnlyItsPreviousRetention() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-rejected-", ".bin")
         Files.write(source, byteArrayOf(1))
         val installed = mutableListOf<InstalledClipboardMedia>()
 
         try {
-            installed += ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = source,
-                expectedBytes = 1L,
-                type = ItemType.IMAGE,
-                mimeTypes = listOf("image/png"),
-            )
+            installed += installMedia(source, 1L)
             val ownedUri = installed.single().ownedUri
             val first = ClipboardFileStorage.markPasteRoot(
                 context,
@@ -598,13 +525,7 @@ class ClipboardFileStorageAndroidTest {
                 ClipboardFileStorage.fileInfo(context, ownedUri)?.pasteRetainedUntilMs,
             )
 
-            val fresh = ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = source,
-                expectedBytes = 1L,
-                type = ItemType.IMAGE,
-                mimeTypes = listOf("image/png"),
-            )
+            val fresh = installMedia(source, 1L)
             installed += fresh
             val freshAdmission = ClipboardFileStorage.markPasteRoot(
                 context,
@@ -648,20 +569,13 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun anotherAdmissionCannotInvalidateAnUnresolvedReceipt() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-receipt-", ".bin")
         Files.write(source, byteArrayOf(1))
         val installed = mutableListOf<InstalledClipboardMedia>()
 
         try {
             repeat(2) {
-                installed += ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = source,
-                    expectedBytes = 1L,
-                    type = ItemType.IMAGE,
-                    mimeTypes = listOf("image/png"),
-                )
+                installed += installMedia(source, 1L)
             }
             val first = installed[0].ownedUri
             val second = installed[1].ownedUri
@@ -763,20 +677,13 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun reconciliationRemovesInterruptedInstallsAndRetainsDurableRoots() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-owner-", ".bin")
         Files.write(source, byteArrayOf(1))
         val installed = mutableListOf<InstalledClipboardMedia>()
 
         try {
             repeat(3) {
-                installed += ClipboardFileStorage.installFromBackup(
-                    context = context,
-                    source = source,
-                    expectedBytes = 1L,
-                    type = ItemType.IMAGE,
-                    mimeTypes = listOf("image/png"),
-                )
+                installed += installMedia(source, 1L)
             }
             val interrupted = installed[0].ownedUri
             val historyRoot = installed[1].ownedUri
@@ -837,7 +744,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun recoversMissingAndInvalidLegacyMetadataIdempotently() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         ClipboardFileStorage.initialize(context)
         val directory = context.noBackupFilesDir.toPath()
             .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
@@ -852,23 +758,19 @@ class ClipboardFileStorageAndroidTest {
             Files.write(invalidFile, byteArrayOf(4, 5, 6, 7))
             historyRows += insertHistoryRef(context, missingId, ItemType.IMAGE)
             historyRows += insertHistoryRef(context, invalidId, ItemType.VIDEO)
-            ClipboardFilesDatabase.new(context).let { database ->
-                try {
-                    database.clipboardFilesDao().insert(
-                        ClipboardFileInfo(
-                            id = invalidId,
-                            displayName = "Legacy video",
-                            size = 99L,
-                            orientation = 270,
-                            mimeTypes = listOf("application/octet-stream"),
-                            ownershipState = ClipboardMediaOwnershipState.LEGACY,
-                            isSystemRoot = true,
-                            pasteRetainedUntilMs = 42L,
-                        ),
-                    )
-                } finally {
-                    database.close()
-                }
+            withFilesDatabase(context) { database ->
+                database.clipboardFilesDao().insert(
+                    ClipboardFileInfo(
+                        id = invalidId,
+                        displayName = "Legacy video",
+                        size = 99L,
+                        orientation = 270,
+                        mimeTypes = listOf("application/octet-stream"),
+                        ownershipState = ClipboardMediaOwnershipState.LEGACY,
+                        isSystemRoot = true,
+                        pasteRetainedUntilMs = 42L,
+                    ),
+                )
             }
 
             ClipboardFileStorage.recoverLegacyHistoryMedia(context)
@@ -914,7 +816,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun reconciliationSanitizesValidLegacyDisplayNames() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         ClipboardFileStorage.initialize(context)
         val directory = context.noBackupFilesDir.toPath()
             .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
@@ -941,12 +842,8 @@ class ClipboardFileStorageAndroidTest {
         try {
             Files.write(mediaFile, byteArrayOf(1, 2, 3))
             historyRows += insertHistoryRef(context, mediaId, ItemType.IMAGE)
-            ClipboardFilesDatabase.new(context).let { database ->
-                try {
-                    database.clipboardFilesDao().insert(legacyInfo)
-                } finally {
-                    database.close()
-                }
+            withFilesDatabase(context) { database ->
+                database.clipboardFilesDao().insert(legacyInfo)
             }
 
             ClipboardFileStorage.recoverLegacyHistoryMedia(context)
@@ -964,14 +861,10 @@ class ClipboardFileStorageAndroidTest {
             )
             assertTrue(recoveredInfo.displayName.none { it.isISOControl() })
 
-            val persistedInfo = ClipboardFilesDatabase.new(context).let { database ->
-                try {
-                    requireNotNull(
-                        database.clipboardFilesDao().getAll().singleOrNull { it.id == mediaId },
-                    )
-                } finally {
-                    database.close()
-                }
+            val persistedInfo = withFilesDatabase(context) { database ->
+                requireNotNull(
+                    database.clipboardFilesDao().getAll().singleOrNull { it.id == mediaId },
+                )
             }
             assertEquals(expectedDisplayName, persistedInfo.displayName)
 
@@ -1013,7 +906,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun reconciliationStreamsLargeMediaHistoryAndKeepsStorageUsable() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         ClipboardFileStorage.initialize(context)
         val directory = context.noBackupFilesDir.toPath()
             .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
@@ -1027,21 +919,17 @@ class ClipboardFileStorageAndroidTest {
         try {
             Files.write(deletableFile, byteArrayOf(1))
             Files.write(recoveredFile, byteArrayOf(2))
-            ClipboardFilesDatabase.new(context).let { database ->
-                try {
-                    database.clipboardFilesDao().insert(
-                        ClipboardFileInfo(
-                            id = deletableId,
-                            displayName = "Image",
-                            size = 1L,
-                            orientation = 0,
-                            mimeTypes = listOf("image/png"),
-                            ownershipState = ClipboardMediaOwnershipState.ACTIVE,
-                        ),
-                    )
-                } finally {
-                    database.close()
-                }
+            withFilesDatabase(context) { database ->
+                database.clipboardFilesDao().insert(
+                    ClipboardFileInfo(
+                        id = deletableId,
+                        displayName = "Image",
+                        size = 1L,
+                        orientation = 0,
+                        mimeTypes = listOf("image/png"),
+                        ownershipState = ClipboardMediaOwnershipState.ACTIVE,
+                    ),
+                )
             }
             historyRows = insertHistoryRefs(context, mediaIds)
             assertEquals(LARGE_HISTORY_ROW_COUNT, historyRows.size)
@@ -1072,7 +960,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun quarantinesConflictsButRejectsNoncanonicalAndNonregularLegacyFiles() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         ClipboardFileStorage.initialize(context)
         val directory = context.noBackupFilesDir.toPath()
             .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
@@ -1167,7 +1054,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun rejectsSymbolicLinkBackupSources() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val target = Files.createTempFile(context.cacheDir.toPath(), "clipboard-target-", ".bin")
         val link = target.resolveSibling("${target.fileName}.link")
         Files.write(target, byteArrayOf(1))
@@ -1196,7 +1082,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun rejectsBackupSourcesWhoseVerifiedSizeChanged() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-size-", ".bin")
         Files.write(source, byteArrayOf(1))
 
@@ -1223,23 +1108,17 @@ class ClipboardFileStorageAndroidTest {
     private fun withInstalledImage(
         bytes: ByteArray = byteArrayOf(1),
         pendingShareFingerprint: String? = null,
-        block: (android.content.Context, InstalledClipboardMedia) -> Unit,
+        block: (Context, InstalledClipboardMedia) -> Unit,
     ) {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-source-", ".bin")
         var installed: InstalledClipboardMedia? = null
         try {
             Files.write(source, bytes)
-            installed = ClipboardFileStorage.installFromBackup(
-                context = context,
-                source = source,
-                expectedBytes = bytes.size.toLong(),
-                type = ItemType.IMAGE,
-                mimeTypes = listOf("image/png"),
-                shareOperationToken = pendingShareFingerprint?.let {
-                    ClipboardShareOperationToken.create()
-                },
-                shareRequestFingerprint = pendingShareFingerprint?.let {
+            installed = installMedia(
+                source,
+                bytes.size.toLong(),
+                token = pendingShareFingerprint?.let { ClipboardShareOperationToken.create() },
+                fingerprint = pendingShareFingerprint?.let {
                     requireNotNull(ClipboardShareRequestFingerprint.parse(it))
                 },
             )
@@ -1249,6 +1128,43 @@ class ClipboardFileStorageAndroidTest {
             installed?.ownedUri?.let { runCatching { ClipboardFileStorage.deleteOwned(context, it) } }
             Files.deleteIfExists(source)
         }
+    }
+
+    private fun installMedia(
+        source: Path,
+        expectedBytes: Long,
+        type: ItemType = ItemType.IMAGE,
+        mimeTypes: List<String> = listOf("image/png"),
+        token: ClipboardShareOperationToken? = null,
+        fingerprint: ClipboardShareRequestFingerprint? = null,
+    ): InstalledClipboardMedia = ClipboardFileStorage.installFromBackup(
+        context = context,
+        source = source,
+        expectedBytes = expectedBytes,
+        type = type,
+        mimeTypes = mimeTypes,
+        shareOperationToken = token,
+        shareRequestFingerprint = fingerprint,
+    )
+
+    private inline fun <T> withFilesDatabase(context: Context, block: (ClipboardFilesDatabase) -> T): T {
+        val database = ClipboardFilesDatabase.new(context)
+        return try {
+            block(database)
+        } finally {
+            database.close()
+        }
+    }
+
+    private fun reconcilePendingShare(context: Context, bootCount: Int, elapsedRealtimeMs: Long) {
+        ClipboardFileStorage.reconcileOwnership(
+            context = context,
+            historyRoots = emptySet(),
+            observedSystemRoots = emptySet(),
+            systemClipboardObserved = false,
+            observedBootCount = bootCount,
+            shareElapsedRealtimeMs = elapsedRealtimeMs,
+        )
     }
 
     private fun deleteIfPresent(path: Path) {
@@ -1270,17 +1186,13 @@ class ClipboardFileStorageAndroidTest {
     }
 
     private fun unusedMediaIdRange(
-        context: android.content.Context,
+        context: Context,
         directory: Path,
         count: Int,
     ): LongRange {
         require(count > 0)
-        val occupiedIds = ClipboardFilesDatabase.new(context).let { database ->
-            try {
-                database.clipboardFilesDao().getAll().mapTo(mutableSetOf()) { it.id }
-            } finally {
-                database.close()
-            }
+        val occupiedIds = withFilesDatabase(context) { database ->
+            database.clipboardFilesDao().getAll().mapTo(mutableSetOf()) { it.id }
         }
         Files.newDirectoryStream(directory).use { children ->
             children.mapNotNullTo(occupiedIds) { child ->
@@ -1298,7 +1210,7 @@ class ClipboardFileStorageAndroidTest {
     }
 
     private fun insertHistoryRef(
-        context: android.content.Context,
+        context: Context,
         id: Long,
         type: ItemType,
         rawUri: String = requireNotNull(OwnedClipboardMediaUri.create(id, type)).uri.toString(),
@@ -1327,7 +1239,7 @@ class ClipboardFileStorageAndroidTest {
     }
 
     private fun insertHistoryRefs(
-        context: android.content.Context,
+        context: Context,
         ids: LongRange,
     ): List<Long> {
         val database = ClipboardHistoryDatabase.new(context)
@@ -1356,7 +1268,7 @@ class ClipboardFileStorageAndroidTest {
     }
 
     private fun deleteHistoryRows(
-        context: android.content.Context,
+        context: Context,
         rowIds: List<Long>,
     ) {
         if (rowIds.isEmpty()) return
