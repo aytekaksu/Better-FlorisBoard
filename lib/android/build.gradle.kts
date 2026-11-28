@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.agp.library)
-    alias(libs.plugins.kotlin.serialization)
 }
 
 val projectMinSdk: String by project
@@ -54,5 +53,4 @@ configure<LibraryExtension> {
 dependencies {
     implementation(projects.lib.kotlin)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.kotlinx.serialization.json)
 }

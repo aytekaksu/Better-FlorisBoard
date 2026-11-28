@@ -28,29 +28,29 @@ import java.io.InputStream;
  */
 public class ClipboardExternalMediaTestControlProvider extends ContentProvider {
     private static final String TARGET_PACKAGE = "dev.patrickgold.florisboard.debug";
-    private static final String METHOD_RESET = "reset";
-    private static final String METHOD_RELEASE = "release";
-    private static final String METHOD_STATUS = "status";
-    private static final String METHOD_GRANT = "grant";
-    private static final String METHOD_REVOKE = "revoke";
-    private static final String METHOD_PROBE_TARGET_MEDIA = "probe_target_media";
-    private static final String METHOD_PROBE_TARGET_IMPORT_WORKER =
+    public static final String METHOD_RESET = "reset";
+    public static final String METHOD_RELEASE = "release";
+    public static final String METHOD_STATUS = "status";
+    public static final String METHOD_GRANT = "grant";
+    public static final String METHOD_REVOKE = "revoke";
+    public static final String METHOD_PROBE_TARGET_MEDIA = "probe_target_media";
+    public static final String METHOD_PROBE_TARGET_IMPORT_WORKER =
         "probe_target_import_worker";
-    private static final String METHOD_PROBE_COLD_TARGET_TYPE = "probe_cold_target_type";
-    private static final String GENERATION_PARAMETER = "generation";
-    private static final String KEY_FIXTURE_GENERATION = "fixture_generation";
-    private static final String KEY_QUERY_VISIBLE = "query_visible";
-    private static final String KEY_TYPE_VISIBLE = "type_visible";
-    private static final String KEY_STREAM_TYPES_VISIBLE = "stream_types_visible";
-    private static final String KEY_OPEN_VISIBLE = "open_visible";
-    private static final String KEY_TYPED_OPEN_VISIBLE = "typed_open_visible";
-    private static final String KEY_TYPED_OPEN_READABLE = "typed_open_readable";
-    private static final String KEY_TYPED_MISMATCH_REJECTED = "typed_mismatch_rejected";
-    private static final String KEY_TYPED_OPTIONS_REJECTED = "typed_options_rejected";
-    private static final String KEY_TYPED_CANCELLATION_OBSERVED =
+    public static final String METHOD_PROBE_COLD_TARGET_TYPE = "probe_cold_target_type";
+    public static final String GENERATION_PARAMETER = "generation";
+    public static final String KEY_FIXTURE_GENERATION = "fixture_generation";
+    public static final String KEY_QUERY_VISIBLE = "query_visible";
+    public static final String KEY_TYPE_VISIBLE = "type_visible";
+    public static final String KEY_STREAM_TYPES_VISIBLE = "stream_types_visible";
+    public static final String KEY_OPEN_VISIBLE = "open_visible";
+    public static final String KEY_TYPED_OPEN_VISIBLE = "typed_open_visible";
+    public static final String KEY_TYPED_OPEN_READABLE = "typed_open_readable";
+    public static final String KEY_TYPED_MISMATCH_REJECTED = "typed_mismatch_rejected";
+    public static final String KEY_TYPED_OPTIONS_REJECTED = "typed_options_rejected";
+    public static final String KEY_TYPED_CANCELLATION_OBSERVED =
         "typed_cancellation_observed";
-    private static final String KEY_COLD_TYPE_VALUE = "cold_type_value";
-    private static final String KEY_IMPORT_WORKER_ACQUIRED = "import_worker_acquired";
+    public static final String KEY_COLD_TYPE_VALUE = "cold_type_value";
+    public static final String KEY_IMPORT_WORKER_ACQUIRED = "import_worker_acquired";
     private static final byte[] TARGET_MEDIA_BYTES = new byte[] {1, 3, 3, 7};
     private static final String TARGET_IMPORT_WORKER_AUTHORITY =
         TARGET_PACKAGE + ".provider.clipboard-import-worker";

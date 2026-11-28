@@ -19,8 +19,11 @@ import android.os.Build
 import android.provider.OpenableColumns
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.clipboard.isExternalClipboardShareUri
 import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,9 +142,10 @@ class ClipboardMediaUriAndroidTest {
     }
 
     @Test
-    fun oreoProxyRequiresLiveClipboardAndDurableCurrentBootRoot() {
+    fun oreoProxyRequiresLiveClipboardAndDurableCurrentBootRoot(): Unit = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        withTimeout(10_000L) { context.clipboardManager().value.awaitInitialization() }
         lateinit var platformClipboard: ClipboardManager
         instrumentation.runOnMainSync {
             platformClipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -176,6 +180,11 @@ class ClipboardMediaUriAndroidTest {
                         ClipData.Item(proxyUri),
                     ),
                 )
+                assertTrue(
+                    "The test clip was not published.",
+                    platformClipboard.primaryClip?.getItemAt(0)?.uri == proxyUri,
+                )
+                assertNotNull(ClipboardFileStorage.currentSystemRootFileInfo(context, owned))
                 assertOreoReadSurfacesAvailable(context, proxyUri)
                 assertEquals(
                     owned,

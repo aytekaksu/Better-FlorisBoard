@@ -8,34 +8,9 @@ package dev.patrickgold.florisboard.ime.clipboard.provider
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 class ClipboardPersistedMimeTypesTest :
     FunSpec({
-        test("share recovery metadata is excluded from serialized and backup-shaped data") {
-            val encoded = Json.encodeToString(
-                ClipboardFileInfo(
-                    id = 42L,
-                    displayName = "Image",
-                    size = 3L,
-                    orientation = 0,
-                    mimeTypes = listOf("image/png"),
-                    ownershipState = ClipboardMediaOwnershipState.PENDING,
-                    shareOperationToken = "123e4567-e89b-42d3-a456-426614174000",
-                    shareRequestFingerprint = "a".repeat(64),
-                    sharePendingBootCount = 42,
-                    sharePendingDeadlineElapsedRealtimeMs = 73L,
-                ),
-            )
-
-            encoded.contains("shareOperation") shouldBe false
-            encoded.contains("shareRequest") shouldBe false
-            encoded.contains("sharePending") shouldBe false
-            encoded.contains("123e4567") shouldBe false
-            encoded.contains("a".repeat(64)) shouldBe false
-        }
-
         test("pending share recovery uses one exact boot and monotonic deadline") {
             val pending = ClipboardFileInfo(
                 id = 42L,

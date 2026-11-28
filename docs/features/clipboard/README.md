@@ -101,6 +101,8 @@ editor metadata, and exception messages must never enter logs or diagnostics.
 
 ## Backup and failure behavior
 
+Backups use explicit wire records, not Room entity serializers.
+
 Clipboard restore stages selected indexes, semantically validates their records
 to find canonical media references, then stages only matching files. Media-file
 validation finishes before install, and selected history types commit in one

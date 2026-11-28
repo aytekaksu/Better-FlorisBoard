@@ -452,7 +452,7 @@ class ClipboardSharePreviewLoaderAndroidTest {
                     },
                 ),
             )
-            assertNull(failedPending?.let { ClipboardFileStorage.fileInfo(context, it) })
+            assertNull(ClipboardFileStorage.fileInfo(context, requireNotNull(failedPending)))
 
             val publishEntered = CompletableDeferred<Unit>()
             val cancelledLoad = async {
@@ -473,7 +473,7 @@ class ClipboardSharePreviewLoaderAndroidTest {
             }
             publishEntered.await()
             cancelledLoad.cancelAndJoin()
-            assertNull(cancelledPending?.let { ClipboardFileStorage.fileInfo(context, it) })
+            assertNull(ClipboardFileStorage.fileInfo(context, requireNotNull(cancelledPending)))
 
             assertTrue(
                 runCatching {

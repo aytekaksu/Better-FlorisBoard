@@ -38,12 +38,7 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.patrickgold.florisboard.R
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import org.florisboard.lib.android.AndroidVersion
-import org.florisboard.lib.android.UriSerializer
 import org.florisboard.lib.android.stringRes
 import org.florisboard.lib.kotlin.tryOrNull
 
@@ -152,23 +147,19 @@ internal sealed interface ClipboardItemImportPlan {
  *
  * Media items require a URI; text items require text.
  */
-@Serializable
 @Entity(tableName = CLIPBOARD_HISTORY_TABLE)
-data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor(
+data class ClipboardItem(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = BaseColumns._ID, index = true)
     var id: Long = 0,
     val type: ItemType,
     val text: String?,
-    @Serializable(with = UriSerializer::class)
     val uri: Uri?,
     val creationTimestampMs: Long,
     val isPinned: Boolean,
     val mimeTypes: List<String>,
-    @EncodeDefault
     @ColumnInfo(name = "is_sensitive", defaultValue = "0")
     val isSensitive: Boolean = false,
-    @EncodeDefault
     @ColumnInfo(name= "is_remote_device", defaultValue = "0")
     val isRemoteDevice: Boolean = false,
 ) {
@@ -561,7 +552,6 @@ internal fun forEachLegacyClipboardMediaHistoryRef(
     }
 }
 
-@Serializable
 @Entity(
     tableName = CLIPBOARD_FILES_TABLE,
     indices = [
@@ -585,16 +575,12 @@ data class ClipboardFileInfo(
     val pasteRetainedUntilMs: Long = 0L,
     @ColumnInfo(name = "external_capability_boot_count")
     val externalCapabilityBootCount: Int? = null,
-    @Transient
     @ColumnInfo(name = "share_operation_token")
     val shareOperationToken: String? = null,
-    @Transient
     @ColumnInfo(name = "share_request_fingerprint")
     val shareRequestFingerprint: String? = null,
-    @Transient
     @ColumnInfo(name = "share_pending_boot_count")
     val sharePendingBootCount: Int? = null,
-    @Transient
     @ColumnInfo(
         name = "share_pending_deadline_elapsed_realtime_ms",
         defaultValue = "0",

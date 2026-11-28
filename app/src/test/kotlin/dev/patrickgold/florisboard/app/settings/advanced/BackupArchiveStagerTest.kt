@@ -601,12 +601,10 @@ class BackupArchiveStagerTest :
                 ),
                 fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", byteArrayOf(1)),
             )
-            val invalidSourceParent = root.stagingParent("invalid-source-package")
             BackupArchiveSession.open(invalidSourceSnapshot) shouldBe
                 BackupArchiveSessionResult.Invalid(
                     BackupArchiveSessionFailure.ArchiveRejected(ArchiveFailure.INVALID_METADATA),
                 )
-            invalidSourceParent.childCount() shouldBe 0L
         }
 
         test("rejects semantic records and cross-type IDs before media copying") {

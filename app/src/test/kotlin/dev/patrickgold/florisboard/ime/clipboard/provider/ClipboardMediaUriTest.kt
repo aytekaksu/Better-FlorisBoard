@@ -53,6 +53,7 @@ class ClipboardMediaUriTest :
                 "content://$authority/clips/images/42#fragment",
                 "content://user@$authority/clips/images/42",
                 "content://$authority/clips/images/9223372036854775808",
+                "content://$authority/clips/images/${"9".repeat(20)}",
                 "file://$authority/clips/images/42",
                 "",
             ).forEach { raw ->
@@ -66,14 +67,6 @@ class ClipboardMediaUriTest :
                 raw = "content://$authority/clips/images/42",
                 sourceAuthority = authority,
                 expectedType = ItemType.TEXT,
-            ).shouldBeNull()
-        }
-
-        test("canonical parsing rejects overlong media IDs before numeric conversion") {
-            ArchiveClipboardMediaRef.parse(
-                raw = "content://$authority/clips/images/${"9".repeat(20)}",
-                sourceAuthority = authority,
-                expectedType = ItemType.IMAGE,
             ).shouldBeNull()
         }
 

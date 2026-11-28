@@ -4,6 +4,9 @@
   it reaches a different platform, storage, permission or lifecycle risk.
 - A fake callback must not supply the publication or stored result the test
   claims to prove. Use the real manager and platform boundary for share replay.
+- Read persisted rows to check their IDs and values; counts alone miss corruption.
+- Check backup privacy in the completed archive from the real writer, not an
+  unused entity serializer.
 - Change paste ports between calls when checking that the latest ports are
   used. A display-label test does not prove what reaches the editor.
 - Check that null observations are delivered, not just that a destination is
