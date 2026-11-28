@@ -112,6 +112,7 @@ val sharedQualityKotlinSources = files(
     file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/SnyggAttributesTest.kt"),
     file("lib/snygg/src/main/kotlin/org/florisboard/lib/snygg/value/SnyggShapeValue.kt"),
     file("lib/snygg/src/main/kotlin/org/florisboard/lib/snygg/value/SnyggValueSpec.kt"),
+    file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/value/SnyggKeywordCodecTest.kt"),
     file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/value/SnyggShapeValueTest.kt"),
 )
 
