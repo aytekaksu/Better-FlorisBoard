@@ -461,7 +461,8 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
             }
             val output = source.replaceRange(entry.range, expanded)
             val result = jsonObject(output, name)
-            check(result["uri"] is Map<*, *> && result.filterKeys { it != "uri" } == mapping.filterKeys { it != "uri" }) {
+            val otherFieldsUnchanged = result.filterKeys { it != "uri" } == mapping.filterKeys { it != "uri" }
+            check(result["uri"] is Map<*, *> && otherFieldsUnchanged) {
                 "$name URI suffix list must replace only the top-level uri field"
             }
             return output
@@ -1167,7 +1168,8 @@ val testLocalizationAssetGenerator by tasks.registering {
         val generated = exercise(
             listOf("en", "fr", "ar"),
             mapOf(
-                "en.json.in" to "{\n  \"uri\": [\".example-9\", \".gov.uk\", \".net\"],\n  \"all\": {\n$marker\n  }\n}\n",
+                "en.json.in" to
+                    "{\n  \"uri\": [\".example-9\", \".gov.uk\", \".net\"],\n  \"all\": {\n$marker\n  }\n}\n",
                 "fr.json.in" to "{\"all\":{\n$marker\n},\"uri\":{}}\n",
                 "ar.json" to "{\"all\":{\"a\":{}}}\n",
             ),
