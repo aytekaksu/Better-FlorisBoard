@@ -97,6 +97,8 @@ typing, UI/document leases, and pending finish acknowledgements have ended.
 Each retired bind attempt releases Android's connection tracking, even when
 binding returns false or throws a permission error.
 
+Each host binding uses one reply endpoint with a weak reference to the manager.
+Late replies still pass through sender and binding checks.
 The SDK detaches retired message endpoints from their service binding owner.
 Late messages keep their existing rejection replies and document cleanup;
 admitted callbacks keep their cancellation and ordered cleanup.
