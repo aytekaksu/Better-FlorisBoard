@@ -4,6 +4,9 @@
 typed key/value lines and calls `migrate()` once for each line before matching
 it to the current schema.
 
+`SubtypeManager` orders language fallback and explicit switches. A fallback
+already in progress cannot overwrite a completed switch.
+
 The shared settings back arrow uses the icon's built-in mirroring. Do not also
 mirror its button; that cancels the icon's change in right-to-left layouts.
 

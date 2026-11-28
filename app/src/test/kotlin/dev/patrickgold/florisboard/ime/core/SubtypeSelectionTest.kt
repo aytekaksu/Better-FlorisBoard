@@ -6,9 +6,19 @@
 
 package dev.patrickgold.florisboard.ime.core
 
+import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.ime.keyboard.extCoreLayout
+import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
+import dev.patrickgold.jetpref.datastore.runtime.DataStoreWriter
+import dev.patrickgold.jetpref.datastore.runtime.LoadStrategy
+import dev.patrickgold.jetpref.datastore.runtime.PersistStrategy
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -55,6 +65,49 @@ class SubtypeSelectionTest :
         test("adjacent equal entries can consume a pending selection") {
             adjacentSubtypeInOrder(listOf(first, first, second), first) shouldBe first
             adjacentSubtypeInOrder(listOf(first, first, second).asReversed(), first) shouldBe first
+        }
+
+        test("a language switch survives a pending fallback save") {
+            runTest(timeout = 10.seconds) {
+                val store = jetprefDataStoreOf(FlorisPreferenceModel::class)
+                val model by store
+                val prefs = model.localization
+                val fallbackWriteEntered = CompletableDeferred<Unit>()
+                val releaseFallbackWrite = CompletableDeferred<Unit>()
+                val saved = AtomicReference("")
+                val activeIdPrefix = "l;localization__active_subtype_id;"
+                store.init(
+                    loadStrategy = LoadStrategy.Disabled,
+                    persistStrategy = PersistStrategy.UseWriter(DataStoreWriter { snapshot ->
+                        if (activeIdPrefix + second.id in snapshot.lineSequence()) {
+                            fallbackWriteEntered.complete(Unit)
+                            releaseFallbackWrite.await()
+                        }
+                        saved.set(snapshot)
+                    }),
+                ).getOrThrow()
+                prefs.activeSubtypeId.set(first.id).getOrThrow()
+                prefs.subtypes.set(SubtypeJsonConfig.encodeToString(listOf(first, second, third))).getOrThrow()
+                val manager = SubtypeManager(prefs, backgroundScope)
+                testScheduler.runCurrent()
+                manager.activeSubtype.id shouldBe first.id
+
+                val switch = try {
+                    prefs.subtypes.set(SubtypeJsonConfig.encodeToString(listOf(second, third))).getOrThrow()
+                    fallbackWriteEntered.await()
+                    manager.switchToSubtypeById(third.id).also { testScheduler.runCurrent() }
+                } finally {
+                    releaseFallbackWrite.complete(Unit)
+                }
+                switch.join()
+
+                withClue("The latest selection reached the preference writer") {
+                    (activeIdPrefix + third.id in saved.get().lineSequence()) shouldBe true
+                }
+                withClue("The visible selection agrees with the saved selection") {
+                    manager.activeSubtype.id shouldBe third.id
+                }
+            }
         }
 
         test("layout defaults keep their eight-field JSON shape") {

@@ -283,7 +283,7 @@ class FlorisApplication : Application(), Configuration.Provider {
             scope = suggestionScope,
         )
     }
-    val subtypeManager = lazy { SubtypeManager() }
+    val subtypeManager = lazy { SubtypeManager(prefs.localization, CoroutineScope(Dispatchers.Default)) }
     val themeManager = lazy { ThemeManager(this) }
 
     override fun onCreate() {

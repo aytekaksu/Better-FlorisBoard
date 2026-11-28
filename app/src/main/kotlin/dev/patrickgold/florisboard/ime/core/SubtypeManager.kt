@@ -6,12 +6,15 @@
 
 package dev.patrickgold.florisboard.ime.core
 
-import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import org.florisboard.lib.kotlin.collectLatestIn
 
@@ -36,13 +39,12 @@ internal fun adjacentSubtypeInOrder(subtypeList: List<Subtype>, activeSubtype: S
     return if (selectNextSubtype) subtypeList.first() else selectedSubtype
 }
 
-/**
- * Class which acts as a high level helper for the raw implementation of subtypes in the prefs. Additionally provides
- * helper methods for the in-keyboard language switch process.
- */
-class SubtypeManager {
-    private val prefs by FlorisPreferenceStore
-    private val scope = CoroutineScope(Dispatchers.Default)
+/** Publishes saved keyboard languages and handles language switching. */
+class SubtypeManager(
+    private val prefs: FlorisPreferenceModel.Localization,
+    private val scope: CoroutineScope,
+) {
+    private val mutationMutex = Mutex()
 
     val subtypesFlow: StateFlow<List<Subtype>>
         field = MutableStateFlow(listOf())
@@ -57,45 +59,37 @@ class SubtypeManager {
         private set(v) { activeSubtypeFlow.value = v }
 
     init {
-        prefs.localization.subtypes.asFlow().collectLatestIn(scope) { listRaw ->
+        prefs.subtypes.asFlow().collectLatestIn(scope) { listRaw ->
             val list = if (listRaw.isNotBlank()) {
                 SubtypeJsonConfig.decodeFromString<List<Subtype>>(listRaw)
             } else {
                 emptyList()
             }
-            subtypes = list
-            evaluateActiveSubtype(list)
+            mutationMutex.withLock {
+                currentCoroutineContext().ensureActive()
+                if (prefs.subtypes.get() != listRaw) return@withLock
+                subtypes = list
+                evaluateActiveSubtype(list)
+            }
         }
     }
 
     private fun persistNewSubtypeList(list: List<Subtype>) = scope.launch {
         val listRaw = SubtypeJsonConfig.encodeToString(list)
-        prefs.localization.subtypes.set(listRaw)
+        prefs.subtypes.set(listRaw)
     }
 
-    /**
-     * Gets the active subtype and returns it. If the activeSubtypeId points to a non-existent
-     * subtype, this method tries to determine a new active subtype.
-     *
-     * @return The active subtype or null, if the subtype list is empty or no new active subtype
-     *  could be determined.
-     */
-    private fun evaluateActiveSubtype(list: List<Subtype>) = scope.launch {
-        val activeSubtypeId = prefs.localization.activeSubtypeId.get()
+    /** Picks the saved subtype, first configured subtype, or the default. */
+    private suspend fun evaluateActiveSubtype(list: List<Subtype>) {
+        val activeSubtypeId = prefs.activeSubtypeId.get()
         val subtype = list.find { it.id == activeSubtypeId } ?: list.firstOrNull() ?: Subtype.DEFAULT
         if (subtype.id != activeSubtypeId) {
-            prefs.localization.activeSubtypeId.set(subtype.id)
+            prefs.activeSubtypeId.set(subtype.id)
         }
         activeSubtype = subtype
     }
 
-    /**
-     * Adds a given [subtype] to the subtype list, if it does not exist.
-     *
-     * @param subtype The subtype which should be added.
-     * @return True if the subtype was added, false otherwise. A return value of false indicates
-     *  that the subtype already exists.
-     */
+    /** Returns false if an equivalent language configuration already exists. */
     fun addSubtype(subtype: Subtype): Boolean {
         val subtypeToAdd = subtype.copy(id = System.currentTimeMillis())
         val subtypeList = subtypes
@@ -107,23 +101,9 @@ class SubtypeManager {
         return true
     }
 
-    /**
-     * Gets a subtype by the given [id].
-     *
-     * @param id The id of the subtype you want to get.
-     * @return The subtype or null, if no matching subtype could be found.
-     */
-    fun getSubtypeById(id: Long): Subtype? {
-        val subtypeList = subtypes
-        return subtypeList.find { it.id == id }
-    }
+    fun getSubtypeById(id: Long): Subtype? = subtypes.find { it.id == id }
 
-    /**
-     * Modifies an existing subtype with the newly provided details. In order to determine which
-     * subtype should be updated, the id must be the same.
-     *
-     * @param subtypeToModify The subtype with the new details but same id.
-     */
+    /** Replaces the details for a configured ID. */
     fun modifySubtypeWithSameId(subtypeToModify: Subtype) {
         val subtypeList = subtypes
         val index = subtypeList.indexOfFirst { subtypeToModify.id == it.id }
@@ -139,44 +119,35 @@ class SubtypeManager {
         }
     }
 
-    /**
-     * Removes a given [subtypeToRemove]. Nothing happens if the given [subtypeToRemove] does not
-     * exist.
-     *
-     * @param subtypeToRemove The subtype which should be removed.
-     */
+    /** Removes one matching configured subtype. */
     fun removeSubtype(subtypeToRemove: Subtype) {
         val subtypeList = subtypes
         val indexToRemove = subtypeList.indexOf(subtypeToRemove)
         if (indexToRemove in subtypeList.indices) {
             val newSubtypeList = subtypeList.filterIndexed { index, _ -> index != indexToRemove }
             persistNewSubtypeList(newSubtypeList)
-            evaluateActiveSubtype(newSubtypeList)
         }
     }
 
-    /**
-     * Switch to the previous subtype in the subtype list if possible.
-     */
-    fun switchToPrevSubtype() = scope.launch {
-        val newActiveSubtype = adjacentSubtypeInOrder(subtypes.asReversed(), activeSubtype)
-        prefs.localization.activeSubtypeId.set(newActiveSubtype.id)
-        activeSubtype = newActiveSubtype
-    }
+    fun switchToPrevSubtype() = switchToAdjacentSubtype(reverse = true)
 
-    /**
-     * Switch to the next subtype in the subtype list if possible.
-     */
-    fun switchToNextSubtype() = scope.launch {
-        val newActiveSubtype = adjacentSubtypeInOrder(subtypes, activeSubtype)
-        prefs.localization.activeSubtypeId.set(newActiveSubtype.id)
-        activeSubtype = newActiveSubtype
+    fun switchToNextSubtype() = switchToAdjacentSubtype(reverse = false)
+
+    private fun switchToAdjacentSubtype(reverse: Boolean) = scope.launch {
+        mutationMutex.withLock {
+            val list = if (reverse) subtypes.asReversed() else subtypes
+            val newActiveSubtype = adjacentSubtypeInOrder(list, activeSubtype)
+            prefs.activeSubtypeId.set(newActiveSubtype.id)
+            activeSubtype = newActiveSubtype
+        }
     }
 
     fun switchToSubtypeById(id: Long) = scope.launch {
-        if (subtypes.any { it.id == id }) {
-            activeSubtype = getSubtypeById(id)!!
-            prefs.localization.activeSubtypeId.set(id)
+        mutationMutex.withLock {
+            subtypes.firstOrNull { it.id == id }?.let { subtype ->
+                activeSubtype = subtype
+                prefs.activeSubtypeId.set(id)
+            }
         }
     }
 }
