@@ -59,13 +59,5 @@
       ]
     }
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".ru" },
-        { "code": -255, "label": ".udm.ru" }
-      ]
-    }
-  }
+  "uri": [".com", ".ru", ".udm.ru"]
 }

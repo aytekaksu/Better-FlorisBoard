@@ -41,16 +41,5 @@
     },
 @@COMMON_RIGHT_POPUP@@
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".gov.tr" },
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".edu.tr" },
-        { "code": -255, "label": ".com.tr" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".com", ".gov.tr", ".org", ".edu.tr", ".com.tr", ".net"]
 }

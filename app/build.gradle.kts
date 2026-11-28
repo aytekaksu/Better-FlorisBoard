@@ -357,6 +357,7 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
     companion object {
         private const val MARKER = "@@COMMON_RIGHT_POPUP@@"
         private const val ASSET_PATH = "ime/keyboard/org.florisboard.localization"
+        private val URI_SUFFIX_LIST = Regex("""(?m)^  "uri": (\[[^\r\n]*\])(?=,?$)""")
 
         fun render(sources: File, fragmentFile: File, manifestTemplateFile: File, output: File) {
             val target = clearOutput(output)
@@ -411,14 +412,15 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                 check(markerCount == if (template) 1 else 0) {
                     "${file.name} must contain ${if (template) "one" else "no"} shared popup marker"
                 }
-                val text = if (template) input.replace(MARKER, fragment) else input
-                val mapping = jsonObject(text, file.name)
+                val source = if (template) input.replace(MARKER, fragment) else input
+                val mapping = jsonObject(source, file.name)
                 if (template) {
                     val all = mapping["all"] as? Map<*, *>
                     check(all?.get("~right") == sharedRight) {
                         "${file.name} must place the shared popup in all.~right"
                     }
                 }
+                val text = expandUriSuffixes(source, mapping, file.name)
                 check(rendered.putIfAbsent(name, text) == null) { "Duplicate popup mapping file: $name" }
             }
             check(rendered.keys == expected.toSet()) {
@@ -435,6 +437,34 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                     popupTarget.resolve(name).writeText(text, Charsets.UTF_8)
                 }
             }
+        }
+
+        private fun expandUriSuffixes(source: String, mapping: Map<*, *>, name: String): String {
+            val suffixes = mapping["uri"] as? List<*> ?: return source
+            check(suffixes.isNotEmpty() && suffixes.all { it is String && it.isNotEmpty() }) {
+                "$name needs a nonempty list of nonempty URI suffix strings"
+            }
+            val entry = URI_SUFFIX_LIST.findAll(source).singleOrNull()
+            check(entry != null && JsonSlurper().parseText(entry.groupValues[1]) == suffixes) {
+                "$name must put the URI suffix list on its own line"
+            }
+            fun key(suffix: Any?) = """{ "code": -255, "label": ${JsonOutput.toJson(suffix)} }"""
+            val expanded = buildString {
+                appendLine("""  "uri": {""")
+                appendLine("""    "~right": {""")
+                appendLine("""      "main": ${key(suffixes.first())},""")
+                appendLine("""      "relevant": [""")
+                if (suffixes.size > 1) {
+                    appendLine(suffixes.drop(1).joinToString(",\n") { "        ${key(it)}" })
+                }
+                append("      ]\n    }\n  }")
+            }
+            val output = source.replaceRange(entry.range, expanded)
+            val result = jsonObject(output, name)
+            check(result["uri"] is Map<*, *> && result.filterKeys { it != "uri" } == mapping.filterKeys { it != "uri" }) {
+                "$name URI suffix list must replace only the top-level uri field"
+            }
+            return output
         }
 
         private fun clearOutput(output: File) =
@@ -1137,7 +1167,7 @@ val testLocalizationAssetGenerator by tasks.registering {
         val generated = exercise(
             listOf("en", "fr", "ar"),
             mapOf(
-                "en.json.in" to "{\"all\":{\n$marker\n}}\n",
+                "en.json.in" to "{\n  \"uri\": [\".example-9\", \".gov.uk\", \".net\"],\n  \"all\": {\n$marker\n  }\n}\n",
                 "fr.json.in" to "{\"all\":{\n$marker\n},\"uri\":{}}\n",
                 "ar.json" to "{\"all\":{\"a\":{}}}\n",
             ),
@@ -1157,7 +1187,24 @@ val testLocalizationAssetGenerator by tasks.registering {
                 listOf("ar.json", "en.json", "fr.json"),
         )
         check(generated.resolve("ar.json").readText() == "{\"all\":{\"a\":{}}}\n")
-        check(generated.resolve("en.json").readText() == "{\"all\":{\n$fragment\n}}\n")
+        check(
+            generated.resolve("en.json").readText() == """
+                |{
+                |  "uri": {
+                |    "~right": {
+                |      "main": { "code": -255, "label": ".example-9" },
+                |      "relevant": [
+                |        { "code": -255, "label": ".gov.uk" },
+                |        { "code": -255, "label": ".net" }
+                |      ]
+                |    }
+                |  },
+                |  "all": {
+                |$fragment
+                |  }
+                |}
+            """.trimMargin() + "\n",
+        )
         check(generated.resolve("fr.json").readText() == "{\"all\":{\n$fragment\n},\"uri\":{}}\n")
         val generatedManifest = generated.parentFile.resolve("extension.json").readText()
         check(
@@ -1183,6 +1230,19 @@ val testLocalizationAssetGenerator by tasks.registering {
         check(
             generatedPresets.map { (it as Map<*, *>)["languageTag"] } ==
                 listOf("en-US", "en-US") + (2 until 71).map { "case-$it" } + listOf("fr", "de"),
+        )
+
+        for (invalidSuffixes in listOf("[]", "[\".valid\", 7]", "[\"\"]")) {
+            exercise(
+                listOf("en"),
+                mapOf("en.json" to "{\n  \"uri\": $invalidSuffixes\n}\n"),
+                failure = "nonempty URI suffix strings",
+            )
+        }
+        exercise(
+            listOf("en"),
+            mapOf("en.json" to "{\n  \"uri\": [\n    \".valid\"\n  ]\n}\n"),
+            failure = "on its own line",
         )
 
         fun rejectChangedManifest(failure: String, change: (String) -> String) {

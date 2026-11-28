@@ -17,15 +17,5 @@
     },
 @@COMMON_RIGHT_POPUP@@
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".eu" },
-        { "code": -255, "label": ".si" },
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".com", ".eu", ".si", ".org", ".net"]
 }

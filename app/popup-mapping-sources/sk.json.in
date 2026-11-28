@@ -77,15 +77,5 @@
     },
 @@COMMON_RIGHT_POPUP@@
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".sk" },
-        { "code": -255, "label": ".eu" },
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".com", ".sk", ".eu", ".org", ".net"]
 }

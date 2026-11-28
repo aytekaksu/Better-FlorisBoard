@@ -80,15 +80,5 @@
     },
 @@COMMON_RIGHT_POPUP@@
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".com" },
-      "relevant": [
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".cat" },
-        { "code": -255, "label": ".es" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".com", ".org", ".cat", ".es", ".net"]
 }
