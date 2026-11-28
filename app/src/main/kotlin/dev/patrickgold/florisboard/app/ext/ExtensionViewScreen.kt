@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import dev.patrickgold.florisboard.R
@@ -43,13 +42,10 @@ import dev.patrickgold.florisboard.app.popOwnedRouteWhenResumed
 import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.nlp.LanguagePackExtension
 import dev.patrickgold.florisboard.ime.theme.ThemeExtension
-import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponentImpl
 import dev.patrickgold.florisboard.lib.compose.FlorisConfirmDeleteDialog
 import dev.patrickgold.florisboard.lib.compose.FlorisHyperlinkText
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.Extension
-import dev.patrickgold.florisboard.lib.ext.ExtensionMaintainer
-import dev.patrickgold.florisboard.lib.ext.ExtensionMeta
 import dev.patrickgold.florisboard.lib.io.FlorisRef
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showLongToast
@@ -72,7 +68,7 @@ fun ExtensionViewScreen(id: String, routeEntry: NavBackStackEntry) {
 }
 
 @Composable
-private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry? = null) = FlorisScreen {
+private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisScreen {
     title = ext.meta.title
 
     val navController = LocalNavController.current
@@ -185,7 +181,7 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry? = null) = 
                         runCatching {
                             extensionManager.delete(extension)
                         }.onSuccess {
-                            routeEntry?.let { navController.popOwnedRouteWhenResumed(it) }
+                            navController.popOwnedRouteWhenResumed(routeEntry)
                         }.onFailure {
                             context.showLongToast(R.string.error__snackbar_message)
                         }
@@ -245,29 +241,4 @@ private fun ExtensionMetaRowScrollableChips(
             content()
         }
     }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun PreviewExtensionViewerScreen() {
-    val testExtension = ThemeExtension(
-        meta = ExtensionMeta(
-            id = "com.example.theme.test",
-            version = "2.4.3",
-            title = "Test theme",
-            description = "This is a test theme to preview the extension viewer screen UI.",
-            keywords = listOf("Beach", "Sea", "Sun"),
-            homepage = "https://example.com",
-            issueTracker = "https://git.example.com/issues",
-            maintainers = listOf(
-                "Max Mustermann <max.mustermann@example.com> (maxmustermann.example.com)",
-            ).map { ExtensionMaintainer.fromOrTakeRaw(it) },
-            license = "apache-2.0",
-        ),
-        dependencies = null,
-        themes = listOf(
-            ThemeExtensionComponentImpl(id = "test", label = "Test", authors = listOf(), stylesheetPath = "test.json"),
-        ),
-    )
-    ViewScreen(ext = testExtension)
 }
