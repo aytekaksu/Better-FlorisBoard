@@ -693,8 +693,14 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private const val ASSET_PATH = "ime/media/emoji"
         private val LOCALES = setOf("de", "en", "es", "fr", "it", "pt")
         private const val INHERIT_HEADER = "@inheritEnglishStructure"
+        private const val NAMED_VARIANTS = "\t@namedToneVariants"
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
+
+        private fun isPlainToken(value: Any?): Boolean =
+            value is String && value.isNotBlank() && value == value.trim() &&
+                value.none { it == ';' || it == '|' } &&
+                value.codePoints().toArray().none { Character.isISOControl(it) || it in 0xD800..0xDFFF }
 
         fun render(sources: File, output: File) {
             val target = GeneratedAssetSafety.clearTarget(output, ASSET_PATH, "emoji locale")
@@ -789,6 +795,10 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             }
             check(groups.keys == structure.keys) { "Localized emoji source must provide every English key" }
             for ((key, records) in groups) {
+                if (records.any { it.startsWith(NAMED_VARIANTS) }) {
+                    check(records.size == 2) { "Named tone variants must replace the whole group" }
+                    continue
+                }
                 check(
                     records.size == 1 ||
                         records.drop(1).map { it.substringBefore(';').trim() } == structure.getValue(key),
@@ -868,22 +878,30 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                             val values = JsonSlurper().parseText(header.groupValues[1]) as? List<*>
                                 ?: error("Tone keywords must be an array")
                             check(
-                                values.size == 5 && values.all { value ->
-                                    value is String && value.isNotBlank() && value == value.trim() &&
-                                        value.none { it == ';' || it == '|' } &&
-                                        value.codePoints().toArray().none {
-                                            Character.isISOControl(it) || it in 0xD800..0xDFFF
-                                        }
-                                } && values.toSet().size == 5,
+                                values.size == 5 && values.all(::isPlainToken) && values.toSet().size == 5,
                             ) { "Tone keywords must be five distinct plain tokens" }
                             tones = values.map { it as String }
                         }
 
-                        line == "\t@toneVariants" || line.startsWith("\t@toneVariants(") -> {
+                        line == "\t@toneVariants" || line.startsWith("\t@toneVariants(") ||
+                            line.startsWith(NAMED_VARIANTS) -> {
                             val tokens = checkNotNull(tones) { "Tone variants need a keyword header" }
                             val fields = checkNotNull(base) { "Tone variants need a valid base row" }
                             check(fields.size == 3 && category != null && !hasVariation) {
                                 "Tone variants must replace a whole valid group"
+                            }
+                            val named = line.startsWith(NAMED_VARIANTS)
+                            val keywords = if (named) {
+                                check(!isEnglish && line.startsWith("$NAMED_VARIANTS;")) {
+                                    "Malformed localized named tone variant marker"
+                                }
+                                line.removePrefix("$NAMED_VARIANTS;").split('|').also { words ->
+                                    check(words.all(::isPlainToken) && words.distinct().size == words.size) {
+                                        "Named tone variant keywords must be distinct plain tokens"
+                                    }
+                                }
+                            } else {
+                                fields[2].split('|').map { it.trim() }
                             }
                             val variations = if (isEnglish) {
                                 val marker = VARIANTS_HEADER.matchEntire(line)
@@ -894,28 +912,36 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                     throw IllegalStateException("Explicit emoji glyph list is malformed JSON", cause)
                                 } ?: error("Explicit emoji glyph list must be an array")
                                 check(
-                                    values.isNotEmpty() && values.all { value ->
-                                        value is String && value.isNotBlank() && value == value.trim() &&
-                                            value.none { it == ';' || it == '|' } &&
-                                            value.codePoints().toArray().none {
-                                                Character.isISOControl(it) || it in 0xD800..0xDFFF
-                                            }
-                                    },
+                                    values.isNotEmpty() && values.all(::isPlainToken),
                                 ) { "Explicit emoji glyph list needs non-empty scalar strings" }
                                 values.map { it as String }
                             } else {
-                                check(line == "\t@toneVariants") { "Only English may declare explicit emoji glyphs" }
+                                check(named || line == "\t@toneVariants") {
+                                    "Only English may declare explicit emoji glyphs"
+                                }
                                 glyphs[category!! to fields[0].trim()]
                             }
                             check(!variations.isNullOrEmpty()) { "Tone variants have no English glyph group" }
-                            val keywords = fields[2].split('|').map { it.trim() }
-                            for (glyph in variations) {
+                            if (named) {
+                                check(variations.size == tokens.size) {
+                                    "Named tone variants need five ordered single tones"
+                                }
+                            }
+                            for ((index, glyph) in variations.withIndex()) {
                                 val indices = glyph.codePoints().toArray().filter { it in 0x1F3FB..0x1F3FF }
                                 check(indices.isNotEmpty()) { "Generated variation has no skin tone" }
-                                val words = (keywords + indices.map { tokens[it - 0x1F3FB] }).distinct()
+                                val toneWords = indices.map { tokens[it - 0x1F3FB] }
+                                val name = if (named) {
+                                    check(indices.singleOrNull() == 0x1F3FB + index) {
+                                        "Named tone variants need five ordered single tones"
+                                    }
+                                    "${fields[1]}: ${toneWords.single()}"
+                                } else {
+                                    ""
+                                }
+                                val words = (keywords + toneWords).distinct()
                                     .sortedBy { it.lowercase(Locale.ROOT) }
-                                // EmojiData takes each variation's name from this valid base.
-                                add("\t$glyph;;${words.joinToString("|")}")
+                                add("\t$glyph;$name;${words.joinToString("|")}")
                             }
                             hasVariation = true
                             expanded = true
@@ -1723,16 +1749,19 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
 
     doLast {
         val englishVariants = "\t@toneVariants([\"🫱🏻‍🫲🏿\",\"🫱🏻‍🫲🏻\"])"
+        val handVariants = "\t@toneVariants([\"✋🏻\",\"✋🏼\",\"✋🏽\",\"✋🏾\",\"✋🏿\"])"
+        val namedVariants = "\t@namedToneVariants;Zulu|alpha"
         val english = "@toneKeywords([\"Light\",\"Medium-light\",\"Medium\",\"Medium-dark\",\"Dark\"])\n" +
             "# fixture\n[people_body]\n👐;Unused;unused\n" +
             "\t👐🏻;Unused;unused;annotation\n\t👐🏿;Unused;unused\n" +
             "🤝;Unused;unused\n$englishVariants\n🌡️;Unused;unused\n" +
             "\t🌡️;Unused;unused;annotation\n\t🧊;Unused;unused\n" +
+            "✋;Unused;unused\n$handVariants\n" +
             "#;English ignored;opaque\n"
         val template = "@toneKeywords([\"Light\",\"Medium-light\",\"Medium\",\"Medium-dark\",\"Dark\"])\n" +
             "@inheritEnglishStructure\n#;Localized ignored;opaque;exception\n" +
             "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
-            "🤝;Handshake;pair|alpha\n👐;Hands;Zulu|alpha\n"
+            "🤝;Handshake;pair|alpha\n👐;Hands;Zulu|alpha\n✋;Hand;base\n$namedVariants\n"
         val names = listOf("de", "en", "es", "fr", "it", "pt")
         var caseNumber = 0
         fun exercise(failure: String? = null, prepare: (File) -> Unit = {}): File {
@@ -1765,6 +1794,8 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
                 "\t👐🏻;Unused;unused;annotation\n\t👐🏿;Unused;unused\n" +
                 "🤝;Unused;unused\n\t🫱🏻‍🫲🏿;;Dark|Light|unused\n\t🫱🏻‍🫲🏻;;Light|unused\n" +
                 "🌡️;Unused;unused\n\t🌡️;Unused;unused;annotation\n\t🧊;Unused;unused\n" +
+                "✋;Unused;unused\n\t✋🏻;;Light|unused\n\t✋🏼;;Medium-light|unused\n" +
+                "\t✋🏽;;Medium|unused\n\t✋🏾;;Medium-dark|unused\n\t✋🏿;;Dark|unused\n" +
                 "#;English ignored;opaque\n\n",
         )
         check(
@@ -1774,8 +1805,26 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
                 "🤝;Handshake;pair|alpha\n\t🫱🏻‍🫲🏿;;alpha|Dark|Light|pair\n" +
                 "\t🫱🏻‍🫲🏻;;alpha|Light|pair\n" +
                 "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
+                "✋;Hand;base\n\t✋🏻;Hand: Light;alpha|Light|Zulu\n\t✋🏼;Hand: Medium-light;alpha|Medium-light|Zulu\n" +
+                "\t✋🏽;Hand: Medium;alpha|Medium|Zulu\n\t✋🏾;Hand: Medium-dark;alpha|Medium-dark|Zulu\n" +
+                "\t✋🏿;Hand: Dark;alpha|Dark|Zulu\n" +
                 "#;Localized ignored;opaque;exception\n",
         )
+
+        for ((replacement, failure) in listOf(
+            "\t@namedToneVariants" to "Malformed localized named tone variant marker",
+            "\t@namedToneVariants;Zulu||alpha" to "keywords must be distinct plain tokens",
+            "$namedVariants\n$namedVariants" to "must replace the whole group",
+        )) {
+            exercise(failure) { root ->
+                root.resolve(
+                    "sources/de.txt.in",
+                ).writeText(template.replace(namedVariants, replacement), Charsets.UTF_8)
+            }
+        }
+        exercise("five ordered single tones") { root ->
+            root.resolve("sources/en.txt.in").writeText(english.replace("✋🏻", "✋🏻🏿"), Charsets.UTF_8)
+        }
 
         for ((replacement, failure) in listOf(
             "@toneKeywords([\"Light\",\"Medium\",\"Dark\"])" to "five distinct plain tokens",
@@ -1832,7 +1881,10 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "\t👐🏻;Literal;alpha\n\t👍🏿;Literal;alpha\n",
         )) {
             exercise("ordered English glyphs") { root ->
-                root.resolve("sources/de.txt.in").writeText(template + variations, Charsets.UTF_8)
+                root.resolve("sources/de.txt.in").writeText(
+                    template.replace("👐;Hands;Zulu|alpha\n", "👐;Hands;Zulu|alpha\n$variations"),
+                    Charsets.UTF_8,
+                )
             }
         }
         for ((replacement, failure) in listOf(
