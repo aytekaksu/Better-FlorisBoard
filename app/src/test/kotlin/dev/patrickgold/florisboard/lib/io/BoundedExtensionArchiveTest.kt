@@ -392,13 +392,7 @@ class BoundedExtensionArchiveTest :
                 },
             )
 
-            mutations.forEachIndexed { index, (marker, mutation) ->
-                val source = root.resolve("zip64-$marker.zip")
-                writeArchive(source, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
-                mutateArchive(source, mutation)
-                assertArchiveRejected(source, root.resolve("zip64-output-$index"))
-            }
-            stagingDirectories(root) shouldBe emptyList()
+            assertMutatedArchivesRejected(root, "zip64", mutations)
         }
 
         test("multi-disk metadata is rejected at archive and entry levels") {
@@ -417,13 +411,7 @@ class BoundedExtensionArchiveTest :
                 },
             )
 
-            mutations.forEachIndexed { index, (marker, mutation) ->
-                val source = root.resolve("multi-disk-$marker.zip")
-                writeArchive(source, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
-                mutateArchive(source, mutation)
-                assertArchiveRejected(source, root.resolve("multi-disk-output-$index"))
-            }
-            stagingDirectories(root) shouldBe emptyList()
+            assertMutatedArchivesRejected(root, "multi-disk", mutations)
         }
 
         test("local headers must match central flags method and name") {
@@ -448,13 +436,7 @@ class BoundedExtensionArchiveTest :
                 },
             )
 
-            mutations.forEachIndexed { index, (marker, mutation) ->
-                val source = root.resolve("header-mismatch-$marker.zip")
-                writeArchive(source, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
-                mutateArchive(source, mutation)
-                assertArchiveRejected(source, root.resolve("header-mismatch-output-$index"))
-            }
-            stagingDirectories(root) shouldBe emptyList()
+            assertMutatedArchivesRejected(root, "header-mismatch", mutations)
         }
 
         test("entry extra and comment metadata is bounded and exactly framed") {
@@ -700,6 +682,22 @@ private fun assertArchiveRejected(source: Path, destination: Path) {
     Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
 }
 
+private fun assertMutatedArchivesRejected(
+    root: Path,
+    prefix: String,
+    mutations: List<Pair<String, (ByteArray) -> Unit>>,
+) {
+    mutations.forEachIndexed { index, (marker, mutation) ->
+        withClue(marker) {
+            val source = root.resolve("$prefix-$marker.zip")
+            writeArchive(source, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
+            mutateArchive(source, mutation)
+            assertArchiveRejected(source, root.resolve("$prefix-output-$index"))
+        }
+    }
+    stagingDirectories(root) shouldBe emptyList()
+}
+
 private fun mutateArchive(archive: Path, mutation: (ByteArray) -> Unit) {
     val bytes = Files.readAllBytes(archive)
     mutation(bytes)
@@ -740,44 +738,26 @@ private fun mutateFirstPayloadByte(archive: Path, payload: ByteArray) {
     Files.write(archive, bytes)
 }
 
-private fun patchCompressionMethod(archive: Path, unsupportedMethod: Int) {
-    val bytes = Files.readAllBytes(archive)
-    var patchedHeaders = 0
-    for (offset in 0..bytes.size - Int.SIZE_BYTES) {
-        when (bytes.u32(offset)) {
-            LOCAL_FILE_HEADER_SIGNATURE -> {
-                bytes.putU16(offset + LOCAL_METHOD_OFFSET, unsupportedMethod)
-                patchedHeaders++
-            }
+private fun patchCompressionMethod(archive: Path, unsupportedMethod: Int) =
+    patchHeaderFields(archive, LOCAL_METHOD_OFFSET, CENTRAL_METHOD_OFFSET) { unsupportedMethod }
 
-            CENTRAL_FILE_HEADER_SIGNATURE -> {
-                bytes.putU16(offset + CENTRAL_METHOD_OFFSET, unsupportedMethod)
-                patchedHeaders++
-            }
-        }
+private fun patchGeneralPurposeFlags(archive: Path, addedFlags: Int) =
+    patchHeaderFields(archive, LOCAL_FLAGS_OFFSET, CENTRAL_FLAGS_OFFSET) { flags -> flags or addedFlags }
+
+private fun patchHeaderFields(
+    archive: Path,
+    localOffset: Int,
+    centralOffset: Int,
+    transform: (Int) -> Int,
+) = mutateArchive(archive) { bytes ->
+    check(bytes.u16(bytes.endRecordOffset() + END_TOTAL_ENTRIES_OFFSET) == 1)
+    val localHeader = bytes.localHeaderOffset()
+    val centralHeader = bytes.centralHeaderOffset()
+    check(bytes.u32(localHeader) == LOCAL_FILE_HEADER_SIGNATURE)
+    check(bytes.u32(centralHeader) == CENTRAL_FILE_HEADER_SIGNATURE)
+    for (offset in listOf(localHeader + localOffset, centralHeader + centralOffset)) {
+        bytes.putU16(offset, transform(bytes.u16(offset)))
     }
-    check(patchedHeaders == 2)
-    Files.write(archive, bytes)
-}
-
-private fun patchGeneralPurposeFlags(archive: Path, addedFlags: Int) {
-    val bytes = Files.readAllBytes(archive)
-    var patchedHeaders = 0
-    for (offset in 0..bytes.size - Int.SIZE_BYTES) {
-        when (bytes.u32(offset)) {
-            LOCAL_FILE_HEADER_SIGNATURE -> {
-                bytes.orU16(offset + LOCAL_FLAGS_OFFSET, addedFlags)
-                patchedHeaders++
-            }
-
-            CENTRAL_FILE_HEADER_SIGNATURE -> {
-                bytes.orU16(offset + CENTRAL_FLAGS_OFFSET, addedFlags)
-                patchedHeaders++
-            }
-        }
-    }
-    check(patchedHeaders == 2)
-    Files.write(archive, bytes)
 }
 
 private fun patchEntryName(archive: Path, current: String, replacement: String) {
@@ -821,11 +801,6 @@ private fun ByteArray.putU32(offset: Int, value: Long) {
     repeat(Int.SIZE_BYTES) { index ->
         this[offset + index] = (value ushr (Byte.SIZE_BITS * index)).toByte()
     }
-}
-
-private fun ByteArray.orU16(offset: Int, value: Int) {
-    val current = (this[offset].toInt() and 0xff) or ((this[offset + 1].toInt() and 0xff) shl 8)
-    putU16(offset, current or value)
 }
 
 private fun stagingDirectories(root: Path): List<Path> = buildList {
