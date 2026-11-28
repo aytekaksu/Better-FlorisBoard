@@ -7,17 +7,24 @@
 package dev.patrickgold.florisboard.app
 
 import androidx.compose.ui.graphics.Color
+import dev.patrickgold.florisboard.app.settings.theme.DisplayKbdAfterDialogs
+import dev.patrickgold.florisboard.app.settings.theme.SnyggLevel
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardSyncBehavior
+import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.input.HapticVibrationMode
 import dev.patrickgold.florisboard.ime.input.InputFeedbackActivationMode
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
+import dev.patrickgold.florisboard.ime.landscapeinput.LandscapeInputUiMode
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSkinTone
+import dev.patrickgold.florisboard.ime.smartbar.CandidatesDisplayMode
 import dev.patrickgold.florisboard.ime.smartbar.ExtendedActionsPlacement
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickAction
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangement
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionJsonConfig
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
+import dev.patrickgold.florisboard.ime.text.key.KeyHintMode
+import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.ThemeMode
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
@@ -29,7 +36,6 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.florisboard.lib.color.DEFAULT_GREEN
@@ -60,7 +66,7 @@ class FlorisPreferenceMigrationTest :
 
         test("every retained lowercase enum selector loads a real enum value") {
             runTest {
-                legacyLowercaseEnums.forEach { (key, value) ->
+                legacyLowercaseEnums.forEach { (key, value, expected) ->
                     val fixture = loadedPreferences("""s;$key;"$value"""")
                     val migratedValue = fixture.prefs.declaredPreferenceEntries
                         .entries
@@ -70,7 +76,7 @@ class FlorisPreferenceMigrationTest :
                     val exportedKeys = fixture.exportedKeys()
 
                     withClue(key) {
-                        migratedValue shouldNotBe null
+                        migratedValue shouldBe expected
                         exportedKeys shouldBe setOf(key)
                     }
                 }
@@ -375,24 +381,28 @@ private class PreferenceFixture {
 
 private fun encodedPreferences(vararg lines: String): String = lines.joinToString(separator = "\n", postfix = "\n")
 
-private val legacyLowercaseEnums = listOf(
-    "gestures__swipe_up" to "no_action",
-    "gestures__swipe_down" to "no_action",
-    "gestures__swipe_left" to "no_action",
-    "gestures__swipe_right" to "no_action",
-    "gestures__space_bar_swipe_up" to "no_action",
-    "gestures__space_bar_swipe_left" to "no_action",
-    "gestures__space_bar_swipe_right" to "no_action",
-    "gestures__space_bar_long_press" to "no_action",
-    "gestures__delete_key_swipe_left" to "no_action",
-    "gestures__delete_key_long_press" to "no_action",
-    "keyboard__hinted_number_row_mode" to "smart_priority",
-    "keyboard__hinted_symbols_mode" to "smart_priority",
-    "keyboard__utility_key_action" to "dynamic_switch_language_emojis",
-    "keyboard__landscape_input_ui_mode" to "dynamically_show",
-    "localization__display_language_names_in" to "system_locale",
-    "suggestion__display_mode" to "dynamic_scrollable",
-    "theme__mode" to "follow_system",
-    "theme__editor_display_kbd_after_dialogs" to "remember",
-    "theme__editor_level" to "advanced",
+private val legacyLowercaseEnums = listOf<Triple<String, String, Enum<*>>>(
+    Triple("gestures__swipe_up", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__swipe_down", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__swipe_left", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__swipe_right", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__space_bar_swipe_up", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__space_bar_swipe_left", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__space_bar_swipe_right", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__space_bar_long_press", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__delete_key_swipe_left", "no_action", SwipeAction.NO_ACTION),
+    Triple("gestures__delete_key_long_press", "no_action", SwipeAction.NO_ACTION),
+    Triple("keyboard__hinted_number_row_mode", "smart_priority", KeyHintMode.SMART_PRIORITY),
+    Triple("keyboard__hinted_symbols_mode", "smart_priority", KeyHintMode.SMART_PRIORITY),
+    Triple(
+        "keyboard__utility_key_action",
+        "dynamic_switch_language_emojis",
+        UtilityKeyAction.DYNAMIC_SWITCH_LANGUAGE_EMOJIS,
+    ),
+    Triple("keyboard__landscape_input_ui_mode", "dynamically_show", LandscapeInputUiMode.DYNAMICALLY_SHOW),
+    Triple("localization__display_language_names_in", "system_locale", DisplayLanguageNamesIn.SYSTEM_LOCALE),
+    Triple("suggestion__display_mode", "dynamic_scrollable", CandidatesDisplayMode.DYNAMIC_SCROLLABLE),
+    Triple("theme__mode", "follow_system", ThemeMode.FOLLOW_SYSTEM),
+    Triple("theme__editor_display_kbd_after_dialogs", "remember", DisplayKbdAfterDialogs.REMEMBER),
+    Triple("theme__editor_level", "advanced", SnyggLevel.ADVANCED),
 )

@@ -280,7 +280,12 @@ class LegacySmartbarPreferencePayloadTest :
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
-            migratedArrangement(processed).dynamicActions.keyCodes() shouldBe clipboardCodes
+            val arrangement = migratedArrangement(processed)
+            arrangement.dynamicActions.keyCodes() shouldBe clipboardCodes
+            arrangement.hiddenActions.take(2) shouldBe listOf(
+                QuickAction.InsertKey(TextKeyData.SETTINGS),
+                QuickAction.InsertKey(TextKeyData.UNDO),
+            )
         }
 
         test("malformed legacy values safely reconstruct historical defaults") {
