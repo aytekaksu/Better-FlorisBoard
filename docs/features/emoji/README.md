@@ -37,8 +37,10 @@ glyph-keyed annotations and any literal variations. Record order does not
 matter; missing, extra or duplicate glyphs fail the build. A group without
 literal variations reuses English's tones. Literal exceptions stay unchanged,
 including rows the loader skips. Generated keywords combine base and tone
-words, remove repeats, and sort by case-insensitive code-unit order. Variation
-names still come from the base. The six asset paths and English's historical
+words, remove repeats, and sort by case-insensitive code-unit order. For five
+ordered single tones, a tab-indented `@namedToneVariants;word|word` can supply
+shared variation keywords and retain each literal `base name: tone` annotation.
+The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,
 ordered keywords, categories, groups and tone lists before and after generation.
 

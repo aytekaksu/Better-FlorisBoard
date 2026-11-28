@@ -283,11 +283,7 @@
 🦾;Armprothese;Arm|Armprothese|Barrierefreiheit|Prothese
 🦿;Beinprothese;Barrierefreiheit|Bein|Beinprothese|Prothese
 🦵;Bein;
-	🦵🏻;Bein: helle Hautfarbe;Bein|Extremität|Fuß|gebeugtes Knie|Gliedmaße|helle Hautfarbe|Knie|Körperglied|Körperteil|Treten|Tritt
-	🦵🏼;Bein: mittelhelle Hautfarbe;Bein|Extremität|Fuß|gebeugtes Knie|Gliedmaße|Knie|Körperglied|Körperteil|mittelhelle Hautfarbe|Treten|Tritt
-	🦵🏽;Bein: mittlere Hautfarbe;Bein|Extremität|Fuß|gebeugtes Knie|Gliedmaße|Knie|Körperglied|Körperteil|mittlere Hautfarbe|Treten|Tritt
-	🦵🏾;Bein: mitteldunkle Hautfarbe;Bein|Extremität|Fuß|gebeugtes Knie|Gliedmaße|Knie|Körperglied|Körperteil|mitteldunkle Hautfarbe|Treten|Tritt
-	🦵🏿;Bein: dunkle Hautfarbe;Bein|dunkle Hautfarbe|Extremität|Fuß|gebeugtes Knie|Gliedmaße|Knie|Körperglied|Körperteil|Treten|Tritt
+	@namedToneVariants;Bein|Extremität|Fuß|gebeugtes Knie|Gliedmaße|Knie|Körperglied|Körperteil|Treten|Tritt
 🦶;Fuß;Fuß|Füße|Kick|Knöchel|Körperteil|stampfen|treten|Tritt
 👂;Ohr;hören|Körperteil|Ohr
 🦻;Ohr mit Hörgerät;Barrierefreiheit|gehörlos|Hilfsgerät|Hörgerät|Hörhilfe|Ohr|schwerhörig|taub
@@ -412,11 +408,7 @@
 🤷‍♀️;schulterzuckende Frau;egal|Frau|gleichgültig|keine Ahnung|Schultern zucken|schulterzuckend|weiß nicht|Zweifel
 🧑‍⚕️;Arzt/Ärztin;Arzt/Ärztin|Arztkittel|Doktor(in)
 👨‍⚕️;Arzt;
-	👨🏻‍⚕️;Arzt: helle Hautfarbe;Arzt|Arztkittel|Doktor|helle Hautfarbe|Krankenpfleger|Pfleger
-	👨🏼‍⚕️;Arzt: mittelhelle Hautfarbe;Arzt|Arztkittel|Doktor|Krankenpfleger|mittelhelle Hautfarbe|Pfleger
-	👨🏽‍⚕️;Arzt: mittlere Hautfarbe;Arzt|Arztkittel|Doktor|Krankenpfleger|mittlere Hautfarbe|Pfleger
-	👨🏾‍⚕️;Arzt: mitteldunkle Hautfarbe;Arzt|Arztkittel|Doktor|Krankenpfleger|mitteldunkle Hautfarbe|Pfleger
-	👨🏿‍⚕️;Arzt: dunkle Hautfarbe;Arzt|Arztkittel|Doktor|dunkle Hautfarbe|Krankenpfleger|Pfleger
+	@namedToneVariants;Arzt|Arztkittel|Doktor|Krankenpfleger|Pfleger
 👩‍⚕️;Ärztin;
 	👩🏻‍⚕️;Ärztin: helle Hautfarbe;Ärztin|Arztkittel|Doktor|helle Hautfarbe|Krankenschwester|Pflegerin
 	👩🏼‍⚕️;Ärztin: mittelhelle Hautfarbe;Ärztin|Arztkittel|Doktor|Krankenschwester|mittelhelle Hautfarbe|Pflegerin
@@ -425,43 +417,19 @@
 	👩🏿‍⚕️;Ärztin: dunkle Hautfarbe;Ärztin|Arztkittel|Doktor|dunkle Hautfarbe|Krankenschwester|Pflegerin
 🧑‍🎓;Student(in);Absolvent(in)|Doktorhut|Student(in)|Uni
 👨‍🎓;Student;
-	👨🏻‍🎓;Student: helle Hautfarbe;Absolvent|Diplom|Doktorhut|helle Hautfarbe|Student|Uni
-	👨🏼‍🎓;Student: mittelhelle Hautfarbe;Absolvent|Diplom|Doktorhut|mittelhelle Hautfarbe|Student|Uni
-	👨🏽‍🎓;Student: mittlere Hautfarbe;Absolvent|Diplom|Doktorhut|mittlere Hautfarbe|Student|Uni
-	👨🏾‍🎓;Student: mitteldunkle Hautfarbe;Absolvent|Diplom|Doktorhut|mitteldunkle Hautfarbe|Student|Uni
-	👨🏿‍🎓;Student: dunkle Hautfarbe;Absolvent|Diplom|Doktorhut|dunkle Hautfarbe|Student|Uni
+	@namedToneVariants;Absolvent|Diplom|Doktorhut|Student|Uni
 👩‍🎓;Studentin;
-	👩🏻‍🎓;Studentin: helle Hautfarbe;Abschluss|Absolventin|Diplom|Doktorhut|helle Hautfarbe|Studentin|Uni
-	👩🏼‍🎓;Studentin: mittelhelle Hautfarbe;Abschluss|Absolventin|Diplom|Doktorhut|mittelhelle Hautfarbe|Studentin|Uni
-	👩🏽‍🎓;Studentin: mittlere Hautfarbe;Abschluss|Absolventin|Diplom|Doktorhut|mittlere Hautfarbe|Studentin|Uni
-	👩🏾‍🎓;Studentin: mitteldunkle Hautfarbe;Abschluss|Absolventin|Diplom|Doktorhut|mitteldunkle Hautfarbe|Studentin|Uni
-	👩🏿‍🎓;Studentin: dunkle Hautfarbe;Abschluss|Absolventin|Diplom|Doktorhut|dunkle Hautfarbe|Studentin|Uni
+	@namedToneVariants;Abschluss|Absolventin|Diplom|Doktorhut|Studentin|Uni
 🧑‍🏫;Lehrer(in);Dozent(in)|Lehrer(in)|Professor(in)
 👨‍🏫;Lehrer;
-	👨🏻‍🏫;Lehrer: helle Hautfarbe;Dozent|helle Hautfarbe|Lehrer|Mann|Professor|Tafel
-	👨🏼‍🏫;Lehrer: mittelhelle Hautfarbe;Dozent|Lehrer|Mann|mittelhelle Hautfarbe|Professor|Tafel
-	👨🏽‍🏫;Lehrer: mittlere Hautfarbe;Dozent|Lehrer|Mann|mittlere Hautfarbe|Professor|Tafel
-	👨🏾‍🏫;Lehrer: mitteldunkle Hautfarbe;Dozent|Lehrer|Mann|mitteldunkle Hautfarbe|Professor|Tafel
-	👨🏿‍🏫;Lehrer: dunkle Hautfarbe;Dozent|dunkle Hautfarbe|Lehrer|Mann|Professor|Tafel
+	@namedToneVariants;Dozent|Lehrer|Mann|Professor|Tafel
 👩‍🏫;Lehrerin;
-	👩🏻‍🏫;Lehrerin: helle Hautfarbe;Dozentin|Frau|helle Hautfarbe|Lehrerin|Professorin
-	👩🏼‍🏫;Lehrerin: mittelhelle Hautfarbe;Dozentin|Frau|Lehrerin|mittelhelle Hautfarbe|Professorin
-	👩🏽‍🏫;Lehrerin: mittlere Hautfarbe;Dozentin|Frau|Lehrerin|mittlere Hautfarbe|Professorin
-	👩🏾‍🏫;Lehrerin: mitteldunkle Hautfarbe;Dozentin|Frau|Lehrerin|mitteldunkle Hautfarbe|Professorin
-	👩🏿‍🏫;Lehrerin: dunkle Hautfarbe;Dozentin|dunkle Hautfarbe|Frau|Lehrerin|Professorin
+	@namedToneVariants;Dozentin|Frau|Lehrerin|Professorin
 🧑‍⚖️;Richter(in);Richter(in)|Waage
 👨‍⚖️;Richter;
-	👨🏻‍⚖️;Richter: helle Hautfarbe;Gerechtigkeit|helle Hautfarbe|Mann|Recht|Richter
-	👨🏼‍⚖️;Richter: mittelhelle Hautfarbe;Gerechtigkeit|Mann|mittelhelle Hautfarbe|Recht|Richter
-	👨🏽‍⚖️;Richter: mittlere Hautfarbe;Gerechtigkeit|Mann|mittlere Hautfarbe|Recht|Richter
-	👨🏾‍⚖️;Richter: mitteldunkle Hautfarbe;Gerechtigkeit|Mann|mitteldunkle Hautfarbe|Recht|Richter
-	👨🏿‍⚖️;Richter: dunkle Hautfarbe;dunkle Hautfarbe|Gerechtigkeit|Mann|Recht|Richter
+	@namedToneVariants;Gerechtigkeit|Mann|Recht|Richter
 👩‍⚖️;Richterin;
-	👩🏻‍⚖️;Richterin: helle Hautfarbe;Frau|Gerechtigkeit|helle Hautfarbe|Recht|Richterin
-	👩🏼‍⚖️;Richterin: mittelhelle Hautfarbe;Frau|Gerechtigkeit|mittelhelle Hautfarbe|Recht|Richterin
-	👩🏽‍⚖️;Richterin: mittlere Hautfarbe;Frau|Gerechtigkeit|mittlere Hautfarbe|Recht|Richterin
-	👩🏾‍⚖️;Richterin: mitteldunkle Hautfarbe;Frau|Gerechtigkeit|mitteldunkle Hautfarbe|Recht|Richterin
-	👩🏿‍⚖️;Richterin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Gerechtigkeit|Recht|Richterin
+	@namedToneVariants;Frau|Gerechtigkeit|Recht|Richterin
 🧑‍🌾;Bauer/Bäuerin;Bauer/Bäuerin|Farmer(in)|Gärtner(in)|Landwirt(in)
 👨‍🌾;Bauer;
 	👨🏻‍🌾;Bauer: helle Hautfarbe;Ähre|Bauer|Farmer|Gärtner|helle Hautfarbe|Landwirt|Rancher
@@ -477,38 +445,18 @@
 	👩🏿‍🌾;Bäuerin: dunkle Hautfarbe;Ähre|Bäuerin|dunkle Hautfarbe|Farmerin|Gärtnerin|Landwirtin
 🧑‍🍳;Koch/Köchin;Koch/Köchin|Kochen
 👨‍🍳;Koch;
-	👨🏻‍🍳;Koch: helle Hautfarbe;helle Hautfarbe|Koch|Kochen|Restaurant
-	👨🏼‍🍳;Koch: mittelhelle Hautfarbe;Koch|Kochen|mittelhelle Hautfarbe|Restaurant
-	👨🏽‍🍳;Koch: mittlere Hautfarbe;Koch|Kochen|mittlere Hautfarbe|Restaurant
-	👨🏾‍🍳;Koch: mitteldunkle Hautfarbe;Koch|Kochen|mitteldunkle Hautfarbe|Restaurant
-	👨🏿‍🍳;Koch: dunkle Hautfarbe;dunkle Hautfarbe|Koch|Kochen|Restaurant
+	@namedToneVariants;Koch|Kochen|Restaurant
 👩‍🍳;Köchin;kochen|Köchin
 🧑‍🔧;Mechaniker(in);Elektriker(in)|Klempner(in)|Mechaniker(in)
 👨‍🔧;Mechaniker;
-	👨🏻‍🔧;Mechaniker: helle Hautfarbe;Elektriker|Handwerker|helle Hautfarbe|Klempner|Mann|Mechaniker
-	👨🏼‍🔧;Mechaniker: mittelhelle Hautfarbe;Elektriker|Handwerker|Klempner|Mann|Mechaniker|mittelhelle Hautfarbe
-	👨🏽‍🔧;Mechaniker: mittlere Hautfarbe;Elektriker|Handwerker|Klempner|Mann|Mechaniker|mittlere Hautfarbe
-	👨🏾‍🔧;Mechaniker: mitteldunkle Hautfarbe;Elektriker|Handwerker|Klempner|Mann|Mechaniker|mitteldunkle Hautfarbe
-	👨🏿‍🔧;Mechaniker: dunkle Hautfarbe;dunkle Hautfarbe|Elektriker|Handwerker|Klempner|Mann|Mechaniker
+	@namedToneVariants;Elektriker|Handwerker|Klempner|Mann|Mechaniker
 👩‍🔧;Mechanikerin;
-	👩🏻‍🔧;Mechanikerin: helle Hautfarbe;Elektrikerin|Frau|Handwerkerin|helle Hautfarbe|Klempnerin|Mechanikerin
-	👩🏼‍🔧;Mechanikerin: mittelhelle Hautfarbe;Elektrikerin|Frau|Handwerkerin|Klempnerin|Mechanikerin|mittelhelle Hautfarbe
-	👩🏽‍🔧;Mechanikerin: mittlere Hautfarbe;Elektrikerin|Frau|Handwerkerin|Klempnerin|Mechanikerin|mittlere Hautfarbe
-	👩🏾‍🔧;Mechanikerin: mitteldunkle Hautfarbe;Elektrikerin|Frau|Handwerkerin|Klempnerin|Mechanikerin|mitteldunkle Hautfarbe
-	👩🏿‍🔧;Mechanikerin: dunkle Hautfarbe;dunkle Hautfarbe|Elektrikerin|Frau|Handwerkerin|Klempnerin|Mechanikerin
+	@namedToneVariants;Elektrikerin|Frau|Handwerkerin|Klempnerin|Mechanikerin
 🧑‍🏭;Fabrikarbeiter(in);Arbeiter(in)|Fabrik|Fabrikarbeiter(in)|industriell|Montage
 👨‍🏭;Fabrikarbeiter;
-	👨🏻‍🏭;Fabrikarbeiter: helle Hautfarbe;Fabrik|Fabrikarbeiter|helle Hautfarbe|Helm
-	👨🏼‍🏭;Fabrikarbeiter: mittelhelle Hautfarbe;Fabrik|Fabrikarbeiter|Helm|mittelhelle Hautfarbe
-	👨🏽‍🏭;Fabrikarbeiter: mittlere Hautfarbe;Fabrik|Fabrikarbeiter|Helm|mittlere Hautfarbe
-	👨🏾‍🏭;Fabrikarbeiter: mitteldunkle Hautfarbe;Fabrik|Fabrikarbeiter|Helm|mitteldunkle Hautfarbe
-	👨🏿‍🏭;Fabrikarbeiter: dunkle Hautfarbe;dunkle Hautfarbe|Fabrik|Fabrikarbeiter|Helm
+	@namedToneVariants;Fabrik|Fabrikarbeiter|Helm
 👩‍🏭;Fabrikarbeiterin;
-	👩🏻‍🏭;Fabrikarbeiterin: helle Hautfarbe;Fabrik|Fabrikarbeiterin|Frau|helle Hautfarbe|Helm
-	👩🏼‍🏭;Fabrikarbeiterin: mittelhelle Hautfarbe;Fabrik|Fabrikarbeiterin|Frau|Helm|mittelhelle Hautfarbe
-	👩🏽‍🏭;Fabrikarbeiterin: mittlere Hautfarbe;Fabrik|Fabrikarbeiterin|Frau|Helm|mittlere Hautfarbe
-	👩🏾‍🏭;Fabrikarbeiterin: mitteldunkle Hautfarbe;Fabrik|Fabrikarbeiterin|Frau|Helm|mitteldunkle Hautfarbe
-	👩🏿‍🏭;Fabrikarbeiterin: dunkle Hautfarbe;dunkle Hautfarbe|Fabrik|Fabrikarbeiterin|Frau|Helm
+	@namedToneVariants;Fabrik|Fabrikarbeiterin|Frau|Helm
 🧑‍💼;Büroangestellte(r);Architekt(in)|Büroangestellte(r)|Business|Manager(in)|Schlips und Kragen
 	🧑🏻‍💼;Büroangestellte(r): helle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|helle Hautfarbe|Manager(in)|Schlips und Kragen
 	🧑🏼‍💼;Büroangestellte(r): mittelhelle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|Manager(in)|mittelhelle Hautfarbe|Schlips und Kragen
@@ -516,43 +464,19 @@
 	🧑🏾‍💼;Büroangestellte(r): mitteldunkle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|Manager(in)|mitteldunkle Hautfarbe|Schlips und Kragen
 	🧑🏿‍💼;Büroangestellte(r): dunkle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|dunkle Hautfarbe|Manager(in)|Schlips und Kragen
 👨‍💼;Büroangestellter;
-	👨🏻‍💼;Büroangestellter: helle Hautfarbe;Angestellter|Büro|Büroangestellter|helle Hautfarbe|Manager|Mann
-	👨🏼‍💼;Büroangestellter: mittelhelle Hautfarbe;Angestellter|Büro|Büroangestellter|Manager|Mann|mittelhelle Hautfarbe
-	👨🏽‍💼;Büroangestellter: mittlere Hautfarbe;Angestellter|Büro|Büroangestellter|Manager|Mann|mittlere Hautfarbe
-	👨🏾‍💼;Büroangestellter: mitteldunkle Hautfarbe;Angestellter|Büro|Büroangestellter|Manager|Mann|mitteldunkle Hautfarbe
-	👨🏿‍💼;Büroangestellter: dunkle Hautfarbe;Angestellter|Büro|Büroangestellter|dunkle Hautfarbe|Manager|Mann
+	@namedToneVariants;Angestellter|Büro|Büroangestellter|Manager|Mann
 👩‍💼;Büroangestellte;
-	👩🏻‍💼;Büroangestellte: helle Hautfarbe;Angestellte|Büro|Büroangestellte|Frau|helle Hautfarbe|Managerin|Mangerin
-	👩🏼‍💼;Büroangestellte: mittelhelle Hautfarbe;Angestellte|Büro|Büroangestellte|Frau|Managerin|Mangerin|mittelhelle Hautfarbe
-	👩🏽‍💼;Büroangestellte: mittlere Hautfarbe;Angestellte|Büro|Büroangestellte|Frau|Managerin|Mangerin|mittlere Hautfarbe
-	👩🏾‍💼;Büroangestellte: mitteldunkle Hautfarbe;Angestellte|Büro|Büroangestellte|Frau|Managerin|Mangerin|mitteldunkle Hautfarbe
-	👩🏿‍💼;Büroangestellte: dunkle Hautfarbe;Angestellte|Büro|Büroangestellte|dunkle Hautfarbe|Frau|Managerin|Mangerin
+	@namedToneVariants;Angestellte|Büro|Büroangestellte|Frau|Managerin|Mangerin
 🧑‍🔬;Wissenschaftler(in);Forscher(in)|Labor|Wissenschaftler(in)
 👨‍🔬;Wissenschaftler;
-	👨🏻‍🔬;Wissenschaftler: helle Hautfarbe;Chemie|Forscher|helle Hautfarbe|Labor|Wissenschaftler
-	👨🏼‍🔬;Wissenschaftler: mittelhelle Hautfarbe;Chemie|Forscher|Labor|mittelhelle Hautfarbe|Wissenschaftler
-	👨🏽‍🔬;Wissenschaftler: mittlere Hautfarbe;Chemie|Forscher|Labor|mittlere Hautfarbe|Wissenschaftler
-	👨🏾‍🔬;Wissenschaftler: mitteldunkle Hautfarbe;Chemie|Forscher|Labor|mitteldunkle Hautfarbe|Wissenschaftler
-	👨🏿‍🔬;Wissenschaftler: dunkle Hautfarbe;Chemie|dunkle Hautfarbe|Forscher|Labor|Wissenschaftler
+	@namedToneVariants;Chemie|Forscher|Labor|Wissenschaftler
 👩‍🔬;Wissenschaftlerin;
-	👩🏻‍🔬;Wissenschaftlerin: helle Hautfarbe;Forscherin|Frau|helle Hautfarbe|Labor|Wissenschaftlerin
-	👩🏼‍🔬;Wissenschaftlerin: mittelhelle Hautfarbe;Forscherin|Frau|Labor|mittelhelle Hautfarbe|Wissenschaftlerin
-	👩🏽‍🔬;Wissenschaftlerin: mittlere Hautfarbe;Forscherin|Frau|Labor|mittlere Hautfarbe|Wissenschaftlerin
-	👩🏾‍🔬;Wissenschaftlerin: mitteldunkle Hautfarbe;Forscherin|Frau|Labor|mitteldunkle Hautfarbe|Wissenschaftlerin
-	👩🏿‍🔬;Wissenschaftlerin: dunkle Hautfarbe;dunkle Hautfarbe|Forscherin|Frau|Labor|Wissenschaftlerin
+	@namedToneVariants;Forscherin|Frau|Labor|Wissenschaftlerin
 🧑‍💻;IT-Experte/IT-Expertin;Bildschirm|Computer|Entwickler(in)|IT-Experte/IT-Expertin
 👨‍💻;IT-Experte;
-	👨🏻‍💻;IT-Experte: helle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|helle Hautfarbe|IT-Experte|Mann|Office
-	👨🏼‍💻;IT-Experte: mittelhelle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|IT-Experte|Mann|mittelhelle Hautfarbe|Office
-	👨🏽‍💻;IT-Experte: mittlere Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|IT-Experte|Mann|mittlere Hautfarbe|Office
-	👨🏾‍💻;IT-Experte: mitteldunkle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|IT-Experte|Mann|mitteldunkle Hautfarbe|Office
-	👨🏿‍💻;IT-Experte: dunkle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|dunkle Hautfarbe|Entwickler|IT-Experte|Mann|Office
+	@namedToneVariants;Arbeit|Bildschirm|Büro|Computer|Entwickler|IT-Experte|Mann|Office
 👩‍💻;IT-Expertin;
-	👩🏻‍💻;IT-Expertin: helle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|helle Hautfarbe|IT-Expertin|Laptop|Office
-	👩🏼‍💻;IT-Expertin: mittelhelle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|mittelhelle Hautfarbe|Office
-	👩🏽‍💻;IT-Expertin: mittlere Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|mittlere Hautfarbe|Office
-	👩🏾‍💻;IT-Expertin: mitteldunkle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|mitteldunkle Hautfarbe|Office
-	👩🏿‍💻;IT-Expertin: dunkle Hautfarbe;Arbeit|Bildschirm|Büro|Computer|dunkle Hautfarbe|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|Office
+	@namedToneVariants;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|Office
 🧑‍🎤;Sänger(in);Entertainer(in)|Rock|Sänger(in)|Star
 	🧑🏻‍🎤;Sänger(in): helle Hautfarbe;Entertainer(in)|helle Hautfarbe|Rock|Sänger(in)|Star
 	🧑🏼‍🎤;Sänger(in): mittelhelle Hautfarbe;Entertainer(in)|mittelhelle Hautfarbe|Rock|Sänger(in)|Star
@@ -577,48 +501,24 @@
 🧑‍✈️;Pilot(in);Flugzeug|Pilot(in)
 👨‍✈️;Pilot;Flugzeug|Mann|Pilot
 👩‍✈️;Pilotin;
-	👩🏻‍✈️;Pilotin: helle Hautfarbe;Flieger|Flugzeug|Frau|helle Hautfarbe|Pilotin
-	👩🏼‍✈️;Pilotin: mittelhelle Hautfarbe;Flieger|Flugzeug|Frau|mittelhelle Hautfarbe|Pilotin
-	👩🏽‍✈️;Pilotin: mittlere Hautfarbe;Flieger|Flugzeug|Frau|mittlere Hautfarbe|Pilotin
-	👩🏾‍✈️;Pilotin: mitteldunkle Hautfarbe;Flieger|Flugzeug|Frau|mitteldunkle Hautfarbe|Pilotin
-	👩🏿‍✈️;Pilotin: dunkle Hautfarbe;dunkle Hautfarbe|Flieger|Flugzeug|Frau|Pilotin
+	@namedToneVariants;Flieger|Flugzeug|Frau|Pilotin
 🧑‍🚀;Astronaut(in);Astronaut(in)|Raumfahrt|Weltraum
 👨‍🚀;Astronaut;Astronaut|Mann|Raumfahrt|Weltraum
 👩‍🚀;Astronautin;Astronautin|Frau|Raumfahrt|Weltraum
 🧑‍🚒;Feuerwehrmann/-frau;Feuerwehrhelm|Feuerwehrmann/-frau
 👨‍🚒;Feuerwehrmann;
-	👨🏻‍🚒;Feuerwehrmann: helle Hautfarbe;Feuerwehr|Feuerwehrhelm|Feuerwehrmann|helle Hautfarbe|Mann
-	👨🏼‍🚒;Feuerwehrmann: mittelhelle Hautfarbe;Feuerwehr|Feuerwehrhelm|Feuerwehrmann|Mann|mittelhelle Hautfarbe
-	👨🏽‍🚒;Feuerwehrmann: mittlere Hautfarbe;Feuerwehr|Feuerwehrhelm|Feuerwehrmann|Mann|mittlere Hautfarbe
-	👨🏾‍🚒;Feuerwehrmann: mitteldunkle Hautfarbe;Feuerwehr|Feuerwehrhelm|Feuerwehrmann|Mann|mitteldunkle Hautfarbe
-	👨🏿‍🚒;Feuerwehrmann: dunkle Hautfarbe;dunkle Hautfarbe|Feuerwehr|Feuerwehrhelm|Feuerwehrmann|Mann
+	@namedToneVariants;Feuerwehr|Feuerwehrhelm|Feuerwehrmann|Mann
 👩‍🚒;Feuerwehrfrau;Feuerwehrfrau|Feuerwehrhelm|Frau
 👮;Polizist(in);
-	👮🏻;Polizist(in): helle Hautfarbe;Beruf|festnehmen|Gesetzeshüter|Gesicht|helle Hautfarbe|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
-	👮🏼;Polizist(in): mittelhelle Hautfarbe;Beruf|festnehmen|Gesetzeshüter|Gesicht|mittelhelle Hautfarbe|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
-	👮🏽;Polizist(in): mittlere Hautfarbe;Beruf|festnehmen|Gesetzeshüter|Gesicht|mittlere Hautfarbe|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
-	👮🏾;Polizist(in): mitteldunkle Hautfarbe;Beruf|festnehmen|Gesetzeshüter|Gesicht|mitteldunkle Hautfarbe|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
-	👮🏿;Polizist(in): dunkle Hautfarbe;Beruf|dunkle Hautfarbe|festnehmen|Gesetzeshüter|Gesicht|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
+	@namedToneVariants;Beruf|festnehmen|Gesetzeshüter|Gesicht|Person|Polizei|Polizist|Polizist(in)|Polizistin|Uniform|verhaften
 👮‍♂️;Polizist;Mann|Polizei|Polizist
 👮‍♀️;Polizistin;
-	👮🏻‍♀️;Polizistin: helle Hautfarbe;Beruf|festnehmen|Frau|Gesetzeshüterin|helle Hautfarbe|Person|Polizei|Polizistin|Uniform|verhaften
-	👮🏼‍♀️;Polizistin: mittelhelle Hautfarbe;Beruf|festnehmen|Frau|Gesetzeshüterin|mittelhelle Hautfarbe|Person|Polizei|Polizistin|Uniform|verhaften
-	👮🏽‍♀️;Polizistin: mittlere Hautfarbe;Beruf|festnehmen|Frau|Gesetzeshüterin|mittlere Hautfarbe|Person|Polizei|Polizistin|Uniform|verhaften
-	👮🏾‍♀️;Polizistin: mitteldunkle Hautfarbe;Beruf|festnehmen|Frau|Gesetzeshüterin|mitteldunkle Hautfarbe|Person|Polizei|Polizistin|Uniform|verhaften
-	👮🏿‍♀️;Polizistin: dunkle Hautfarbe;Beruf|dunkle Hautfarbe|festnehmen|Frau|Gesetzeshüterin|Person|Polizei|Polizistin|Uniform|verhaften
+	@namedToneVariants;Beruf|festnehmen|Frau|Gesetzeshüterin|Person|Polizei|Polizistin|Uniform|verhaften
 🕵️;Detektiv(in);
-	🕵🏻;Detektiv(in): helle Hautfarbe;Detektiv|Detektiv(in)|helle Hautfarbe|Lupe|Sherlock|Spion
-	🕵🏼;Detektiv(in): mittelhelle Hautfarbe;Detektiv|Detektiv(in)|Lupe|mittelhelle Hautfarbe|Sherlock|Spion
-	🕵🏽;Detektiv(in): mittlere Hautfarbe;Detektiv|Detektiv(in)|Lupe|mittlere Hautfarbe|Sherlock|Spion
-	🕵🏾;Detektiv(in): mitteldunkle Hautfarbe;Detektiv|Detektiv(in)|Lupe|mitteldunkle Hautfarbe|Sherlock|Spion
-	🕵🏿;Detektiv(in): dunkle Hautfarbe;Detektiv|Detektiv(in)|dunkle Hautfarbe|Lupe|Sherlock|Spion
+	@namedToneVariants;Detektiv|Detektiv(in)|Lupe|Sherlock|Spion
 🕵️‍♂️;Detektiv;Detektiv|Mann|Spion
 🕵️‍♀️;Detektivin;
-	🕵🏻‍♀️;Detektivin: helle Hautfarbe;Detektivin|Frau|helle Hautfarbe|Spionage|Spionin
-	🕵🏼‍♀️;Detektivin: mittelhelle Hautfarbe;Detektivin|Frau|mittelhelle Hautfarbe|Spionage|Spionin
-	🕵🏽‍♀️;Detektivin: mittlere Hautfarbe;Detektivin|Frau|mittlere Hautfarbe|Spionage|Spionin
-	🕵🏾‍♀️;Detektivin: mitteldunkle Hautfarbe;Detektivin|Frau|mitteldunkle Hautfarbe|Spionage|Spionin
-	🕵🏿‍♀️;Detektivin: dunkle Hautfarbe;Detektivin|dunkle Hautfarbe|Frau|Spionage|Spionin
+	@namedToneVariants;Detektivin|Frau|Spionage|Spionin
 💂;Wache;
 	💂🏻;Wache: helle Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|helle Hautfarbe|London|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
 	💂🏼;Wache: mittelhelle Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|London|mittelhelle Hautfarbe|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
@@ -627,11 +527,7 @@
 	💂🏿;Wache: dunkle Hautfarbe;Bärenfellmütze|Buckingham Palace|dunkle Hautfarbe|Gesicht|London|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
 💂‍♂️;Wachsoldat;Buckingham Palace|Wache|Wachsoldat
 💂‍♀️;Wachsoldatin;
-	💂🏻‍♀️;Wachsoldatin: helle Hautfarbe;Buckingham|Buckingham Palace|Guard|helle Hautfarbe|Helm|London|Palast|Wache|Wachsoldatin|Wächter
-	💂🏼‍♀️;Wachsoldatin: mittelhelle Hautfarbe;Buckingham|Buckingham Palace|Guard|Helm|London|mittelhelle Hautfarbe|Palast|Wache|Wachsoldatin|Wächter
-	💂🏽‍♀️;Wachsoldatin: mittlere Hautfarbe;Buckingham|Buckingham Palace|Guard|Helm|London|mittlere Hautfarbe|Palast|Wache|Wachsoldatin|Wächter
-	💂🏾‍♀️;Wachsoldatin: mitteldunkle Hautfarbe;Buckingham|Buckingham Palace|Guard|Helm|London|mitteldunkle Hautfarbe|Palast|Wache|Wachsoldatin|Wächter
-	💂🏿‍♀️;Wachsoldatin: dunkle Hautfarbe;Buckingham|Buckingham Palace|dunkle Hautfarbe|Guard|Helm|London|Palast|Wache|Wachsoldatin|Wächter
+	@namedToneVariants;Buckingham|Buckingham Palace|Guard|Helm|London|Palast|Wache|Wachsoldatin|Wächter
 🥷;Ninja;
 	🥷🏻;Ninja: helle Hautfarbe;Ausdauer|Geheimmission|helle Hautfarbe|Kämpfer|Killer|Krieger|Kunoichi|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
 	🥷🏼;Ninja: mittelhelle Hautfarbe;Ausdauer|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|mittelhelle Hautfarbe|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
@@ -639,18 +535,10 @@
 	🥷🏾;Ninja: mitteldunkle Hautfarbe;Ausdauer|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|mitteldunkle Hautfarbe|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
 	🥷🏿;Ninja: dunkle Hautfarbe;Ausdauer|dunkle Hautfarbe|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
 👷;Bauarbeiter(in);
-	👷🏻;Bauarbeiter(in): helle Hautfarbe;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|helle Hautfarbe|Helm|Person|Schutzhelm|umbauen
-	👷🏼;Bauarbeiter(in): mittelhelle Hautfarbe;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|Helm|mittelhelle Hautfarbe|Person|Schutzhelm|umbauen
-	👷🏽;Bauarbeiter(in): mittlere Hautfarbe;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|Helm|mittlere Hautfarbe|Person|Schutzhelm|umbauen
-	👷🏾;Bauarbeiter(in): mitteldunkle Hautfarbe;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|Helm|mitteldunkle Hautfarbe|Person|Schutzhelm|umbauen
-	👷🏿;Bauarbeiter(in): dunkle Hautfarbe;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|dunkle Hautfarbe|Gesicht|Helm|Person|Schutzhelm|umbauen
+	@namedToneVariants;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|Helm|Person|Schutzhelm|umbauen
 👷‍♂️;Bauarbeiter;Bauarbeiter|Baustelle|Helm
 👷‍♀️;Bauarbeiterin;
-	👷🏻‍♀️;Bauarbeiterin: helle Hautfarbe;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|helle Hautfarbe|Helm|Mann
-	👷🏼‍♀️;Bauarbeiterin: mittelhelle Hautfarbe;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|Helm|Mann|mittelhelle Hautfarbe
-	👷🏽‍♀️;Bauarbeiterin: mittlere Hautfarbe;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|Helm|Mann|mittlere Hautfarbe
-	👷🏾‍♀️;Bauarbeiterin: mitteldunkle Hautfarbe;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|Helm|Mann|mitteldunkle Hautfarbe
-	👷🏿‍♀️;Bauarbeiterin: dunkle Hautfarbe;Bauarbeiter|Bauarbeiterin|Baustelle|dunkle Hautfarbe|Frau|Helm|Mann
+	@namedToneVariants;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|Helm|Mann
 🫅;Person mit Krone;
 	🫅🏻;Person mit Krone: helle Hautfarbe;adelig|helle Hautfarbe|König|Königin|königlich|königliche Hoheit|Krönung|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
 	🫅🏼;Person mit Krone: mittelhelle Hautfarbe;adelig|König|Königin|königlich|königliche Hoheit|Krönung|mittelhelle Hautfarbe|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
@@ -658,11 +546,7 @@
 	🫅🏾;Person mit Krone: mitteldunkle Hautfarbe;adelig|König|Königin|königlich|königliche Hoheit|Krönung|mitteldunkle Hautfarbe|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
 	🫅🏿;Person mit Krone: dunkle Hautfarbe;adelig|dunkle Hautfarbe|König|Königin|königlich|königliche Hoheit|Krönung|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
 🤴;Prinz;
-	🤴🏻;Prinz: helle Hautfarbe;helle Hautfarbe|Krone|Prinz
-	🤴🏼;Prinz: mittelhelle Hautfarbe;Krone|mittelhelle Hautfarbe|Prinz
-	🤴🏽;Prinz: mittlere Hautfarbe;Krone|mittlere Hautfarbe|Prinz
-	🤴🏾;Prinz: mitteldunkle Hautfarbe;Krone|mitteldunkle Hautfarbe|Prinz
-	🤴🏿;Prinz: dunkle Hautfarbe;dunkle Hautfarbe|Krone|Prinz
+	@namedToneVariants;Krone|Prinz
 👸;Prinzessin;Gesicht|Krone|Märchen|Prinzessin
 	👸🏻;Prinzessin: helle Hautfarbe;Gesicht|helle Hautfarbe|Krone|Märchen|Prinzessin
 	👸🏼;Prinzessin: mittelhelle Hautfarbe;Gesicht|Krone|Märchen|mittelhelle Hautfarbe|Prinzessin
@@ -670,34 +554,18 @@
 	👸🏾;Prinzessin: mitteldunkle Hautfarbe;Gesicht|Krone|Märchen|mitteldunkle Hautfarbe|Prinzessin
 	👸🏿;Prinzessin: dunkle Hautfarbe;dunkle Hautfarbe|Gesicht|Krone|Märchen|Prinzessin
 👳;Person mit Turban;
-	👳🏻;Person mit Turban: helle Hautfarbe;Bart|Dreitagebart|helle Hautfarbe|Person|Person mit Turban|Turban
-	👳🏼;Person mit Turban: mittelhelle Hautfarbe;Bart|Dreitagebart|mittelhelle Hautfarbe|Person|Person mit Turban|Turban
-	👳🏽;Person mit Turban: mittlere Hautfarbe;Bart|Dreitagebart|mittlere Hautfarbe|Person|Person mit Turban|Turban
-	👳🏾;Person mit Turban: mitteldunkle Hautfarbe;Bart|Dreitagebart|mitteldunkle Hautfarbe|Person|Person mit Turban|Turban
-	👳🏿;Person mit Turban: dunkle Hautfarbe;Bart|Dreitagebart|dunkle Hautfarbe|Person|Person mit Turban|Turban
+	@namedToneVariants;Bart|Dreitagebart|Person|Person mit Turban|Turban
 👳‍♂️;Mann mit Turban;Gesicht|Mann|Mann mit Turban|Turban
 👳‍♀️;Frau mit Turban;Frau|Frau mit Turban|Gesicht|Turban
 👲;Mann mit chinesischem Hut;China|chinesisch|Gesicht|Hut|Kappe|Mütze|Person
 🧕;Frau mit Kopftuch;
-	🧕🏻;Frau mit Kopftuch: helle Hautfarbe;Frau|Frau mit Kopftuch|helle Hautfarbe|Hidschab|Hijab|Kopftuch|Mantilla|Person|Tichel|Tuch
-	🧕🏼;Frau mit Kopftuch: mittelhelle Hautfarbe;Frau|Frau mit Kopftuch|Hidschab|Hijab|Kopftuch|Mantilla|mittelhelle Hautfarbe|Person|Tichel|Tuch
-	🧕🏽;Frau mit Kopftuch: mittlere Hautfarbe;Frau|Frau mit Kopftuch|Hidschab|Hijab|Kopftuch|Mantilla|mittlere Hautfarbe|Person|Tichel|Tuch
-	🧕🏾;Frau mit Kopftuch: mitteldunkle Hautfarbe;Frau|Frau mit Kopftuch|Hidschab|Hijab|Kopftuch|Mantilla|mitteldunkle Hautfarbe|Person|Tichel|Tuch
-	🧕🏿;Frau mit Kopftuch: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Frau mit Kopftuch|Hidschab|Hijab|Kopftuch|Mantilla|Person|Tichel|Tuch
+	@namedToneVariants;Frau|Frau mit Kopftuch|Hidschab|Hijab|Kopftuch|Mantilla|Person|Tichel|Tuch
 🤵;Person im Smoking;
-	🤵🏻;Person im Smoking: helle Hautfarbe;Anzug|Bräutigam|formell|helle Hautfarbe|Mann|Person|Person im Smoking|Smoking|vornehm
-	🤵🏼;Person im Smoking: mittelhelle Hautfarbe;Anzug|Bräutigam|formell|Mann|mittelhelle Hautfarbe|Person|Person im Smoking|Smoking|vornehm
-	🤵🏽;Person im Smoking: mittlere Hautfarbe;Anzug|Bräutigam|formell|Mann|mittlere Hautfarbe|Person|Person im Smoking|Smoking|vornehm
-	🤵🏾;Person im Smoking: mitteldunkle Hautfarbe;Anzug|Bräutigam|formell|Mann|mitteldunkle Hautfarbe|Person|Person im Smoking|Smoking|vornehm
-	🤵🏿;Person im Smoking: dunkle Hautfarbe;Anzug|Bräutigam|dunkle Hautfarbe|formell|Mann|Person|Person im Smoking|Smoking|vornehm
+	@namedToneVariants;Anzug|Bräutigam|formell|Mann|Person|Person im Smoking|Smoking|vornehm
 🤵‍♂️;Mann im Smoking;Mann|Mann im Smoking|Smoking
 🤵‍♀️;Frau im Smoking;Frau|Frau im Smoking|Smoking
 👰;Person mit Schleier;
-	👰🏻;Person mit Schleier: helle Hautfarbe;Braut|Braut mit Schleier|Gesicht|helle Hautfarbe|Hochzeit|Person|Person mit Schleier|Schleier
-	👰🏼;Person mit Schleier: mittelhelle Hautfarbe;Braut|Braut mit Schleier|Gesicht|Hochzeit|mittelhelle Hautfarbe|Person|Person mit Schleier|Schleier
-	👰🏽;Person mit Schleier: mittlere Hautfarbe;Braut|Braut mit Schleier|Gesicht|Hochzeit|mittlere Hautfarbe|Person|Person mit Schleier|Schleier
-	👰🏾;Person mit Schleier: mitteldunkle Hautfarbe;Braut|Braut mit Schleier|Gesicht|Hochzeit|mitteldunkle Hautfarbe|Person|Person mit Schleier|Schleier
-	👰🏿;Person mit Schleier: dunkle Hautfarbe;Braut|Braut mit Schleier|dunkle Hautfarbe|Gesicht|Hochzeit|Person|Person mit Schleier|Schleier
+	@namedToneVariants;Braut|Braut mit Schleier|Gesicht|Hochzeit|Person|Person mit Schleier|Schleier
 👰‍♂️;Mann mit Schleier;Mann|Mann mit Schleier|Schleier
 👰‍♀️;Frau mit Schleier;Frau|Frau mit Schleier|Schleier
 🤰;schwangere Frau;Frau|schwanger|schwangere Frau
@@ -714,17 +582,9 @@
 	🫄🏾;schwangere Person: mitteldunkle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|mitteldunkle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
 	🫄🏿;schwangere Person: dunkle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|dunkle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
 🤱;Stillen;
-	🤱🏻;Stillen: helle Hautfarbe;Baby|Brust|Frau|helle Hautfarbe|Person|stillen|Stillen
-	🤱🏼;Stillen: mittelhelle Hautfarbe;Baby|Brust|Frau|mittelhelle Hautfarbe|Person|stillen|Stillen
-	🤱🏽;Stillen: mittlere Hautfarbe;Baby|Brust|Frau|mittlere Hautfarbe|Person|stillen|Stillen
-	🤱🏾;Stillen: mitteldunkle Hautfarbe;Baby|Brust|Frau|mitteldunkle Hautfarbe|Person|stillen|Stillen
-	🤱🏿;Stillen: dunkle Hautfarbe;Baby|Brust|dunkle Hautfarbe|Frau|Person|stillen|Stillen
+	@namedToneVariants;Baby|Brust|Frau|Person|stillen|Stillen
 👩‍🍼;Frau, die Baby die Flasche gibt;
-	👩🏻‍🍼;Frau, die Baby die Flasche gibt: helle Hautfarbe;Baby|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|helle Hautfarbe|Mama|Milch|Mutter|Neugeborenes|Person|Säugling
-	👩🏼‍🍼;Frau, die Baby die Flasche gibt: mittelhelle Hautfarbe;Baby|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|Mama|Milch|mittelhelle Hautfarbe|Mutter|Neugeborenes|Person|Säugling
-	👩🏽‍🍼;Frau, die Baby die Flasche gibt: mittlere Hautfarbe;Baby|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|Mama|Milch|mittlere Hautfarbe|Mutter|Neugeborenes|Person|Säugling
-	👩🏾‍🍼;Frau, die Baby die Flasche gibt: mitteldunkle Hautfarbe;Baby|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|Mama|Milch|mitteldunkle Hautfarbe|Mutter|Neugeborenes|Person|Säugling
-	👩🏿‍🍼;Frau, die Baby die Flasche gibt: dunkle Hautfarbe;Baby|dunkle Hautfarbe|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|Mama|Milch|Mutter|Neugeborenes|Person|Säugling
+	@namedToneVariants;Baby|Eltern|Flasche geben|Flasche gebende Frau|Frau|füttern|Mama|Milch|Mutter|Neugeborenes|Person|Säugling
 👨‍🍼;Mann, der Baby die Flasche gibt;Baby|Flasche geben|Flasche gebender Mann|füttern|Mann
 🧑‍🍼;Person, die Baby die Flasche gibt;Baby|Flasche geben|Flasche gebende Person|Person
 👼;Putte;
@@ -736,11 +596,7 @@
 🎅;Weihnachtsmann;Weihnachten|Weihnachtsmann
 🤶;Weihnachtsfrau;Weihnachten|Weihnachtsfrau
 🧑‍🎄;Weihnachtsperson;
-	🧑🏻‍🎄;Weihnachtsperson: helle Hautfarbe;Gesicht|Gesicht mit Hut|helle Hautfarbe|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
-	🧑🏼‍🎄;Weihnachtsperson: mittelhelle Hautfarbe;Gesicht|Gesicht mit Hut|mittelhelle Hautfarbe|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
-	🧑🏽‍🎄;Weihnachtsperson: mittlere Hautfarbe;Gesicht|Gesicht mit Hut|mittlere Hautfarbe|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
-	🧑🏾‍🎄;Weihnachtsperson: mitteldunkle Hautfarbe;Gesicht|Gesicht mit Hut|mitteldunkle Hautfarbe|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
-	🧑🏿‍🎄;Weihnachtsperson: dunkle Hautfarbe;dunkle Hautfarbe|Gesicht|Gesicht mit Hut|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
+	@namedToneVariants;Gesicht|Gesicht mit Hut|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
 🦸;Superheld(in);Held|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
 	🦸🏻;Superheld(in): helle Hautfarbe;Held|helle Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
 	🦸🏼;Superheld(in): mittelhelle Hautfarbe;Held|mittelhelle Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
@@ -750,11 +606,7 @@
 🦸‍♂️;Superheld;Held|Superheld
 🦸‍♀️;Heldin;Heldin|Superheldin
 🦹;Bösewicht;
-	🦹🏻;Bösewicht: helle Hautfarbe;böse|Bösewicht|Bösewichtin|helle Hautfarbe|Krimineller|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
-	🦹🏼;Bösewicht: mittelhelle Hautfarbe;böse|Bösewicht|Bösewichtin|Krimineller|mittelhelle Hautfarbe|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
-	🦹🏽;Bösewicht: mittlere Hautfarbe;böse|Bösewicht|Bösewichtin|Krimineller|mittlere Hautfarbe|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
-	🦹🏾;Bösewicht: mitteldunkle Hautfarbe;böse|Bösewicht|Bösewichtin|Krimineller|mitteldunkle Hautfarbe|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
-	🦹🏿;Bösewicht: dunkle Hautfarbe;böse|Bösewicht|Bösewichtin|dunkle Hautfarbe|Krimineller|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
+	@namedToneVariants;böse|Bösewicht|Bösewichtin|Krimineller|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
 🦹‍♂️;männlicher Bösewicht;böse|Bösewicht|männlicher Bösewicht
 	🦹🏻‍♂️;männlicher Bösewicht: helle Hautfarbe;böse|Bösewicht|helle Hautfarbe|männlicher Bösewicht
 	🦹🏼‍♂️;männlicher Bösewicht: mittelhelle Hautfarbe;böse|Bösewicht|männlicher Bösewicht|mittelhelle Hautfarbe
@@ -763,11 +615,7 @@
 	🦹🏿‍♂️;männlicher Bösewicht: dunkle Hautfarbe;böse|Bösewicht|dunkle Hautfarbe|männlicher Bösewicht
 🦹‍♀️;weiblicher Bösewicht;böse|Bösewicht|weiblicher Bösewicht
 🧙;Magier(in);
-	🧙🏻;Magier(in): helle Hautfarbe;helle Hautfarbe|Hexe|Hexenmeister|Magier|Magier(in)|Magiker|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
-	🧙🏼;Magier(in): mittelhelle Hautfarbe;Hexe|Hexenmeister|Magier|Magier(in)|Magiker|mittelhelle Hautfarbe|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
-	🧙🏽;Magier(in): mittlere Hautfarbe;Hexe|Hexenmeister|Magier|Magier(in)|Magiker|mittlere Hautfarbe|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
-	🧙🏾;Magier(in): mitteldunkle Hautfarbe;Hexe|Hexenmeister|Magier|Magier(in)|Magiker|mitteldunkle Hautfarbe|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
-	🧙🏿;Magier(in): dunkle Hautfarbe;dunkle Hautfarbe|Hexe|Hexenmeister|Magier|Magier(in)|Magiker|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
+	@namedToneVariants;Hexe|Hexenmeister|Magier|Magier(in)|Magiker|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
 🧙‍♂️;Magier;Hexenmeister|Magier|Zauberer
 🧙‍♀️;Magierin;Hexe|Magierin|Zauberin
 🧚;Märchenfee;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mystisch|Person|Wesen
@@ -784,11 +632,7 @@
 	🧚🏿‍♂️;männliche Fee: dunkle Hautfarbe;dunkle Hautfarbe|männliche Fee|Oberon|Puck|Zauberer
 🧚‍♀️;Fee;Fee|Titania
 🧛;Vampir;
-	🧛🏻;Vampir: helle Hautfarbe;Blutsauger|Dracula|Halloween|helle Hautfarbe|Person|Reißzähne|untot|Untoter|Vampir|Zähne
-	🧛🏼;Vampir: mittelhelle Hautfarbe;Blutsauger|Dracula|Halloween|mittelhelle Hautfarbe|Person|Reißzähne|untot|Untoter|Vampir|Zähne
-	🧛🏽;Vampir: mittlere Hautfarbe;Blutsauger|Dracula|Halloween|mittlere Hautfarbe|Person|Reißzähne|untot|Untoter|Vampir|Zähne
-	🧛🏾;Vampir: mitteldunkle Hautfarbe;Blutsauger|Dracula|Halloween|mitteldunkle Hautfarbe|Person|Reißzähne|untot|Untoter|Vampir|Zähne
-	🧛🏿;Vampir: dunkle Hautfarbe;Blutsauger|Dracula|dunkle Hautfarbe|Halloween|Person|Reißzähne|untot|Untoter|Vampir|Zähne
+	@namedToneVariants;Blutsauger|Dracula|Halloween|Person|Reißzähne|untot|Untoter|Vampir|Zähne
 🧛‍♂️;männlicher Vampir;Dracula|männlicher Vampir|Untoter
 	🧛🏻‍♂️;männlicher Vampir: helle Hautfarbe;Dracula|helle Hautfarbe|männlicher Vampir|Untoter
 	🧛🏼‍♂️;männlicher Vampir: mittelhelle Hautfarbe;Dracula|männlicher Vampir|mittelhelle Hautfarbe|Untoter
@@ -805,11 +649,7 @@
 🧜‍♂️;Wassermann;Triton|Wassermann
 🧜‍♀️;Meerjungfrau;Meerjungfrau|Nixe|Wasserfrau
 🧝;Elf(e);
-	🧝🏻;Elf(e): helle Hautfarbe;Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|helle Hautfarbe|Herr der Ringe|Magie|magisch|Person
-	🧝🏼;Elf(e): mittelhelle Hautfarbe;Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|Herr der Ringe|Magie|magisch|mittelhelle Hautfarbe|Person
-	🧝🏽;Elf(e): mittlere Hautfarbe;Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|Herr der Ringe|Magie|magisch|mittlere Hautfarbe|Person
-	🧝🏾;Elf(e): mitteldunkle Hautfarbe;Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|Herr der Ringe|Magie|magisch|mitteldunkle Hautfarbe|Person
-	🧝🏿;Elf(e): dunkle Hautfarbe;dunkle Hautfarbe|Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|Herr der Ringe|Magie|magisch|Person
+	@namedToneVariants;Elbe|Elben|Elbin|Elf|Elf(e)|Elfe|Fantasy|Herr der Ringe|Magie|magisch|Person
 🧝‍♂️;Elf;Alb|Elbe|Elf|magisch
 🧝‍♀️;Elfe;Elbin|Elfe|magisch
 🧞;Flaschengeist;
@@ -821,17 +661,9 @@
 🧌;Troll;
 🫈;;
 💆;Person, die eine Kopfmassage bekommt;
-	💆🏻;Person, die eine Kopfmassage bekommt: helle Hautfarbe;Behandlung|die eine Kopfmassage bekommt|entspannen|helle Hautfarbe|Kopfmassage|Kopfschmerzen|Massage|Migräne|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
-	💆🏼;Person, die eine Kopfmassage bekommt: mittelhelle Hautfarbe;Behandlung|die eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Massage|Migräne|mittelhelle Hautfarbe|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
-	💆🏽;Person, die eine Kopfmassage bekommt: mittlere Hautfarbe;Behandlung|die eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Massage|Migräne|mittlere Hautfarbe|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
-	💆🏾;Person, die eine Kopfmassage bekommt: mitteldunkle Hautfarbe;Behandlung|die eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Massage|Migräne|mitteldunkle Hautfarbe|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
-	💆🏿;Person, die eine Kopfmassage bekommt: dunkle Hautfarbe;Behandlung|die eine Kopfmassage bekommt|dunkle Hautfarbe|entspannen|Kopfmassage|Kopfschmerzen|Massage|Migräne|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
+	@namedToneVariants;Behandlung|die eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Massage|Migräne|Person|Person, die eine Kopfmassage bekommt|Salon|Spa|Therapie
 💆‍♂️;Mann, der eine Kopfmassage bekommt;
-	💆🏻‍♂️;Mann, der eine Kopfmassage bekommt: helle Hautfarbe;der eine Kopfmassage bekommt|entspannen|helle Hautfarbe|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|Salon
-	💆🏼‍♂️;Mann, der eine Kopfmassage bekommt: mittelhelle Hautfarbe;der eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|mittelhelle Hautfarbe|Salon
-	💆🏽‍♂️;Mann, der eine Kopfmassage bekommt: mittlere Hautfarbe;der eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|mittlere Hautfarbe|Salon
-	💆🏾‍♂️;Mann, der eine Kopfmassage bekommt: mitteldunkle Hautfarbe;der eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|mitteldunkle Hautfarbe|Salon
-	💆🏿‍♂️;Mann, der eine Kopfmassage bekommt: dunkle Hautfarbe;der eine Kopfmassage bekommt|dunkle Hautfarbe|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|Salon
+	@namedToneVariants;der eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|Salon
 💆‍♀️;Frau, die eine Kopfmassage bekommt;Behandlung|entspannen|entspannend|Frau|Gesicht|Kopf|Kopfmassage|Kopfschmerzen|Kopfweh|lindern|Massage|relaxen|Salon|Spa|Therapie|Verspannung
 💇;Person beim Haareschneiden;
 	💇🏻;Person beim Haareschneiden: helle Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|helle Hautfarbe|Person|Person beim Haareschneiden|Schere
@@ -840,42 +672,22 @@
 	💇🏾;Person beim Haareschneiden: mitteldunkle Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|mitteldunkle Hautfarbe|Person|Person beim Haareschneiden|Schere
 	💇🏿;Person beim Haareschneiden: dunkle Hautfarbe;dunkle Hautfarbe|Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|Person|Person beim Haareschneiden|Schere
 💇‍♂️;Mann beim Haareschneiden;
-	💇🏻‍♂️;Mann beim Haareschneiden: helle Hautfarbe;Friseur|Frisur|Haarschnitt|helle Hautfarbe|Mann|Mann beim Haareschneiden|Salon|Schere
-	💇🏼‍♂️;Mann beim Haareschneiden: mittelhelle Hautfarbe;Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|mittelhelle Hautfarbe|Salon|Schere
-	💇🏽‍♂️;Mann beim Haareschneiden: mittlere Hautfarbe;Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|mittlere Hautfarbe|Salon|Schere
-	💇🏾‍♂️;Mann beim Haareschneiden: mitteldunkle Hautfarbe;Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|mitteldunkle Hautfarbe|Salon|Schere
-	💇🏿‍♂️;Mann beim Haareschneiden: dunkle Hautfarbe;dunkle Hautfarbe|Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|Salon|Schere
+	@namedToneVariants;Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|Salon|Schere
 💇‍♀️;Frau beim Haareschneiden;Frau|Frau beim Haareschneiden|Friseur|Haarschnitt|Schere
 🚶;Fußgänger(in);
-	🚶🏻;Fußgänger(in): helle Hautfarbe;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|helle Hautfarbe|Person|schlendern|schlurfen|wandern
-	🚶🏼;Fußgänger(in): mittelhelle Hautfarbe;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|mittelhelle Hautfarbe|Person|schlendern|schlurfen|wandern
-	🚶🏽;Fußgänger(in): mittlere Hautfarbe;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|mittlere Hautfarbe|Person|schlendern|schlurfen|wandern
-	🚶🏾;Fußgänger(in): mitteldunkle Hautfarbe;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|mitteldunkle Hautfarbe|Person|schlendern|schlurfen|wandern
-	🚶🏿;Fußgänger(in): dunkle Hautfarbe;dunkle Hautfarbe|Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|Person|schlendern|schlurfen|wandern
+	@namedToneVariants;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|Person|schlendern|schlurfen|wandern
 🚶‍♂️;Fußgänger;Fußgänger|gehen|Mann|Spaziergang
 🚶‍♀️;Fußgängerin;
-	🚶🏻‍♀️;Fußgängerin: helle Hautfarbe;Frau|Fußgängerin|gehen|Gehen|helle Hautfarbe|Schlendern|Spazieren|Spaziergang
-	🚶🏼‍♀️;Fußgängerin: mittelhelle Hautfarbe;Frau|Fußgängerin|gehen|Gehen|mittelhelle Hautfarbe|Schlendern|Spazieren|Spaziergang
-	🚶🏽‍♀️;Fußgängerin: mittlere Hautfarbe;Frau|Fußgängerin|gehen|Gehen|mittlere Hautfarbe|Schlendern|Spazieren|Spaziergang
-	🚶🏾‍♀️;Fußgängerin: mitteldunkle Hautfarbe;Frau|Fußgängerin|gehen|Gehen|mitteldunkle Hautfarbe|Schlendern|Spazieren|Spaziergang
-	🚶🏿‍♀️;Fußgängerin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Fußgängerin|gehen|Gehen|Schlendern|Spazieren|Spaziergang
+	@namedToneVariants;Frau|Fußgängerin|gehen|Gehen|Schlendern|Spazieren|Spaziergang
 🚶‍➡️;Fußgänger(in): nach rechts;Fußgänger|Fußgänger(in)|Fußgängerin|gehen|gehend|nach|Person|rechts|schlendern|schlurfen|wandern
 🚶‍♀️‍➡️;Fußgängerin: nach rechts;Frau|Fußgängerin|gehen|Gehen|nach|rechts|Schlendern|Spazieren|Spaziergang
 🚶‍♂️‍➡️;Fußgänger: nach rechts;Fußgänger|gehen|Mann|nach|rechts|Spaziergang
 🧍;stehende Person;
-	🧍🏻;stehende Person: helle Hautfarbe;helle Hautfarbe|Mensch|Person|Stand|stehen|stehende Person
-	🧍🏼;stehende Person: mittelhelle Hautfarbe;Mensch|mittelhelle Hautfarbe|Person|Stand|stehen|stehende Person
-	🧍🏽;stehende Person: mittlere Hautfarbe;Mensch|mittlere Hautfarbe|Person|Stand|stehen|stehende Person
-	🧍🏾;stehende Person: mitteldunkle Hautfarbe;Mensch|mitteldunkle Hautfarbe|Person|Stand|stehen|stehende Person
-	🧍🏿;stehende Person: dunkle Hautfarbe;dunkle Hautfarbe|Mensch|Person|Stand|stehen|stehende Person
+	@namedToneVariants;Mensch|Person|Stand|stehen|stehende Person
 🧍‍♂️;stehender Mann;Mann|stehen|stehender Mann
 🧍‍♀️;stehende Frau;Frau|stehen|stehende Frau
 🧎;kniende Person;
-	🧎🏻;kniende Person: helle Hautfarbe;Fersensitz|helle Hautfarbe|knien|kniend|kniende Person|Meditation|meditieren|Mensch|Person|Seiza|Zazen
-	🧎🏼;kniende Person: mittelhelle Hautfarbe;Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|mittelhelle Hautfarbe|Person|Seiza|Zazen
-	🧎🏽;kniende Person: mittlere Hautfarbe;Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|mittlere Hautfarbe|Person|Seiza|Zazen
-	🧎🏾;kniende Person: mitteldunkle Hautfarbe;Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|mitteldunkle Hautfarbe|Person|Seiza|Zazen
-	🧎🏿;kniende Person: dunkle Hautfarbe;dunkle Hautfarbe|Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|Person|Seiza|Zazen
+	@namedToneVariants;Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|Person|Seiza|Zazen
 🧎‍♂️;kniender Mann;kniend|kniender Mann|Mann
 🧎‍♀️;kniende Frau;Frau|kniend|kniende Frau
 🧎‍➡️;kniende Person: nach rechts;Fersensitz|knien|kniend|kniende Person|Meditation|meditieren|Mensch|nach|Person|rechts|Seiza|Zazen
@@ -884,64 +696,32 @@
 🧑‍🦯;Person mit Langstock;Barrierefreiheit|blind|Person mit Blindenstock|Person mit Langstock
 🧑‍🦯‍➡️;Person mit Langstock: nach rechts;Barrierefreiheit|blind|nach|Person mit Blindenstock|Person mit Langstock|rechts
 👨‍🦯;Mann mit Langstock;
-	👨🏻‍🦯;Mann mit Langstock: helle Hautfarbe;Barrierefreiheit|Behinderung|blind|helle Hautfarbe|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|Person|sehbehindert
-	👨🏼‍🦯;Mann mit Langstock: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|blind|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|mittelhelle Hautfarbe|Person|sehbehindert
-	👨🏽‍🦯;Mann mit Langstock: mittlere Hautfarbe;Barrierefreiheit|Behinderung|blind|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|mittlere Hautfarbe|Person|sehbehindert
-	👨🏾‍🦯;Mann mit Langstock: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|blind|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|mitteldunkle Hautfarbe|Person|sehbehindert
-	👨🏿‍🦯;Mann mit Langstock: dunkle Hautfarbe;Barrierefreiheit|Behinderung|blind|dunkle Hautfarbe|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|Person|sehbehindert
+	@namedToneVariants;Barrierefreiheit|Behinderung|blind|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|Person|sehbehindert
 👨‍🦯‍➡️;Mann mit Langstock: nach rechts;Barrierefreiheit|Behinderung|blind|Mann|Mann mit Blindenstock|Mann mit Gehstock|Mann mit Langstock|Mensch|nach|Person|rechts|sehbehindert
 👩‍🦯;Frau mit Langstock;
-	👩🏻‍🦯;Frau mit Langstock: helle Hautfarbe;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|helle Hautfarbe|Mensch|Person
-	👩🏼‍🦯;Frau mit Langstock: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|mittelhelle Hautfarbe|Person
-	👩🏽‍🦯;Frau mit Langstock: mittlere Hautfarbe;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|mittlere Hautfarbe|Person
-	👩🏾‍🦯;Frau mit Langstock: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|mitteldunkle Hautfarbe|Person
-	👩🏿‍🦯;Frau mit Langstock: dunkle Hautfarbe;Barrierefreiheit|Behinderung|blind|dunkle Hautfarbe|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|Person
+	@namedToneVariants;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|Person
 👩‍🦯‍➡️;Frau mit Langstock: nach rechts;Barrierefreiheit|Behinderung|blind|Frau|Frau mit Blindenstock|Frau mit Gehstock|Frau mit Langstock|Mensch|nach|Person|rechts
 🧑‍🦼;Person in elektrischem Rollstuhl;Barrierefreiheit|Person in elektrischem Rollstuhl|Rollstuhl
 🧑‍🦼‍➡️;Person in elektrischem Rollstuhl: nach rechts;Barrierefreiheit|nach|Person in elektrischem Rollstuhl|rechts|Rollstuhl
 👨‍🦼;Mann in elektrischem Rollstuhl;
-	👨🏻‍🦼;Mann in elektrischem Rollstuhl: helle Hautfarbe;Barrierefreiheit|Behinderung|helle Hautfarbe|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
-	👨🏼‍🦼;Mann in elektrischem Rollstuhl: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|mittelhelle Hautfarbe|Person|Rollstuhl
-	👨🏽‍🦼;Mann in elektrischem Rollstuhl: mittlere Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|mittlere Hautfarbe|Person|Rollstuhl
-	👨🏾‍🦼;Mann in elektrischem Rollstuhl: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|mitteldunkle Hautfarbe|Person|Rollstuhl
-	👨🏿‍🦼;Mann in elektrischem Rollstuhl: dunkle Hautfarbe;Barrierefreiheit|Behinderung|dunkle Hautfarbe|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
+	@namedToneVariants;Barrierefreiheit|Behinderung|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
 👨‍🦼‍➡️;Mann in elektrischem Rollstuhl: nach rechts;Barrierefreiheit|Behinderung|Mann|Mann in elektrischem Rollstuhl|Mann in Rollstuhl|Mensch|nach|Person|rechts|Rollstuhl
 👩‍🦼;Frau in elektrischem Rollstuhl;
-	👩🏻‍🦼;Frau in elektrischem Rollstuhl: helle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|helle Hautfarbe|Mensch|Person|Rollstuhl
-	👩🏼‍🦼;Frau in elektrischem Rollstuhl: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|mittelhelle Hautfarbe|Person|Rollstuhl
-	👩🏽‍🦼;Frau in elektrischem Rollstuhl: mittlere Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|mittlere Hautfarbe|Person|Rollstuhl
-	👩🏾‍🦼;Frau in elektrischem Rollstuhl: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|mitteldunkle Hautfarbe|Person|Rollstuhl
-	👩🏿‍🦼;Frau in elektrischem Rollstuhl: dunkle Hautfarbe;Barrierefreiheit|Behinderung|dunkle Hautfarbe|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|Person|Rollstuhl
+	@namedToneVariants;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|Person|Rollstuhl
 👩‍🦼‍➡️;Frau in elektrischem Rollstuhl: nach rechts;Barrierefreiheit|Behinderung|Frau|Frau in elektrischem Rollstuhl|Frau in Rollstuhl|Mensch|nach|Person|rechts|Rollstuhl
 🧑‍🦽;Person in manuellem Rollstuhl;Barrierefreiheit|Person in manuellem Rollstuhl|Rollstuhl
 🧑‍🦽‍➡️;Person in manuellem Rollstuhl: nach rechts;Barrierefreiheit|nach|Person in manuellem Rollstuhl|rechts|Rollstuhl
 👨‍🦽;Mann in manuellem Rollstuhl;
-	👨🏻‍🦽;Mann in manuellem Rollstuhl: helle Hautfarbe;Barrierefreiheit|Behinderung|helle Hautfarbe|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
-	👨🏼‍🦽;Mann in manuellem Rollstuhl: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|mittelhelle Hautfarbe|Person|Rollstuhl
-	👨🏽‍🦽;Mann in manuellem Rollstuhl: mittlere Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|mittlere Hautfarbe|Person|Rollstuhl
-	👨🏾‍🦽;Mann in manuellem Rollstuhl: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|mitteldunkle Hautfarbe|Person|Rollstuhl
-	👨🏿‍🦽;Mann in manuellem Rollstuhl: dunkle Hautfarbe;Barrierefreiheit|Behinderung|dunkle Hautfarbe|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
+	@namedToneVariants;Barrierefreiheit|Behinderung|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|Person|Rollstuhl
 👨‍🦽‍➡️;Mann in manuellem Rollstuhl: nach rechts;Barrierefreiheit|Behinderung|Mann|Mann in manuellem Rollstuhl|Mann in Rollstuhl|Mensch|nach|Person|rechts|Rollstuhl
 👩‍🦽;Frau in manuellem Rollstuhl;
-	👩🏻‍🦽;Frau in manuellem Rollstuhl: helle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|helle Hautfarbe|Mensch|Person|Rollstuhl
-	👩🏼‍🦽;Frau in manuellem Rollstuhl: mittelhelle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|mittelhelle Hautfarbe|Person|Rollstuhl
-	👩🏽‍🦽;Frau in manuellem Rollstuhl: mittlere Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|mittlere Hautfarbe|Person|Rollstuhl
-	👩🏾‍🦽;Frau in manuellem Rollstuhl: mitteldunkle Hautfarbe;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|mitteldunkle Hautfarbe|Person|Rollstuhl
-	👩🏿‍🦽;Frau in manuellem Rollstuhl: dunkle Hautfarbe;Barrierefreiheit|Behinderung|dunkle Hautfarbe|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|Person|Rollstuhl
+	@namedToneVariants;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|Person|Rollstuhl
 👩‍🦽‍➡️;Frau in manuellem Rollstuhl: nach rechts;Barrierefreiheit|Behinderung|Frau|Frau in manuellem Rollstuhl|Frau in Rollstuhl|Mensch|nach|Person|rechts|Rollstuhl
 🏃;laufende Person;
-	🏃🏻;laufende Person: helle Hautfarbe;eilig|helle Hautfarbe|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|Person|rennen|schnell|Sport
-	🏃🏼;laufende Person: mittelhelle Hautfarbe;eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|mittelhelle Hautfarbe|Person|rennen|schnell|Sport
-	🏃🏽;laufende Person: mittlere Hautfarbe;eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|mittlere Hautfarbe|Person|rennen|schnell|Sport
-	🏃🏾;laufende Person: mitteldunkle Hautfarbe;eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|mitteldunkle Hautfarbe|Person|rennen|schnell|Sport
-	🏃🏿;laufende Person: dunkle Hautfarbe;dunkle Hautfarbe|eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|Person|rennen|schnell|Sport
+	@namedToneVariants;eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|Person|rennen|schnell|Sport
 🏃‍♂️;laufender Mann;joggen|Jogger|laufen|laufender Mann|Marathon
 🏃‍♀️;laufende Frau;
-	🏃🏻‍♀️;laufende Frau: helle Hautfarbe;Athlet|Athletin|Frau|helle Hautfarbe|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|rennen|Renner|Rennerin|rennt|schell
-	🏃🏼‍♀️;laufende Frau: mittelhelle Hautfarbe;Athlet|Athletin|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|mittelhelle Hautfarbe|rennen|Renner|Rennerin|rennt|schell
-	🏃🏽‍♀️;laufende Frau: mittlere Hautfarbe;Athlet|Athletin|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|mittlere Hautfarbe|rennen|Renner|Rennerin|rennt|schell
-	🏃🏾‍♀️;laufende Frau: mitteldunkle Hautfarbe;Athlet|Athletin|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|mitteldunkle Hautfarbe|rennen|Renner|Rennerin|rennt|schell
-	🏃🏿‍♀️;laufende Frau: dunkle Hautfarbe;Athlet|Athletin|dunkle Hautfarbe|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|rennen|Renner|Rennerin|rennt|schell
+	@namedToneVariants;Athlet|Athletin|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|rennen|Renner|Rennerin|rennt|schell
 🏃‍➡️;laufende Person: nach rechts;eilig|joggen|laufen|Laufen|laufende Person|Läufer|Läuferin|Marathon|nach|Person|rechts|rennen|schnell|Sport
 🏃‍♀️‍➡️;laufende Frau: nach rechts;Athlet|Athletin|Frau|joggen|Joggerin|laufen|Laufen|laufende Frau|Läufer|Läuferin|Marathon|nach|rechts|rennen|Renner|Rennerin|rennt|schell
 🏃‍♂️‍➡️;laufender Mann: nach rechts;joggen|Jogger|laufen|laufender Mann|Marathon|nach|rechts
@@ -954,17 +734,9 @@
 💃;tanzende Frau;elegant|festlich|Flair|Flamenco|Frau|Salsa|Schwung|Tango|Tanz|Tanzen|Tänzerin
 🕺;tanzender Mann;elegant|festlich|Flair|Flamenco|Mann|Salsa|Schwung|Tango|Tanz|Tanzen|Tänzer
 🕴️;schwebender Mann im Anzug;
-	🕴🏻;schwebender Mann im Anzug: helle Hautfarbe;Anzug|geschäftlich|helle Hautfarbe|Mann|schwebender Mann im Anzug|Schwebender Mann im Anzug
-	🕴🏼;schwebender Mann im Anzug: mittelhelle Hautfarbe;Anzug|geschäftlich|Mann|mittelhelle Hautfarbe|schwebender Mann im Anzug|Schwebender Mann im Anzug
-	🕴🏽;schwebender Mann im Anzug: mittlere Hautfarbe;Anzug|geschäftlich|Mann|mittlere Hautfarbe|schwebender Mann im Anzug|Schwebender Mann im Anzug
-	🕴🏾;schwebender Mann im Anzug: mitteldunkle Hautfarbe;Anzug|geschäftlich|Mann|mitteldunkle Hautfarbe|schwebender Mann im Anzug|Schwebender Mann im Anzug
-	🕴🏿;schwebender Mann im Anzug: dunkle Hautfarbe;Anzug|dunkle Hautfarbe|geschäftlich|Mann|schwebender Mann im Anzug|Schwebender Mann im Anzug
+	@namedToneVariants;Anzug|geschäftlich|Mann|schwebender Mann im Anzug|Schwebender Mann im Anzug
 👯;Personen mit Hasenohren;
-	👯🏻;Personen mit Hasenohren: helle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	👯🏼;Personen mit Hasenohren: mittelhelle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	👯🏽;Personen mit Hasenohren: mittlere Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	👯🏾;Personen mit Hasenohren: mitteldunkle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mitteldunkle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	👯🏿;Personen mit Hasenohren: dunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
+	@namedToneVariants;Bunny|Bunnys|doppelt|Hasenohren|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
 👯‍♂️;Männer mit Hasenohren;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
 	👯🏻‍♂️;Männer mit Hasenohren: helle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
 	👯🏼‍♂️;Männer mit Hasenohren: mittelhelle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
@@ -1038,153 +810,65 @@
 	👩🏿‍🐰‍👩🏽;Frauen mit Hasenohren: dunkle Hautfarbe, mittlere Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mittlere Hautfarbe|Party
 	👩🏿‍🐰‍👩🏾;Frauen mit Hasenohren: dunkle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|Party
 🧖;Person in Dampfsauna;
-	🧖🏻;Person in Dampfsauna: helle Hautfarbe;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|helle Hautfarbe|luxuriös|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
-	🧖🏼;Person in Dampfsauna: mittelhelle Hautfarbe;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|luxuriös|mittelhelle Hautfarbe|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
-	🧖🏽;Person in Dampfsauna: mittlere Hautfarbe;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|luxuriös|mittlere Hautfarbe|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
-	🧖🏾;Person in Dampfsauna: mitteldunkle Hautfarbe;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|luxuriös|mitteldunkle Hautfarbe|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
-	🧖🏿;Person in Dampfsauna: dunkle Hautfarbe;abschalten|Dampfbad|Dampfsauna|dunkle Hautfarbe|entspannen|Frau|luxuriös|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
+	@namedToneVariants;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|luxuriös|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
 🧖‍♂️;Mann in Dampfsauna;Dampfsauna|Mann in Dampfsauna|Sauna
 🧖‍♀️;Frau in Dampfsauna;Dampfsauna|Frau in Dampfsauna|Sauna
 🧗;Bergsteiger(in);
-	🧗🏻;Bergsteiger(in): helle Hautfarbe;Bergsteiger|Bergsteiger(in)|Fels|helle Hautfarbe|Kletterer|klettern|Person|Sport
-	🧗🏼;Bergsteiger(in): mittelhelle Hautfarbe;Bergsteiger|Bergsteiger(in)|Fels|Kletterer|klettern|mittelhelle Hautfarbe|Person|Sport
-	🧗🏽;Bergsteiger(in): mittlere Hautfarbe;Bergsteiger|Bergsteiger(in)|Fels|Kletterer|klettern|mittlere Hautfarbe|Person|Sport
-	🧗🏾;Bergsteiger(in): mitteldunkle Hautfarbe;Bergsteiger|Bergsteiger(in)|Fels|Kletterer|klettern|mitteldunkle Hautfarbe|Person|Sport
-	🧗🏿;Bergsteiger(in): dunkle Hautfarbe;Bergsteiger|Bergsteiger(in)|dunkle Hautfarbe|Fels|Kletterer|klettern|Person|Sport
+	@namedToneVariants;Bergsteiger|Bergsteiger(in)|Fels|Kletterer|klettern|Person|Sport
 🧗‍♂️;Bergsteiger;Bergsteiger
 🧗‍♀️;Bergsteigerin;Bergsteiger|Bergsteigerin
 🤺;Fechter(in);fechten|Fechter|Fechter(in)|Schwert|Sport
 🏇;Pferderennen;
-	🏇🏻;Pferderennen: helle Hautfarbe;helle Hautfarbe|Jockey auf Pferd|Pferderennen|schnell|Sport|um die Wette|wetten
-	🏇🏼;Pferderennen: mittelhelle Hautfarbe;Jockey auf Pferd|mittelhelle Hautfarbe|Pferderennen|schnell|Sport|um die Wette|wetten
-	🏇🏽;Pferderennen: mittlere Hautfarbe;Jockey auf Pferd|mittlere Hautfarbe|Pferderennen|schnell|Sport|um die Wette|wetten
-	🏇🏾;Pferderennen: mitteldunkle Hautfarbe;Jockey auf Pferd|mitteldunkle Hautfarbe|Pferderennen|schnell|Sport|um die Wette|wetten
-	🏇🏿;Pferderennen: dunkle Hautfarbe;dunkle Hautfarbe|Jockey auf Pferd|Pferderennen|schnell|Sport|um die Wette|wetten
+	@namedToneVariants;Jockey auf Pferd|Pferderennen|schnell|Sport|um die Wette|wetten
 ⛷️;Skifahrer(in);Schnee|Ski|Skifahrer|Skifahrer(in)|Skifahrerin|Sport
 🏂;Snowboarder(in);Snowboard|Snowboarden|Snowboarder|Snowboarder(in)|Snowboarderin|Sport
 🏌️;Golfer(in);
-	🏌🏻;Golfer(in): helle Hautfarbe;Abschlagplatz|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|helle Hautfarbe|Person|Sport|Sportler|Sportlerin
-	🏌🏼;Golfer(in): mittelhelle Hautfarbe;Abschlagplatz|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|mittelhelle Hautfarbe|Person|Sport|Sportler|Sportlerin
-	🏌🏽;Golfer(in): mittlere Hautfarbe;Abschlagplatz|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|mittlere Hautfarbe|Person|Sport|Sportler|Sportlerin
-	🏌🏾;Golfer(in): mitteldunkle Hautfarbe;Abschlagplatz|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|mitteldunkle Hautfarbe|Person|Sport|Sportler|Sportlerin
-	🏌🏿;Golfer(in): dunkle Hautfarbe;Abschlagplatz|dunkle Hautfarbe|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|Person|Sport|Sportler|Sportlerin
+	@namedToneVariants;Abschlagplatz|Golf|Golfer|Golfer(in)|Golferin|Golfspieler|Golfspielerin|Person|Sport|Sportler|Sportlerin
 🏌️‍♂️;Golfer;Golf|golfen|Golfer|Golfspieler|Mann
 🏌️‍♀️;Golferin;Frau|Golf|golfen|Golferin|Golfspielerin
 🏄;Surfer(in);
-	🏄🏻;Surfer(in): helle Hautfarbe;helle Hautfarbe|Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
-	🏄🏼;Surfer(in): mittelhelle Hautfarbe;mittelhelle Hautfarbe|Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
-	🏄🏽;Surfer(in): mittlere Hautfarbe;mittlere Hautfarbe|Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
-	🏄🏾;Surfer(in): mitteldunkle Hautfarbe;mitteldunkle Hautfarbe|Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
-	🏄🏿;Surfer(in): dunkle Hautfarbe;dunkle Hautfarbe|Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
+	@namedToneVariants;Person|Sport|Surfboard|Surfbrett|Surfen|Surfer|Surfer(in)|Surferin|Wassersport|Wellenreiten|Wellenreiter|Wellenreiterin
 🏄‍♂️;Surfer;Mann|Surfer|Wellenreiten
 🏄‍♀️;Surferin;
-	🏄🏻‍♀️;Surferin: helle Hautfarbe;Frau|helle Hautfarbe|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
-	🏄🏼‍♀️;Surferin: mittelhelle Hautfarbe;Frau|mittelhelle Hautfarbe|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
-	🏄🏽‍♀️;Surferin: mittlere Hautfarbe;Frau|mittlere Hautfarbe|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
-	🏄🏾‍♀️;Surferin: mitteldunkle Hautfarbe;Frau|mitteldunkle Hautfarbe|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
-	🏄🏿‍♀️;Surferin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
+	@namedToneVariants;Frau|Sport|Strand|Surf|Surfbrett|Surferin|Wellen|Wellenreiten
 🚣;Person im Ruderboot;
-	🚣🏻;Person im Ruderboot: helle Hautfarbe;Angeln|Boot|helle Hautfarbe|Kanu|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
-	🚣🏼;Person im Ruderboot: mittelhelle Hautfarbe;Angeln|Boot|Kanu|mittelhelle Hautfarbe|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
-	🚣🏽;Person im Ruderboot: mittlere Hautfarbe;Angeln|Boot|Kanu|mittlere Hautfarbe|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
-	🚣🏾;Person im Ruderboot: mitteldunkle Hautfarbe;Angeln|Boot|Kanu|mitteldunkle Hautfarbe|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
-	🚣🏿;Person im Ruderboot: dunkle Hautfarbe;Angeln|Boot|dunkle Hautfarbe|Kanu|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
+	@namedToneVariants;Angeln|Boot|Kanu|Paddel|Person|Person im Ruderboot|Ruderboot|Rudern|Sport
 🚣‍♂️;Mann im Ruderboot;Boot|Mann|Mann im Ruderboot|rudern
 🚣‍♀️;Frau im Ruderboot;
-	🚣🏻‍♀️;Frau im Ruderboot: helle Hautfarbe;Boot|Bootfahrerin|Frau|Frau im Ruderboot|helle Hautfarbe|Ruder|Ruderin|rudern|Rudern|See
-	🚣🏼‍♀️;Frau im Ruderboot: mittelhelle Hautfarbe;Boot|Bootfahrerin|Frau|Frau im Ruderboot|mittelhelle Hautfarbe|Ruder|Ruderin|rudern|Rudern|See
-	🚣🏽‍♀️;Frau im Ruderboot: mittlere Hautfarbe;Boot|Bootfahrerin|Frau|Frau im Ruderboot|mittlere Hautfarbe|Ruder|Ruderin|rudern|Rudern|See
-	🚣🏾‍♀️;Frau im Ruderboot: mitteldunkle Hautfarbe;Boot|Bootfahrerin|Frau|Frau im Ruderboot|mitteldunkle Hautfarbe|Ruder|Ruderin|rudern|Rudern|See
-	🚣🏿‍♀️;Frau im Ruderboot: dunkle Hautfarbe;Boot|Bootfahrerin|dunkle Hautfarbe|Frau|Frau im Ruderboot|Ruder|Ruderin|rudern|Rudern|See
+	@namedToneVariants;Boot|Bootfahrerin|Frau|Frau im Ruderboot|Ruder|Ruderin|rudern|Rudern|See
 🏊;Schwimmer(in);
-	🏊🏻;Schwimmer(in): helle Hautfarbe;helle Hautfarbe|Kraulen|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
-	🏊🏼;Schwimmer(in): mittelhelle Hautfarbe;Kraulen|mittelhelle Hautfarbe|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
-	🏊🏽;Schwimmer(in): mittlere Hautfarbe;Kraulen|mittlere Hautfarbe|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
-	🏊🏾;Schwimmer(in): mitteldunkle Hautfarbe;Kraulen|mitteldunkle Hautfarbe|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
-	🏊🏿;Schwimmer(in): dunkle Hautfarbe;dunkle Hautfarbe|Kraulen|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
+	@namedToneVariants;Kraulen|Person|Pool|Schwimmbecken|Schwimmen|Schwimmer|Schwimmer(in)|Schwimmerin|Sport|Triathlon|Wasser
 🏊‍♂️;Schwimmer;kraulen|Pool|Schwimmbad|schwimmen|Schwimmer
 🏊‍♀️;Schwimmerin;
-	🏊🏻‍♀️;Schwimmerin: helle Hautfarbe;Frau|helle Hautfarbe|kraulen|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
-	🏊🏼‍♀️;Schwimmerin: mittelhelle Hautfarbe;Frau|kraulen|mittelhelle Hautfarbe|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
-	🏊🏽‍♀️;Schwimmerin: mittlere Hautfarbe;Frau|kraulen|mittlere Hautfarbe|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
-	🏊🏾‍♀️;Schwimmerin: mitteldunkle Hautfarbe;Frau|kraulen|mitteldunkle Hautfarbe|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
-	🏊🏿‍♀️;Schwimmerin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|kraulen|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
+	@namedToneVariants;Frau|kraulen|Pool|Schwimmbad|schwimmen|Schwimmerin|Sport
 ⛹️;Person mit Ball;
-	⛹🏻;Person mit Ball: helle Hautfarbe;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|helle Hautfarbe|Person|Person mit Ball|Sport|Sportler|Sportlerin
-	⛹🏼;Person mit Ball: mittelhelle Hautfarbe;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|mittelhelle Hautfarbe|Person|Person mit Ball|Sport|Sportler|Sportlerin
-	⛹🏽;Person mit Ball: mittlere Hautfarbe;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|mittlere Hautfarbe|Person|Person mit Ball|Sport|Sportler|Sportlerin
-	⛹🏾;Person mit Ball: mitteldunkle Hautfarbe;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|mitteldunkle Hautfarbe|Person|Person mit Ball|Sport|Sportler|Sportlerin
-	⛹🏿;Person mit Ball: dunkle Hautfarbe;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|dunkle Hautfarbe|Person|Person mit Ball|Sport|Sportler|Sportlerin
+	@namedToneVariants;Ball|Basketball|Basketballer|Basketballspieler|Basketballspielerin|Dribbeln|Person|Person mit Ball|Sport|Sportler|Sportlerin
 ⛹️‍♂️;Mann mit Ball;Ballsport|Handball|Mann|Mann mit Ball
 ⛹️‍♀️;Frau mit Ball;
-	⛹🏻‍♀️;Frau mit Ball: helle Hautfarbe;Ball|Ballsport|Basketball|Basketballspieler|Frau|Frau mit Ball|Handball|helle Hautfarbe|Sport
-	⛹🏼‍♀️;Frau mit Ball: mittelhelle Hautfarbe;Ball|Ballsport|Basketball|Basketballspieler|Frau|Frau mit Ball|Handball|mittelhelle Hautfarbe|Sport
-	⛹🏽‍♀️;Frau mit Ball: mittlere Hautfarbe;Ball|Ballsport|Basketball|Basketballspieler|Frau|Frau mit Ball|Handball|mittlere Hautfarbe|Sport
-	⛹🏾‍♀️;Frau mit Ball: mitteldunkle Hautfarbe;Ball|Ballsport|Basketball|Basketballspieler|Frau|Frau mit Ball|Handball|mitteldunkle Hautfarbe|Sport
-	⛹🏿‍♀️;Frau mit Ball: dunkle Hautfarbe;Ball|Ballsport|Basketball|Basketballspieler|dunkle Hautfarbe|Frau|Frau mit Ball|Handball|Sport
+	@namedToneVariants;Ball|Ballsport|Basketball|Basketballspieler|Frau|Frau mit Ball|Handball|Sport
 🏋️;Gewichtheber(in);
-	🏋🏻;Gewichtheber(in): helle Hautfarbe;Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|helle Hautfarbe|Muskeln|Person|schwer|Sport|stark|Training
-	🏋🏼;Gewichtheber(in): mittelhelle Hautfarbe;Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|mittelhelle Hautfarbe|Muskeln|Person|schwer|Sport|stark|Training
-	🏋🏽;Gewichtheber(in): mittlere Hautfarbe;Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|mittlere Hautfarbe|Muskeln|Person|schwer|Sport|stark|Training
-	🏋🏾;Gewichtheber(in): mitteldunkle Hautfarbe;Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|mitteldunkle Hautfarbe|Muskeln|Person|schwer|Sport|stark|Training
-	🏋🏿;Gewichtheber(in): dunkle Hautfarbe;dunkle Hautfarbe|Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|Muskeln|Person|schwer|Sport|stark|Training
+	@namedToneVariants;Gewicht|Gewichtheber|Gewichtheber(in)|Gewichtheberin|Hantel|Muskeln|Person|schwer|Sport|stark|Training
 🏋️‍♂️;Gewichtheber;Gewicht heben|Gewichtheber|Mann
 🏋️‍♀️;Gewichtheberin;
-	🏋🏻‍♀️;Gewichtheberin: helle Hautfarbe;Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin|helle Hautfarbe
-	🏋🏼‍♀️;Gewichtheberin: mittelhelle Hautfarbe;Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin|mittelhelle Hautfarbe
-	🏋🏽‍♀️;Gewichtheberin: mittlere Hautfarbe;Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin|mittlere Hautfarbe
-	🏋🏾‍♀️;Gewichtheberin: mitteldunkle Hautfarbe;Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin|mitteldunkle Hautfarbe
-	🏋🏿‍♀️;Gewichtheberin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin
+	@namedToneVariants;Frau|Gewicht heben|Gewichte heben|Gewichteheberin|Gewichtheberin
 🚴;Radfahrer(in);
-	🚴🏻;Radfahrer(in): helle Hautfarbe;Fahrrad|helle Hautfarbe|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
-	🚴🏼;Radfahrer(in): mittelhelle Hautfarbe;Fahrrad|mittelhelle Hautfarbe|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
-	🚴🏽;Radfahrer(in): mittlere Hautfarbe;Fahrrad|mittlere Hautfarbe|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
-	🚴🏾;Radfahrer(in): mitteldunkle Hautfarbe;Fahrrad|mitteldunkle Hautfarbe|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
-	🚴🏿;Radfahrer(in): dunkle Hautfarbe;dunkle Hautfarbe|Fahrrad|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
+	@namedToneVariants;Fahrrad|Person|Rad|radeln|Radfahren|Radfahrer|Radfahrer(in)|Radfahrerin|Sport|Tour de France
 🚴‍♂️;Radfahrer;Fahrrad|Mann|Rad|Radfahrer
 🚴‍♀️;Radfahrerin;
-	🚴🏻‍♀️;Radfahrerin: helle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|Frauen|helle Hautfarbe|Rad|Radeln|Radfahrerin|Radlerin
-	🚴🏼‍♀️;Radfahrerin: mittelhelle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|Frauen|mittelhelle Hautfarbe|Rad|Radeln|Radfahrerin|Radlerin
-	🚴🏽‍♀️;Radfahrerin: mittlere Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|Frauen|mittlere Hautfarbe|Rad|Radeln|Radfahrerin|Radlerin
-	🚴🏾‍♀️;Radfahrerin: mitteldunkle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|Frauen|mitteldunkle Hautfarbe|Rad|Radeln|Radfahrerin|Radlerin
-	🚴🏿‍♀️;Radfahrerin: dunkle Hautfarbe;dunkle Hautfarbe|Fahrrad|Fahrradfahrerin|Frau|Frauen|Rad|Radeln|Radfahrerin|Radlerin
+	@namedToneVariants;Fahrrad|Fahrradfahrerin|Frau|Frauen|Rad|Radeln|Radfahrerin|Radlerin
 🚵;Mountainbiker(in);
-	🚵🏻;Mountainbiker(in): helle Hautfarbe;Fahrrad|helle Hautfarbe|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
-	🚵🏼;Mountainbiker(in): mittelhelle Hautfarbe;Fahrrad|mittelhelle Hautfarbe|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
-	🚵🏽;Mountainbiker(in): mittlere Hautfarbe;Fahrrad|mittlere Hautfarbe|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
-	🚵🏾;Mountainbiker(in): mitteldunkle Hautfarbe;Fahrrad|mitteldunkle Hautfarbe|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
-	🚵🏿;Mountainbiker(in): dunkle Hautfarbe;dunkle Hautfarbe|Fahrrad|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
+	@namedToneVariants;Fahrrad|Mountainbiker|Mountainbiker(in)|Mountainbikerin|Mountainbiking|Person|Rad|Radfahren|Radfahrer|Radfahrerin|Sport|Tour de France
 🚵‍♂️;Mountainbiker;Fahrrad|Mann|Mountainbike|Mountainbiker|Rad
 🚵‍♀️;Mountainbikerin;
-	🚵🏻‍♀️;Mountainbikerin: helle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|helle Hautfarbe|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
-	🚵🏼‍♀️;Mountainbikerin: mittelhelle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|mittelhelle Hautfarbe|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
-	🚵🏽‍♀️;Mountainbikerin: mittlere Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|mittlere Hautfarbe|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
-	🚵🏾‍♀️;Mountainbikerin: mitteldunkle Hautfarbe;Fahrrad|Fahrradfahrerin|Frau|mitteldunkle Hautfarbe|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
-	🚵🏿‍♀️;Mountainbikerin: dunkle Hautfarbe;dunkle Hautfarbe|Fahrrad|Fahrradfahrerin|Frau|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
+	@namedToneVariants;Fahrrad|Fahrradfahrerin|Frau|Mountain Bike|Mountain Bikerin|Mountainbike|Mountainbikerin|Rad|radeln|Radfahrerin|Sport
 🤸;Rad schlagende Person;
-	🤸🏻;Rad schlagende Person: helle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|helle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
-	🤸🏼;Rad schlagende Person: mittelhelle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|mittelhelle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
-	🤸🏽;Rad schlagende Person: mittlere Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|mittlere Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
-	🤸🏾;Rad schlagende Person: mitteldunkle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|mitteldunkle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
-	🤸🏿;Rad schlagende Person: dunkle Hautfarbe;Akrobatik|Bodenturnen|dunkle Hautfarbe|Gymnastik|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
+	@namedToneVariants;Akrobatik|Bodenturnen|Gymnastik|Person|Rad|Rad schlagen|Rad schlagende Person|Radschlag|Sport|Turner|Turnerin
 🤸‍♂️;Rad schlagender Mann;
-	🤸🏻‍♂️;Rad schlagender Mann: helle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|helle Hautfarbe|Mann|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
-	🤸🏼‍♂️;Rad schlagender Mann: mittelhelle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|Mann|mittelhelle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
-	🤸🏽‍♂️;Rad schlagender Mann: mittlere Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|Mann|mittlere Hautfarbe|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
-	🤸🏾‍♂️;Rad schlagender Mann: mitteldunkle Hautfarbe;Akrobatik|Bodenturnen|Gymnastik|Mann|mitteldunkle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
-	🤸🏿‍♂️;Rad schlagender Mann: dunkle Hautfarbe;Akrobatik|Bodenturnen|dunkle Hautfarbe|Gymnastik|Mann|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
+	@namedToneVariants;Akrobatik|Bodenturnen|Gymnastik|Mann|Person|Rad|Rad schlagen|Rad schlagender Mann|Radschlag|Sport|Turner
 🤸‍♀️;Rad schlagende Frau;
-	🤸🏻‍♀️;Rad schlagende Frau: helle Hautfarbe;Akrobatik|Bodenturnen|Frau|Gymnastik|helle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
-	🤸🏼‍♀️;Rad schlagende Frau: mittelhelle Hautfarbe;Akrobatik|Bodenturnen|Frau|Gymnastik|mittelhelle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
-	🤸🏽‍♀️;Rad schlagende Frau: mittlere Hautfarbe;Akrobatik|Bodenturnen|Frau|Gymnastik|mittlere Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
-	🤸🏾‍♀️;Rad schlagende Frau: mitteldunkle Hautfarbe;Akrobatik|Bodenturnen|Frau|Gymnastik|mitteldunkle Hautfarbe|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
-	🤸🏿‍♀️;Rad schlagende Frau: dunkle Hautfarbe;Akrobatik|Bodenturnen|dunkle Hautfarbe|Frau|Gymnastik|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
+	@namedToneVariants;Akrobatik|Bodenturnen|Frau|Gymnastik|Person|Rad|Rad schlagen|Rad schlagende Frau|Radschlag|Sport|Turnerin
 🤼;Ringer(in);
-	🤼🏻;Ringer(in): helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🤼🏼;Ringer(in): mittelhelle Hautfarbe;Catchen|Catcher|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🤼🏽;Ringer(in): mittlere Hautfarbe;Catchen|Catcher|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🤼🏾;Ringer(in): mitteldunkle Hautfarbe;Catchen|Catcher|mitteldunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🤼🏿;Ringer(in): dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
+	@namedToneVariants;Catchen|Catcher|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
 🤼‍♂️;ringende Männer;Catchen|Catcher|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
 	🤼🏻‍♂️;ringende Männer: helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
 	🤼🏼‍♂️;ringende Männer: mittelhelle Hautfarbe;Catchen|Catcher|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
@@ -1258,79 +942,31 @@
 	👩🏿‍🫯‍👩🏽;ringende Frauen: dunkle Hautfarbe, mittlere Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
 	👩🏿‍🫯‍👩🏾;ringende Frauen: dunkle Hautfarbe, mitteldunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
 🤽;Wasserballspieler(in);
-	🤽🏻;Wasserballspieler(in): helle Hautfarbe;helle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
-	🤽🏼;Wasserballspieler(in): mittelhelle Hautfarbe;mittelhelle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
-	🤽🏽;Wasserballspieler(in): mittlere Hautfarbe;mittlere Hautfarbe|Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
-	🤽🏾;Wasserballspieler(in): mitteldunkle Hautfarbe;mitteldunkle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
-	🤽🏿;Wasserballspieler(in): dunkle Hautfarbe;dunkle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
+	@namedToneVariants;Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
 🤽‍♂️;Wasserballspieler;
-	🤽🏻‍♂️;Wasserballspieler: helle Hautfarbe;helle Hautfarbe|Mann|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
-	🤽🏼‍♂️;Wasserballspieler: mittelhelle Hautfarbe;Mann|mittelhelle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
-	🤽🏽‍♂️;Wasserballspieler: mittlere Hautfarbe;Mann|mittlere Hautfarbe|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
-	🤽🏾‍♂️;Wasserballspieler: mitteldunkle Hautfarbe;Mann|mitteldunkle Hautfarbe|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
-	🤽🏿‍♂️;Wasserballspieler: dunkle Hautfarbe;dunkle Hautfarbe|Mann|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
+	@namedToneVariants;Mann|Person|Schwimmsport|Sport|Sportler|Wasser|Wasserball|Wasserballspieler|Wassersport
 🤽‍♀️;Wasserballspielerin;
-	🤽🏻‍♀️;Wasserballspielerin: helle Hautfarbe;Ballspiele|Frau|helle Hautfarbe|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
-	🤽🏼‍♀️;Wasserballspielerin: mittelhelle Hautfarbe;Ballspiele|Frau|mittelhelle Hautfarbe|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
-	🤽🏽‍♀️;Wasserballspielerin: mittlere Hautfarbe;Ballspiele|Frau|mittlere Hautfarbe|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
-	🤽🏾‍♀️;Wasserballspielerin: mitteldunkle Hautfarbe;Ballspiele|Frau|mitteldunkle Hautfarbe|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
-	🤽🏿‍♀️;Wasserballspielerin: dunkle Hautfarbe;Ballspiele|dunkle Hautfarbe|Frau|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
+	@namedToneVariants;Ballspiele|Frau|Person|Schwimmsport|Sport|Sportlerin|Wasser|Wasserball|Wasserballspielerin|Wassersport
 🤾;Handballspieler(in);
-	🤾🏻;Handballspieler(in): helle Hautfarbe;Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|helle Hautfarbe|Person|schleudern|Sport|Sportler|werfen
-	🤾🏼;Handballspieler(in): mittelhelle Hautfarbe;Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|mittelhelle Hautfarbe|Person|schleudern|Sport|Sportler|werfen
-	🤾🏽;Handballspieler(in): mittlere Hautfarbe;Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|mittlere Hautfarbe|Person|schleudern|Sport|Sportler|werfen
-	🤾🏾;Handballspieler(in): mitteldunkle Hautfarbe;Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|mitteldunkle Hautfarbe|Person|schleudern|Sport|Sportler|werfen
-	🤾🏿;Handballspieler(in): dunkle Hautfarbe;dunkle Hautfarbe|Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|Person|schleudern|Sport|Sportler|werfen
+	@namedToneVariants;Handball|Handballer|Handballerin|Handballspieler|Handballspieler(in)|Handballspielerin|Person|schleudern|Sport|Sportler|werfen
 🤾‍♂️;Handballspieler;
-	🤾🏻‍♂️;Handballspieler: helle Hautfarbe;Handball|Handballspieler|helle Hautfarbe|Mann|Sport
-	🤾🏼‍♂️;Handballspieler: mittelhelle Hautfarbe;Handball|Handballspieler|Mann|mittelhelle Hautfarbe|Sport
-	🤾🏽‍♂️;Handballspieler: mittlere Hautfarbe;Handball|Handballspieler|Mann|mittlere Hautfarbe|Sport
-	🤾🏾‍♂️;Handballspieler: mitteldunkle Hautfarbe;Handball|Handballspieler|Mann|mitteldunkle Hautfarbe|Sport
-	🤾🏿‍♂️;Handballspieler: dunkle Hautfarbe;dunkle Hautfarbe|Handball|Handballspieler|Mann|Sport
+	@namedToneVariants;Handball|Handballspieler|Mann|Sport
 🤾‍♀️;Handballspielerin;
-	🤾🏻‍♀️;Handballspielerin: helle Hautfarbe;Frau|Handball|Handballerin|Handballspielerin|helle Hautfarbe|Person|schleudern|Sport|Sportlerin|werfen
-	🤾🏼‍♀️;Handballspielerin: mittelhelle Hautfarbe;Frau|Handball|Handballerin|Handballspielerin|mittelhelle Hautfarbe|Person|schleudern|Sport|Sportlerin|werfen
-	🤾🏽‍♀️;Handballspielerin: mittlere Hautfarbe;Frau|Handball|Handballerin|Handballspielerin|mittlere Hautfarbe|Person|schleudern|Sport|Sportlerin|werfen
-	🤾🏾‍♀️;Handballspielerin: mitteldunkle Hautfarbe;Frau|Handball|Handballerin|Handballspielerin|mitteldunkle Hautfarbe|Person|schleudern|Sport|Sportlerin|werfen
-	🤾🏿‍♀️;Handballspielerin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Handball|Handballerin|Handballspielerin|Person|schleudern|Sport|Sportlerin|werfen
+	@namedToneVariants;Frau|Handball|Handballerin|Handballspielerin|Person|schleudern|Sport|Sportlerin|werfen
 🤹;Jongleur(in);
-	🤹🏻;Jongleur(in): helle Hautfarbe;Artist|Artistin|geschickt|helle Hautfarbe|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|Multitasking|Person|Zirkus
-	🤹🏼;Jongleur(in): mittelhelle Hautfarbe;Artist|Artistin|geschickt|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|mittelhelle Hautfarbe|Multitasking|Person|Zirkus
-	🤹🏽;Jongleur(in): mittlere Hautfarbe;Artist|Artistin|geschickt|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|mittlere Hautfarbe|Multitasking|Person|Zirkus
-	🤹🏾;Jongleur(in): mitteldunkle Hautfarbe;Artist|Artistin|geschickt|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|mitteldunkle Hautfarbe|Multitasking|Person|Zirkus
-	🤹🏿;Jongleur(in): dunkle Hautfarbe;Artist|Artistin|dunkle Hautfarbe|geschickt|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|Multitasking|Person|Zirkus
+	@namedToneVariants;Artist|Artistin|geschickt|Jongleur|Jongleur(in)|Jongleurin|Jongleuse|jonglieren|Multitasking|Person|Zirkus
 🤹‍♂️;Jongleur;
-	🤹🏻‍♂️;Jongleur: helle Hautfarbe;Artist|Entertainer|geschickt|helle Hautfarbe|Jongleur|jonglieren|Jonglieren|Mann|Multitasking|Person|Unterhalter|Zirkus
-	🤹🏼‍♂️;Jongleur: mittelhelle Hautfarbe;Artist|Entertainer|geschickt|Jongleur|jonglieren|Jonglieren|Mann|mittelhelle Hautfarbe|Multitasking|Person|Unterhalter|Zirkus
-	🤹🏽‍♂️;Jongleur: mittlere Hautfarbe;Artist|Entertainer|geschickt|Jongleur|jonglieren|Jonglieren|Mann|mittlere Hautfarbe|Multitasking|Person|Unterhalter|Zirkus
-	🤹🏾‍♂️;Jongleur: mitteldunkle Hautfarbe;Artist|Entertainer|geschickt|Jongleur|jonglieren|Jonglieren|Mann|mitteldunkle Hautfarbe|Multitasking|Person|Unterhalter|Zirkus
-	🤹🏿‍♂️;Jongleur: dunkle Hautfarbe;Artist|dunkle Hautfarbe|Entertainer|geschickt|Jongleur|jonglieren|Jonglieren|Mann|Multitasking|Person|Unterhalter|Zirkus
+	@namedToneVariants;Artist|Entertainer|geschickt|Jongleur|jonglieren|Jonglieren|Mann|Multitasking|Person|Unterhalter|Zirkus
 🤹‍♀️;Jongleurin;
-	🤹🏻‍♀️;Jongleurin: helle Hautfarbe;Frau|geschickt|helle Hautfarbe|Jongleurin|jonglieren|Jonglieren|multitasking|Multitasking
-	🤹🏼‍♀️;Jongleurin: mittelhelle Hautfarbe;Frau|geschickt|Jongleurin|jonglieren|Jonglieren|mittelhelle Hautfarbe|multitasking|Multitasking
-	🤹🏽‍♀️;Jongleurin: mittlere Hautfarbe;Frau|geschickt|Jongleurin|jonglieren|Jonglieren|mittlere Hautfarbe|multitasking|Multitasking
-	🤹🏾‍♀️;Jongleurin: mitteldunkle Hautfarbe;Frau|geschickt|Jongleurin|jonglieren|Jonglieren|mitteldunkle Hautfarbe|multitasking|Multitasking
-	🤹🏿‍♀️;Jongleurin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|geschickt|Jongleurin|jonglieren|Jonglieren|multitasking|Multitasking
+	@namedToneVariants;Frau|geschickt|Jongleurin|jonglieren|Jonglieren|multitasking|Multitasking
 🧘;Person im Lotossitz;
-	🧘🏻;Person im Lotossitz: helle Hautfarbe;burmesischer Sitz|Frau|helle Hautfarbe|Lotussitz|Meditation|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
-	🧘🏼;Person im Lotossitz: mittelhelle Hautfarbe;burmesischer Sitz|Frau|Lotussitz|Meditation|mittelhelle Hautfarbe|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
-	🧘🏽;Person im Lotossitz: mittlere Hautfarbe;burmesischer Sitz|Frau|Lotussitz|Meditation|mittlere Hautfarbe|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
-	🧘🏾;Person im Lotossitz: mitteldunkle Hautfarbe;burmesischer Sitz|Frau|Lotussitz|Meditation|mitteldunkle Hautfarbe|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
-	🧘🏿;Person im Lotossitz: dunkle Hautfarbe;burmesischer Sitz|dunkle Hautfarbe|Frau|Lotussitz|Meditation|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
+	@namedToneVariants;burmesischer Sitz|Frau|Lotussitz|Meditation|Person|Person im Lotossitz|Person in Lotussitz|Schneidersitz|Yoga|Zen
 🧘‍♂️;Mann im Lotossitz;Mann im Lotossitz|Meditation|Yoga
 🧘‍♀️;Frau im Lotossitz;Frau im Lotossitz|Meditation|Yoga
 🛀;badende Person;
-	🛀🏻;badende Person: helle Hautfarbe;Bad|baden|badende Person|Badewanne|Badezimmer|Dusche|entspannen|helle Hautfarbe
-	🛀🏼;badende Person: mittelhelle Hautfarbe;Bad|baden|badende Person|Badewanne|Badezimmer|Dusche|entspannen|mittelhelle Hautfarbe
-	🛀🏽;badende Person: mittlere Hautfarbe;Bad|baden|badende Person|Badewanne|Badezimmer|Dusche|entspannen|mittlere Hautfarbe
-	🛀🏾;badende Person: mitteldunkle Hautfarbe;Bad|baden|badende Person|Badewanne|Badezimmer|Dusche|entspannen|mitteldunkle Hautfarbe
-	🛀🏿;badende Person: dunkle Hautfarbe;Bad|baden|badende Person|Badewanne|Badezimmer|dunkle Hautfarbe|Dusche|entspannen
+	@namedToneVariants;Bad|baden|badende Person|Badewanne|Badezimmer|Dusche|entspannen
 🛌;im Bett liegende Person;
-	🛌🏻;im Bett liegende Person: helle Hautfarbe;Bett|gute Nacht|Heia|helle Hautfarbe|im Bett liegende Person|Im Bett liegende Person|müde|Nachtruhe|schlaf schön|schlafen|zzz
-	🛌🏼;im Bett liegende Person: mittelhelle Hautfarbe;Bett|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|mittelhelle Hautfarbe|müde|Nachtruhe|schlaf schön|schlafen|zzz
-	🛌🏽;im Bett liegende Person: mittlere Hautfarbe;Bett|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|mittlere Hautfarbe|müde|Nachtruhe|schlaf schön|schlafen|zzz
-	🛌🏾;im Bett liegende Person: mitteldunkle Hautfarbe;Bett|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|mitteldunkle Hautfarbe|müde|Nachtruhe|schlaf schön|schlafen|zzz
-	🛌🏿;im Bett liegende Person: dunkle Hautfarbe;Bett|dunkle Hautfarbe|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|müde|Nachtruhe|schlaf schön|schlafen|zzz
+	@namedToneVariants;Bett|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|müde|Nachtruhe|schlaf schön|schlafen|zzz
 🧑‍🤝‍🧑;sich an den Händen haltende Personen;
 	🧑🏻‍🤝‍🧑🏻;sich an den Händen haltende Personen: helle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|Paar|Pärchen|Personen|sich an den Händen haltende Personen
 	🧑🏻‍🤝‍🧑🏼;sich an den Händen haltende Personen: helle Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen

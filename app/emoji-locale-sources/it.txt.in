@@ -204,11 +204,7 @@
 👈;indice verso sinistra;direzione|dito|dito verso sinistra|indicare|indice|indice verso sinistra|là|mano|sinistra
 👉;indice verso destra;a destra|destra|di là|dito|dito indice|dito verso destra|indicare|indice verso destra|mano
 👆;indice alzato;
-	👆🏻;indice alzato: carnagione chiara;carnagione chiara|dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
-	👆🏼;indice alzato: carnagione abbastanza chiara;carnagione abbastanza chiara|dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
-	👆🏽;indice alzato: carnagione olivastra;carnagione olivastra|dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
-	👆🏾;indice alzato: carnagione abbastanza scura;carnagione abbastanza scura|dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
-	👆🏿;indice alzato: carnagione scura;carnagione scura|dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
+	@namedToneVariants;dito|dito alzato|dito in su|dito indice|in alto|indice alzato|indice in su|mano|sù
 🖕;dito medio;dita|dito|dito medio|insulto|mano|offendere|volgare
 👇;indice abbassato;dito|dito abbassato|dito in giù|dito indice|indicare|indice abbassato|indice in giù|mano|qui|sotto
 ☝️;indice verso l’alto;dito|dito verso l’alto|in alto|indicare|indice verso l’alto|io|sopra|tu
@@ -281,25 +277,13 @@
 👴;uomo anziano;anziano|capelli|nonnino|nonno|pelato|perdere i capelli|persona|persone|saggio|uomo|vecchietto|vecchio
 👵;donna anziana;anziana|capelli|capelli bianchi|donna|nonna|nonnina|persone|saggezza|saggia|signora|vecchia|vecchietta
 🙍;persona corrucciata;
-	🙍🏻;persona corrucciata: carnagione chiara;arrabbiata|carnagione chiara|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
-	🙍🏼;persona corrucciata: carnagione abbastanza chiara;arrabbiata|carnagione abbastanza chiara|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
-	🙍🏽;persona corrucciata: carnagione olivastra;arrabbiata|carnagione olivastra|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
-	🙍🏾;persona corrucciata: carnagione abbastanza scura;arrabbiata|carnagione abbastanza scura|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
-	🙍🏿;persona corrucciata: carnagione scura;arrabbiata|carnagione scura|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
+	@namedToneVariants;arrabbiata|corrucciata|delusa|donna|faccia|frustrata|gesto|infelice|persona|triste
 🙍‍♂️;uomo corrucciato;arrabbiato|corrucciato|crucciato|deluso|emozione|faccia|infelice|persona corrucciata|preoccupato|ragazzo|triste|uomo
 🙍‍♀️;donna corrucciata;corrucciata|donna|femmina|gesto
 🙎;persona imbronciata;
-	🙎🏻;persona imbronciata: carnagione chiara;arrabbiata|broncio|carnagione chiara|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
-	🙎🏼;persona imbronciata: carnagione abbastanza chiara;arrabbiata|broncio|carnagione abbastanza chiara|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
-	🙎🏽;persona imbronciata: carnagione olivastra;arrabbiata|broncio|carnagione olivastra|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
-	🙎🏾;persona imbronciata: carnagione abbastanza scura;arrabbiata|broncio|carnagione abbastanza scura|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
-	🙎🏿;persona imbronciata: carnagione scura;arrabbiata|broncio|carnagione scura|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
+	@namedToneVariants;arrabbiata|broncio|delusa|donna|gesto|imbronciata|persona|seccata|sguardo arrabbiato
 🙎‍♂️;uomo imbronciato;
-	🙎🏻‍♂️;uomo imbronciato: carnagione chiara;arrabbiato|broncio|carnagione chiara|disappunto|gesto|imbronciato|maschio|person|uomo
-	🙎🏼‍♂️;uomo imbronciato: carnagione abbastanza chiara;arrabbiato|broncio|carnagione abbastanza chiara|disappunto|gesto|imbronciato|maschio|person|uomo
-	🙎🏽‍♂️;uomo imbronciato: carnagione olivastra;arrabbiato|broncio|carnagione olivastra|disappunto|gesto|imbronciato|maschio|person|uomo
-	🙎🏾‍♂️;uomo imbronciato: carnagione abbastanza scura;arrabbiato|broncio|carnagione abbastanza scura|disappunto|gesto|imbronciato|maschio|person|uomo
-	🙎🏿‍♂️;uomo imbronciato: carnagione scura;arrabbiato|broncio|carnagione scura|disappunto|gesto|imbronciato|maschio|person|uomo
+	@namedToneVariants;arrabbiato|broncio|disappunto|gesto|imbronciato|maschio|person|uomo
 🙎‍♀️;donna imbronciata;donna|femmina|gesto|imbronciata
 🙅;persona che fa segno di no;donna|escluso|faccina|gesto|gesto di rifiuto|no|non bene|persona|persona che fa segno di no|rifiuto|stop|vietato
 🙅‍♂️;uomo con gesto di rifiuto;basta|braccia incrociate|incrocio|no|persona|proibito|stop|vietato
@@ -416,11 +400,7 @@
 🎅;Babbo Natale;Babbo Natale|cappello|fest|festa|Natale|Santa Claus|uomo
 🤶;Mamma Natale;cappello|donna|fest|mamma natale|Mamma Natale|natale|santa claus
 🧑‍🎄;Santa Claus;
-	🧑🏻‍🎄;Santa Claus: carnagione chiara;Babbo Natale|buon Natale|cappello di Babbo Natale|carnagione chiara|Claus|Natale|persona|Santa Claus|vacanze di Natale
-	🧑🏼‍🎄;Santa Claus: carnagione abbastanza chiara;Babbo Natale|buon Natale|cappello di Babbo Natale|carnagione abbastanza chiara|Claus|Natale|persona|Santa Claus|vacanze di Natale
-	🧑🏽‍🎄;Santa Claus: carnagione olivastra;Babbo Natale|buon Natale|cappello di Babbo Natale|carnagione olivastra|Claus|Natale|persona|Santa Claus|vacanze di Natale
-	🧑🏾‍🎄;Santa Claus: carnagione abbastanza scura;Babbo Natale|buon Natale|cappello di Babbo Natale|carnagione abbastanza scura|Claus|Natale|persona|Santa Claus|vacanze di Natale
-	🧑🏿‍🎄;Santa Claus: carnagione scura;Babbo Natale|buon Natale|cappello di Babbo Natale|carnagione scura|Claus|Natale|persona|Santa Claus|vacanze di Natale
+	@namedToneVariants;Babbo Natale|buon Natale|cappello di Babbo Natale|Claus|Natale|persona|Santa Claus|vacanze di Natale
 🦸;supereroe;bene|buono|eroe|eroina|persona|personaggio|supereroe|supereroina|superman|superpotere|superpoteri
 🦸‍♂️;supereroe uomo;eroe|supereroe|uomo
 🦸‍♀️;supereroina;donna|supereroina|superpoteri
@@ -577,11 +557,7 @@
 🏇;ippica;cavallo|cavallo da corsa|corse|fantino|galoppare|galoppo|ippica|sport|trotto
 ⛷️;sciatore;neve|sci|sciare|sciatore|settimana bianca|sport
 🏂;persona sullo snowboard;
-	🏂🏻;persona sullo snowboard: carnagione chiara;carnagione chiara|inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
-	🏂🏼;persona sullo snowboard: carnagione abbastanza chiara;carnagione abbastanza chiara|inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
-	🏂🏽;persona sullo snowboard: carnagione olivastra;carnagione olivastra|inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
-	🏂🏾;persona sullo snowboard: carnagione abbastanza scura;carnagione abbastanza scura|inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
-	🏂🏿;persona sullo snowboard: carnagione scura;carnagione scura|inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
+	@namedToneVariants;inverno|montagna|neve|omino in snowboard|persona|persona sullo snowboard|snowboard|sport|tavola|uomo sullo snowboard
 🏌️;persona che gioca a golf;buca|giocatore di golf|golf|green|mazza|pallina|persona|persona che gioca a golf|sport|tiro
 🏌️‍♂️;golfista uomo;golf|golfista uomo|mazza|sport|uomo
 🏌️‍♀️;golfista donna;attività|buca|donna|donna che gioca a golf|giocatrice di golf|golf|golfista|mazza|persona|sport|tiro
