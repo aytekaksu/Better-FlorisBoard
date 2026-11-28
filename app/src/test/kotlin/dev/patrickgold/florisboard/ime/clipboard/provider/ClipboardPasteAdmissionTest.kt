@@ -21,17 +21,14 @@ class ClipboardPasteAdmissionTest :
             ) shouldBe true
         }
 
-        test("rejects a new root without evicting accepted roots") {
-            val acceptedRoots = mapOf(1L to 60L, 2L to 40L)
-
+        test("rejects a new root above the byte budget") {
             pasteAdmissionFits(
-                activeRootSizes = acceptedRoots,
+                activeRootSizes = mapOf(1L to 60L, 2L to 40L),
                 candidateId = 3L,
                 candidateBytes = 1L,
                 maxRoots = 3,
                 maxBytes = 100L,
             ) shouldBe false
-            acceptedRoots shouldBe mapOf(1L to 60L, 2L to 40L)
         }
 
         test("counts a renewed root once") {

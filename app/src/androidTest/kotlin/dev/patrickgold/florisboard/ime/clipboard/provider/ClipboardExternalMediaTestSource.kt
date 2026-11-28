@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaTestControlProvider as Control
 
 /**
  * Controls the external-UID Java provider through Binder. No provider state is
@@ -51,20 +52,20 @@ internal object ClipboardExternalMediaTestSource {
         get() = ClipboardExternalMediaTestProvider.orientedJpegBytes()
 
     fun reset() {
-        val nextGeneration = call(METHOD_RESET).getLong(KEY_FIXTURE_GENERATION)
+        val nextGeneration = call(Control.METHOD_RESET).getLong(Control.KEY_FIXTURE_GENERATION)
         check(nextGeneration > 0L) { "Clipboard test generation was unavailable." }
         fixtureGeneration = nextGeneration
     }
 
     fun grantReadAccess(vararg requestedUris: Uri) {
         urisOrAll(requestedUris).forEach { uri ->
-            call(METHOD_GRANT, uri.toString())
+            call(Control.METHOD_GRANT, uri.toString())
         }
     }
 
     fun revokeReadAccess(vararg requestedUris: Uri) {
         urisOrAll(requestedUris).forEach { uri ->
-            call(METHOD_REVOKE, uri.toString())
+            call(Control.METHOD_REVOKE, uri.toString())
         }
     }
 
@@ -79,7 +80,7 @@ internal object ClipboardExternalMediaTestSource {
     fun awaitCancellation(timeoutMs: Long): Boolean = awaitStatus(timeoutMs, KEY_CANCELLATION_OBSERVED)
 
     fun releaseBlockingOpen() {
-        call(METHOD_RELEASE)
+        call(Control.METHOD_RELEASE)
     }
 
     fun openCount(): Int = status().getInt(KEY_OPEN_COUNT)
@@ -98,21 +99,21 @@ internal object ClipboardExternalMediaTestSource {
         )
     }
 
-    fun externalProcessCanAcquireImportWorker(): Boolean = call(METHOD_PROBE_TARGET_IMPORT_WORKER)
-        .getBoolean(KEY_IMPORT_WORKER_ACQUIRED)
+    fun externalProcessCanAcquireImportWorker(): Boolean = call(Control.METHOD_PROBE_TARGET_IMPORT_WORKER)
+        .getBoolean(Control.KEY_IMPORT_WORKER_ACQUIRED)
 
     fun probeTargetMedia(uri: Uri): TargetMediaProbe {
-        val result = call(METHOD_PROBE_TARGET_MEDIA, uri.toString())
+        val result = call(Control.METHOD_PROBE_TARGET_MEDIA, uri.toString())
         return TargetMediaProbe(
-            queryVisible = result.getBoolean(KEY_QUERY_VISIBLE),
-            typeVisible = result.getBoolean(KEY_TYPE_VISIBLE),
-            streamTypesVisible = result.getBoolean(KEY_STREAM_TYPES_VISIBLE),
-            openVisible = result.getBoolean(KEY_OPEN_VISIBLE),
-            typedOpenVisible = result.getBoolean(KEY_TYPED_OPEN_VISIBLE),
-            typedOpenReadable = result.getBoolean(KEY_TYPED_OPEN_READABLE),
-            typedMismatchRejected = result.getBoolean(KEY_TYPED_MISMATCH_REJECTED),
-            typedOptionsRejected = result.getBoolean(KEY_TYPED_OPTIONS_REJECTED),
-            typedCancellationObserved = result.getBoolean(KEY_TYPED_CANCELLATION_OBSERVED),
+            queryVisible = result.getBoolean(Control.KEY_QUERY_VISIBLE),
+            typeVisible = result.getBoolean(Control.KEY_TYPE_VISIBLE),
+            streamTypesVisible = result.getBoolean(Control.KEY_STREAM_TYPES_VISIBLE),
+            openVisible = result.getBoolean(Control.KEY_OPEN_VISIBLE),
+            typedOpenVisible = result.getBoolean(Control.KEY_TYPED_OPEN_VISIBLE),
+            typedOpenReadable = result.getBoolean(Control.KEY_TYPED_OPEN_READABLE),
+            typedMismatchRejected = result.getBoolean(Control.KEY_TYPED_MISMATCH_REJECTED),
+            typedOptionsRejected = result.getBoolean(Control.KEY_TYPED_OPTIONS_REJECTED),
+            typedCancellationObserved = result.getBoolean(Control.KEY_TYPED_CANCELLATION_OBSERVED),
         )
     }
 
@@ -131,7 +132,7 @@ internal object ClipboardExternalMediaTestSource {
         } while (true)
     }
 
-    private fun status(): Bundle = call(METHOD_STATUS)
+    private fun status(): Bundle = call(Control.METHOD_STATUS)
 
     private fun call(method: String, arg: String? = null): Bundle = call(CONTROL_URI, method, arg)
 
@@ -143,8 +144,8 @@ internal object ClipboardExternalMediaTestSource {
     }
 
     private fun probeColdTargetType(controlUri: Uri, uri: Uri): String? =
-        call(controlUri, METHOD_PROBE_COLD_TARGET_TYPE, uri.toString())
-            .getString(KEY_COLD_TYPE_VALUE)
+        call(controlUri, Control.METHOD_PROBE_COLD_TARGET_TYPE, uri.toString())
+            .getString(Control.KEY_COLD_TYPE_VALUE)
 
     private fun urisOrAll(requestedUris: Array<out Uri>): Collection<Uri> = if (requestedUris.isEmpty()) {
         sourceUris()
@@ -164,7 +165,7 @@ internal object ClipboardExternalMediaTestSource {
             .scheme("content")
             .authority(AUTHORITY)
             .appendPath(path)
-            .appendQueryParameter(GENERATION_PARAMETER, generation.toString())
+            .appendQueryParameter(Control.GENERATION_PARAMETER, generation.toString())
             .build()
     }
 
@@ -183,16 +184,6 @@ internal object ClipboardExternalMediaTestSource {
         cancellationAwareDisplayNameUri,
     )
 
-    private const val METHOD_RESET = "reset"
-    private const val METHOD_RELEASE = "release"
-    private const val METHOD_STATUS = "status"
-    private const val METHOD_GRANT = "grant"
-    private const val METHOD_REVOKE = "revoke"
-    private const val METHOD_PROBE_TARGET_MEDIA = "probe_target_media"
-    private const val METHOD_PROBE_TARGET_IMPORT_WORKER = "probe_target_import_worker"
-    private const val METHOD_PROBE_COLD_TARGET_TYPE = "probe_cold_target_type"
-    private const val GENERATION_PARAMETER = "generation"
-    private const val KEY_FIXTURE_GENERATION = "fixture_generation"
     private const val KEY_BLOCKING_ENTERED = "blocking_entered"
     private const val KEY_PREFIX_WRITTEN = "prefix_written"
     private const val KEY_PREFIX_COMPLETED = "prefix_completed"
@@ -205,17 +196,6 @@ internal object ClipboardExternalMediaTestSource {
     private const val KEY_BLOCKING_CALLER_UID = "blocking_caller_uid"
     private const val KEY_HEALTHY_CALLER_PID = "healthy_caller_pid"
     private const val KEY_HEALTHY_CALLER_UID = "healthy_caller_uid"
-    private const val KEY_QUERY_VISIBLE = "query_visible"
-    private const val KEY_TYPE_VISIBLE = "type_visible"
-    private const val KEY_STREAM_TYPES_VISIBLE = "stream_types_visible"
-    private const val KEY_OPEN_VISIBLE = "open_visible"
-    private const val KEY_TYPED_OPEN_VISIBLE = "typed_open_visible"
-    private const val KEY_TYPED_OPEN_READABLE = "typed_open_readable"
-    private const val KEY_TYPED_MISMATCH_REJECTED = "typed_mismatch_rejected"
-    private const val KEY_TYPED_OPTIONS_REJECTED = "typed_options_rejected"
-    private const val KEY_TYPED_CANCELLATION_OBSERVED = "typed_cancellation_observed"
-    private const val KEY_COLD_TYPE_VALUE = "cold_type_value"
-    private const val KEY_IMPORT_WORKER_ACQUIRED = "import_worker_acquired"
     private const val POLL_MS = 10L
     private val CONTROL_URI = Uri.parse("content://$CONTROL_AUTHORITY")
     private val COLD_TYPE_BEFORE_URI =

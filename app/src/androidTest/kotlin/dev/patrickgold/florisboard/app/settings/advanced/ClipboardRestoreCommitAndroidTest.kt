@@ -16,8 +16,10 @@ import dev.patrickgold.florisboard.PreferenceStoreInitializationState
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardManager
+import dev.patrickgold.florisboard.ime.clipboard.ClipboardShareOperation
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardSyncBehavior
 import dev.patrickgold.florisboard.ime.clipboard.provider.ArchiveClipboardMediaRef
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFileInfo
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFileStorage
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFilesDatabase
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDatabase
@@ -32,6 +34,7 @@ import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CancellationException
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
@@ -47,7 +50,9 @@ import org.florisboard.lib.android.systemService
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -157,6 +162,9 @@ class ClipboardRestoreCommitAndroidTest {
                 selectedTypes = setOf(ItemType.TEXT),
                 replaceSelected = true,
             )
+            val retainedText = storedHistoryItems().single { it.type == ItemType.TEXT }
+            assertTrue(retainedText.id > 0L)
+            assertEquals("retained text", retainedText.text)
             val payload = preparedImagePayload(
                 listOf(
                     SourceMedia(
@@ -186,6 +194,7 @@ class ClipboardRestoreCommitAndroidTest {
             restoredOwned = owned
             assertEquals(restored.uri, requireNotNull(owned).uri)
             assertEquals(1, manager.currentHistory.all.count { it.type == ItemType.TEXT })
+            assertEquals(retainedText, storedHistoryItems().single { it.type == ItemType.TEXT })
             val liveFile = ClipboardFileStorage.ownedFile(context, owned)
             assertNotNull(liveFile)
             assertArrayEquals(sourceBytes, requireNotNull(liveFile).readBytes())
@@ -216,14 +225,16 @@ class ClipboardRestoreCommitAndroidTest {
             val replacement = storedHistoryItems().single { it.type == ItemType.IMAGE }
             assertEquals(owned.uri, replacement.uri)
             assertTrue(replacement.isPinned)
-            assertEquals(ClipboardMediaOwnershipState.RETIRING, storedMediaOwnership(owned))
+            assertEquals(ClipboardMediaOwnershipState.RETIRING, storedMediaInfo(owned).ownershipState)
+            assertEquals(retainedText, storedHistoryItems().single { it.type == ItemType.TEXT })
             assertArrayEquals(sourceBytes, requireNotNull(liveFile).readBytes())
 
             dropFailureTriggers()
             // This no-op cannot independently activate the retained image.
             manager.commitHistoryRestore(emptyList(), setOf(ItemType.TEXT), replaceSelected = false)
-            assertEquals(ClipboardMediaOwnershipState.ACTIVE, storedMediaOwnership(owned))
+            assertEquals(ClipboardMediaOwnershipState.ACTIVE, storedMediaInfo(owned).ownershipState)
             assertEquals(replacement, storedHistoryItems().single { it.type == ItemType.IMAGE })
+            assertEquals(retainedText, storedHistoryItems().single { it.type == ItemType.TEXT })
             assertArrayEquals(sourceBytes, requireNotNull(liveFile).readBytes())
 
             manager.commitHistoryRestore(
@@ -237,6 +248,7 @@ class ClipboardRestoreCommitAndroidTest {
                     retiredInfo.ownershipState == ClipboardMediaOwnershipState.RETIRING,
             )
             assertEquals(1, manager.currentHistory.all.count { it.type == ItemType.TEXT })
+            assertEquals(retainedText, storedHistoryItems().single { it.type == ItemType.TEXT })
             assertEquals(
                 emptySet<OwnedClipboardMediaUri>(),
                 manager.currentHistory.all.mapNotNullTo(mutableSetOf()) { item ->
@@ -388,13 +400,17 @@ class ClipboardRestoreCommitAndroidTest {
             selectedTypes = setOf(ItemType.TEXT),
             replaceSelected = true,
         )
+        val existingText = storedHistoryItems().single { it.type == ItemType.TEXT }
+        assertTrue(existingText.id > 0L)
+        assertEquals("existing text", existingText.text)
+        val restoredTimestamp = System.currentTimeMillis()
         val payload = PreparedClipboardRestore(
             selectedTypes = setOf(ItemType.TEXT),
             items = listOf(
                 PreparedClipboardItem(
                     type = ItemType.TEXT,
                     text = "restored text",
-                    creationTimestampMs = System.currentTimeMillis(),
+                    creationTimestampMs = restoredTimestamp,
                     isPinned = false,
                     mimeTypes = listOf("text/plain"),
                     isSensitive = false,
@@ -415,6 +431,18 @@ class ClipboardRestoreCommitAndroidTest {
             ),
         )
         assertEquals(2, manager.currentHistory.all.count { it.type == ItemType.TEXT })
+        val storedText = storedHistoryItems().filter { it.type == ItemType.TEXT }
+        assertEquals(2, storedText.size)
+        assertEquals(existingText, storedText.single { it.id == existingText.id })
+        val restoredText = storedText.single { it.id != existingText.id }
+        assertTrue(restoredText.id > 0L)
+        assertEquals("restored text", restoredText.text)
+        assertNull(restoredText.uri)
+        assertEquals(restoredTimestamp, restoredText.creationTimestampMs)
+        assertEquals(listOf("text/plain"), restoredText.mimeTypes)
+        assertFalse(restoredText.isPinned)
+        assertFalse(restoredText.isSensitive)
+        assertFalse(restoredText.isRemoteDevice)
     }
 
     @Test
@@ -633,6 +661,9 @@ class ClipboardRestoreCommitAndroidTest {
         var sourceInstall: InstalledClipboardMedia? = null
         var restoredOwned: OwnedClipboardMediaUri? = null
         try {
+            val shareOperation = if (removeDisplayNameForLegacyFixture) null else requireNotNull(
+                ClipboardShareOperation.resolve("content://dev.example.backup/image", "image/png"),
+            )
             val installed = ClipboardFileStorage.installFromBackup(
                 context = context,
                 source = source,
@@ -640,8 +671,18 @@ class ClipboardRestoreCommitAndroidTest {
                 type = ItemType.IMAGE,
                 mimeTypes = listOf("image/png"),
                 displayName = sourceDisplayName,
+                shareOperationToken = shareOperation?.token,
+                shareRequestFingerprint = shareOperation?.requestFingerprint,
             )
             sourceInstall = installed
+            shareOperation?.let { operation ->
+                val stored = storedMediaInfo(installed.ownedUri)
+                assertEquals(ClipboardMediaOwnershipState.PENDING, stored.ownershipState)
+                assertTrue(stored.shareOperationToken == operation.token.value)
+                assertTrue(stored.shareRequestFingerprint == operation.requestFingerprint.value)
+                assertTrue(requireNotNull(stored.sharePendingBootCount) >= 0)
+                assertTrue(stored.sharePendingDeadlineElapsedRealtimeMs > 0L)
+            }
             ClipboardBackupPayload.write(
                 context = context,
                 stagedRoot = input.toFile(),
@@ -671,6 +712,22 @@ class ClipboardRestoreCommitAndroidTest {
             }
             writeArchiveControlFiles(input)
             writeArchive(input, archive)
+            shareOperation?.let { operation ->
+                ZipFile(archive.toFile()).use { zip ->
+                    val index = requireNotNull(zip.getEntry(BackupArchive.CLIPBOARD_IMAGES_PATH))
+                    val encoded = zip.getInputStream(index).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    listOf(
+                        operation.token.value,
+                        operation.requestFingerprint.value,
+                        "\"shareOperationToken\"",
+                        "\"shareRequestFingerprint\"",
+                        "\"sharePendingBootCount\"",
+                        "\"sharePendingDeadlineElapsedRealtimeMs\"",
+                    ).forEach { marker ->
+                        assertFalse("Share state must not enter a backup", encoded.contains(marker))
+                    }
+                }
+            }
             assertTrue(installed.cleanup())
             sourceInstall = null
 
@@ -901,10 +958,10 @@ class ClipboardRestoreCommitAndroidTest {
         }
     }
 
-    private fun storedMediaOwnership(owned: OwnedClipboardMediaUri): ClipboardMediaOwnershipState {
+    private fun storedMediaInfo(owned: OwnedClipboardMediaUri): ClipboardFileInfo {
         val database = ClipboardFilesDatabase.new(context)
         return try {
-            database.clipboardFilesDao().getAll().single { it.id == owned.id }.ownershipState
+            database.clipboardFilesDao().getAll().single { it.id == owned.id }
         } finally {
             database.close()
         }
