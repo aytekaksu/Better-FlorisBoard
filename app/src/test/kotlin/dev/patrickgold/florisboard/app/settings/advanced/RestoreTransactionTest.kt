@@ -193,20 +193,10 @@ class RestoreTransactionTest :
             val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
             var preferences = "old preferences"
             var finalCommitCalled = false
-            val plan = RestorePreferenceTransaction(
-                stagedSource = preferenceSource,
-                snapshot = { destination ->
-                    destination.writeContents(preferences)
-                },
-                prepare = { staged, _, canonical ->
-                    Files.copy(staged, canonical)
-                },
+            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
                 apply = { staged ->
                     preferences = staged.readContents()
                     throw PartialApplyFailure()
-                },
-                rollback = { snapshot ->
-                    preferences = snapshot.readContents()
                 },
             )
 
@@ -234,11 +224,7 @@ class RestoreTransactionTest :
             var applyCalls = 0
             var rollbackCalls = 0
             var finalCommitCalled = false
-            val plan = RestorePreferenceTransaction(
-                stagedSource = preferenceSource,
-                snapshot = { destination ->
-                    destination.writeContents(preferences)
-                },
+            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
                 prepare = { staged, snapshot, canonical ->
                     staged.readContents() shouldBe "malformed preferences"
                     snapshot.readContents() shouldBe "old preferences"
@@ -303,17 +289,7 @@ class RestoreTransactionTest :
             val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
             var preferences = "old preferences"
             var rollbackAttempts = 0
-            val plan = RestorePreferenceTransaction(
-                stagedSource = preferenceSource,
-                snapshot = { destination ->
-                    destination.writeContents(preferences)
-                },
-                prepare = { staged, _, canonical ->
-                    Files.copy(staged, canonical)
-                },
-                apply = { staged ->
-                    preferences = staged.readContents()
-                },
+            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
                 rollback = { snapshot ->
                     rollbackAttempts += 1
                     if (rollbackAttempts == 1) {
@@ -345,17 +321,7 @@ class RestoreTransactionTest :
             val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
             var preferences = "old preferences"
             var rollbackAttempts = 0
-            val plan = RestorePreferenceTransaction(
-                stagedSource = preferenceSource,
-                snapshot = { destination ->
-                    destination.writeContents(preferences)
-                },
-                prepare = { staged, _, canonical ->
-                    Files.copy(staged, canonical)
-                },
-                apply = { staged ->
-                    preferences = staged.readContents()
-                },
+            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
                 rollback = {
                     rollbackAttempts += 1
                     throw SyntheticRollbackFailure()
