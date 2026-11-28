@@ -1,156 +1,99 @@
 # Glide typing
 
-## Purpose and boundaries
+Glide typing recognizes a single-finger path across character keys. The selected
+external provider or the built-in classifier can suggest a word. The keyboard
+owns the commit, and the built-in classifier can also preview a word mid-gesture.
 
-Glide typing recognizes a single-pointer path over character keys and commits a
-word from either the selected external autocorrect provider or the built-in
-statistical classifier. It can publish a local preview while the gesture is in
-progress.
+## Owners
 
-The feature does not decide general tap/swipe behavior, own the editor, or let
-an external provider commit text directly. See [touch input](../touch-input/README.md)
-for event arbitration and
+| Responsibility | Source |
+| --- | --- |
+| Arbitrate touch input and draw the trail | [TextKeyboardLayout](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardLayout.kt) |
+| Recognize and collect a single-pointer path | [GlideTypingGesture](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGesture.kt) |
+| Track gesture state, previews, and completion | [GlideTypingManager](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingManager.kt) |
+| Describe physical keys and rank words | [GlideTypingKey](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingKey.kt), [StatisticalGlideTypingClassifier](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/StatisticalGlideTypingClassifier.kt) |
+
+See [touch input](../touch-input/README.md) for tap and swipe behavior and
 [autocorrect plugins](../autocorrect-plugins/README.md) for provider transport.
 
-## Source map
+## Gesture and commit
 
-| Area | Source |
-| --- | --- |
-| Gesture threshold and point collection | [`GlideTypingGesture.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGesture.kt) |
-| Async coordination, provider fallback, preview, commit | [`GlideTypingManager.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingManager.kt) |
-| Key geometry | [`GlideTypingKey.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingKey.kt) |
-| Built-in geometry/ranking algorithm | [`StatisticalGlideTypingClassifier.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/StatisticalGlideTypingClassifier.kt) |
-| Touch ownership and trail drawing | [`TextKeyboardLayout.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardLayout.kt) |
-| Detector device tests | [`GlideTypingGestureDetectorTest.kt`](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGestureDetectorTest.kt) |
-| Classifier and lifecycle tests | [`app/src/test/.../gestures`](../../../app/src/test/kotlin/dev/patrickgold/florisboard/ime/text/gestures/) |
+Glide requires an enabled setting and a rich, non-password editor on the
+character keyboard. The detector checks distance, speed, and eligible keys
+during a short recognition window. An unrecognized path stays ordinary touch
+input. A second pointer suppresses glide until the next touch sequence.
 
-## Data, state, and lifecycle
+Detection and drawing run on Main. Provider requests and built-in scoring run
+in the background. A mutex lets one preview or completion use the classifier
+at a time. Publication and editor commits return to Main.
 
-```text
-single-pointer MotionEvents
-        │ distance + velocity + eligible start/end keys
-        ▼
-recognized gesture → immutable points + layout/subtype revision
-        │
-        ├─ selected provider handles → validate current → commit first candidate
-        │
-        └─ unhandled/failure ────────→ built-in classifier → commit first word
-                                                       │
-                                                       └─ publish alternatives
-```
+The manager captures points and the keyboard layout when the finger lifts.
+The [input dispatcher](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/input/InputEventDispatcher.kt)
+holds later events until the glide finishes. New queued input cancels the
+provider attempt so a still-current glide can finish through the built-in
+classifier. Completion resolves the queue once, including on failure. Pause,
+disposal, or disablement cancels pending work and invalidates queued input.
 
-Glide is enabled only for a rich, non-password character editor. A second
-pointer suppresses detection for the remainder of that touch sequence. The
-detector starts as undecided, becomes a gesture after its distance and velocity
-threshold, or becomes an ordinary touch after the detection window.
+A layout change cancels active detection and preview. A queued completion still
+uses its captured layout. It may commit only while its request, subtype, editor
+generation, text, and selection are current. A stale result cannot edit the
+current buffer.
 
-`GlideTypingManager` owns the active detector, layout revision, preview
-generation, pending completion, and serialized built-in classifier. Layout,
-subtype, editor generation, or editor content changes invalidate old work.
-Disposal, pause, disablement, and newer semantic input cancel or supersede the
-pending gesture.
-
-Each cached pruner belongs to its subtype, word-data revision, and key geometry.
-Its read-only endpoint index keeps every valid word in input order within each
-physical-key pair. Start and end keys are still considered nearest first.
-It caches all ideal lengths per word, but filters each user gesture separately.
-Length pruning builds ideal paths only on a cache miss; scoring still builds
-paths for retained words.
-
-## Concurrency and ordering
-
-Detection and drawing state are main-thread owned. Provider and built-in
-classification run off the main thread. A mutex serializes the mutable built-in
-classifier. Editor publication and commit return to the main thread.
-
-Input events after a completed glide are deferred behind its semantic-input
-barrier. That barrier must resolve exactly once even if provider transport,
-classification, candidate publication, or cancellation fails. A result may
-commit only when the pending object, subtype, layout revision, editor
-generation, selection, and content still match.
-
-Preview and completion have different generations. A completion clears only
-the preview it supersedes; an old preview must not erase newer suggestions.
-
-## Privacy
-
-The built-in classifier stays in process. An eligible external provider may
-receive up to 128 sampled points with normalized coordinates and bounded
-elapsed times, plus normalized key bounds. It does not receive physical screen
-coordinates. Incognito, password, and raw-editor rules from the plugin feature
-still apply.
-
-Do not log or export paths, coordinates, classified words, alternatives,
-editor content, or provider payloads. Accuracy fixtures must use synthetic
-gestures and non-personal dictionaries.
-
-## Failure and fallback
-
-- An unrecognized path remains ordinary touch input.
-- Cancellation clears preview and gesture state without committing.
-- Provider `Unhandled`, transport failure, or an unusable current result falls
+- A usable provider result commits its first candidate. Rebase alternatives
+  onto the text just committed while each provider candidate remains valid.
+- An unhandled request, transport failure, or unusable current result falls
   back to the built-in classifier.
-- A handled empty provider result is authoritative; it clears glide
-  suggestions and does not invoke the built-in classifier.
-- Empty or failed built-in classification resolves the input barrier without a
-  commit.
-- A stale result is discarded. It must never be rebased onto unrelated editor
-  content.
+- A handled empty result ends the request without fallback and clears
+  suggestions unless a preview owns them.
+- An empty or failed built-in result finishes the request without committing.
 
-Alternative candidates are rebased after the primary commit and remain
-available only while their provider candidate can still be committed.
+Preview and completion have separate state. A preview needs the current
+layout and editor, and a reset clears only the preview generation it cancelled.
+The refresh setting limits preview frequency. An active preview also prevents
+another preview from starting.
 
-## Performance and accuracy budget
+## Classifier cost and privacy
 
-- Detection and trail drawing must not run model inference or block on Binder.
-- Built-in preview work is rate-limited by the configured refresh delay and
-  previous preview work is cancelled.
-- Provider traces stay within 128 points; the built-in classifier uses bounded
-  resampling, tokenization, and small caches.
+The classifier caches a word index per subtype, word-data revision, and key
+geometry. The index keeps words in input order per physical-key pair and checks
+the nearest endpoint keys first. Length pruning caches all possible ideal
+lengths for each word, but filters each gesture separately. Scoring builds paths
+for the words left after pruning. Tokenization and resampling are bounded.
+Keep inference and Binder waits off the touch and drawing paths.
 
-Do not tune thresholds or pruning constants using a few hand-drawn words.
-Record the corpus, device, cold/warm state, latency distribution, and accuracy
-before accepting an optimization.
+An eligible provider may receive up to 128 sampled points, with normalized
+coordinates, bounded elapsed times, and normalized key bounds. The built-in
+classifier runs in process. Incognito, password, and raw-editor rules for
+external requests live in the [plugin guide](../autocorrect-plugins/README.md#privacy-and-trust-boundary).
+Keep paths, coordinates, words, alternatives, editor text, and provider data out
+of logs and exports. Use synthetic gestures and non-personal dictionaries.
+
+Before tuning thresholds or pruning, record the corpus, device, cold or warm
+state, latency distribution, and accuracy. There is no checked-in cross-language
+accuracy corpus or dedicated glide benchmark gate.
 
 ## Verification
 
-Fast classifier, timing, cancellation, and candidate-rebase tests:
+Run the [JVM gesture tests](../../../app/src/test/kotlin/dev/patrickgold/florisboard/ime/text/gestures/)
+for scoring, timing, cancellation, and candidate rebasing.
 
 ```shell
 ./gradlew :app:testDebugUnitTest
 ```
 
-Run the focused detector test after changing Android event interpretation:
+Use the [detector suite](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGestureDetectorTest.kt)
+for Android event interpretation. Use the [touch suite](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardTouchE2eTest.kt)
+when changing gesture arbitration or editor commits.
 
 ```shell
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.text.gestures.GlideTypingGestureDetectorTest
-```
 
-Run the touch E2E suite only when gesture arbitration or actual commit
-integration changes:
-
-```shell
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboardTouchE2eTest
 ```
 
-## Debugging and fault injection
-
-Use the [debugging guide](../../debugging.md) and the linked detector and
-lifecycle tests. Exercise a slow undecided path, fast threshold crossing,
-ineligible start/end keys, input queued before provider completion,
-handled-empty versus `Unhandled`, multi-code-point key outputs, and
-combining-mark/locale aliases.
-
-## Known limits
-
-- The built-in classifier is stateful and protected by one mutex; concurrent
-  previews and completions are serialized.
-- There is no checked-in cross-language accuracy corpus or active benchmark
-  gate yet.
-- Provider completion currently waits for provider resolution unless newer
-  input cancels the attempt; a measured presentation policy remains future
-  work.
-- Gesture and tap arbitration still lives inside the large keyboard layout
-  controller.
+When debugging, use a slow undecided path, a fast threshold crossing, or
+ineligible keys. Check input queued during a provider request, handled-empty
+versus unhandled replies, multi-code-point keys, and combining-mark or locale
+aliases. See [debugging](../../debugging.md).
