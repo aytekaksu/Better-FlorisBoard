@@ -33,20 +33,17 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavBackStackEntry
 import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.OwnedRoutePopResult
 import dev.patrickgold.florisboard.app.popOwnedRoute
 import dev.patrickgold.florisboard.cacheManager
 import dev.patrickgold.florisboard.clipboardManager
-import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangementSave
 import dev.patrickgold.florisboard.lib.cache.CacheManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import dev.patrickgold.florisboard.lib.io.ZipUtils
-import dev.patrickgold.jetpref.datastore.runtime.AndroidAppDataStorage
 import dev.patrickgold.jetpref.datastore.runtime.FileBasedStorage
 import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import java.io.File
@@ -102,7 +99,7 @@ object Backup {
         }
 
         internal fun clipboardState(availableComponents: Set<BackupComponent>? = null): ToggleableState {
-            val available = clipboardComponents.filter { availableComponents == null || it in availableComponents }
+            val available = availableClipboardComponents(availableComponents)
             return when {
                 available.none(::isSelected) -> ToggleableState.Off
                 available.all(::isSelected) -> ToggleableState.On
@@ -114,7 +111,7 @@ object Backup {
             selected: Boolean,
             availableComponents: Set<BackupComponent>? = null,
         ) {
-            val affected = clipboardComponents.filter { availableComponents == null || it in availableComponents }
+            val affected = availableClipboardComponents(availableComponents)
             selectedComponents = if (selected) selectedComponents + affected else selectedComponents - affected
         }
 
@@ -122,11 +119,8 @@ object Backup {
 
         internal fun snapshot(): Set<BackupComponent> = Collections.unmodifiableSet(selectedComponents.toSet())
 
-        private val clipboardComponents = listOf(
-            BackupComponent.CLIPBOARD_TEXT,
-            BackupComponent.CLIPBOARD_IMAGES,
-            BackupComponent.CLIPBOARD_VIDEOS,
-        )
+        private fun availableClipboardComponents(available: Set<BackupComponent>?): List<BackupComponent> =
+            BackupComponent.clipboardComponents.filter { available == null || it in available }
 
         private companion object {
             val DEFAULT_COMPONENTS = setOf(
@@ -136,12 +130,6 @@ object Backup {
             )
         }
     }
-}
-
-internal fun Set<BackupComponent>.clipboardItemTypes(): Set<ItemType> = buildSet {
-    if (BackupComponent.CLIPBOARD_TEXT in this@clipboardItemTypes) add(ItemType.TEXT)
-    if (BackupComponent.CLIPBOARD_IMAGES in this@clipboardItemTypes) add(ItemType.IMAGE)
-    if (BackupComponent.CLIPBOARD_VIDEOS in this@clipboardItemTypes) add(ItemType.VIDEO)
 }
 
 @Composable
@@ -290,28 +278,19 @@ internal suspend fun prepareBackupWorkspace(
                 checkCancelled = { operationContext.ensureActive() },
             )
             if (BackupComponent.PREFERENCES in selection) {
-                val fileBasedStorage = workspace.inputDir
-                    .subDir(AndroidAppDataStorage.JETPREF_DIR_NAME)
-                    .subFile("${FlorisPreferenceModel.NAME}.${AndroidAppDataStorage.JETPREF_FILE_EXT}")
-                    .let { FileBasedStorage(it.path) }
+                val fileBasedStorage = FileBasedStorage(
+                    workspace.inputDir.subFile(BackupComponent.PREFERENCES.archivePath).path,
+                )
                 QuickActionArrangementSave.withBarrier {
                     FlorisPreferenceStore.export(fileBasedStorage).getOrThrow()
                 }
             }
-            val workspaceFilesDir = workspace.inputDir.subDir("files")
             ExtensionManager.withStorageMutation {
-                if (BackupComponent.KEYBOARD_EXTENSIONS in selection) {
+                for ((component, livePath) in BackupComponent.extensionDirectories) {
+                    if (component !in selection) continue
                     ZipUtils.copyDirectoryNoFollow(
-                        srcDir = context.filesDir.subDir(ExtensionManager.IME_KEYBOARD_PATH),
-                        dstDir = workspaceFilesDir.subDir(ExtensionManager.IME_KEYBOARD_PATH),
-                        allowMissing = true,
-                        budget = transferBudget,
-                    )
-                }
-                if (BackupComponent.THEME_EXTENSIONS in selection) {
-                    ZipUtils.copyDirectoryNoFollow(
-                        srcDir = context.filesDir.subDir(ExtensionManager.IME_THEME_PATH),
-                        dstDir = workspaceFilesDir.subDir(ExtensionManager.IME_THEME_PATH),
+                        srcDir = context.filesDir.subDir(livePath),
+                        dstDir = workspace.inputDir.subDir(component.archivePath),
                         allowMissing = true,
                         budget = transferBudget,
                     )

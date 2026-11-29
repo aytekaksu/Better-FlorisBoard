@@ -6,6 +6,8 @@
 
 package dev.patrickgold.florisboard.app.settings.advanced
 
+import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
+import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import dev.patrickgold.florisboard.lib.io.parsePortablePathSegments
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -100,17 +102,49 @@ internal object BackupArchive {
     private val PACKAGE_NAME = Regex("""[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+""")
 }
 
-internal enum class BackupComponent(val wireId: String) {
-    KEYBOARD_EXTENSIONS("keyboard_extensions"),
-    THEME_EXTENSIONS("theme_extensions"),
-    CLIPBOARD_TEXT("clipboard_text"),
-    CLIPBOARD_IMAGES("clipboard_images"),
-    CLIPBOARD_VIDEOS("clipboard_videos"),
-    PREFERENCES("preferences"),
+internal enum class BackupComponent(
+    val wireId: String,
+    val archivePath: String,
+    val clipboardType: ItemType? = null,
+    private val liveExtensionPath: String? = null,
+) {
+    KEYBOARD_EXTENSIONS(
+        "keyboard_extensions",
+        BackupArchive.KEYBOARD_ROOT,
+        liveExtensionPath = ExtensionManager.IME_KEYBOARD_PATH,
+    ),
+    THEME_EXTENSIONS(
+        "theme_extensions",
+        BackupArchive.THEME_ROOT,
+        liveExtensionPath = ExtensionManager.IME_THEME_PATH,
+    ),
+    CLIPBOARD_TEXT("clipboard_text", BackupArchive.CLIPBOARD_TEXT_PATH, ItemType.TEXT),
+    CLIPBOARD_IMAGES("clipboard_images", BackupArchive.CLIPBOARD_IMAGES_PATH, ItemType.IMAGE),
+    CLIPBOARD_VIDEOS("clipboard_videos", BackupArchive.CLIPBOARD_VIDEO_PATH, ItemType.VIDEO),
+    PREFERENCES("preferences", BackupArchive.PREFERENCES_PATH),
     ;
 
+    val clipboardMediaType = clipboardType?.takeIf { it == ItemType.IMAGE || it == ItemType.VIDEO }
+
     companion object {
+        val extensionDirectories = entries.mapNotNull { component ->
+            component.liveExtensionPath?.let { component to it }
+        }
+        val clipboardComponents = entries.filter { it.clipboardType != null }
+        val clipboardTypes = clipboardComponents.mapNotNull(BackupComponent::clipboardType)
+        private val archiveFiles = entries
+            .filter { it.liveExtensionPath == null }
+            .associateBy(BackupComponent::archivePath)
+
         fun fromWireId(id: String): BackupComponent? = entries.firstOrNull { it.wireId == id }
+        fun archiveFile(path: String): BackupComponent? = archiveFiles[path]
+        fun forClipboardType(type: ItemType): BackupComponent = clipboardComponents.first { it.clipboardType == type }
+    }
+}
+
+internal fun Set<BackupComponent>.clipboardItemTypes(): Set<ItemType> = buildSet {
+    BackupComponent.clipboardComponents.mapNotNullTo(this) { component ->
+        component.clipboardType.takeIf { component in this@clipboardItemTypes }
     }
 }
 
@@ -170,17 +204,10 @@ internal data class ArchiveLimits(
     val maxPathBytes: Int,
     val maxPathSegmentBytes: Int,
 ) {
-    internal fun maxEntryBytesFor(path: String): Long = when (path) {
-        BackupArchive.METADATA_JSON_NAME -> maxMetadataBytes
-
-        BackupArchive.MANIFEST_JSON_NAME -> maxManifestBytes
-
-        BackupArchive.PREFERENCES_PATH,
-        BackupArchive.CLIPBOARD_TEXT_PATH,
-        BackupArchive.CLIPBOARD_IMAGES_PATH,
-        BackupArchive.CLIPBOARD_VIDEO_PATH,
-        -> maxPreferencesOrJsonBytes
-
+    internal fun maxEntryBytesFor(path: String): Long = when {
+        path == BackupArchive.METADATA_JSON_NAME -> maxMetadataBytes
+        path == BackupArchive.MANIFEST_JSON_NAME -> maxManifestBytes
+        BackupComponent.archiveFile(path) != null -> maxPreferencesOrJsonBytes
         else -> maxEntryBytes
     }
 
@@ -348,9 +375,7 @@ internal object RestorePlanner {
             return RestorePlanResult.Invalid(RestorePlanFailure.COMPONENT_UNAVAILABLE)
         }
 
-        val needsClipboardMedia = selection.any {
-            it == BackupComponent.CLIPBOARD_IMAGES || it == BackupComponent.CLIPBOARD_VIDEOS
-        }
+        val needsClipboardMedia = selection.any { it.clipboardMediaType != null }
         val mediaEntries = if (needsClipboardMedia) archive.clipboardMediaEntries else emptyList()
         val declaredComponentBytes = checkedSizeSum(
             components.asSequence().flatMap { it.entries.asSequence() },
@@ -560,8 +585,7 @@ private class ArchivePreflightInspector(
             }
         }
         if (inventory.clipboardMediaEntries.isNotEmpty() &&
-            BackupComponent.CLIPBOARD_IMAGES !in inventory.components &&
-            BackupComponent.CLIPBOARD_VIDEOS !in inventory.components
+            inventory.components.keys.none { it.clipboardMediaType != null }
         ) {
             inventory.clipboardMediaEntries.clear()
         }
@@ -700,29 +724,11 @@ private class ArchiveInventory {
     }
 }
 
-private fun ValidatedArchiveEntry.component(): BackupComponent? = when {
-    archivePath == BackupArchive.PREFERENCES_PATH && kind == ArchiveEntryKind.FILE -> {
-        BackupComponent.PREFERENCES
-    }
-
-    isComponentTree(BackupArchive.KEYBOARD_ROOT) -> BackupComponent.KEYBOARD_EXTENSIONS
-
-    isComponentTree(BackupArchive.THEME_ROOT) -> BackupComponent.THEME_EXTENSIONS
-
-    archivePath == BackupArchive.CLIPBOARD_TEXT_PATH && kind == ArchiveEntryKind.FILE -> {
-        BackupComponent.CLIPBOARD_TEXT
-    }
-
-    archivePath == BackupArchive.CLIPBOARD_IMAGES_PATH && kind == ArchiveEntryKind.FILE -> {
-        BackupComponent.CLIPBOARD_IMAGES
-    }
-
-    archivePath == BackupArchive.CLIPBOARD_VIDEO_PATH && kind == ArchiveEntryKind.FILE -> {
-        BackupComponent.CLIPBOARD_VIDEOS
-    }
-
-    else -> null
-}
+private fun ValidatedArchiveEntry.component(): BackupComponent? =
+    BackupComponent.archiveFile(archivePath)?.takeIf { kind == ArchiveEntryKind.FILE }
+        ?: BackupComponent.extensionDirectories.firstOrNull { (component, _) ->
+            isComponentTree(component.archivePath)
+        }?.first
 
 private fun ValidatedArchiveEntry.isComponentTree(root: String): Boolean =
     (archivePath == root && kind == ArchiveEntryKind.DIRECTORY) ||

@@ -6,7 +6,6 @@
 
 package dev.patrickgold.florisboard.app.settings.advanced
 
-import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -541,7 +540,7 @@ internal object BackupArchiveStager {
         operationContext: CoroutineContext,
     ): List<ValidatedArchiveEntry> {
         val selectedTypes = selectedComponents
-            .mapNotNullTo(linkedSetOf()) { it.component.clipboardMediaItemType() }
+            .mapNotNullTo(linkedSetOf()) { it.component.clipboardMediaType }
         if (selectedTypes.isEmpty()) return emptyList()
 
         val references = when (
@@ -568,12 +567,6 @@ internal object BackupArchiveStager {
 
     private fun failClipboardPayload(failure: ClipboardRestorePayloadFailure): Nothing =
         failStage(BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID, failure)
-
-    private fun BackupComponent.clipboardMediaItemType(): ItemType? = when (this) {
-        BackupComponent.CLIPBOARD_IMAGES -> ItemType.IMAGE
-        BackupComponent.CLIPBOARD_VIDEOS -> ItemType.VIDEO
-        else -> null
-    }
 
     private fun ValidatedArchiveEntry.clipboardMediaId(): Long? =
         archivePath.removePrefix("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/").toLongOrNull()
