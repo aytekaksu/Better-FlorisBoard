@@ -45,21 +45,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class EditorKeyboardStateAndroidTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
     @Test
     fun subtypeSourceIsLazyAndReadsTheLatestSubtype() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val initial = Subtype.DEFAULT
             val japanese = initial.copy(primaryLocale = FlorisLocale.from("ja"))
             var active = initial
             val reads = mutableListOf<Subtype>()
-            val editor = EditorInstance(
-                instrumentation.targetContext,
-                lazy { ObservableKeyboardState.new() },
-                { active.also(reads::add) },
-                lazy { TestEditorComposingPolicy() },
-                { null },
-            ) { false }
+            val editor = newTestEditor(instrumentation.targetContext, currentSubtype = { active.also(reads::add) })
             val content = EditorContent("abc", 0, EditorRange.cursor(3), EditorRange.Unspecified, EditorRange.Unspecified)
 
             assertTrue(reads.isEmpty())
@@ -72,15 +67,8 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun mediaPasteHandsTheCurrentItemToItsOwnerAndNullPasteDoesNothing() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val editor = EditorInstance(
-                instrumentation.targetContext,
-                lazy { ObservableKeyboardState.new() },
-                { Subtype.DEFAULT },
-                lazy { TestEditorComposingPolicy() },
-                { null },
-            ) { false }
+            val editor = newTestEditor(instrumentation.targetContext)
             val media = ClipboardItem(
                 type = ItemType.IMAGE,
                 text = null,
@@ -99,7 +87,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun startInputUsesInjectedStateAndReadsShiftSynchronously() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val state = ObservableKeyboardState.new().apply {
                 keyboardMode = KeyboardMode.PHONE
@@ -110,18 +97,16 @@ class EditorKeyboardStateAndroidTest {
             var policyResolutions = 0
             var shiftPressedReads = 0
             var shiftPressed = false
-            val editor = EditorInstance(
+            val editor = newTestEditor(
                 instrumentation.targetContext,
-                lazy {
+                keyboardState = lazy {
                     stateResolutions++
                     state
                 },
-                { Subtype.DEFAULT },
-                lazy {
+                composingPolicy = lazy {
                     policyResolutions++
                     TestEditorComposingPolicy()
                 },
-                { null },
             ) {
                 shiftPressedReads++
                 shiftPressed
@@ -201,7 +186,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun applicationAndKeyboardManagerExposeTheSameInputRuntime() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val app = instrumentation.targetContext.applicationContext as FlorisApplication
             val manager = app.keyboardManager.value
@@ -213,21 +197,18 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun composingEligibilityUsesTheLazyPolicyOnlyWhenKeyboardAllowsIt() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val state = ObservableKeyboardState.new()
             val policy = TestEditorComposingPolicy()
             var policyResolutions = 0
-            val editor = EditorInstance(
+            val editor = newTestEditor(
                 instrumentation.targetContext,
-                lazy { state },
-                { Subtype.DEFAULT },
-                lazy {
+                keyboardState = lazy { state },
+                composingPolicy = lazy {
                     policyResolutions++
                     policy
                 },
-                { null },
-            ) { false }
+            )
 
             assertFalse(editor.determineComposingEnabled())
             assertEquals(0, policyResolutions)
@@ -246,20 +227,17 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun currentWordPolicyRunsForCursorButNotSelectedText() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val state = ObservableKeyboardState.new().apply { isComposingEnabled = true }
             val policy = TestEditorComposingPolicy().apply {
                 suggestionsOn = true
                 localComposingRange = EditorRange(0, 3)
             }
-            val editor = EditorInstance(
+            val editor = newTestEditor(
                 instrumentation.targetContext,
-                lazy { state },
-                { Subtype.DEFAULT },
-                lazy { policy },
-                { null },
-            ) { false }
+                keyboardState = lazy { state },
+                composingPolicy = lazy { policy },
+            )
             val info = FlorisEditorInfo.wrap(EditorInfo().apply {
                 inputType = InputType.TYPE_CLASS_TEXT
             })
@@ -286,23 +264,19 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun inputConnectionReaderUsesTheCurrentConnectionForBaseAndConcreteActions() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val context = instrumentation.targetContext
             val first = RecordingInputConnection(context)
             val second = RecordingInputConnection(context)
             var activeConnection: InputConnection? = null
             var reads = 0
-            val editor = EditorInstance(
+            val editor = newTestEditor(
                 context,
-                lazy { ObservableKeyboardState.new() },
-                { Subtype.DEFAULT },
-                lazy { TestEditorComposingPolicy() },
-                {
+                currentInputConnection = {
                     reads++
                     activeConnection
                 },
-            ) { false }
+            )
             val info = FlorisEditorInfo.wrap(EditorInfo().apply {
                 inputType = InputType.TYPE_CLASS_TEXT
             })
@@ -340,17 +314,10 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun syntheticKeyEventsKeepModifierOrderAndRepeatTiming() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val connection = RecordingInputConnection(instrumentation.targetContext)
             var activeConnection: InputConnection? = connection
-            val editor = EditorInstance(
-                instrumentation.targetContext,
-                lazy { ObservableKeyboardState.new() },
-                { Subtype.DEFAULT },
-                lazy { TestEditorComposingPolicy() },
-                { activeConnection },
-            ) { false }
+            val editor = newTestEditor(instrumentation.targetContext, currentInputConnection = { activeConnection })
             val down = KeyEvent.ACTION_DOWN
             val up = KeyEvent.ACTION_UP
             val key = KeyEvent.KEYCODE_Z
@@ -422,7 +389,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun autoCorrectionRevertRestoresTheOriginalWordAfterAnAcknowledgedSpaceCommit() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val (editor, connection) = newDirectionalEditor("teh", EditorRange.cursor(3))
         instrumentation.runOnMainSync {
             val candidate = object : SuggestionCandidate by WordSuggestionCandidate(text = "the") {
@@ -448,7 +414,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun directionalCharacterDeletionStagesTheActualCursorAndKeepsTheNextInputInSync() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         for ((cursor, backwards, expectedDelete, expectedStage) in listOf(
             DeleteCase(3, true, 2 to 0, EditorRange.cursor(1)),
             DeleteCase(1, false, 0 to 2, EditorRange.cursor(1)),
@@ -482,7 +447,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun directionalWordDeletionKeepsTheCachedCursorAtTheActualBoundary() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val subtype = Subtype.DEFAULT.copy(primaryLocale = FlorisLocale.from("fr"))
         for ((cursor, backwards, expectedDelete, expectedStage) in listOf(
             DeleteCase(7, true, 3 to 0, EditorRange.cursor(4)),
@@ -509,7 +473,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun directionalDeleteRemovesSelectionWithoutMeasuringSurroundings() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         for (backwards in listOf(true, false)) {
             val (editor, connection) = newDirectionalEditor("a🙂b", EditorRange(1, 3))
             instrumentation.runOnMainSync {
@@ -528,8 +491,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun rawAndEmptyScopeDeletionUseDirectionalHardwareKeys() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-
         fun assertFallback(type: Int, text: String, cursor: Int, backwards: Boolean, unit: OperationUnit) {
             val (editor, connection) = newDirectionalEditor(text, EditorRange.cursor(cursor), type)
             val keyCode = if (backwards) KeyEvent.KEYCODE_DEL else KeyEvent.KEYCODE_FORWARD_DEL
@@ -558,7 +519,6 @@ class EditorKeyboardStateAndroidTest {
 
     @Test
     fun surroundingSelectionKeepsDirectionalAnchorsAndZeroCount() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val initialSelection = EditorRange(1, 4)
         for ((scope, count, expected) in listOf(
             Triple(OperationScope.BEFORE_CURSOR, 1, EditorRange(3, 4)),
@@ -578,24 +538,30 @@ class EditorKeyboardStateAndroidTest {
         }
     }
 
+    private fun newTestEditor(
+        context: Context,
+        keyboardState: Lazy<ObservableKeyboardState> = lazy { ObservableKeyboardState.new() },
+        currentSubtype: () -> Subtype = { Subtype.DEFAULT },
+        composingPolicy: Lazy<EditorComposingPolicy> = lazy { TestEditorComposingPolicy() },
+        currentInputConnection: () -> InputConnection? = { null },
+        isShiftPressed: () -> Boolean = { false },
+    ) = EditorInstance(context, keyboardState, currentSubtype, composingPolicy, currentInputConnection, isShiftPressed)
+
     private fun newDirectionalEditor(
         text: String,
         selection: EditorRange,
         inputType: Int = InputType.TYPE_CLASS_TEXT,
         subtype: Subtype = Subtype.DEFAULT,
     ): Pair<EditorInstance, RecordingInputConnection> {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         lateinit var editor: EditorInstance
         lateinit var connection: RecordingInputConnection
         instrumentation.runOnMainSync {
             connection = RecordingInputConnection(instrumentation.targetContext, text, selection)
-            editor = EditorInstance(
+            editor = newTestEditor(
                 instrumentation.targetContext,
-                lazy { ObservableKeyboardState.new() },
-                { subtype },
-                lazy { TestEditorComposingPolicy() },
-                { connection },
-            ) { false }
+                currentSubtype = { subtype },
+                currentInputConnection = { connection },
+            )
             editor.handleStartInputView(FlorisEditorInfo.wrap(EditorInfo().apply {
                 this.inputType = inputType
                 initialSelStart = selection.start
