@@ -48,10 +48,13 @@ Use `@namedToneVariantsByKeywordOrder` with one ordered list of words and all
 five slots: `{light}`, `{medium-light}`, `{medium}`, `{medium-dark}`, and
 `{dark}`. Each row keeps only its active slots. Use this for all five single
 tones or all 25 ordered pairs when a tone’s position among the words varies.
+In English this marker derives the five single-tone glyphs from the base.
 `@namedToneRoles;connector` takes two or four tab-indented
 `@role;untoned glyph;name;ordered keywords` rows using those same five slots.
-Follow English's order: five single tones, then one or three runs of 20
-unequal pairs. Each role keeps its own name and keyword order.
+English derives five single tones from the base role. Each paired role joins
+two untoned glyphs around a third (like `🧑‍🐰‍🧑`) and generates the 20 unequal pairs
+in tone order. Other locales follow that glyph order. Each role keeps its own
+name and keyword order.
 Use a word like `et` or a comma (`,`) to join tone names. In a paired role,
 end the name with `{tones}` to keep the exact punctuation before the tones.
 Otherwise use the locale's usual colon spacing, including the French narrow space.

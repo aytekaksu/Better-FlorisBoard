@@ -1587,20 +1587,49 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 check(validMarker && isPlainToken(glyph) && glyph.none(Char::isWhitespace)) {
                     "English +tones must follow one base glyph"
                 }
-                val singleGlyph = glyph.split('\u200D').all { part ->
-                    val code = BundledGlyphKey.scalarCode(part.removeSuffix(EMOJI_PRESENTATION))
-                    code != null && code > 0x7f && code !in 0xFE0E..0xFE0F && code !in toneRange
-                }
-                check(singleGlyph) { "English +tones needs one untoned glyph sequence" }
-                val split = Character.charCount(glyph.codePointAt(0))
-                val prefix = glyph.take(split)
-                // The base keeps its text; a tone replaces only an immediately following VS16.
-                val suffix = glyph.drop(split).removePrefix(EMOJI_PRESENTATION)
-                val variants = toneRange.map { prefix + String(Character.toChars(it)) + suffix }
+                val variants = singleToneGlyphs(glyph, ENGLISH_TONES)
                 appendLine(glyph + row.substring(key.length))
                 appendLine("\t@toneVariants(${glyphJson.toJson(variants)})")
             }
         }
+
+        private fun isUntonedScalar(glyph: String): Boolean {
+            val code = BundledGlyphKey.scalarCode(glyph) ?: return false
+            return code > 0x7f && code !in 0xFE0E..0xFE0F && code !in toneRange &&
+                !Character.isISOControl(code) && glyph.none(Char::isWhitespace)
+        }
+
+        private fun singleToneGlyphs(glyph: String, marker: String): List<String> {
+            check(glyph.split('\u200D').all { isUntonedScalar(it.removeSuffix(EMOJI_PRESENTATION)) }) {
+                "English $marker needs one untoned glyph sequence"
+            }
+            val split = Character.charCount(glyph.codePointAt(0))
+            val prefix = glyph.take(split)
+            // The base keeps its text; a tone replaces only an immediately following VS16.
+            val suffix = glyph.drop(split).removePrefix(EMOJI_PRESENTATION)
+            return toneRange.map { prefix + String(Character.toChars(it)) + suffix }
+        }
+
+        private fun englishRoleGlyphs(roles: List<String>, base: String): List<String> =
+            roles.flatMapIndexed { index, row ->
+                val stem = row.split(';', limit = 3).getOrNull(1).orEmpty()
+                if (index == 0) {
+                    check(stem == base) { "First English tone role must match its base glyph" }
+                    singleToneGlyphs(stem, "first tone role")
+                } else {
+                    val parts = stem.split('\u200D')
+                    check(parts.size == 3 && parts.all(::isUntonedScalar)) {
+                        "English paired tone role needs two untoned glyphs joined through one connector glyph"
+                    }
+                    val (left, connector, right) = parts
+                    toneRange.flatMap { first ->
+                        toneRange.filter { it != first }.map { second ->
+                            "$left${String(Character.toChars(first))}\u200D$connector\u200D" +
+                                "$right${String(Character.toChars(second))}"
+                        }
+                    }
+                }
+            }
 
         private fun englishStructure(
             text: String,
@@ -1835,8 +1864,11 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             var base: List<String>? = null
             var hasVariation = false
             var expanded = false
+            val source = text.removeSuffix("\n").split('\n')
             val lines = buildList {
-                for (line in text.removeSuffix("\n").split('\n')) {
+                var nextLine = 0
+                while (nextLine < source.size) {
+                    val line = source[nextLine++]
                     when {
                         line.startsWith("@toneKeywords") -> {
                             check(tones == null && category == null && base == null) { "Misplaced tone keyword header" }
@@ -1859,7 +1891,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                     inOrder -> ORDERED_NAMED_VARIANTS
                                     else -> NAMED_VARIANTS
                                 }
-                                check(!isEnglish && line.startsWith("$marker;")) {
+                                check((!isEnglish || byKeywordOrder) && line.startsWith("$marker;")) {
                                     "Malformed localized named tone variant marker"
                                 }
                                 line.removePrefix("$marker;").split('|').also { words ->
@@ -1877,7 +1909,9 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                             } else {
                                 fields[2].split('|').map { it.trim() }
                             }
-                            val variations = if (isEnglish) {
+                            val variations = if (isEnglish && byKeywordOrder) {
+                                singleToneGlyphs(fields[0].trim(), marker = "named tone variants")
+                            } else if (isEnglish) {
                                 val marker = VARIANTS_HEADER.matchEntire(line)
                                     ?: error("English tone variants need an explicit glyph list")
                                 val values = try {
@@ -1933,6 +1967,25 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                         }
 
                         "@tone" in line -> error("Malformed tone variant marker")
+
+                        isEnglish && line.startsWith("\t$NAMED_TONE_ROLES;") -> {
+                            val roles = source.subList(nextLine, source.size)
+                                .takeWhile { it.startsWith("\t$TONE_ROLE;") }
+                            check(roles.size == 2 || roles.size == 4) {
+                                "Misplaced named tone role marker: expected two or four roles"
+                            }
+                            check(roles.none { "@tone" in it }) { "Malformed tone variant marker" }
+                            val fields = checkNotNull(base) { "English tone roles need a valid base row" }
+                            check(fields.size == 3 && category != null && !hasVariation) {
+                                "English tone roles must replace a whole valid group"
+                            }
+                            val tokens = checkNotNull(tones) { "Tone variants need a keyword header" }
+                            val variants = englishRoleGlyphs(roles, fields[0].trim())
+                            addAll(expandToneRoles(listOf(line) + roles, variants, tokens, namedToneSeparator))
+                            nextLine += roles.size
+                            hasVariation = true
+                            expanded = true
+                        }
 
                         line.substringBefore(';').trim().let { it == NAMED_TONE_ROLES || it == TONE_ROLE } ->
                             error("Misplaced named tone role marker")
@@ -2996,6 +3049,29 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         }
         for (marker in listOf(roleMarker, roleRows.first().trimStart())) {
             rejectSource("en", "Misplaced named tone role marker") { english.replace(englishVariants, marker) }
+        }
+
+        val englishRoles = "$roleMarker\n\t@role;🤝;Single;$roleKeywords\n\t@role;🫱‍🤝‍🫲;Pair;$roleKeywords"
+        val authoredEnglish = english.replace(englishVariants, englishRoles).replace(handVariants, byKeywordOrder)
+        val authoredOutput = exercise { root -> root.writeFixture("sources/en.txt.in", authoredEnglish) }
+            .resolve("en.txt").readLines()
+        val derivedPairs = authoredOutput.dropWhile { !it.startsWith("🤝;") }.drop(1).takeWhile { it.startsWith('\t') }
+        check(
+            derivedPairs.size == 25 &&
+                derivedPairs.first() == "\t🤝🏻;Single: Light;sample|Light" &&
+                derivedPairs[5] == "\t🫱🏻‍🤝‍🫲🏼;Pair: Light and Medium-light;sample|Light|Medium-light" &&
+                derivedPairs.last() == "\t🫱🏿‍🤝‍🫲🏾;Pair: Dark and Medium-dark;Dark|sample|Medium-dark",
+        ) { "English roles must keep singles before the 20 unequal pairs in tone order" }
+        check("\t✋🏿;Unused: Dark;Dark|Zulu|alpha" in authoredOutput)
+        for ((invalid, failure) in listOf(
+            englishRoles.replace("@role;🤝;", "@role;✋;") to "must match its base glyph",
+            englishRoles.replace("🫱‍🤝‍🫲", "🫱🏻‍🤝‍🫲") to "needs two untoned glyphs",
+            "$englishVariants\n$englishRoles" to "must replace a whole valid group",
+        )) {
+            rejectSource("en", failure) { authoredEnglish.replace(englishRoles, invalid) }
+        }
+        rejectSource("en", "Malformed localized named tone variant marker") {
+            english.replace(handVariants, namedVariants)
         }
 
         val compactBase = "🕵️‍♀️"
