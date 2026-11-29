@@ -256,10 +256,11 @@ can use different engines.
 
 ## Privacy and battery contract
 
-FlorisBoard never connects an external provider for password fields, raw input editors, or
-incognito sessions. It does not send the target application's package name. The raw Android input
-type remains part of the session, so a provider can honor an editor's no-suggestions hint without
-the host suppressing every provider feature. Compatibility cases which FlorisBoard can recognize
+Password fields, raw input editors, and incognito mode never open a typing session. A visible
+provider settings page can hold an independent UI-only binding. FlorisBoard does not send the target
+application's package name. The raw Android input type remains part of an eligible typing session,
+so a provider can honor an editor's no-suggestions hint without the host suppressing every
+provider feature. Compatibility cases which FlorisBoard can recognize
 locally, including browser and code-editor behavior, are reduced to the generic editor flags before
 crossing the service boundary. Editors can independently disable persistent personalization
 without disabling suggestions.

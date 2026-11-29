@@ -2,10 +2,9 @@
 
 ## Decision
 
-The external-autocorrect host uses a functional core with an Android shell.
-Protocol payloads and Android objects stay at the boundary; provider discovery,
-binding, session, request, cancellation, stale-reply, finish, and provider
-health decisions belong to the platform-neutral host core.
+A platform-neutral reducer makes host decisions; Android executes the effects.
+The reducer owns discovery revisions, provider selection, and UI-only binding demand.
+Provider payloads and Android objects stay at that boundary.
 
 ## Ownership
 
@@ -13,7 +12,7 @@ health decisions belong to the platform-neutral host core.
 | --- | --- | --- |
 | `lib/autocorrect-host-core` | Immutable state, typed IDs, events, effects, invariants, circuit policy | Android, coroutines, Binder, payload text, candidates |
 | `lib/autocorrect-api` | Provider-facing models, limits, message IDs, Bundle codecs | Host lifecycle decisions |
-| Android host adapter | Package discovery, `ServiceConnection`, `Messenger`, coroutine scope, transport payloads | Duplicate request admission or stale-reply rules |
+| Android host adapter | Package queries, `ServiceConnection`, `Messenger`, coroutine scope, transport payloads | Duplicate request admission or stale-reply rules |
 | Feature facade | Existing calls from NLP, keyboard, glide, settings, and IME lifecycle | Transport details |
 
 The core transition is:
@@ -30,6 +29,7 @@ serialized dispatcher. An effect is a command, never a callback.
 
 - A binding epoch identifies one attempt to communicate with one provider.
 - A session belongs to one provider, editor generation, and configuration.
+  Invalidating the editor or changing providers advances that generation.
 - At most one suggestion request is current; issuing another retires and
   cancels the old lease.
 - A reply is publishable only when provider, binding epoch, session, request,
@@ -37,9 +37,8 @@ serialized dispatcher. An effect is a command, never a callback.
 - Retired request history is bounded and is used only to classify late replies.
 - Provider health is per provider. Repeated transport failures open a circuit;
   one half-open probe may test recovery.
-- Finish acknowledgements keep only the binding they require. Destruction
-  clears all retained work and emits resource release last.
-- State validation runs after every transition in tests and debug integration.
+- Destruction clears all retained work and emits resource release last.
+- The reducer validates every returned transition.
 
 Core state contains no request text, candidate, dictionary entry, touch point,
 package metadata beyond the opaque provider ID, `Throwable`, clock, or Android
@@ -54,31 +53,27 @@ Effects are processed in order:
 - cancellation and unbind effects are best effort and idempotent;
 - accepted replies release the separately held payload to the feature facade;
 - circuit recovery effects schedule a monotonic retry;
-- ignored/rejected events produce content-free diagnostics;
+- the adapter records binding and rejected replies in [content-free diagnostics](../debugging.md#external-autocorrect-checklist);
 - resource release cancels scopes, receivers, timers, and transport.
 
-Binder calls must not occur while a core-state lock is held. A synchronous
-failure is converted to an event after the new state is installed.
-The Android adapter's separate monitor keeps the physical lease and final
-content check with each send, and START admission with its wire send.
+The reducer has no locks or Binder calls. After installing the new state, the
+adapter handles request effects synchronously and queues lifecycle effects. Its
+monitor keeps the physical lease and privacy checks with the relevant sends,
+including START admission. A synchronous failure becomes an event.
 
 ## Current boundary
 
-The reducer now owns discovery revisions, provider selection, UI-only binding
-demand, binding epochs, editor generations, session admission, pending finishes,
-request leases, and the provider circuit. Android executes its ordered effects
-and feeds token-bearing callbacks back to the reducer. A queued START is checked
-again before Binder send; a session that never sends START cannot emit FINISH.
+A queued START is checked again before sending it. A session that never sends
+START cannot emit FINISH.
 
-The manager keeps Android Binder handles, provider UI/document leases, and
-bounded wire payloads, but no second binding or session decision state. Wire
-session DTOs come from reducer configurations; a queued FINISH effect retains
-the old configuration even after a new session opens. Normal
-session close retains the binding until FINISH is acknowledged. Changing the
-selected provider sends FINISH best-effort, then unbinds immediately so a
-provider that never acknowledges cannot block the new selection. Final editor
-content is captured at session close in a small runtime-only map, never in the
-effect queue or diagnostics. Repeated non-private editor teardown keeps that
+The manager keeps Binder handles, UI/document leases, and bounded wire payloads,
+but no second binding or session decision state. A normal binding stays while
+typing, UI/documents, or an unacknowledged FINISH need it. Changing providers
+sends FINISH best-effort, then unbinds immediately even without an acknowledgement.
+Wire session data comes from the reducer; a queued FINISH keeps the old
+configuration even after a new session opens. Final editor content is captured
+at session close in a small runtime-only map, never in the effect queue or
+diagnostics. Repeated non-private editor teardown keeps that
 closure snapshot. A private or ineligible editor observed at the manager-locked
 send decision gets an empty final request; privacy, connection loss, and
 incompatible session events clear queued snapshots.
