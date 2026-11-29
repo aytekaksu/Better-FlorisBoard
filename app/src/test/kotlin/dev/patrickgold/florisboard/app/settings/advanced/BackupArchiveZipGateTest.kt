@@ -308,7 +308,7 @@ private fun ZipFixture.patchCentralDisk(
             .patchedU32(centralDirectoryOffset + CENTRAL_LOCAL_HEADER_OFFSET, UINT32_MAX)
     }
     val extraOffset = centralDirectoryOffset + CENTRAL_HEADER_BYTES.toInt() +
-        patched.readU16(centralDirectoryOffset + CENTRAL_NAME_LENGTH_OFFSET)
+        patched.u16(centralDirectoryOffset + CENTRAL_NAME_LENGTH_OFFSET)
     val combined = ByteArray(patched.size + extra.size)
     patched.copyInto(combined, endIndex = extraOffset)
     extra.copyInto(combined, destinationOffset = extraOffset)
@@ -330,7 +330,7 @@ private fun ZipFixture.patchCentralDisk(
 }
 
 private fun ZipFixture.centralExtraOffset(): Int = centralDirectoryOffset + CENTRAL_HEADER_BYTES.toInt() +
-    bytes.readU16(centralDirectoryOffset + CENTRAL_NAME_LENGTH_OFFSET)
+    bytes.u16(centralDirectoryOffset + CENTRAL_NAME_LENGTH_OFFSET)
 
 private inline fun <T> withChannel(bytes: ByteArray, block: (FileChannel) -> T): T {
     val file = Files.createTempFile("backup-zip-gate-", ".zip")
@@ -426,20 +426,9 @@ private fun ByteArrayOutputStream.writeU64(value: Long) {
     repeat(Long.SIZE_BYTES) { index -> write((value ushr (Byte.SIZE_BITS * index)).toInt()) }
 }
 
-private fun ByteArray.patchedU16(offset: Int, value: Int): ByteArray = copyOf().also { bytes ->
-    repeat(Short.SIZE_BYTES) { index ->
-        bytes[offset + index] = (value ushr (Byte.SIZE_BITS * index)).toByte()
-    }
-}
+private fun ByteArray.patchedU16(offset: Int, value: Int): ByteArray = copyOf().apply { putU16(offset, value) }
 
-private fun ByteArray.readU16(offset: Int): Int =
-    (this[offset].toInt() and 0xff) or ((this[offset + 1].toInt() and 0xff) shl Byte.SIZE_BITS)
-
-private fun ByteArray.patchedU32(offset: Int, value: Long): ByteArray = copyOf().also { bytes ->
-    repeat(Int.SIZE_BYTES) { index ->
-        bytes[offset + index] = (value ushr (Byte.SIZE_BITS * index)).toByte()
-    }
-}
+private fun ByteArray.patchedU32(offset: Int, value: Long): ByteArray = copyOf().apply { putU32(offset, value) }
 
 private fun ByteArray.patchedU64(offset: Int, value: Long): ByteArray = copyOf().also { bytes ->
     repeat(Long.SIZE_BYTES) { index ->

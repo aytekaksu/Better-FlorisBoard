@@ -14,7 +14,6 @@ import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 class BackupArchiveSessionTest :
     FunSpec({
@@ -40,7 +39,7 @@ class BackupArchiveSessionTest :
         test("valid declared manifests are decoded from their retained entry") {
             val snapshot = root.snapshot(
                 "manifest.zip",
-                BackupArchive.METADATA_JSON_NAME to metadataJson(),
+                BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
                 BackupArchive.MANIFEST_JSON_NAME to manifestJson(BackupComponent.PREFERENCES),
                 BackupArchive.PREFERENCES_PATH to "preferences".encodeToByteArray(),
             )
@@ -101,7 +100,7 @@ class BackupArchiveSessionTest :
 
             val malformedManifest = root.snapshot(
                 "malformed-manifest.zip",
-                BackupArchive.METADATA_JSON_NAME to metadataJson(),
+                BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
                 BackupArchive.MANIFEST_JSON_NAME to "{invalid".encodeToByteArray(),
                 BackupArchive.PREFERENCES_PATH to byteArrayOf(1),
             )
@@ -222,7 +221,7 @@ class BackupArchiveSessionTest :
             val limits = ArchiveLimits.Default.copy(maxEntries = 2)
             val snapshot = root.snapshot(
                 "oversized-directory.zip",
-                BackupArchive.METADATA_JSON_NAME to metadataJson(),
+                BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
                 BackupArchive.PREFERENCES_PATH to byteArrayOf(1),
                 "opaque/entry" to byteArrayOf(),
             )
@@ -264,28 +263,19 @@ private infix fun BackupArchiveSessionResult.shouldRejectArchiveWith(failure: Ar
 
 private fun Path.preferencesZip(name: String, preferences: ByteArray = byteArrayOf(1)): ArchiveSnapshot = snapshot(
     name,
-    BackupArchive.METADATA_JSON_NAME to metadataJson(),
+    BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
     BackupArchive.PREFERENCES_PATH to preferences,
 )
 
 private fun Path.emptyKeyboardZip(name: String): ArchiveSnapshot = snapshot(
     name,
-    BackupArchive.METADATA_JSON_NAME to metadataJson(),
+    BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
     BackupArchive.MANIFEST_JSON_NAME to manifestJson(BackupComponent.KEYBOARD_EXTENSIONS),
     "${BackupArchive.KEYBOARD_ROOT}/" to byteArrayOf(),
 )
 
-private fun Path.snapshot(name: String, vararg entries: Pair<String, ByteArray>): ArchiveSnapshot {
-    val file = resolve(name)
-    ZipOutputStream(Files.newOutputStream(file)).use { zip ->
-        entries.forEach { (entryName, contents) ->
-            zip.putNextEntry(ZipEntry(entryName))
-            zip.write(contents)
-            zip.closeEntry()
-        }
-    }
-    return ArchiveSnapshot(file, Files.size(file))
-}
+private fun Path.snapshot(name: String, vararg entries: Pair<String, ByteArray>): ArchiveSnapshot =
+    writeBackupSnapshot(name, entries.asList())
 
 private fun ArchiveSnapshot.withUnixMode(entryName: String, mode: Int): ArchiveSnapshot =
     patchCentral(entryName) { bytes, offset ->
@@ -305,10 +295,6 @@ private fun ArchiveSnapshot.patchLocal(
     Files.write(path, bytes)
     return ArchiveSnapshot(path, Files.size(path))
 }
-
-private fun metadataJson(): ByteArray =
-    """{"package":"dev.patrickgold.florisboard","versionCode":64,"versionName":"test","timestamp":1}"""
-        .encodeToByteArray()
 
 private fun manifestJson(vararg components: BackupComponent): ByteArray =
     """{"formatVersion":1,"components":[${components.joinToString { "\"${it.wireId}\"" }}]}"""

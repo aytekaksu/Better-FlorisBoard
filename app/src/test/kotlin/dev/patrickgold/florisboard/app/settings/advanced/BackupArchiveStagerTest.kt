@@ -25,9 +25,7 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
-import java.util.zip.CRC32
 import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 class BackupArchiveStagerTest :
     FunSpec({
@@ -568,11 +566,9 @@ class BackupArchiveStagerTest :
         }
     })
 
-private data class FixtureEntry(val path: String, val contents: ByteArray?)
+private fun fixtureFile(path: String, contents: ByteArray) = path to contents
 
-private fun fixtureFile(path: String, contents: ByteArray) = FixtureEntry(path, contents)
-
-private fun fixtureDirectory(path: String) = FixtureEntry("${path.trimEnd('/')}/", null)
+private fun fixtureDirectory(path: String) = "${path.trimEnd('/')}/" to null
 
 private fun mediaIndexJson(type: ItemType, sourceId: Long): ByteArray = mediaIndexJson(type, listOf(sourceId))
 
@@ -602,33 +598,14 @@ private fun Path.preferencesSnapshot(name: String, contents: ByteArray, stored: 
 
 private fun Path.snapshot(
     name: String,
-    vararg entries: FixtureEntry,
+    vararg entries: Pair<String, ByteArray?>,
     stored: Boolean = false,
     packageName: String = "dev.patrickgold.florisboard",
-): ArchiveSnapshot {
-    val file = resolve(name)
-    val fixtures = listOf(fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson(packageName))) + entries
-    ZipOutputStream(Files.newOutputStream(file)).use { zip ->
-        fixtures.forEach { fixture ->
-            val entry = if (stored) {
-                val contents = fixture.contents ?: byteArrayOf()
-                val checksum = CRC32().apply { update(contents) }.value
-                ZipEntry(fixture.path).apply {
-                    method = ZipEntry.STORED
-                    size = contents.size.toLong()
-                    compressedSize = size
-                    crc = checksum
-                }
-            } else {
-                ZipEntry(fixture.path)
-            }
-            zip.putNextEntry(entry)
-            fixture.contents?.let(zip::write)
-            zip.closeEntry()
-        }
-    }
-    return ArchiveSnapshot(file, Files.size(file))
-}
+): ArchiveSnapshot = writeBackupSnapshot(
+    name,
+    listOf(BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(packageName)) + entries,
+    stored,
+)
 
 private fun ArchiveSnapshot.withWrongChecksum(path: String): ArchiveSnapshot = patchCentral(path) { bytes, offset ->
     val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
@@ -702,10 +679,6 @@ private fun ArchiveSnapshot.overwriteStoredPayload(entryName: String, replacemen
         channel.force(true)
     }
 }
-
-private fun metadataJson(packageName: String): ByteArray =
-    """{"package":"$packageName","versionCode":64,"versionName":"test","timestamp":1}"""
-        .encodeToByteArray()
 
 private const val TEST_DECLARED_MEDIA_BYTES = 90L * 1024L * 1024L
 private const val CENTRAL_METHOD_OFFSET = 10
