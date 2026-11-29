@@ -11,8 +11,9 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFileStorage
 import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.clipboard.provider.MAX_ARCHIVE_MEDIA_MIME_CANDIDATES
 import dev.patrickgold.florisboard.ime.clipboard.provider.MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH
-import io.kotest.core.spec.style.FunSpec
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.charset.StandardCharsets
@@ -564,58 +565,38 @@ class ClipboardRestorePayloadTest :
         }
 
         test("enforces index item text MIME URI and media budgets") {
-            testRoot.prepareIndexFixture(
-                name = "index-budget",
-                type = ItemType.TEXT,
-                json = textItemJson(text = "value"),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxIndexBytes = 1),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INDEX_TOO_LARGE
+            val defaults = ClipboardRestorePayloadLimits.Default
+            val indexTooLarge = ClipboardRestorePayloadFailure.INDEX_TOO_LARGE
+            val invalidItem = ClipboardRestorePayloadFailure.INVALID_ITEM
+            val limitExceeded = ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
+
+            val textCases = listOf(
+                Triple("index-budget", defaults.copy(maxIndexBytes = 1), indexTooLarge),
+                Triple("item-budget", defaults.copy(maxItems = 0), limitExceeded),
+                Triple("text-budget", defaults.copy(maxTextChars = 4), limitExceeded),
+            )
+            val textIndex = textItemJson(text = "value")
+            for ((name, limits, failure) in textCases) {
+                val result = testRoot.prepareIndexFixture(name, ItemType.TEXT, textIndex, limits)
+                withClue(name) { result shouldFailWith failure }
+            }
 
             testRoot.prepareIndexFixture(
-                name = "item-budget",
-                type = ItemType.TEXT,
-                json = textItemJson(text = "value"),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxItems = 0),
-            ) shouldFailWith ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
+                "mime-count-budget", ItemType.IMAGE, imageItemJson(IMAGE_42, """["image/png","image/webp"]"""),
+                limits = defaults.copy(maxMimeTypesPerItem = 1), media42 = byteArrayOf(1, 2),
+            ) shouldFailWith invalidItem
 
-            testRoot.prepareIndexFixture(
-                name = "text-budget",
-                type = ItemType.TEXT,
-                json = textItemJson(text = "value"),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxTextChars = 4),
-            ) shouldFailWith ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
-
-            testRoot.prepareIndexFixture(
-                name = "mime-count-budget",
-                type = ItemType.IMAGE,
-                json = imageItemJson(IMAGE_42, """["image/png","image/webp"]"""),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxMimeTypesPerItem = 1),
-                media42 = byteArrayOf(1, 2),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
-
-            testRoot.prepareIndexFixture(
-                name = "mime-length-budget",
-                type = ItemType.IMAGE,
-                json = imageItemJson(IMAGE_42),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxMimeTypeChars = 4),
-                media42 = byteArrayOf(1, 2),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
-
-            testRoot.prepareIndexFixture(
-                name = "uri-budget",
-                type = ItemType.IMAGE,
-                json = imageItemJson(IMAGE_42),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxUriChars = 8),
-                media42 = byteArrayOf(1, 2),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
-
-            testRoot.prepareIndexFixture(
-                name = "media-budget",
-                type = ItemType.IMAGE,
-                json = imageItemJson(IMAGE_42),
-                limits = ClipboardRestorePayloadLimits.Default.copy(maxMediaBytes = 1),
-                media42 = byteArrayOf(1, 2),
-            ) shouldFailWith ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
+            val imageCases = listOf(
+                Triple("mime-length-budget", defaults.copy(maxMimeTypeChars = 4), invalidItem),
+                Triple("uri-budget", defaults.copy(maxUriChars = 8), invalidItem),
+                Triple("media-budget", defaults.copy(maxMediaBytes = 1), limitExceeded),
+            )
+            for ((name, limits, failure) in imageCases) {
+                val result = testRoot.prepareIndexFixture(
+                    name, ItemType.IMAGE, imageItemJson(IMAGE_42), limits, media42 = byteArrayOf(1, 2),
+                )
+                withClue(name) { result shouldFailWith failure }
+            }
         }
 
         test("rejects empty selections and unsafe source package names") {
@@ -699,28 +680,18 @@ class ClipboardRestorePayloadTest :
         }
 
         test("does not allow custom limits above storage safety caps") {
-            shouldThrow<IllegalArgumentException> {
-                ClipboardRestorePayloadLimits.Default.copy(maxTextChars = 1_000_001)
-            }
-            shouldThrow<IllegalArgumentException> {
-                ClipboardRestorePayloadLimits.Default.copy(
-                    maxMediaBytes = ClipboardFileStorage.MAX_MEDIA_BYTES + 1,
-                )
-            }
-            shouldThrow<IllegalArgumentException> {
-                ClipboardRestorePayloadLimits.Default.copy(
-                    maxTotalMediaBytes = ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES + 1,
-                )
-            }
-            shouldThrow<IllegalArgumentException> {
-                ClipboardRestorePayloadLimits.Default.copy(
-                    maxMimeTypesPerItem = ClipboardFileStorage.MAX_MEDIA_MIME_TYPES + 1,
-                )
-            }
-            shouldThrow<IllegalArgumentException> {
-                ClipboardRestorePayloadLimits.Default.copy(
-                    maxMimeTypeChars = ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH + 1,
-                )
+            val defaults = ClipboardRestorePayloadLimits.Default
+            val candidates = listOf<Pair<String, () -> ClipboardRestorePayloadLimits>>(
+                "text" to { defaults.copy(maxTextChars = 1_000_001) },
+                "media bytes" to { defaults.copy(maxMediaBytes = ClipboardFileStorage.MAX_MEDIA_BYTES + 1) },
+                "total bytes" to { defaults.copy(maxTotalMediaBytes = ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES + 1) },
+                "MIME count" to { defaults.copy(maxMimeTypesPerItem = ClipboardFileStorage.MAX_MEDIA_MIME_TYPES + 1) },
+                "MIME length" to {
+                    defaults.copy(maxMimeTypeChars = ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH + 1)
+                },
+            )
+            for ((name, candidate) in candidates) {
+                withClue(name) { shouldThrow<IllegalArgumentException> { candidate() } }
             }
         }
 
