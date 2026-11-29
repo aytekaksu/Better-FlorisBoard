@@ -1460,10 +1460,12 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private const val INHERIT_HEADER = "@inheritEnglishStructure"
         private const val NAMED_VARIANTS = "\t@namedToneVariants"
         private const val ORDERED_NAMED_VARIANTS = "\t@namedToneVariantsInOrder"
+        private const val KEYWORD_ORDER_NAMED_VARIANTS = "\t@namedToneVariantsByKeywordOrder"
         private const val TONE_SLOT = "{tone}"
         private const val ENGLISH_TONES = "+tones"
         private const val EMOJI_PRESENTATION = "\uFE0F"
         private val toneRange = 0x1F3FB..0x1F3FF
+        private val keywordToneSlots = listOf("{light}", "{medium-light}", "{medium}", "{medium-dark}", "{dark}")
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
@@ -1658,6 +1660,16 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             return groups
         }
 
+        private fun toneCodes(glyph: String) = glyph.codePoints().toArray().filter { it in toneRange }
+
+        private fun checkKeywordToneGroup(variations: List<String>) {
+            val codes = variations.map(::toneCodes)
+            val singles = codes == toneRange.map { listOf(it) }
+            val pairs = codes.size == 25 && codes.all { it.size in 1..2 } &&
+                codes.map { it.first() to it.last() }.toSet().size == 25
+            check(singles || pairs) { "Keyword-order variants need five ordered single tones or all 25 tone pairs" }
+        }
+
         private fun expand(
             text: String,
             glyphs: Map<Pair<String, String>, List<String>>,
@@ -1692,8 +1704,13 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                             }
                             val named = line.startsWith(NAMED_VARIANTS)
                             val inOrder = line.startsWith(ORDERED_NAMED_VARIANTS)
+                            val byKeywordOrder = line.startsWith(KEYWORD_ORDER_NAMED_VARIANTS)
                             val keywords = if (named) {
-                                val marker = if (inOrder) ORDERED_NAMED_VARIANTS else NAMED_VARIANTS
+                                val marker = when {
+                                    byKeywordOrder -> KEYWORD_ORDER_NAMED_VARIANTS
+                                    inOrder -> ORDERED_NAMED_VARIANTS
+                                    else -> NAMED_VARIANTS
+                                }
                                 check(!isEnglish && line.startsWith("$marker;")) {
                                     "Malformed localized named tone variant marker"
                                 }
@@ -1704,6 +1721,12 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                         }
                                         check(tokens.none(words::contains)) {
                                             "Ordered named tone variants must use {tone} for tone keywords"
+                                        }
+                                    }
+                                    if (byKeywordOrder) {
+                                        val slots = words.filter { it.startsWith('{') && it.endsWith('}') }.toSet()
+                                        check(slots == keywordToneSlots.toSet() && tokens.none(words::contains)) {
+                                            "Keyword-order variants need all five tone slots instead of literal tones"
                                         }
                                     }
                                     check(words.all(::isPlainToken) && words.distinct().size == words.size) {
@@ -1732,27 +1755,40 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                 glyphs[category!! to fields[0].trim()]
                             }
                             check(!variations.isNullOrEmpty()) { "Tone variants have no English glyph group" }
-                            if (named) {
+                            if (byKeywordOrder) {
+                                checkKeywordToneGroup(variations)
+                            } else if (named) {
                                 check(variations.size == tokens.size) {
                                     "Named tone variants need five ordered single tones"
                                 }
                             }
                             for ((index, glyph) in variations.withIndex()) {
-                                val indices = glyph.codePoints().toArray().filter { it in toneRange }
+                                val indices = toneCodes(glyph)
                                 check(indices.isNotEmpty()) { "Generated variation has no skin tone" }
                                 val toneWords = indices.map { tokens[it - toneRange.first] }
-                                val name = if (named) {
-                                    check(indices.singleOrNull() == toneRange.first + index) {
-                                        "Named tone variants need five ordered single tones"
+                                val name = when {
+                                    byKeywordOrder -> {
+                                        fields[1] + namedToneSeparator + toneWords.distinct().joinToString(", ")
                                     }
-                                    "${fields[1]}$namedToneSeparator${toneWords.single()}"
-                                } else {
-                                    ""
+
+                                    named -> {
+                                        check(indices.singleOrNull() == toneRange.first + index) {
+                                            "Named tone variants need five ordered single tones"
+                                        }
+                                        "${fields[1]}$namedToneSeparator${toneWords.single()}"
+                                    }
+
+                                    else -> ""
                                 }
-                                val words = if (inOrder) {
-                                    keywords.map { if (it == TONE_SLOT) toneWords.single() else it }
-                                } else {
-                                    (keywords + toneWords).distinct().sortedBy { it.lowercase(Locale.ROOT) }
+                                val words = when {
+                                    byKeywordOrder -> keywords.mapNotNull { word ->
+                                        val slot = keywordToneSlots.indexOf(word)
+                                        if (slot < 0) word else tokens[slot].takeIf(toneWords::contains)
+                                    }
+
+                                    inOrder -> keywords.map { if (it == TONE_SLOT) toneWords.single() else it }
+
+                                    else -> (keywords + toneWords).distinct().sortedBy { it.lowercase(Locale.ROOT) }
                                 }
                                 add("\t$glyph;$name;${words.joinToString("|")}")
                             }
@@ -2717,6 +2753,25 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             rejectSource("de", failure) { template.replace(namedVariants, replacement) }
         }
         rejectSource("en", "five ordered single tones") { english.replace("✋🏻", "✋🏻🏿") }
+
+        val byKeywordOrder = "\t@namedToneVariantsByKeywordOrder;{dark}|Zulu|{light}|{medium-dark}|" +
+            "alpha|{medium}|{medium-light}"
+        val pairTones = listOf("🏻", "🏼", "🏽", "🏾", "🏿")
+        val pairs = pairTones.flatMap { first -> pairTones.map { second -> "🫱${first}\u200d🫲$second" } }
+        fun exercisePairOrder(glyphs: List<String>, failure: String? = null) = exercise(failure) { root ->
+            val englishPairs = glyphs.joinToString("\",\"", "\t@toneVariants([\"", "\"])")
+            val base = "🤝;Handshake;pair|alpha\n"
+            root.writeFixture("sources/en.txt.in", english.replace(englishVariants, englishPairs))
+            root.writeFixture("sources/de.txt.in", template.replace(base, "$base$byKeywordOrder\n"))
+        }
+        val pairOutput = exercisePairOrder(pairs).resolve("de.txt").readLines()
+        check(
+            pairOutput.filter { it.startsWith("\t🫱🏻‍🫲🏿;") || it.startsWith("\t🫱🏿‍🫲🏿;") } == listOf(
+                "\t🫱🏻‍🫲🏿;Handshake: Light, Dark;Dark|Zulu|Light|alpha",
+                "\t🫱🏿‍🫲🏿;Handshake: Dark;Dark|Zulu|alpha",
+            ),
+        ) { "Pair names follow glyph order while keywords follow the listed slots" }
+        exercisePairOrder(pairs.dropLast(1) + pairs.first(), "all 25 tone pairs")
 
         val compactBase = "🕵️‍♀️"
         val compact = exercise { root ->

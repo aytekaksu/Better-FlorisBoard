@@ -176,23 +176,11 @@
 🖐️;Hand mit gespreizten Fingern;5|Finger|fünf|gespreizt|Hand|Hand mit gespreizten Fingern
 ✋;erhobene Hand;5|erhoben|halt|Hand|Handfläche|high five|schlag ein|Stopp|warte
 🖖;vulkanischer Gruß;Finger|Gruß|grüßen|Hand|Hände|spreizen
-	🖖🏻;vulkanischer Gruß: helle Hautfarbe;Finger|Gruß|grüßen|Hand|Hände|helle Hautfarbe|spreizen
-	🖖🏼;vulkanischer Gruß: mittelhelle Hautfarbe;Finger|Gruß|grüßen|Hand|Hände|mittelhelle Hautfarbe|spreizen
-	🖖🏽;vulkanischer Gruß: mittlere Hautfarbe;Finger|Gruß|grüßen|Hand|Hände|mittlere Hautfarbe|spreizen
-	🖖🏾;vulkanischer Gruß: mitteldunkle Hautfarbe;Finger|Gruß|grüßen|Hand|Hände|mitteldunkle Hautfarbe|spreizen
-	🖖🏿;vulkanischer Gruß: dunkle Hautfarbe;dunkle Hautfarbe|Finger|Gruß|grüßen|Hand|Hände|spreizen
+	@namedToneVariantsByKeywordOrder;{dark}|Finger|Gruß|grüßen|Hand|Hände|{light}|{medium-light}|{medium}|{medium-dark}|spreizen
 🫱;nach rechts weisende Hand;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|rechts|reichen|schütteln|weisen
-	🫱🏻;nach rechts weisende Hand: helle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|helle Hautfarbe|rechts|reichen|schütteln|weisen
-	🫱🏼;nach rechts weisende Hand: mittelhelle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|mittelhelle Hautfarbe|rechts|reichen|schütteln|weisen
-	🫱🏽;nach rechts weisende Hand: mittlere Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|mittlere Hautfarbe|rechts|reichen|schütteln|weisen
-	🫱🏾;nach rechts weisende Hand: mitteldunkle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|mitteldunkle Hautfarbe|rechts|reichen|schütteln|weisen
-	🫱🏿;nach rechts weisende Hand: dunkle Hautfarbe;ausgestreckt|ausstrecken|dunkle Hautfarbe|Hand|Hände|Händeschütteln|rechts|reichen|schütteln|weisen
+	@namedToneVariantsByKeywordOrder;ausgestreckt|ausstrecken|{dark}|Hand|Hände|Händeschütteln|{light}|{medium-light}|{medium}|{medium-dark}|rechts|reichen|schütteln|weisen
 🫲;nach links weisende Hand;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|links|reichen|schütteln|weisen
-	🫲🏻;nach links weisende Hand: helle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|helle Hautfarbe|links|reichen|schütteln|weisen
-	🫲🏼;nach links weisende Hand: mittelhelle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|links|mittelhelle Hautfarbe|reichen|schütteln|weisen
-	🫲🏽;nach links weisende Hand: mittlere Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|links|mittlere Hautfarbe|reichen|schütteln|weisen
-	🫲🏾;nach links weisende Hand: mitteldunkle Hautfarbe;ausgestreckt|ausstrecken|Hand|Hände|Händeschütteln|links|mitteldunkle Hautfarbe|reichen|schütteln|weisen
-	🫲🏿;nach links weisende Hand: dunkle Hautfarbe;ausgestreckt|ausstrecken|dunkle Hautfarbe|Hand|Hände|Händeschütteln|links|reichen|schütteln|weisen
+	@namedToneVariantsByKeywordOrder;ausgestreckt|ausstrecken|{dark}|Hand|Hände|Händeschütteln|{light}|links|{medium-light}|{medium}|{medium-dark}|reichen|schütteln|weisen
 🫳;Hand mit Handfläche nach unten;abweisen|fallen lassen|fallenlassen|Hand|Handfläche|Handgeste|hau ab|unten|verscheuchen|wegscheuchen|wegschicken
 🫴;Hand mit Handfläche nach oben;anbieten|Angebot|darbieten|einladen|entgegenstrecken|Hand|Handfläche|Handgeste|kommen|locken|oben|reichen
 🫷;nach links schiebende Hand;drücken|Halt|Hand|High 5|High five|links|Moment|nein|schieben|Schluss|Stopp|warte mal|warten
@@ -220,17 +208,9 @@
 🤛;Faust nach links;Faust|Hand|nach links
 🤜;Faust nach rechts;Faust|Hand|nach rechts
 👏;klatschende Hände;applaudieren|Applaus|Beifall|Gratulation|großartig|gut|Hand|Hände|Klatschen|klatschend|toll
-	👏🏻;klatschende Hände: helle Hautfarbe;applaudieren|Applaus|Beifall|Gratulation|großartig|gut|Hand|Hände|helle Hautfarbe|Klatschen|klatschend|toll
-	👏🏼;klatschende Hände: mittelhelle Hautfarbe;applaudieren|Applaus|Beifall|Gratulation|großartig|gut|Hand|Hände|Klatschen|klatschend|mittelhelle Hautfarbe|toll
-	👏🏽;klatschende Hände: mittlere Hautfarbe;applaudieren|Applaus|Beifall|Gratulation|großartig|gut|Hand|Hände|Klatschen|klatschend|mittlere Hautfarbe|toll
-	👏🏾;klatschende Hände: mitteldunkle Hautfarbe;applaudieren|Applaus|Beifall|Gratulation|großartig|gut|Hand|Hände|Klatschen|klatschend|mitteldunkle Hautfarbe|toll
-	👏🏿;klatschende Hände: dunkle Hautfarbe;applaudieren|Applaus|Beifall|dunkle Hautfarbe|Gratulation|großartig|gut|Hand|Hände|Klatschen|klatschend|toll
+	@namedToneVariantsByKeywordOrder;applaudieren|Applaus|Beifall|{dark}|Gratulation|großartig|gut|Hand|Hände|{light}|Klatschen|klatschend|{medium-light}|{medium}|{medium-dark}|toll
 🙌;zwei erhobene Handflächen;erhoben|feiern|Geste|Hände|Handflächen|hurra|zwei
-	🙌🏻;zwei erhobene Handflächen: helle Hautfarbe;erhoben|feiern|Geste|Hände|Handflächen|helle Hautfarbe|hurra|zwei
-	🙌🏼;zwei erhobene Handflächen: mittelhelle Hautfarbe;erhoben|feiern|Geste|Hände|Handflächen|hurra|mittelhelle Hautfarbe|zwei
-	🙌🏽;zwei erhobene Handflächen: mittlere Hautfarbe;erhoben|feiern|Geste|Hände|Handflächen|hurra|mittlere Hautfarbe|zwei
-	🙌🏾;zwei erhobene Handflächen: mitteldunkle Hautfarbe;erhoben|feiern|Geste|Hände|Handflächen|hurra|mitteldunkle Hautfarbe|zwei
-	🙌🏿;zwei erhobene Handflächen: dunkle Hautfarbe;dunkle Hautfarbe|erhoben|feiern|Geste|Hände|Handflächen|hurra|zwei
+	@namedToneVariantsByKeywordOrder;{dark}|erhoben|feiern|Geste|Hände|Handflächen|{light}|hurra|{medium-light}|{medium}|{medium-dark}|zwei
 🫶;Hände, die Herz bilden;&lt;3|Finger|Geste|Hände|Händeherz|Handgeste|Handherz|hdl|Herz|Liebe
 	🫶🏻;Hände, die Herz bilden: helle Hautfarbe;&lt;3|Finger|Geste|Hände|Händeherz|Handgeste|Handherz|hdl|helle Hautfarbe|Herz|Liebe
 	🫶🏼;Hände, die Herz bilden: mittelhelle Hautfarbe;&lt;3|Finger|Geste|Hände|Händeherz|Handgeste|Handherz|hdl|Herz|Liebe|mittelhelle Hautfarbe
@@ -238,43 +218,11 @@
 	🫶🏾;Hände, die Herz bilden: mitteldunkle Hautfarbe;&lt;3|Finger|Geste|Hände|Händeherz|Handgeste|Handherz|hdl|Herz|Liebe|mitteldunkle Hautfarbe
 	🫶🏿;Hände, die Herz bilden: dunkle Hautfarbe;&lt;3|dunkle Hautfarbe|Finger|Geste|Hände|Händeherz|Handgeste|Handherz|hdl|Herz|Liebe
 👐;offene Hände;Hände|Jazz|offen|umarmen|Umarmung
-	👐🏻;offene Hände: helle Hautfarbe;Hände|helle Hautfarbe|Jazz|offen|umarmen|Umarmung
-	👐🏼;offene Hände: mittelhelle Hautfarbe;Hände|Jazz|mittelhelle Hautfarbe|offen|umarmen|Umarmung
-	👐🏽;offene Hände: mittlere Hautfarbe;Hände|Jazz|mittlere Hautfarbe|offen|umarmen|Umarmung
-	👐🏾;offene Hände: mitteldunkle Hautfarbe;Hände|Jazz|mitteldunkle Hautfarbe|offen|umarmen|Umarmung
-	👐🏿;offene Hände: dunkle Hautfarbe;dunkle Hautfarbe|Hände|Jazz|offen|umarmen|Umarmung
+	@namedToneVariantsByKeywordOrder;{dark}|Hände|{light}|Jazz|{medium-light}|{medium}|{medium-dark}|offen|umarmen|Umarmung
 🤲;Handflächen nach oben;beten|Gebet|Hand|Hände|nach oben|zusammen
-	🤲🏻;Handflächen nach oben: helle Hautfarbe;beten|Gebet|Hand|Hände|helle Hautfarbe|nach oben|zusammen
-	🤲🏼;Handflächen nach oben: mittelhelle Hautfarbe;beten|Gebet|Hand|Hände|mittelhelle Hautfarbe|nach oben|zusammen
-	🤲🏽;Handflächen nach oben: mittlere Hautfarbe;beten|Gebet|Hand|Hände|mittlere Hautfarbe|nach oben|zusammen
-	🤲🏾;Handflächen nach oben: mitteldunkle Hautfarbe;beten|Gebet|Hand|Hände|mitteldunkle Hautfarbe|nach oben|zusammen
-	🤲🏿;Handflächen nach oben: dunkle Hautfarbe;beten|dunkle Hautfarbe|Gebet|Hand|Hände|nach oben|zusammen
+	@namedToneVariantsByKeywordOrder;beten|{dark}|Gebet|Hand|Hände|{light}|{medium-light}|{medium}|{medium-dark}|nach oben|zusammen
 🤝;Handschlag;Hände|Händeschütteln|Handschlag|Vereinbarung
-	🤝🏻;Handschlag: helle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|Vereinbarung
-	🤝🏼;Handschlag: mittelhelle Hautfarbe;Hände|Händeschütteln|Handschlag|mittelhelle Hautfarbe|Vereinbarung
-	🤝🏽;Handschlag: mittlere Hautfarbe;Hände|Händeschütteln|Handschlag|mittlere Hautfarbe|Vereinbarung
-	🤝🏾;Handschlag: mitteldunkle Hautfarbe;Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|Vereinbarung
-	🤝🏿;Handschlag: dunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|Vereinbarung
-	🫱🏻‍🫲🏼;Handschlag: helle Hautfarbe, mittelhelle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏻‍🫲🏽;Handschlag: helle Hautfarbe, mittlere Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏻‍🫲🏾;Handschlag: helle Hautfarbe, mitteldunkle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mitteldunkle Hautfarbe|Vereinbarung
-	🫱🏻‍🫲🏿;Handschlag: helle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|helle Hautfarbe|Vereinbarung
-	🫱🏼‍🫲🏻;Handschlag: mittelhelle Hautfarbe, helle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏼‍🫲🏽;Handschlag: mittelhelle Hautfarbe, mittlere Hautfarbe;Hände|Händeschütteln|Handschlag|mittelhelle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏼‍🫲🏾;Handschlag: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏼‍🫲🏿;Handschlag: mittelhelle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏽‍🫲🏻;Handschlag: mittlere Hautfarbe, helle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏽‍🫲🏼;Handschlag: mittlere Hautfarbe, mittelhelle Hautfarbe;Hände|Händeschütteln|Handschlag|mittelhelle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏽‍🫲🏾;Handschlag: mittlere Hautfarbe, mitteldunkle Hautfarbe;Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏽‍🫲🏿;Handschlag: mittlere Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mittlere Hautfarbe|Vereinbarung
-	🫱🏾‍🫲🏻;Handschlag: mitteldunkle Hautfarbe, helle Hautfarbe;Hände|Händeschütteln|Handschlag|helle Hautfarbe|mitteldunkle Hautfarbe|Vereinbarung
-	🫱🏾‍🫲🏼;Handschlag: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏾‍🫲🏽;Handschlag: mitteldunkle Hautfarbe, mittlere Hautfarbe;Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|mittlere Hautfarbe|Vereinbarung
-	🫱🏾‍🫲🏿;Handschlag: mitteldunkle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|Vereinbarung
-	🫱🏿‍🫲🏻;Handschlag: dunkle Hautfarbe, helle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|helle Hautfarbe|Vereinbarung
-	🫱🏿‍🫲🏼;Handschlag: dunkle Hautfarbe, mittelhelle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mittelhelle Hautfarbe|Vereinbarung
-	🫱🏿‍🫲🏽;Handschlag: dunkle Hautfarbe, mittlere Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mittlere Hautfarbe|Vereinbarung
-	🫱🏿‍🫲🏾;Handschlag: dunkle Hautfarbe, mitteldunkle Hautfarbe;dunkle Hautfarbe|Hände|Händeschütteln|Handschlag|mitteldunkle Hautfarbe|Vereinbarung
+	@namedToneVariantsByKeywordOrder;{dark}|Hände|Händeschütteln|Handschlag|{light}|{medium-dark}|{medium-light}|{medium}|Vereinbarung
 🙏;zusammengelegte Handflächen;beten|betend|bitten|danke|danken|Gebet|gefaltet|grüßen|Handflächen|zusammengelegt
 ✍️;schreibende Hand;Hand|schreiben|schreibend|Stift
 💅;Nagellack;Kosmetik|Maniküre|Nagel|Nagellack|Nagelpflege
@@ -302,11 +250,7 @@
 🧒;Kind;Enkelkind|jung|jünger|Kind|munter|strahlend
 👦;Junge;Enkelsohn|Gesicht|jung|Junge|jünger|Kind|munter|Sohn|strahlend
 👧;Mädchen;Enkeltochter|Gesicht|jung|jünger|Kind|Mädchen|munter|strahlend|Tochter
-	👧🏻;Mädchen: helle Hautfarbe;Enkeltochter|Gesicht|helle Hautfarbe|jung|jünger|Kind|Mädchen|munter|strahlend|Tochter
-	👧🏼;Mädchen: mittelhelle Hautfarbe;Enkeltochter|Gesicht|jung|jünger|Kind|Mädchen|mittelhelle Hautfarbe|munter|strahlend|Tochter
-	👧🏽;Mädchen: mittlere Hautfarbe;Enkeltochter|Gesicht|jung|jünger|Kind|Mädchen|mittlere Hautfarbe|munter|strahlend|Tochter
-	👧🏾;Mädchen: mitteldunkle Hautfarbe;Enkeltochter|Gesicht|jung|jünger|Kind|Mädchen|mitteldunkle Hautfarbe|munter|strahlend|Tochter
-	👧🏿;Mädchen: dunkle Hautfarbe;dunkle Hautfarbe|Enkeltochter|Gesicht|jung|jünger|Kind|Mädchen|munter|strahlend|Tochter
+	@namedToneVariantsByKeywordOrder;{dark}|Enkeltochter|Gesicht|{light}|jung|jünger|Kind|Mädchen|{medium-light}|{medium}|{medium-dark}|munter|strahlend|Tochter
 🧑;Person;erwachsen|erwachsene Person|Mensch|Person
 👱;Person: blondes Haar;blond|blondhaarig|Gesicht|Mensch|Person
 	👱🏻;Person: helle Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|Gesicht|helle Hautfarbe|Mensch|Person
@@ -334,23 +278,11 @@
 👱‍♀️;Frau: blond;blond|blonde Frau|Frau|Frau: blond|Gesicht|Haar
 👱‍♂️;Mann: blond;blond|blonder Mann|Gesicht|Haar|Mann|Mann: blond
 🧓;ältere Person;alt|älter|erwachsen|Großeltern|Mensch|Person|weise
-	🧓🏻;ältere Person: helle Hautfarbe;alt|älter|erwachsen|Großeltern|helle Hautfarbe|Mensch|Person|weise
-	🧓🏼;ältere Person: mittelhelle Hautfarbe;alt|älter|erwachsen|Großeltern|Mensch|mittelhelle Hautfarbe|Person|weise
-	🧓🏽;ältere Person: mittlere Hautfarbe;alt|älter|erwachsen|Großeltern|Mensch|mittlere Hautfarbe|Person|weise
-	🧓🏾;ältere Person: mitteldunkle Hautfarbe;alt|älter|erwachsen|Großeltern|Mensch|mitteldunkle Hautfarbe|Person|weise
-	🧓🏿;ältere Person: dunkle Hautfarbe;alt|älter|dunkle Hautfarbe|erwachsen|Großeltern|Mensch|Person|weise
+	@namedToneVariantsByKeywordOrder;alt|älter|{dark}|erwachsen|Großeltern|{light}|Mensch|{medium-light}|{medium}|{medium-dark}|Person|weise
 👴;älterer Mann;alt|älter|erwachsen|Großeltern|Großvater|Mann|Mensch|Opa|Senior|weise
-	👴🏻;älterer Mann: helle Hautfarbe;alt|älter|erwachsen|Großeltern|Großvater|helle Hautfarbe|Mann|Mensch|Opa|Senior|weise
-	👴🏼;älterer Mann: mittelhelle Hautfarbe;alt|älter|erwachsen|Großeltern|Großvater|Mann|Mensch|mittelhelle Hautfarbe|Opa|Senior|weise
-	👴🏽;älterer Mann: mittlere Hautfarbe;alt|älter|erwachsen|Großeltern|Großvater|Mann|Mensch|mittlere Hautfarbe|Opa|Senior|weise
-	👴🏾;älterer Mann: mitteldunkle Hautfarbe;alt|älter|erwachsen|Großeltern|Großvater|Mann|Mensch|mitteldunkle Hautfarbe|Opa|Senior|weise
-	👴🏿;älterer Mann: dunkle Hautfarbe;alt|älter|dunkle Hautfarbe|erwachsen|Großeltern|Großvater|Mann|Mensch|Opa|Senior|weise
+	@namedToneVariantsByKeywordOrder;alt|älter|{dark}|erwachsen|Großeltern|Großvater|{light}|Mann|Mensch|{medium-light}|{medium}|{medium-dark}|Opa|Senior|weise
 👵;ältere Frau;alt|älter|erwachsen|Frau|Großeltern|Großmutter|Mensch|Oma|Seniorin|weise
-	👵🏻;ältere Frau: helle Hautfarbe;alt|älter|erwachsen|Frau|Großeltern|Großmutter|helle Hautfarbe|Mensch|Oma|Seniorin|weise
-	👵🏼;ältere Frau: mittelhelle Hautfarbe;alt|älter|erwachsen|Frau|Großeltern|Großmutter|Mensch|mittelhelle Hautfarbe|Oma|Seniorin|weise
-	👵🏽;ältere Frau: mittlere Hautfarbe;alt|älter|erwachsen|Frau|Großeltern|Großmutter|Mensch|mittlere Hautfarbe|Oma|Seniorin|weise
-	👵🏾;ältere Frau: mitteldunkle Hautfarbe;alt|älter|erwachsen|Frau|Großeltern|Großmutter|Mensch|mitteldunkle Hautfarbe|Oma|Seniorin|weise
-	👵🏿;ältere Frau: dunkle Hautfarbe;alt|älter|dunkle Hautfarbe|erwachsen|Frau|Großeltern|Großmutter|Mensch|Oma|Seniorin|weise
+	@namedToneVariantsByKeywordOrder;alt|älter|{dark}|erwachsen|Frau|Großeltern|Großmutter|{light}|Mensch|{medium-light}|{medium}|{medium-dark}|Oma|Seniorin|weise
 🙍;missmutige Person;frustriert|Gesicht|missmutig|Person|runzeln|stirnrunzelnd|unzufrieden|verärgert
 🙍‍♂️;missmutiger Mann;frustriert|Gesicht|Mann|missmutig|runzeln|stirnrunzelnd|unzufrieden|verärgert
 🙍‍♀️;missmutige Frau;Frau|frustriert|Gesicht|missmutig|runzeln|stirnrunzelnd|unzufrieden|verärgert
@@ -358,36 +290,16 @@
 🙎‍♂️;schmollender Mann;eingeschnappt|enttäuscht|jammerd|jammern|Mann|schmollen|schmollend|verärgert
 🙎‍♀️;schmollende Frau;eingeschnappt|enttäuscht|Frau|jammerd|jammern|schmollen|schmollend|verärgert
 🙅;Person mit überkreuzten Armen;Arme|Gesicht|NEIN|nicht|Person|überkreuzt|verbieten|verboten
-	🙅🏻;Person mit überkreuzten Armen: helle Hautfarbe;Arme|Gesicht|helle Hautfarbe|NEIN|nicht|Person|überkreuzt|verbieten|verboten
-	🙅🏼;Person mit überkreuzten Armen: mittelhelle Hautfarbe;Arme|Gesicht|mittelhelle Hautfarbe|NEIN|nicht|Person|überkreuzt|verbieten|verboten
-	🙅🏽;Person mit überkreuzten Armen: mittlere Hautfarbe;Arme|Gesicht|mittlere Hautfarbe|NEIN|nicht|Person|überkreuzt|verbieten|verboten
-	🙅🏾;Person mit überkreuzten Armen: mitteldunkle Hautfarbe;Arme|Gesicht|mitteldunkle Hautfarbe|NEIN|nicht|Person|überkreuzt|verbieten|verboten
-	🙅🏿;Person mit überkreuzten Armen: dunkle Hautfarbe;Arme|dunkle Hautfarbe|Gesicht|NEIN|nicht|Person|überkreuzt|verbieten|verboten
+	@namedToneVariantsByKeywordOrder;Arme|{dark}|Gesicht|{light}|{medium-light}|{medium}|{medium-dark}|NEIN|nicht|Person|überkreuzt|verbieten|verboten
 🙅‍♂️;Mann mit überkreuzten Armen;Arme|Gesicht|Mann|NEIN|nicht|überkreuzt|verbieten|verboten
-	🙅🏻‍♂️;Mann mit überkreuzten Armen: helle Hautfarbe;Arme|Gesicht|helle Hautfarbe|Mann|NEIN|nicht|überkreuzt|verbieten|verboten
-	🙅🏼‍♂️;Mann mit überkreuzten Armen: mittelhelle Hautfarbe;Arme|Gesicht|Mann|mittelhelle Hautfarbe|NEIN|nicht|überkreuzt|verbieten|verboten
-	🙅🏽‍♂️;Mann mit überkreuzten Armen: mittlere Hautfarbe;Arme|Gesicht|Mann|mittlere Hautfarbe|NEIN|nicht|überkreuzt|verbieten|verboten
-	🙅🏾‍♂️;Mann mit überkreuzten Armen: mitteldunkle Hautfarbe;Arme|Gesicht|Mann|mitteldunkle Hautfarbe|NEIN|nicht|überkreuzt|verbieten|verboten
-	🙅🏿‍♂️;Mann mit überkreuzten Armen: dunkle Hautfarbe;Arme|dunkle Hautfarbe|Gesicht|Mann|NEIN|nicht|überkreuzt|verbieten|verboten
+	@namedToneVariantsByKeywordOrder;Arme|{dark}|Gesicht|{light}|Mann|{medium-light}|{medium}|{medium-dark}|NEIN|nicht|überkreuzt|verbieten|verboten
 🙅‍♀️;Frau mit überkreuzten Armen;Arme|Frau|Frau mit überkreuzten Armen|Gesicht
 🙆;Person mit Händen auf dem Kopf;Geste|Hände|oje|OK|omg|Person|über Kopf|Übung
-	🙆🏻;Person mit Händen auf dem Kopf: helle Hautfarbe;Geste|Hände|helle Hautfarbe|oje|OK|omg|Person|über Kopf|Übung
-	🙆🏼;Person mit Händen auf dem Kopf: mittelhelle Hautfarbe;Geste|Hände|mittelhelle Hautfarbe|oje|OK|omg|Person|über Kopf|Übung
-	🙆🏽;Person mit Händen auf dem Kopf: mittlere Hautfarbe;Geste|Hände|mittlere Hautfarbe|oje|OK|omg|Person|über Kopf|Übung
-	🙆🏾;Person mit Händen auf dem Kopf: mitteldunkle Hautfarbe;Geste|Hände|mitteldunkle Hautfarbe|oje|OK|omg|Person|über Kopf|Übung
-	🙆🏿;Person mit Händen auf dem Kopf: dunkle Hautfarbe;dunkle Hautfarbe|Geste|Hände|oje|OK|omg|Person|über Kopf|Übung
+	@namedToneVariantsByKeywordOrder;{dark}|Geste|Hände|{light}|{medium-light}|{medium}|{medium-dark}|oje|OK|omg|Person|über Kopf|Übung
 🙆‍♂️;Mann mit Händen auf dem Kopf;Geste|Hände|Mann|oje|OK|omg|über Kopf|Übung
-	🙆🏻‍♂️;Mann mit Händen auf dem Kopf: helle Hautfarbe;Geste|Hände|helle Hautfarbe|Mann|oje|OK|omg|über Kopf|Übung
-	🙆🏼‍♂️;Mann mit Händen auf dem Kopf: mittelhelle Hautfarbe;Geste|Hände|Mann|mittelhelle Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏽‍♂️;Mann mit Händen auf dem Kopf: mittlere Hautfarbe;Geste|Hände|Mann|mittlere Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏾‍♂️;Mann mit Händen auf dem Kopf: mitteldunkle Hautfarbe;Geste|Hände|Mann|mitteldunkle Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏿‍♂️;Mann mit Händen auf dem Kopf: dunkle Hautfarbe;dunkle Hautfarbe|Geste|Hände|Mann|oje|OK|omg|über Kopf|Übung
+	@namedToneVariantsByKeywordOrder;{dark}|Geste|Hände|{light}|Mann|{medium-light}|{medium}|{medium-dark}|oje|OK|omg|über Kopf|Übung
 🙆‍♀️;Frau mit Händen auf dem Kopf;Frau|Geste|Hände|oje|OK|omg|über Kopf|Übung
-	🙆🏻‍♀️;Frau mit Händen auf dem Kopf: helle Hautfarbe;Frau|Geste|Hände|helle Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏼‍♀️;Frau mit Händen auf dem Kopf: mittelhelle Hautfarbe;Frau|Geste|Hände|mittelhelle Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏽‍♀️;Frau mit Händen auf dem Kopf: mittlere Hautfarbe;Frau|Geste|Hände|mittlere Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏾‍♀️;Frau mit Händen auf dem Kopf: mitteldunkle Hautfarbe;Frau|Geste|Hände|mitteldunkle Hautfarbe|oje|OK|omg|über Kopf|Übung
-	🙆🏿‍♀️;Frau mit Händen auf dem Kopf: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Geste|Hände|oje|OK|omg|über Kopf|Übung
+	@namedToneVariantsByKeywordOrder;{dark}|Frau|Geste|Hände|{light}|{medium-light}|{medium}|{medium-dark}|oje|OK|omg|über Kopf|Übung
 💁;Infoschalter-Mitarbeiter(in);abgekippt|beleidigen|Gerüchte|Geste|Hand|Klatsch|klatschen|Person|Sarkasmus|sarkastisch|Tratsch|tratschen
 💁‍♂️;Infoschalter-Mitarbeiter;abgekippt|beleidigen|Gerüchte|Geste|Hand|Klatsch|klatschen|Mann|Sarkasmus|sarkastisch|Tratsch|tratschen
 💁‍♀️;Infoschalter-Mitarbeiterin;Auskunft|Frau|Informationen|Infoschalter-Mitarbeiterin
@@ -410,11 +322,7 @@
 👨‍⚕️;Arzt;
 	@namedToneVariants;Arzt|Arztkittel|Doktor|Krankenpfleger|Pfleger
 👩‍⚕️;Ärztin;
-	👩🏻‍⚕️;Ärztin: helle Hautfarbe;Ärztin|Arztkittel|Doktor|helle Hautfarbe|Krankenschwester|Pflegerin
-	👩🏼‍⚕️;Ärztin: mittelhelle Hautfarbe;Ärztin|Arztkittel|Doktor|Krankenschwester|mittelhelle Hautfarbe|Pflegerin
-	👩🏽‍⚕️;Ärztin: mittlere Hautfarbe;Ärztin|Arztkittel|Doktor|Krankenschwester|mittlere Hautfarbe|Pflegerin
-	👩🏾‍⚕️;Ärztin: mitteldunkle Hautfarbe;Ärztin|Arztkittel|Doktor|Krankenschwester|mitteldunkle Hautfarbe|Pflegerin
-	👩🏿‍⚕️;Ärztin: dunkle Hautfarbe;Ärztin|Arztkittel|Doktor|dunkle Hautfarbe|Krankenschwester|Pflegerin
+	@namedToneVariantsByKeywordOrder;Ärztin|Arztkittel|Doktor|{light}|{dark}|Krankenschwester|{medium-light}|{medium}|{medium-dark}|Pflegerin
 🧑‍🎓;Student(in);Absolvent(in)|Doktorhut|Student(in)|Uni
 👨‍🎓;Student;
 	@namedToneVariants;Absolvent|Diplom|Doktorhut|Student|Uni
@@ -432,17 +340,9 @@
 	@namedToneVariants;Frau|Gerechtigkeit|Recht|Richterin
 🧑‍🌾;Bauer/Bäuerin;Bauer/Bäuerin|Farmer(in)|Gärtner(in)|Landwirt(in)
 👨‍🌾;Bauer;
-	👨🏻‍🌾;Bauer: helle Hautfarbe;Ähre|Bauer|Farmer|Gärtner|helle Hautfarbe|Landwirt|Rancher
-	👨🏼‍🌾;Bauer: mittelhelle Hautfarbe;Ähre|Bauer|Farmer|Gärtner|Landwirt|mittelhelle Hautfarbe|Rancher
-	👨🏽‍🌾;Bauer: mittlere Hautfarbe;Ähre|Bauer|Farmer|Gärtner|Landwirt|mittlere Hautfarbe|Rancher
-	👨🏾‍🌾;Bauer: mitteldunkle Hautfarbe;Ähre|Bauer|Farmer|Gärtner|Landwirt|mitteldunkle Hautfarbe|Rancher
-	👨🏿‍🌾;Bauer: dunkle Hautfarbe;Ähre|Bauer|dunkle Hautfarbe|Farmer|Gärtner|Landwirt|Rancher
+	@namedToneVariantsByKeywordOrder;Ähre|Bauer|{dark}|Farmer|Gärtner|{light}|Landwirt|{medium-light}|{medium}|{medium-dark}|Rancher
 👩‍🌾;Bäuerin;
-	👩🏻‍🌾;Bäuerin: helle Hautfarbe;Ähre|Bäuerin|Farmerin|Gärtnerin|helle Hautfarbe|Landwirtin
-	👩🏼‍🌾;Bäuerin: mittelhelle Hautfarbe;Ähre|Bäuerin|Farmerin|Gärtnerin|Landwirtin|mittelhelle Hautfarbe
-	👩🏽‍🌾;Bäuerin: mittlere Hautfarbe;Ähre|Bäuerin|Farmerin|Gärtnerin|Landwirtin|mittlere Hautfarbe
-	👩🏾‍🌾;Bäuerin: mitteldunkle Hautfarbe;Ähre|Bäuerin|Farmerin|Gärtnerin|Landwirtin|mitteldunkle Hautfarbe
-	👩🏿‍🌾;Bäuerin: dunkle Hautfarbe;Ähre|Bäuerin|dunkle Hautfarbe|Farmerin|Gärtnerin|Landwirtin
+	@namedToneVariantsByKeywordOrder;Ähre|Bäuerin|{dark}|Farmerin|Gärtnerin|{light}|Landwirtin|{medium-light}|{medium}|{medium-dark}
 🧑‍🍳;Koch/Köchin;Koch/Köchin|Kochen
 👨‍🍳;Koch;
 	@namedToneVariants;Koch|Kochen|Restaurant
@@ -458,11 +358,7 @@
 👩‍🏭;Fabrikarbeiterin;
 	@namedToneVariants;Fabrik|Fabrikarbeiterin|Frau|Helm
 🧑‍💼;Büroangestellte(r);Architekt(in)|Büroangestellte(r)|Business|Manager(in)|Schlips und Kragen
-	🧑🏻‍💼;Büroangestellte(r): helle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|helle Hautfarbe|Manager(in)|Schlips und Kragen
-	🧑🏼‍💼;Büroangestellte(r): mittelhelle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|Manager(in)|mittelhelle Hautfarbe|Schlips und Kragen
-	🧑🏽‍💼;Büroangestellte(r): mittlere Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|Manager(in)|mittlere Hautfarbe|Schlips und Kragen
-	🧑🏾‍💼;Büroangestellte(r): mitteldunkle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|Manager(in)|mitteldunkle Hautfarbe|Schlips und Kragen
-	🧑🏿‍💼;Büroangestellte(r): dunkle Hautfarbe;Architekt(in)|Büroangestellte(r)|Business|dunkle Hautfarbe|Manager(in)|Schlips und Kragen
+	@namedToneVariantsByKeywordOrder;Architekt(in)|Büroangestellte(r)|Business|{light}|{dark}|Manager(in)|{medium-light}|{medium}|{medium-dark}|Schlips und Kragen
 👨‍💼;Büroangestellter;
 	@namedToneVariants;Angestellter|Büro|Büroangestellter|Manager|Mann
 👩‍💼;Büroangestellte;
@@ -478,23 +374,11 @@
 👩‍💻;IT-Expertin;
 	@namedToneVariants;Arbeit|Bildschirm|Büro|Computer|Entwickler|Entwicklerin|Frau|IT-Expertin|Laptop|Office
 🧑‍🎤;Sänger(in);Entertainer(in)|Rock|Sänger(in)|Star
-	🧑🏻‍🎤;Sänger(in): helle Hautfarbe;Entertainer(in)|helle Hautfarbe|Rock|Sänger(in)|Star
-	🧑🏼‍🎤;Sänger(in): mittelhelle Hautfarbe;Entertainer(in)|mittelhelle Hautfarbe|Rock|Sänger(in)|Star
-	🧑🏽‍🎤;Sänger(in): mittlere Hautfarbe;Entertainer(in)|mittlere Hautfarbe|Rock|Sänger(in)|Star
-	🧑🏾‍🎤;Sänger(in): mitteldunkle Hautfarbe;Entertainer(in)|mitteldunkle Hautfarbe|Rock|Sänger(in)|Star
-	🧑🏿‍🎤;Sänger(in): dunkle Hautfarbe;dunkle Hautfarbe|Entertainer(in)|Rock|Sänger(in)|Star
+	@namedToneVariantsByKeywordOrder;{dark}|Entertainer(in)|{light}|{medium-light}|{medium}|{medium-dark}|Rock|Sänger(in)|Star
 👨‍🎤;Sänger;
-	👨🏻‍🎤;Sänger: helle Hautfarbe;helle Hautfarbe|Mann|Mikrofon|Popstar|Sänger|Schauspieler
-	👨🏼‍🎤;Sänger: mittelhelle Hautfarbe;Mann|Mikrofon|mittelhelle Hautfarbe|Popstar|Sänger|Schauspieler
-	👨🏽‍🎤;Sänger: mittlere Hautfarbe;Mann|Mikrofon|mittlere Hautfarbe|Popstar|Sänger|Schauspieler
-	👨🏾‍🎤;Sänger: mitteldunkle Hautfarbe;Mann|Mikrofon|mitteldunkle Hautfarbe|Popstar|Sänger|Schauspieler
-	👨🏿‍🎤;Sänger: dunkle Hautfarbe;dunkle Hautfarbe|Mann|Mikrofon|Popstar|Sänger|Schauspieler
+	@namedToneVariantsByKeywordOrder;{light}|{dark}|Mann|Mikrofon|{medium-light}|{medium}|{medium-dark}|Popstar|Sänger|Schauspieler
 👩‍🎤;Sängerin;
-	👩🏻‍🎤;Sängerin: helle Hautfarbe;Frau|helle Hautfarbe|Mikrofon|Popstar|Sängerin|Schauspielerin
-	👩🏼‍🎤;Sängerin: mittelhelle Hautfarbe;Frau|Mikrofon|mittelhelle Hautfarbe|Popstar|Sängerin|Schauspielerin
-	👩🏽‍🎤;Sängerin: mittlere Hautfarbe;Frau|Mikrofon|mittlere Hautfarbe|Popstar|Sängerin|Schauspielerin
-	👩🏾‍🎤;Sängerin: mitteldunkle Hautfarbe;Frau|Mikrofon|mitteldunkle Hautfarbe|Popstar|Sängerin|Schauspielerin
-	👩🏿‍🎤;Sängerin: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Mikrofon|Popstar|Sängerin|Schauspielerin
+	@namedToneVariantsByKeywordOrder;{dark}|Frau|{light}|Mikrofon|{medium-light}|{medium}|{medium-dark}|Popstar|Sängerin|Schauspielerin
 🧑‍🎨;Künstler(in);Farbpalette|Künstler(in)|Maler(in)
 👨‍🎨;Künstler;Farbpalette|Künstler|Maler|Mann
 👩‍🎨;Künstlerin;Farbpalette|Frau|Künstlerin|Malerin
@@ -520,39 +404,23 @@
 🕵️‍♀️;Detektivin;
 	@namedToneVariants;Detektivin|Frau|Spionage|Spionin
 💂;Wache;
-	💂🏻;Wache: helle Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|helle Hautfarbe|London|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
-	💂🏼;Wache: mittelhelle Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|London|mittelhelle Hautfarbe|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
-	💂🏽;Wache: mittlere Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|London|mittlere Hautfarbe|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
-	💂🏾;Wache: mitteldunkle Hautfarbe;Bärenfellmütze|Buckingham Palace|Gesicht|London|mitteldunkle Hautfarbe|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
-	💂🏿;Wache: dunkle Hautfarbe;Bärenfellmütze|Buckingham Palace|dunkle Hautfarbe|Gesicht|London|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
+	@namedToneVariantsByKeywordOrder;Bärenfellmütze|Buckingham Palace|{dark}|Gesicht|{light}|London|{medium-light}|{medium}|{medium-dark}|Wache|Wachfrau|Wachmann|Wachsoldat|Wachsoldatin|Wächter
 💂‍♂️;Wachsoldat;Buckingham Palace|Wache|Wachsoldat
 💂‍♀️;Wachsoldatin;
 	@namedToneVariants;Buckingham|Buckingham Palace|Guard|Helm|London|Palast|Wache|Wachsoldatin|Wächter
 🥷;Ninja;
-	🥷🏻;Ninja: helle Hautfarbe;Ausdauer|Geheimmission|helle Hautfarbe|Kämpfer|Killer|Krieger|Kunoichi|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
-	🥷🏼;Ninja: mittelhelle Hautfarbe;Ausdauer|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|mittelhelle Hautfarbe|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
-	🥷🏽;Ninja: mittlere Hautfarbe;Ausdauer|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|mittlere Hautfarbe|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
-	🥷🏾;Ninja: mitteldunkle Hautfarbe;Ausdauer|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|mitteldunkle Hautfarbe|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
-	🥷🏿;Ninja: dunkle Hautfarbe;Ausdauer|dunkle Hautfarbe|Geheimmission|Kämpfer|Killer|Krieger|Kunoichi|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
+	@namedToneVariantsByKeywordOrder;Ausdauer|{dark}|Geheimmission|{light}|Kämpfer|Killer|Krieger|Kunoichi|{medium-light}|{medium}|{medium-dark}|Mörder|Ninja|Person|Shinobi|Soldat|vermummt
 👷;Bauarbeiter(in);
 	@namedToneVariants;Arbeit|Bau|Bauarbeiter|Bauarbeiter(in)|Bauarbeiterin|Beruf|Gesicht|Helm|Person|Schutzhelm|umbauen
 👷‍♂️;Bauarbeiter;Bauarbeiter|Baustelle|Helm
 👷‍♀️;Bauarbeiterin;
 	@namedToneVariants;Bauarbeiter|Bauarbeiterin|Baustelle|Frau|Helm|Mann
 🫅;Person mit Krone;
-	🫅🏻;Person mit Krone: helle Hautfarbe;adelig|helle Hautfarbe|König|Königin|königlich|königliche Hoheit|Krönung|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
-	🫅🏼;Person mit Krone: mittelhelle Hautfarbe;adelig|König|Königin|königlich|königliche Hoheit|Krönung|mittelhelle Hautfarbe|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
-	🫅🏽;Person mit Krone: mittlere Hautfarbe;adelig|König|Königin|königlich|königliche Hoheit|Krönung|mittlere Hautfarbe|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
-	🫅🏾;Person mit Krone: mitteldunkle Hautfarbe;adelig|König|Königin|königlich|königliche Hoheit|Krönung|mitteldunkle Hautfarbe|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
-	🫅🏿;Person mit Krone: dunkle Hautfarbe;adelig|dunkle Hautfarbe|König|Königin|königlich|königliche Hoheit|Krönung|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
+	@namedToneVariantsByKeywordOrder;adelig|{light}|{dark}|König|Königin|königlich|königliche Hoheit|Krönung|{medium-light}|{medium}|{medium-dark}|Monarch|Monarchin|Person|Person mit Krone|Prinz|Prinzessin
 🤴;Prinz;
 	@namedToneVariants;Krone|Prinz
 👸;Prinzessin;Gesicht|Krone|Märchen|Prinzessin
-	👸🏻;Prinzessin: helle Hautfarbe;Gesicht|helle Hautfarbe|Krone|Märchen|Prinzessin
-	👸🏼;Prinzessin: mittelhelle Hautfarbe;Gesicht|Krone|Märchen|mittelhelle Hautfarbe|Prinzessin
-	👸🏽;Prinzessin: mittlere Hautfarbe;Gesicht|Krone|Märchen|mittlere Hautfarbe|Prinzessin
-	👸🏾;Prinzessin: mitteldunkle Hautfarbe;Gesicht|Krone|Märchen|mitteldunkle Hautfarbe|Prinzessin
-	👸🏿;Prinzessin: dunkle Hautfarbe;dunkle Hautfarbe|Gesicht|Krone|Märchen|Prinzessin
+	@namedToneVariantsByKeywordOrder;{dark}|Gesicht|{light}|Krone|Märchen|{medium-light}|{medium}|{medium-dark}|Prinzessin
 👳;Person mit Turban;
 	@namedToneVariants;Bart|Dreitagebart|Person|Person mit Turban|Turban
 👳‍♂️;Mann mit Turban;Gesicht|Mann|Mann mit Turban|Turban
@@ -580,64 +448,36 @@
 👨‍🍼;Mann, der Baby die Flasche gibt;Baby|Flasche geben|Flasche gebender Mann|füttern|Mann
 🧑‍🍼;Person, die Baby die Flasche gibt;Baby|Flasche geben|Flasche gebende Person|Person
 👼;Putte;
-	👼🏻;Putte: helle Hautfarbe;Engel|Gesicht|helle Hautfarbe|Kind|Märchen|Putte
-	👼🏼;Putte: mittelhelle Hautfarbe;Engel|Gesicht|Kind|Märchen|mittelhelle Hautfarbe|Putte
-	👼🏽;Putte: mittlere Hautfarbe;Engel|Gesicht|Kind|Märchen|mittlere Hautfarbe|Putte
-	👼🏾;Putte: mitteldunkle Hautfarbe;Engel|Gesicht|Kind|Märchen|mitteldunkle Hautfarbe|Putte
-	👼🏿;Putte: dunkle Hautfarbe;dunkle Hautfarbe|Engel|Gesicht|Kind|Märchen|Putte
+	@namedToneVariantsByKeywordOrder;{dark}|Engel|Gesicht|{light}|Kind|Märchen|{medium-light}|{medium}|{medium-dark}|Putte
 🎅;Weihnachtsmann;Weihnachten|Weihnachtsmann
 🤶;Weihnachtsfrau;Weihnachten|Weihnachtsfrau
 🧑‍🎄;Weihnachtsperson;
 	@namedToneVariants;Gesicht|Gesicht mit Hut|Person|Santa Claus|Weihnachten|Weihnachtsfrau|Weihnachtshut|Weihnachtsmann|Weihnachtsmütze|Weihnachtsperson
 🦸;Superheld(in);Held|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
-	🦸🏻;Superheld(in): helle Hautfarbe;Held|helle Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
-	🦸🏼;Superheld(in): mittelhelle Hautfarbe;Held|mittelhelle Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
-	🦸🏽;Superheld(in): mittlere Hautfarbe;Held|mittlere Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
-	🦸🏾;Superheld(in): mitteldunkle Hautfarbe;Held|mitteldunkle Hautfarbe|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
-	🦸🏿;Superheld(in): dunkle Hautfarbe;dunkle Hautfarbe|Held|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
+	@namedToneVariantsByKeywordOrder;{dark}|Held|{light}|{medium-light}|{medium}|{medium-dark}|Person|Superheld|Superheld(in)|Superheldin|Superkraft|Superkräfte|Superman|Übermensch|Umhang
 🦸‍♂️;Superheld;Held|Superheld
 🦸‍♀️;Heldin;Heldin|Superheldin
 🦹;Bösewicht;
 	@namedToneVariants;böse|Bösewicht|Bösewichtin|Krimineller|Person|Schurke|Schurkin|Superkräfte|Superschurke|Superschurkin|Verbrecher
 🦹‍♂️;männlicher Bösewicht;böse|Bösewicht|männlicher Bösewicht
-	🦹🏻‍♂️;männlicher Bösewicht: helle Hautfarbe;böse|Bösewicht|helle Hautfarbe|männlicher Bösewicht
-	🦹🏼‍♂️;männlicher Bösewicht: mittelhelle Hautfarbe;böse|Bösewicht|männlicher Bösewicht|mittelhelle Hautfarbe
-	🦹🏽‍♂️;männlicher Bösewicht: mittlere Hautfarbe;böse|Bösewicht|männlicher Bösewicht|mittlere Hautfarbe
-	🦹🏾‍♂️;männlicher Bösewicht: mitteldunkle Hautfarbe;böse|Bösewicht|männlicher Bösewicht|mitteldunkle Hautfarbe
-	🦹🏿‍♂️;männlicher Bösewicht: dunkle Hautfarbe;böse|Bösewicht|dunkle Hautfarbe|männlicher Bösewicht
+	@namedToneVariantsByKeywordOrder;böse|Bösewicht|{light}|{dark}|männlicher Bösewicht|{medium-light}|{medium}|{medium-dark}
 🦹‍♀️;weiblicher Bösewicht;böse|Bösewicht|weiblicher Bösewicht
 🧙;Magier(in);
 	@namedToneVariants;Hexe|Hexenmeister|Magier|Magier(in)|Magiker|Person|Zauberer|Zauberin|zaubern|Zauberspruch|Zauberstab
 🧙‍♂️;Magier;Hexenmeister|Magier|Zauberer
 🧙‍♀️;Magierin;Hexe|Magierin|Zauberin
 🧚;Märchenfee;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mystisch|Person|Wesen
-	🧚🏻;Märchenfee: helle Hautfarbe;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|helle Hautfarbe|Märchen|Märchenfee|mystisch|Person|Wesen
-	🧚🏼;Märchenfee: mittelhelle Hautfarbe;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mittelhelle Hautfarbe|mystisch|Person|Wesen
-	🧚🏽;Märchenfee: mittlere Hautfarbe;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mittlere Hautfarbe|mystisch|Person|Wesen
-	🧚🏾;Märchenfee: mitteldunkle Hautfarbe;Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mitteldunkle Hautfarbe|mystisch|Person|Wesen
-	🧚🏿;Märchenfee: dunkle Hautfarbe;dunkle Hautfarbe|Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|Märchen|Märchenfee|mystisch|Person|Wesen
+	@namedToneVariantsByKeywordOrder;{dark}|Elf|Elfe|Fantasy|Fee|Flügel|geflügelt|{light}|Märchen|Märchenfee|{medium-light}|{medium}|{medium-dark}|mystisch|Person|Wesen
 🧚‍♂️;männliche Fee;männliche Fee|Oberon|Puck|Zauberer
-	🧚🏻‍♂️;männliche Fee: helle Hautfarbe;helle Hautfarbe|männliche Fee|Oberon|Puck|Zauberer
-	🧚🏼‍♂️;männliche Fee: mittelhelle Hautfarbe;männliche Fee|mittelhelle Hautfarbe|Oberon|Puck|Zauberer
-	🧚🏽‍♂️;männliche Fee: mittlere Hautfarbe;männliche Fee|mittlere Hautfarbe|Oberon|Puck|Zauberer
-	🧚🏾‍♂️;männliche Fee: mitteldunkle Hautfarbe;männliche Fee|mitteldunkle Hautfarbe|Oberon|Puck|Zauberer
-	🧚🏿‍♂️;männliche Fee: dunkle Hautfarbe;dunkle Hautfarbe|männliche Fee|Oberon|Puck|Zauberer
+	@namedToneVariantsByKeywordOrder;{light}|{dark}|männliche Fee|{medium-light}|{medium}|{medium-dark}|Oberon|Puck|Zauberer
 🧚‍♀️;Fee;Fee|Titania
 🧛;Vampir;
 	@namedToneVariants;Blutsauger|Dracula|Halloween|Person|Reißzähne|untot|Untoter|Vampir|Zähne
 🧛‍♂️;männlicher Vampir;Dracula|männlicher Vampir|Untoter
-	🧛🏻‍♂️;männlicher Vampir: helle Hautfarbe;Dracula|helle Hautfarbe|männlicher Vampir|Untoter
-	🧛🏼‍♂️;männlicher Vampir: mittelhelle Hautfarbe;Dracula|männlicher Vampir|mittelhelle Hautfarbe|Untoter
-	🧛🏽‍♂️;männlicher Vampir: mittlere Hautfarbe;Dracula|männlicher Vampir|mittlere Hautfarbe|Untoter
-	🧛🏾‍♂️;männlicher Vampir: mitteldunkle Hautfarbe;Dracula|männlicher Vampir|mitteldunkle Hautfarbe|Untoter
-	🧛🏿‍♂️;männlicher Vampir: dunkle Hautfarbe;Dracula|dunkle Hautfarbe|männlicher Vampir|Untoter
+	@namedToneVariantsByKeywordOrder;Dracula|{light}|{dark}|männlicher Vampir|{medium-light}|{medium}|{medium-dark}|Untoter
 🧛‍♀️;weiblicher Vampir;Untoter|weiblicher Vampir
 🧜;Wassermensch;
-	🧜🏻;Wassermensch: helle Hautfarbe;helle Hautfarbe|Märchen|Meerjungfrau|Meermann|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
-	🧜🏼;Wassermensch: mittelhelle Hautfarbe;Märchen|Meerjungfrau|Meermann|mittelhelle Hautfarbe|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
-	🧜🏽;Wassermensch: mittlere Hautfarbe;Märchen|Meerjungfrau|Meermann|mittlere Hautfarbe|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
-	🧜🏾;Wassermensch: mitteldunkle Hautfarbe;Märchen|Meerjungfrau|Meermann|mitteldunkle Hautfarbe|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
-	🧜🏿;Wassermensch: dunkle Hautfarbe;dunkle Hautfarbe|Märchen|Meerjungfrau|Meermann|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
+	@namedToneVariantsByKeywordOrder;{light}|{dark}|Märchen|Meerjungfrau|Meermann|{medium-light}|{medium}|{medium-dark}|Nixe|Person|Sirene|Wasserfrau|Wassermann|Wassermensch
 🧜‍♂️;Wassermann;Triton|Wassermann
 🧜‍♀️;Meerjungfrau;Meerjungfrau|Nixe|Wasserfrau
 🧝;Elf(e);
@@ -658,11 +498,7 @@
 	@namedToneVariants;der eine Kopfmassage bekommt|entspannen|Kopfmassage|Kopfschmerzen|Mann|Mann, der eine Kopfmassage bekommt|Massage|Salon
 💆‍♀️;Frau, die eine Kopfmassage bekommt;Behandlung|entspannen|entspannend|Frau|Gesicht|Kopf|Kopfmassage|Kopfschmerzen|Kopfweh|lindern|Massage|relaxen|Salon|Spa|Therapie|Verspannung
 💇;Person beim Haareschneiden;
-	💇🏻;Person beim Haareschneiden: helle Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|helle Hautfarbe|Person|Person beim Haareschneiden|Schere
-	💇🏼;Person beim Haareschneiden: mittelhelle Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|mittelhelle Hautfarbe|Person|Person beim Haareschneiden|Schere
-	💇🏽;Person beim Haareschneiden: mittlere Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|mittlere Hautfarbe|Person|Person beim Haareschneiden|Schere
-	💇🏾;Person beim Haareschneiden: mitteldunkle Hautfarbe;Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|mitteldunkle Hautfarbe|Person|Person beim Haareschneiden|Schere
-	💇🏿;Person beim Haareschneiden: dunkle Hautfarbe;dunkle Hautfarbe|Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|Person|Person beim Haareschneiden|Schere
+	@namedToneVariantsByKeywordOrder;{dark}|Friseur|Friseurin|Friseuse|Frisör|Frisörin|Frisur|Haare|Haarschnitt|{light}|{medium-light}|{medium}|{medium-dark}|Person|Person beim Haareschneiden|Schere
 💇‍♂️;Mann beim Haareschneiden;
 	@namedToneVariants;Friseur|Frisur|Haarschnitt|Mann|Mann beim Haareschneiden|Salon|Schere
 💇‍♀️;Frau beim Haareschneiden;Frau|Frau beim Haareschneiden|Friseur|Haarschnitt|Schere
@@ -730,11 +566,7 @@
 👯;Personen mit Hasenohren;
 	@namedToneVariants;Bunny|Bunnys|doppelt|Hasenohren|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
 👯‍♂️;Männer mit Hasenohren;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
-	👯🏻‍♂️;Männer mit Hasenohren: helle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
-	👯🏼‍♂️;Männer mit Hasenohren: mittelhelle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👯🏽‍♂️;Männer mit Hasenohren: mittlere Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👯🏾‍♂️;Männer mit Hasenohren: mitteldunkle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|Party|tanzen|Zwillinge
-	👯🏿‍♂️;Männer mit Hasenohren: dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
+	@namedToneVariantsByKeywordOrder;Bunnys|{dark}|Hasenohren|{light}|Männer|Männer mit Hasenohren|{medium-light}|{medium}|{medium-dark}|Party|tanzen|Zwillinge
 👯‍♀️;Frauen mit Hasenohren;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|Party
 	👯🏻‍♀️;Frauen mit Hasenohren: helle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|Party
 	👯🏼‍♀️;Frauen mit Hasenohren: mittelhelle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|Party
@@ -862,11 +694,7 @@
 🤼;Ringer(in);
 	@namedToneVariants;Catchen|Catcher|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
 🤼‍♂️;ringende Männer;Catchen|Catcher|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	🤼🏻‍♂️;ringende Männer: helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	🤼🏼‍♂️;ringende Männer: mittelhelle Hautfarbe;Catchen|Catcher|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	🤼🏽‍♂️;ringende Männer: mittlere Hautfarbe;Catchen|Catcher|Männer|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	🤼🏾‍♂️;ringende Männer: mitteldunkle Hautfarbe;Catchen|Catcher|Männer|mitteldunkle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	🤼🏿‍♂️;ringende Männer: dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
+	@namedToneVariantsByKeywordOrder;Catchen|Catcher|{light}|{dark}|Männer|{medium-light}|{medium}|{medium-dark}|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
 🤼‍♀️;ringende Frauen;
 	🤼🏻‍♀️;ringende Frauen: helle Hautfarbe;catchen|Catcherin|helle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
 	🤼🏼‍♀️;ringende Frauen: mittelhelle Hautfarbe;catchen|Catcherin|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
@@ -960,109 +788,13 @@
 🛌;im Bett liegende Person;
 	@namedToneVariants;Bett|gute Nacht|Heia|im Bett liegende Person|Im Bett liegende Person|müde|Nachtruhe|schlaf schön|schlafen|zzz
 🧑‍🤝‍🧑;sich an den Händen haltende Personen;
-	🧑🏻‍🤝‍🧑🏻;sich an den Händen haltende Personen: helle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏻‍🤝‍🧑🏼;sich an den Händen haltende Personen: helle Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏻‍🤝‍🧑🏽;sich an den Händen haltende Personen: helle Hautfarbe, mittlere Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏻‍🤝‍🧑🏾;sich an den Händen haltende Personen: helle Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mitteldunkle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏻‍🤝‍🧑🏿;sich an den Händen haltende Personen: helle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏼‍🤝‍🧑🏻;sich an den Händen haltende Personen: mittelhelle Hautfarbe, helle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏼‍🤝‍🧑🏼;sich an den Händen haltende Personen: mittelhelle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏼‍🤝‍🧑🏽;sich an den Händen haltende Personen: mittelhelle Hautfarbe, mittlere Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏼‍🤝‍🧑🏾;sich an den Händen haltende Personen: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏼‍🤝‍🧑🏿;sich an den Händen haltende Personen: mittelhelle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏽‍🤝‍🧑🏻;sich an den Händen haltende Personen: mittlere Hautfarbe, helle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏽‍🤝‍🧑🏼;sich an den Händen haltende Personen: mittlere Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏽‍🤝‍🧑🏽;sich an den Händen haltende Personen: mittlere Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏽‍🤝‍🧑🏾;sich an den Händen haltende Personen: mittlere Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏽‍🤝‍🧑🏿;sich an den Händen haltende Personen: mittlere Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏾‍🤝‍🧑🏻;sich an den Händen haltende Personen: mitteldunkle Hautfarbe, helle Hautfarbe;Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|mitteldunkle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏾‍🤝‍🧑🏼;sich an den Händen haltende Personen: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏾‍🤝‍🧑🏽;sich an den Händen haltende Personen: mitteldunkle Hautfarbe, mittlere Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏾‍🤝‍🧑🏾;sich an den Händen haltende Personen: mitteldunkle Hautfarbe;Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏾‍🤝‍🧑🏿;sich an den Händen haltende Personen: mitteldunkle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏿‍🤝‍🧑🏻;sich an den Händen haltende Personen: dunkle Hautfarbe, helle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|helle Hautfarbe|Menschen|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏿‍🤝‍🧑🏼;sich an den Händen haltende Personen: dunkle Hautfarbe, mittelhelle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mittelhelle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏿‍🤝‍🧑🏽;sich an den Händen haltende Personen: dunkle Hautfarbe, mittlere Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mittlere Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏿‍🤝‍🧑🏾;sich an den Händen haltende Personen: dunkle Hautfarbe, mitteldunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|mitteldunkle Hautfarbe|Paar|Pärchen|Personen|sich an den Händen haltende Personen
-	🧑🏿‍🤝‍🧑🏿;sich an den Händen haltende Personen: dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Hände|Hände halten|Menschen|Paar|Pärchen|Personen|sich an den Händen haltende Personen
+	@namedToneVariantsByKeywordOrder;{dark}|Händchen halten|Hände|Hände halten|{light}|Menschen|{medium-dark}|{medium-light}|{medium}|Paar|Pärchen|Personen|sich an den Händen haltende Personen
 👭;Händchen haltende Frauen;Frauen|Händchen halten|Händchen haltende Frauen|Paar|Pärchen aus Frau und Frau
-	👭🏻;Händchen haltende Frauen: helle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏻‍🤝‍👩🏼;Händchen haltende Frauen: helle Hautfarbe, mittelhelle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏻‍🤝‍👩🏽;Händchen haltende Frauen: helle Hautfarbe, mittlere Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏻‍🤝‍👩🏾;Händchen haltende Frauen: helle Hautfarbe, mitteldunkle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏻‍🤝‍👩🏿;Händchen haltende Frauen: helle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏼‍🤝‍👩🏻;Händchen haltende Frauen: mittelhelle Hautfarbe, helle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👭🏼;Händchen haltende Frauen: mittelhelle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏼‍🤝‍👩🏽;Händchen haltende Frauen: mittelhelle Hautfarbe, mittlere Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏼‍🤝‍👩🏾;Händchen haltende Frauen: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏼‍🤝‍👩🏿;Händchen haltende Frauen: mittelhelle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏽‍🤝‍👩🏻;Händchen haltende Frauen: mittlere Hautfarbe, helle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏽‍🤝‍👩🏼;Händchen haltende Frauen: mittlere Hautfarbe, mittelhelle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👭🏽;Händchen haltende Frauen: mittlere Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏽‍🤝‍👩🏾;Händchen haltende Frauen: mittlere Hautfarbe, mitteldunkle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏽‍🤝‍👩🏿;Händchen haltende Frauen: mittlere Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏾‍🤝‍👩🏻;Händchen haltende Frauen: mitteldunkle Hautfarbe, helle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏾‍🤝‍👩🏼;Händchen haltende Frauen: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏾‍🤝‍👩🏽;Händchen haltende Frauen: mitteldunkle Hautfarbe, mittlere Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👭🏾;Händchen haltende Frauen: mitteldunkle Hautfarbe;Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏾‍🤝‍👩🏿;Händchen haltende Frauen: mitteldunkle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏿‍🤝‍👩🏻;Händchen haltende Frauen: dunkle Hautfarbe, helle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|helle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏿‍🤝‍👩🏼;Händchen haltende Frauen: dunkle Hautfarbe, mittelhelle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏿‍🤝‍👩🏽;Händchen haltende Frauen: dunkle Hautfarbe, mittlere Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mittlere Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👩🏿‍🤝‍👩🏾;Händchen haltende Frauen: dunkle Hautfarbe, mitteldunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Frau
-	👭🏿;Händchen haltende Frauen: dunkle Hautfarbe;dunkle Hautfarbe|Frauen|Händchen halten|Händchen haltende Frauen|Paar|Pärchen aus Frau und Frau
+	@namedToneVariantsByKeywordOrder;{dark}|Frauen|Händchen halten|Händchen haltende Frauen|{light}|{medium-dark}|{medium-light}|{medium}|Paar|Pärchen aus Frau und Frau
 👫;Mann und Frau halten Hände;Frau|Händchen halten|Mann|Mann und Frau halten Hände|Paar|Pärchen aus Frau und Mann
-	👫🏻;Mann und Frau halten Hände: helle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|Paar|Pärchen aus Frau und Mann
-	👩🏻‍🤝‍👨🏼;Mann und Frau halten Hände: helle Hautfarbe, mittelhelle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏻‍🤝‍👨🏽;Mann und Frau halten Hände: helle Hautfarbe, mittlere Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏻‍🤝‍👨🏾;Mann und Frau halten Hände: helle Hautfarbe, mitteldunkle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏻‍🤝‍👨🏿;Mann und Frau halten Hände: helle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|Paar|Pärchen aus Frau und Mann
-	👩🏼‍🤝‍👨🏻;Mann und Frau halten Hände: mittelhelle Hautfarbe, helle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👫🏼;Mann und Frau halten Hände: mittelhelle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏼‍🤝‍👨🏽;Mann und Frau halten Hände: mittelhelle Hautfarbe, mittlere Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏼‍🤝‍👨🏾;Mann und Frau halten Hände: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏼‍🤝‍👨🏿;Mann und Frau halten Hände: mittelhelle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏽‍🤝‍👨🏻;Mann und Frau halten Hände: mittlere Hautfarbe, helle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏽‍🤝‍👨🏼;Mann und Frau halten Hände: mittlere Hautfarbe, mittelhelle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👫🏽;Mann und Frau halten Hände: mittlere Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏽‍🤝‍👨🏾;Mann und Frau halten Hände: mittlere Hautfarbe, mitteldunkle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏽‍🤝‍👨🏿;Mann und Frau halten Hände: mittlere Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏾‍🤝‍👨🏻;Mann und Frau halten Hände: mitteldunkle Hautfarbe, helle Hautfarbe;Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏾‍🤝‍👨🏼;Mann und Frau halten Hände: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏾‍🤝‍👨🏽;Mann und Frau halten Hände: mitteldunkle Hautfarbe, mittlere Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👫🏾;Mann und Frau halten Hände: mitteldunkle Hautfarbe;Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏾‍🤝‍👨🏿;Mann und Frau halten Hände: mitteldunkle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏿‍🤝‍👨🏻;Mann und Frau halten Hände: dunkle Hautfarbe, helle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|helle Hautfarbe|Mann|Mann und Frau halten Hände|Paar|Pärchen aus Frau und Mann
-	👩🏿‍🤝‍👨🏼;Mann und Frau halten Hände: dunkle Hautfarbe, mittelhelle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittelhelle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏿‍🤝‍👨🏽;Mann und Frau halten Hände: dunkle Hautfarbe, mittlere Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mittlere Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👩🏿‍🤝‍👨🏾;Mann und Frau halten Hände: dunkle Hautfarbe, mitteldunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|mitteldunkle Hautfarbe|Paar|Pärchen aus Frau und Mann
-	👫🏿;Mann und Frau halten Hände: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Händchen halten|Mann|Mann und Frau halten Hände|Paar|Pärchen aus Frau und Mann
+	@namedToneVariantsByKeywordOrder;{dark}|Frau|Händchen halten|{light}|Mann|Mann und Frau halten Hände|{medium-dark}|{medium-light}|{medium}|Paar|Pärchen aus Frau und Mann
 👬;Händchen haltende Männer;
-	👬🏻;Händchen haltende Männer: helle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏻‍🤝‍👨🏼;Händchen haltende Männer: helle Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏻‍🤝‍👨🏽;Händchen haltende Männer: helle Hautfarbe, mittlere Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏻‍🤝‍👨🏾;Händchen haltende Männer: helle Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mitteldunkle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏻‍🤝‍👨🏿;Händchen haltende Männer: helle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏼‍🤝‍👨🏻;Händchen haltende Männer: mittelhelle Hautfarbe, helle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👬🏼;Händchen haltende Männer: mittelhelle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏼‍🤝‍👨🏽;Händchen haltende Männer: mittelhelle Hautfarbe, mittlere Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏼‍🤝‍👨🏾;Händchen haltende Männer: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏼‍🤝‍👨🏿;Händchen haltende Männer: mittelhelle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏽‍🤝‍👨🏻;Händchen haltende Männer: mittlere Hautfarbe, helle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏽‍🤝‍👨🏼;Händchen haltende Männer: mittlere Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👬🏽;Händchen haltende Männer: mittlere Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏽‍🤝‍👨🏾;Händchen haltende Männer: mittlere Hautfarbe, mitteldunkle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏽‍🤝‍👨🏿;Händchen haltende Männer: mittlere Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏾‍🤝‍👨🏻;Händchen haltende Männer: mitteldunkle Hautfarbe, helle Hautfarbe;Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|mitteldunkle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏾‍🤝‍👨🏼;Händchen haltende Männer: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏾‍🤝‍👨🏽;Händchen haltende Männer: mitteldunkle Hautfarbe, mittlere Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👬🏾;Händchen haltende Männer: mitteldunkle Hautfarbe;Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏾‍🤝‍👨🏿;Händchen haltende Männer: mitteldunkle Hautfarbe, dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏿‍🤝‍👨🏻;Händchen haltende Männer: dunkle Hautfarbe, helle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|helle Hautfarbe|Männer|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏿‍🤝‍👨🏼;Händchen haltende Männer: dunkle Hautfarbe, mittelhelle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mittelhelle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏿‍🤝‍👨🏽;Händchen haltende Männer: dunkle Hautfarbe, mittlere Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mittlere Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👨🏿‍🤝‍👨🏾;Händchen haltende Männer: dunkle Hautfarbe, mitteldunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|mitteldunkle Hautfarbe|Paar|Pärchen aus Mann und Mann|Zwillinge
-	👬🏿;Händchen haltende Männer: dunkle Hautfarbe;dunkle Hautfarbe|Händchen halten|Händchen haltende Männer|Männer|Paar|Pärchen aus Mann und Mann|Zwillinge
+	@namedToneVariantsByKeywordOrder;{dark}|Händchen halten|Händchen haltende Männer|{light}|Männer|{medium-dark}|{medium-light}|{medium}|Paar|Pärchen aus Mann und Mann|Zwillinge
 💏;sich küssendes Paar;
 	💏🏻;sich küssendes Paar: helle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
 	💏🏼;sich küssendes Paar: mittelhelle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|sich küssendes Paar
