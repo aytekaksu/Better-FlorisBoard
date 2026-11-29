@@ -9,6 +9,7 @@ package dev.patrickgold.florisboard.ime.nlp.plugin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -20,35 +21,126 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import dev.patrickgold.florisboard.lib.util.launchPluginHttpsUrl
+import dev.patrickgold.florisboard.lib.util.safePluginHttpsUrlOrNull
+import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import org.florisboard.autocorrect.api.AutocorrectPluginUiIcon
 import org.florisboard.autocorrect.api.AutocorrectPluginUiItem
+import org.florisboard.autocorrect.api.AutocorrectPluginUiItemKind
+
+@Composable
+internal fun CommonPluginUiItem(
+    item: AutocorrectPluginUiItem,
+    inSettings: Boolean,
+    onNavigate: (String) -> Unit,
+    onSetValue: (String, String) -> Unit,
+    onAction: () -> Unit,
+) {
+    when (item.kind) {
+        AutocorrectPluginUiItemKind.NAVIGATION -> PluginListItem(
+            item,
+            inSettings,
+            trailing = { PluginItemArrow() },
+            onClick = { item.target?.let(onNavigate) },
+        )
+
+        AutocorrectPluginUiItemKind.SWITCH -> PluginListItem(
+            item,
+            inSettings,
+            trailing = {
+                Switch(
+                    checked = item.value.toBoolean(),
+                    enabled = item.enabled,
+                    onCheckedChange = null,
+                )
+            },
+            onToggle = { onSetValue(item.id, it.toString()) },
+        )
+
+        AutocorrectPluginUiItemKind.ACTION -> PluginListItem(item, inSettings, onClick = onAction)
+        AutocorrectPluginUiItemKind.INFO -> PluginListItem(item, inSettings)
+        AutocorrectPluginUiItemKind.EXTERNAL_LINK -> {
+            val context = LocalContext.current
+            val target = item.target?.safePluginHttpsUrlOrNull()
+            PluginListItem(
+                item,
+                inSettings,
+                trailing = if (target != null) {
+                    { PluginItemArrow() }
+                } else {
+                    null
+                },
+                onClick = target?.let { { context.launchPluginHttpsUrl(it) } },
+            )
+        }
+
+        AutocorrectPluginUiItemKind.SLIDER,
+        AutocorrectPluginUiItemKind.CHOICE,
+        AutocorrectPluginUiItemKind.TEXT,
+        AutocorrectPluginUiItemKind.DOCUMENT_IMPORT,
+        AutocorrectPluginUiItemKind.DOCUMENT_EXPORT,
+        AutocorrectPluginUiItemKind.PROGRESS,
+        -> Unit // The app and keyboard render these controls differently.
+    }
+}
+
+@Composable
+internal fun PluginItemArrow() {
+    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+}
+
+@Composable
+internal fun PluginItemProgress(item: AutocorrectPluginUiItem, modifier: Modifier) {
+    val progress = item.value?.toFloatOrNull()?.takeIf(Float::isFinite)?.coerceIn(0f, 1f)
+    if (progress == null) {
+        LinearProgressIndicator(modifier = modifier)
+    } else {
+        LinearProgressIndicator(progress = { progress }, modifier = modifier)
+    }
+}
 
 @Composable
 internal fun PluginListItem(
     item: AutocorrectPluginUiItem,
+    inSettings: Boolean,
     secondaryText: String? = item.summary,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     onToggle: ((Boolean) -> Unit)? = null,
 ) {
-    ListItem(
-        headlineContent = { Text(item.title) },
-        supportingContent = secondaryText?.let { text -> { Text(text) } },
-        leadingContent = item.icon.imageVector()?.let { icon ->
-            { Icon(icon, contentDescription = null) }
-        },
-        trailingContent = trailing,
-        modifier = Modifier.pluginUiItemModifier(item, onClick, onToggle),
-    )
+    val modifier = Modifier.pluginUiItemModifier(item, onClick, onToggle)
+    val iconContent: (@Composable () -> Unit)? = item.icon.imageVector()?.let { icon ->
+        { Icon(icon, contentDescription = null) }
+    }
+    if (inSettings) {
+        JetPrefListItem(
+            text = item.title,
+            secondaryText = secondaryText,
+            icon = iconContent,
+            trailing = trailing,
+            modifier = modifier,
+        )
+    } else {
+        ListItem(
+            headlineContent = { Text(item.title) },
+            supportingContent = secondaryText?.let { text -> { Text(text) } },
+            leadingContent = iconContent,
+            trailingContent = trailing,
+            modifier = modifier,
+        )
+    }
 }
 
-internal fun Modifier.pluginUiItemModifier(
+private fun Modifier.pluginUiItemModifier(
     item: AutocorrectPluginUiItem,
     onClick: (() -> Unit)?,
     onToggle: ((Boolean) -> Unit)?,

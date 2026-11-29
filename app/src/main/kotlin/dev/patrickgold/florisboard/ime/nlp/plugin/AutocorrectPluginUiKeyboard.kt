@@ -13,14 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,11 +23,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import dev.patrickgold.florisboard.lib.util.launchPluginHttpsUrl
-import dev.patrickgold.florisboard.lib.util.safePluginHttpsUrlOrNull
 import org.florisboard.autocorrect.api.AutocorrectPluginUiItem
 import org.florisboard.autocorrect.api.AutocorrectPluginUiItemKind
 import org.florisboard.autocorrect.api.AutocorrectPluginUiPage
@@ -66,31 +58,7 @@ private fun KeyboardPluginUiItem(
     onSetValue: (String, String) -> Unit,
     onAction: (AutocorrectPluginUiItem) -> Unit,
 ) {
-    val context = LocalContext.current
     when (item.kind) {
-        AutocorrectPluginUiItemKind.NAVIGATION -> PluginListItem(
-            item = item,
-            trailing = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
-            onClick = { item.target?.let(onNavigate) },
-        )
-
-        AutocorrectPluginUiItemKind.SWITCH -> {
-            val checked = item.value.toBoolean()
-            PluginListItem(
-                item = item,
-                trailing = {
-                    Switch(
-                        checked = checked,
-                        enabled = item.enabled,
-                        onCheckedChange = null,
-                    )
-                },
-                onToggle = { onSetValue(item.id, it.toString()) },
-            )
-        }
-
         AutocorrectPluginUiItemKind.SLIDER -> {
             val minimum = item.minimum.toFloat()
             val maximum = item.maximum.toFloat().coerceAtLeast(minimum)
@@ -147,53 +115,33 @@ private fun KeyboardPluginUiItem(
 
         AutocorrectPluginUiItemKind.TEXT -> PluginListItem(
             item = item,
+            inSettings = false,
             secondaryText = item.value ?: item.summary,
-        )
-
-        AutocorrectPluginUiItemKind.ACTION -> PluginListItem(
-            item = item,
-            onClick = { onAction(item) },
         )
 
         AutocorrectPluginUiItemKind.DOCUMENT_IMPORT,
         AutocorrectPluginUiItemKind.DOCUMENT_EXPORT,
-        AutocorrectPluginUiItemKind.INFO,
-        -> PluginListItem(item = item)
-
-        AutocorrectPluginUiItemKind.EXTERNAL_LINK -> {
-            val target = item.target?.safePluginHttpsUrlOrNull()
-            PluginListItem(
-                item = item,
-                trailing = if (target != null) {
-                    {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                        )
-                    }
-                } else {
-                    null
-                },
-                onClick = target?.let { { context.launchPluginHttpsUrl(it) } },
-            )
-        }
+        -> PluginListItem(item, inSettings = false)
 
         AutocorrectPluginUiItemKind.PROGRESS -> {
-            val progress = item.value?.toFloatOrNull()
-                ?.takeIf(Float::isFinite)
-                ?.coerceIn(0f, 1f)
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(item.title)
                 item.summary?.let { Text(it) }
-                if (progress == null) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                } else {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                PluginItemProgress(item, Modifier.fillMaxWidth())
             }
         }
+
+        AutocorrectPluginUiItemKind.NAVIGATION,
+        AutocorrectPluginUiItemKind.SWITCH,
+        AutocorrectPluginUiItemKind.ACTION,
+        AutocorrectPluginUiItemKind.INFO,
+        AutocorrectPluginUiItemKind.EXTERNAL_LINK,
+        -> CommonPluginUiItem(
+            item = item,
+            inSettings = false,
+            onNavigate = onNavigate,
+            onSetValue = onSetValue,
+            onAction = { onAction(item) },
+        )
     }
 }
