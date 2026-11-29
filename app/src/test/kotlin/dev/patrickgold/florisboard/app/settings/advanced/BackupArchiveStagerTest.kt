@@ -99,14 +99,8 @@ class BackupArchiveStagerTest :
             try {
                 val foreignPlan = first.validPlan(BackupComponent.PREFERENCES)
 
-                BackupArchiveStager.stage(
-                    session = second,
-                    plan = foreignPlan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.PLAN_SESSION_MISMATCH,
-                )
+                second.stageFixture(foreignPlan, stagingParent) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.PLAN_SESSION_MISMATCH)
                 stagingParent.childCount() shouldBe 0L
             } finally {
                 first.close()
@@ -135,25 +129,13 @@ class BackupArchiveStagerTest :
                 exactParent.childCount() shouldBe 0L
 
                 val belowParent = root.stagingParent("budget-below")
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = belowParent,
-                    budget = testBudget(preferences.size - 1L),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED,
-                )
+                session.stageFixture(plan, belowParent, budget = testBudget(preferences.size - 1L)) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED)
                 belowParent.childCount() shouldBe 0L
 
                 val invalidParent = root.stagingParent("budget-invalid")
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = invalidParent,
-                    budget = testBudget(-1L),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.INVALID_BUDGET,
-                )
+                session.stageFixture(plan, invalidParent, budget = testBudget(-1L)) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.INVALID_BUDGET)
                 invalidParent.childCount() shouldBe 0L
             }
         }
@@ -172,15 +154,8 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.PREFERENCES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
         }
@@ -202,15 +177,8 @@ class BackupArchiveStagerTest :
                     "modified".encodeToByteArray(),
                 )
 
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
         }
@@ -229,15 +197,8 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.PREFERENCES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.ENTRY_SIZE_MISMATCH,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_SIZE_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
         }
@@ -256,15 +217,8 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.PREFERENCES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.DESTINATION_COLLISION,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.DESTINATION_COLLISION)
                 Files.readAllBytes(sentinel).decodeToString() shouldBe "keep"
             }
         }
@@ -284,15 +238,8 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.PREFERENCES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
                 Files.isSymbolicLink(collision) shouldBe true
                 Files.readAllBytes(sentinel).decodeToString() shouldBe "keep"
             }
@@ -346,12 +293,7 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.PREFERENCES)
-                val result = BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                )
+                val result = session.stageFixture(plan, stagingParent)
                 val staged = result.validStagedRestore()
                 Files.readAllBytes(staged.root.resolve(BackupArchive.PREFERENCES_PATH))
                     .contentEquals(preferences) shouldBe true
@@ -553,16 +495,11 @@ class BackupArchiveStagerTest :
                     BackupComponent.CLIPBOARD_IMAGES,
                     BackupComponent.CLIPBOARD_VIDEOS,
                 )
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = malformedParent,
-                    budget = testBudget(),
-                    stageId = malformedStageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                    ClipboardRestorePayloadFailure.INVALID_JSON,
-                )
+                session.stageFixture(plan, malformedParent, stageId = malformedStageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
+                        ClipboardRestorePayloadFailure.INVALID_JSON,
+                    )
             }
             Files.notExists(
                 malformedParent.stageContainer(malformedStageId),
@@ -580,15 +517,11 @@ class BackupArchiveStagerTest :
             val missingParent = root.stagingParent("missing-selected-media")
             missingSnapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = missingParent,
-                    budget = testBudget(),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                    ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE,
-                )
+                session.stageFixture(plan, missingParent) shouldBe
+                    BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
+                        ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE,
+                    )
             }
             missingParent.childCount() shouldBe 0L
 
@@ -625,15 +558,11 @@ class BackupArchiveStagerTest :
             val invalidMimeParent = root.stagingParent("invalid-mime-before-media")
             invalidMimeSnapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = invalidMimeParent,
-                    budget = testBudget(),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                    ClipboardRestorePayloadFailure.INVALID_ITEM,
-                )
+                session.stageFixture(plan, invalidMimeParent) shouldBe
+                    BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
+                        ClipboardRestorePayloadFailure.INVALID_ITEM,
+                    )
             }
             invalidMimeParent.childCount() shouldBe 0L
 
@@ -659,15 +588,11 @@ class BackupArchiveStagerTest :
                     BackupComponent.CLIPBOARD_IMAGES,
                     BackupComponent.CLIPBOARD_VIDEOS,
                 )
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = crossTypeParent,
-                    budget = testBudget(),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                    ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
-                )
+                session.stageFixture(plan, crossTypeParent) shouldBe
+                    BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
+                        ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
+                    )
             }
             crossTypeParent.childCount() shouldBe 0L
         }
@@ -700,15 +625,11 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(1L shl 30),
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                    ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
-                )
+                session.stageFixture(plan, stagingParent, budget = testBudget(1L shl 30)) shouldBe
+                    BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
+                        ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
+                    )
             }
             stagingParent.childCount() shouldBe 0L
         }
@@ -730,15 +651,8 @@ class BackupArchiveStagerTest :
 
             snapshot.validSession().use { session ->
                 val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
-                BackupArchiveStager.stage(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = testBudget(),
-                    stageId = stageId,
-                ) shouldBe BackupArchiveStagingResult.Invalid(
-                    BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH,
-                )
+                session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
+                    BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
         }
@@ -815,12 +729,18 @@ private suspend fun BackupArchiveSession.stageValid(
     plan: RestorePlan,
     stagingParent: Path,
     budget: RestoreStagingBudget = testBudget(),
-): StagedRestore = BackupArchiveStager.stage(
-    session = this,
-    plan = plan,
-    stagingParent = stagingParent,
-    budget = budget,
-).validStagedRestore()
+): StagedRestore = stageFixture(plan, stagingParent, budget).validStagedRestore()
+
+private suspend fun BackupArchiveSession.stageFixture(
+    plan: RestorePlan,
+    stagingParent: Path,
+    budget: RestoreStagingBudget = testBudget(),
+    stageId: UUID? = null,
+): BackupArchiveStagingResult = if (stageId == null) {
+    BackupArchiveStager.stage(this, plan, stagingParent, budget)
+} else {
+    BackupArchiveStager.stage(this, plan, stagingParent, budget, stageId)
+}
 
 private fun BackupArchiveStagingResult.validStagedRestore(): StagedRestore =
     (this as BackupArchiveStagingResult.Valid).stagedRestore
