@@ -13,22 +13,11 @@ enum class InheritBehavior {
     EXPLICITLY_ONLY,
 }
 
-open class SnyggSpecDecl internal constructor(configure: SnyggSpecDeclBuilder.() -> Unit) {
-    internal val annotationSpecs: Map<RuleDecl, PropertySet>
-    internal val elementsSpec: PropertySet
-    internal val meta: JsonSchemaMeta
-    private val _allEncoders = mutableSetOf<SnyggValueEncoder>()
-    internal val allEncoders: Set<SnyggValueEncoder>
-        get() = _allEncoders
-
-    init {
-        val builder = SnyggSpecDeclBuilder()
-        builder.configure()
-        val (annotationSpecsB, elementsSpecB, metaB) = builder.build()
-        annotationSpecs = annotationSpecsB
-        elementsSpec = elementsSpecB
-        meta = metaB
-    }
+open class SnyggSpecDecl internal constructor(declaration: Declaration) {
+    internal val annotationSpecs = declaration.annotationSpecs
+    internal val elementsSpec = declaration.elementsSpec
+    internal val meta = declaration.meta
+    internal val allEncoders = declaration.allEncoders
 
     fun propertySetSpecOf(rule: SnyggRule): PropertySet? = when (rule) {
         is SnyggAnnotationRule -> annotationSpecs[rule.decl()]
@@ -56,45 +45,12 @@ open class SnyggSpecDecl internal constructor(configure: SnyggSpecDeclBuilder.()
         val pattern: Regex
     }
 
-    internal inner class SnyggSpecDeclBuilder {
-        private val annotationSpecs = mutableMapOf<RuleDecl, PropertySetBuilder>()
-        private val elementsSpec = PropertySetBuilder(type = PropertySet.Type.SINGLE_SET)
-        val meta = JsonSchemaMetaBuilder()
-
-        fun annotation(ruleDecl: RuleDecl) = SingleOrMultiple(ruleDecl)
-
-        fun elements(configure: PropertySetBuilder.() -> Unit) {
-            elementsSpec.configure()
-        }
-
-        fun build(): Triple<Map<RuleDecl, PropertySet>, PropertySet, JsonSchemaMeta> {
-            val annotationSpecs = annotationSpecs.mapValues { (_, builder) ->
-                builder.build()
-            }
-            val elementsSpec = elementsSpec.build()
-            return Triple(annotationSpecs, elementsSpec, meta.build())
-        }
-
-        internal inner class SingleOrMultiple(private val ruleDecl: RuleDecl) {
-            init {
-                check(!annotationSpecs.containsKey(ruleDecl)) {
-                    "Duplicate definition of $ruleDecl"
-                }
-            }
-
-            fun singleSet(configure: PropertySetBuilder.() -> Unit) {
-                val annotationSpec = PropertySetBuilder(type = PropertySet.Type.SINGLE_SET)
-                annotationSpec.configure()
-                annotationSpecs[ruleDecl] = annotationSpec
-            }
-
-            fun multipleSets(configure: PropertySetBuilder.() -> Unit) {
-                val annotationSpec = PropertySetBuilder(type = PropertySet.Type.MULTIPLE_SETS)
-                annotationSpec.configure()
-                annotationSpecs[ruleDecl] = annotationSpec
-            }
-        }
-    }
+    internal class Declaration(
+        val annotationSpecs: Map<RuleDecl, PropertySet>,
+        val elementsSpec: PropertySet,
+        val meta: JsonSchemaMeta,
+        val allEncoders: Set<SnyggValueEncoder>,
+    )
 
     data class PropertySet(
         val type: Type,
@@ -108,45 +64,6 @@ open class SnyggSpecDecl internal constructor(configure: SnyggSpecDeclBuilder.()
         }
     }
 
-    internal inner class PropertySetBuilder(private val type: PropertySet.Type) {
-        private val patternProperties = mutableMapOf<Regex, PropertyBuilder>()
-        private val properties = mutableMapOf<String, PropertyBuilder>()
-        val meta = JsonSchemaMetaBuilder()
-        private val implicitEncoders = mutableSetOf<SnyggValueEncoder>()
-
-        fun pattern(regex: Regex, configure: PropertyBuilder.() -> Unit) {
-            val builder = patternProperties.getOrDefault(regex, PropertyBuilder())
-            builder.configure()
-            patternProperties[regex] = builder
-        }
-
-        operator fun String.invoke(configure: PropertyBuilder.() -> Unit) {
-            val builder = properties.getOrDefault(this, PropertyBuilder())
-            builder.configure()
-            properties[this] = builder
-        }
-
-        fun implicit(configure: MutableSet<SnyggValueEncoder>.() -> Unit) {
-            implicitEncoders.configure()
-        }
-
-        fun build(): PropertySet {
-            _allEncoders.addAll(implicitEncoders)
-            val patternPropertySpecs = patternProperties.mapValues { (_, builder) ->
-                builder.build(implicitEncoders)
-            }
-            val propertySpecs = properties.mapValues { (_, builder) ->
-                builder.build(implicitEncoders)
-            }
-            return PropertySet(
-                type = type,
-                patternProperties = patternPropertySpecs,
-                properties = propertySpecs,
-                meta = meta.build(),
-            )
-        }
-    }
-
     data class Property(
         val encoders: Set<SnyggValueEncoder>,
         val inheritBehavior: InheritBehavior,
@@ -157,53 +74,9 @@ open class SnyggSpecDecl internal constructor(configure: SnyggSpecDeclBuilder.()
             return inheritBehavior == InheritBehavior.IMPLICITLY_OR_EXPLICITLY
         }
     }
-
-    internal inner class PropertyBuilder {
-        private val encoders: MutableSet<SnyggValueEncoder> = mutableSetOf()
-        private var inheritBehavior: InheritBehavior = InheritBehavior.EXPLICITLY_ONLY
-        private var required = false
-        val meta = JsonSchemaMetaBuilder()
-        private var isAny: Boolean = false
-
-        fun add(encoder: SnyggValueEncoder) {
-            encoders.add(encoder)
-            _allEncoders.add(encoder)
-        }
-
-        fun any() {
-            isAny = true
-        }
-
-        fun inheritsImplicitly() {
-            inheritBehavior = InheritBehavior.IMPLICITLY_OR_EXPLICITLY
-        }
-
-        fun required() {
-            required = true
-        }
-
-        fun build(implicitEncoders: Set<SnyggValueEncoder>): Property {
-            val encoders = if (isAny) {
-                _allEncoders
-            } else {
-                buildSet {
-                    addAll(implicitEncoders)
-                    addAll(encoders)
-                }
-            }
-            return Property(encoders, inheritBehavior, required, meta.build())
-        }
-    }
 }
 
 data class JsonSchemaMeta(
     val title: String,
     val description: String,
 )
-
-class JsonSchemaMetaBuilder(
-    var title: String = "",
-    var description: String = "",
-) {
-    fun build(): JsonSchemaMeta = JsonSchemaMeta(title, description)
-}
