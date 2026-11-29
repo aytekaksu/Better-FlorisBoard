@@ -689,10 +689,10 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
         private const val MARKER = "@@COMMON_RIGHT_POPUP@@"
         private const val ASSET_PATH = "ime/keyboard/org.florisboard.localization"
         private const val JSON_STRING = """"(?:[^"\\\r\n]|\\.)*""""
+        private const val GLYPH_CHOICES = """\{ "(?:auto|text)": \[(?:$JSON_STRING(?:, $JSON_STRING)*)?] \}"""
         private val URI_SUFFIX_LIST = Regex("""(?m)^  "uri": (\[[^\r\n]*\])(?=,?$)""")
-        private val GLYPH_POPUP = Regex(
-            """(?m)^( *)"relevant": (\{ "(?:auto|text)": \[(?:$JSON_STRING(?:, $JSON_STRING)*)?] \})(,?)$""",
-        )
+        private val GLYPH_POPUP = Regex("""(?m)^( *)($JSON_STRING): ($GLYPH_CHOICES)(,?)$""")
+        private val GLYPH_KINDS = setOf("auto", "text")
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
 
         fun render(sources: File, fragmentFile: File, manifestTemplateFile: File, output: File) {
@@ -809,7 +809,7 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
         private fun expandPopupGlyphs(source: String, mapping: Map<*, *>, name: String): String {
             fun expandChoices(choices: Map<*, *>): List<Map<String, Any>> {
                 val (kind, value) = choices.entries.singleOrNull() ?: error("$name needs one glyph popup key type")
-                check(kind == "auto" || kind == "text") { "$name glyph popup type must be auto or text" }
+                check(kind in GLYPH_KINDS) { "$name glyph popup type must be auto or text" }
                 val glyphs = value as? List<*> ?: error("$name needs a glyph popup list")
                 check(glyphs.isNotEmpty()) { "$name needs a nonempty glyph popup list" }
                 return glyphs.map { item ->
@@ -822,16 +822,32 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                 }
             }
 
+            var wholePopups = 0
             val expected = mapping.mapValues { (_, group) ->
                 (group as? Map<*, *>)?.mapValues { (_, popup) ->
-                    (popup as? Map<*, *>)?.mapValues { (field, value) ->
-                        if (field == "relevant" && value is Map<*, *>) expandChoices(value) else value
-                    } ?: popup
+                    when {
+                        popup !is Map<*, *> -> popup
+
+                        popup.keys.any { it in GLYPH_KINDS } -> {
+                            wholePopups++
+                            popupWithMain(expandChoices(popup))
+                        }
+
+                        else -> popup.mapValues { (field, value) ->
+                            if (field == "relevant" && value is Map<*, *>) expandChoices(value) else value
+                        }
+                    }
                 } ?: group
             }
+            check(!containsGlyphList(expected)) { "$name glyph shorthand must be inside a popup set" }
+            var renderedWholePopups = 0
             val output = GLYPH_POPUP.replace(source) { match ->
-                val (indent, shorthand, comma) = match.destructured
+                val (indent, field, shorthand, comma) = match.destructured
                 val keys = expandChoices(jsonObject(shorthand, name))
+                if (field != "\"relevant\"") {
+                    renderedWholePopups++
+                    return@replace "$indent$field: ${glyphJson.toJson(popupWithMain(keys))}$comma"
+                }
                 val entries = keys.joinToString(",\n") { key ->
                     val type = if ("\$" in key) """ "${'$'}": "auto_text_key",""" else ""
                     """$indent  {$type "code": ${key["code"]}, "label": ${glyphJson.toJson(key["label"])} }"""
@@ -839,11 +855,26 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                 "$indent\"relevant\": [\n$entries\n$indent]$comma"
             }
             if (output != source || expected != mapping) {
-                check(jsonObject(output, name) == expected) {
+                check(renderedWholePopups == wholePopups && jsonObject(output, name) == expected) {
                     "$name must put each glyph popup on its own line inside a popup set"
                 }
             }
             return output
+        }
+
+        private fun popupWithMain(keys: List<Map<String, Any>>) = buildMap {
+            put("main", keys.first())
+            if (keys.size > 1) put("relevant", keys.drop(1))
+        }
+
+        private fun containsGlyphList(node: Any?): Boolean = when (node) {
+            is Map<*, *> -> node.any { (field, value) ->
+                (field in GLYPH_KINDS && value is List<*>) || containsGlyphList(value)
+            }
+
+            is List<*> -> node.any(::containsGlyphList)
+
+            else -> false
         }
 
         private fun clearOutput(output: File) =
@@ -1859,6 +1890,39 @@ val testLocalizationAssetGenerator by tasks.registering {
             """{ "auto": ["a"], "auto": ["b"] }""" to "on its own line",
         )) {
             val popup = "{\n  \"all\": {\n    \"x\": {\n      \"relevant\": $glyphs\n    }\n  }\n}\n"
+            exercise(listOf("en"), mapOf("en.json" to popup), failure = failure)
+        }
+
+        val wholePopups = exercise(
+            listOf("en"),
+            mapOf(
+                "en.json" to """
+                    {"all":{
+                        "a": { "auto": ["à", "á", "ä"] },
+                        "b": { "text": ["𛅐"] }
+                    }}
+                """.trimIndent() + "\n",
+            ),
+        )
+        val expectedWholePopups = """
+            {"all":{
+                "a":{"main":{"$":"auto_text_key","code":224,"label":"à"},"relevant":[
+                    {"$":"auto_text_key","code":225,"label":"á"},{"$":"auto_text_key","code":228,"label":"ä"}
+                ]},
+                "b":{"main":{"code":110928,"label":"𛅐"}}
+            }}
+        """.trimIndent()
+        check(
+            JsonSlurper().parseText(wholePopups.resolve("en.json").readText()) ==
+                JsonSlurper().parseText(expectedWholePopups),
+        )
+        for ((popup, failure) in listOf(
+            """{"all":{"x":{"auto":["a"],"relevant":[]}}}""" to "one glyph popup key type",
+            """{"all":{"x":{"main":{"text":["a"]}}}}""" to "must be inside a popup set",
+            """{"all":{"x":{"text":["a"]}}}""" to "on its own line",
+            "{\n  \"all\": {\n    \"x\": { \"auto\": [\"a\"] },\n" +
+                "    \"x\": { \"auto\": [\"b\"] }\n  }\n}\n" to "on its own line",
+        )) {
             exercise(listOf("en"), mapOf("en.json" to popup), failure = failure)
         }
 

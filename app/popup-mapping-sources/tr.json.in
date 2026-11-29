@@ -1,14 +1,8 @@
 {
   "all": {
-    "a": {
-      "main": { "$": "auto_text_key", "code":  226, "label": "â" }
-    },
-    "c": {
-      "main": { "$": "auto_text_key", "code":  231, "label": "ç" }
-    },
-    "g": {
-      "main": { "$": "auto_text_key", "code":  287, "label": "ğ" }
-    },
+    "a": { "auto": ["â"] },
+    "c": { "auto": ["ç"] },
+    "g": { "auto": ["ğ"] },
     "i": {
       "main": { "$": "case_selector",
         "lower": { "code":  305, "label": "ı" },
@@ -23,16 +17,9 @@
       },
       "relevant": { "auto": ["î"] }
     },
-    "o": {
-      "main": { "$": "auto_text_key", "code":  246, "label": "ö" }
-    },
-    "s": {
-      "main": { "$": "auto_text_key", "code":  351, "label": "ş" }
-    },
-    "u": {
-      "main": { "$": "auto_text_key", "code":  252, "label": "ü" },
-      "relevant": { "auto": ["û"] }
-    },
+    "o": { "auto": ["ö"] },
+    "s": { "auto": ["ş"] },
+    "u": { "auto": ["ü", "û"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".gov.tr", ".org", ".edu.tr", ".com.tr", ".net"]

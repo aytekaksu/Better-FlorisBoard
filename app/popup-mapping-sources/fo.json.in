@@ -1,40 +1,25 @@
 {
   "all": {
-    "a": {
-      "main": { "$": "auto_text_key", "code": 225, "label": "á" },
-      "relevant": { "auto": ["à", "â", "ã", "ā", "å", "æ", "ä"] }
-    },
+    "a": { "auto": ["á", "à", "â", "ã", "ā", "å", "æ", "ä"] },
     "e": {
       "relevant": { "auto": ["é", "ē", "ę", "ė", "è", "ë", "ê"] }
     },
-    "i": {
-      "main": { "$": "auto_text_key", "code":  237, "label": "í" },
-      "relevant": { "auto": ["ī", "ì", "į", "î", "ï"] }
-    },
+    "i": { "auto": ["í", "ī", "ì", "į", "î", "ï"] },
     "l": {
       "relevant": { "auto": ["ł"] }
     },
     "n": {
       "relevant": { "auto": ["ñ", "ń"] }
     },
-    "o": {
-      "main": { "$": "auto_text_key", "code":  243, "label": "ó" },
-      "relevant": { "auto": ["ø", "ō", "œ", "ò", "õ", "ô", "ö"] }
-    },
+    "o": { "auto": ["ó", "ø", "ō", "œ", "ò", "õ", "ô", "ö"] },
     "t": {
       "relevant": { "auto": ["þ"] }
     },
     "s": {
       "relevant": { "auto": ["ß", "ś", "š"] }
     },
-    "u": {
-      "main": { "$": "auto_text_key", "code":  250, "label": "ú" },
-      "relevant": { "auto": ["ū", "û", "ü", "ù"] }
-    },
-    "y": {
-      "main": { "$": "auto_text_key", "code":  253, "label": "ý" },
-      "relevant": { "auto": ["ÿ"] }
-    },
+    "u": { "auto": ["ú", "ū", "û", "ü", "ù"] },
+    "y": { "auto": ["ý", "ÿ"] },
     "æ": {
       "relevant": { "auto": ["ä"] }
     },

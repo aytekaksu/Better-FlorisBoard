@@ -1,67 +1,21 @@
 {
   "all": {
-    "a": {
-      "main": { "$": "auto_text_key", "code":  261, "label": "ą" },
-      "relevant": { "auto": ["â", "ã", "å", "æ", "ä", "ā", "à", "á"] }
-    },
-    "c": {
-      "main": { "$": "auto_text_key", "code":  269, "label": "č" },
-      "relevant": { "auto": ["ć", "ç"] }
-    },
-    "d": {
-      "main": { "$": "auto_text_key", "code":  271, "label": "ď" }
-    },
-    "e": {
-      "main": { "$": "auto_text_key", "code":  279, "label": "ė" },
-      "relevant": { "auto": ["ë", "é", "ê", "ě", "ē", "ę", "è"] }
-    },
-    "g": {
-      "main": { "$": "auto_text_key", "code":  291, "label": "ģ" },
-      "relevant": { "auto": ["ğ"] }
-    },
-    "i": {
-      "main": { "$": "auto_text_key", "code":  303, "label": "į" },
-      "relevant": { "auto": ["î", "ï", "ì", "ī", "í"] }
-    },
-    "k": {
-      "main": { "$": "auto_text_key", "code":  311, "label": "ķ" }
-    },
-    "l": {
-      "main": { "$": "auto_text_key", "code":  316, "label": "ļ" },
-      "relevant": { "auto": ["ľ", "ĺ", "ł"] }
-    },
-    "n": {
-      "main": { "$": "auto_text_key", "code":  326, "label": "ņ" },
-      "relevant": { "auto": ["ń", "ñ"] }
-    },
-    "o": {
-      "main": { "$": "auto_text_key", "code":  246, "label": "ö" },
-      "relevant": { "auto": ["ø", "ő", "ô", "œ", "ó", "ò", "õ"] }
-    },
-    "r": {
-      "main": { "$": "auto_text_key", "code":  343, "label": "ŗ" },
-      "relevant": { "auto": ["ŕ", "ř"] }
-    },
-    "s": {
-      "main": { "$": "auto_text_key", "code":  353, "label": "š" },
-      "relevant": { "auto": ["ś", "ß", "ş"] }
-    },
-    "t": {
-      "main": { "$": "auto_text_key", "code":  355, "label": "ţ" },
-      "relevant": { "auto": ["ť"] }
-    },
-    "u": {
-      "main": { "$": "auto_text_key", "code":  363, "label": "ū" },
-      "relevant": { "auto": ["ů", "ú", "û", "ű", "ù", "ü", "ų"] }
-    },
-    "y": {
-      "main": { "$": "auto_text_key", "code":  253, "label": "ý" },
-      "relevant": { "auto": ["ÿ"] }
-    },
-    "z": {
-      "main": { "$": "auto_text_key", "code":  382, "label": "ž" },
-      "relevant": { "auto": ["ź", "ż"] }
-    },
+    "a": { "auto": ["ą", "â", "ã", "å", "æ", "ä", "ā", "à", "á"] },
+    "c": { "auto": ["č", "ć", "ç"] },
+    "d": { "auto": ["ď"] },
+    "e": { "auto": ["ė", "ë", "é", "ê", "ě", "ē", "ę", "è"] },
+    "g": { "auto": ["ģ", "ğ"] },
+    "i": { "auto": ["į", "î", "ï", "ì", "ī", "í"] },
+    "k": { "auto": ["ķ"] },
+    "l": { "auto": ["ļ", "ľ", "ĺ", "ł"] },
+    "n": { "auto": ["ņ", "ń", "ñ"] },
+    "o": { "auto": ["ö", "ø", "ő", "ô", "œ", "ó", "ò", "õ"] },
+    "r": { "auto": ["ŗ", "ŕ", "ř"] },
+    "s": { "auto": ["š", "ś", "ß", "ş"] },
+    "t": { "auto": ["ţ", "ť"] },
+    "u": { "auto": ["ū", "ů", "ú", "û", "ű", "ù", "ü", "ų"] },
+    "y": { "auto": ["ý", "ÿ"] },
+    "z": { "auto": ["ž", "ź", "ż"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".lv", ".gov", ".edu", ".com", ".net"]

@@ -1,27 +1,14 @@
 {
   "all": {
-    "е": {
-      "main": { "$": "auto_text_key", "code":  234, "label": "ê" },
-      "relevant": [{ "$": "auto_text_key", "code":  1105, "label": "ё" }]
-    },
-    "у": {
-      "main": { "$": "auto_text_key", "code":  1263, "label": "ӯ" },
-      "relevant": { "auto": ["ў", "ӱ", "ŷ"] }
-    },
-    "г": {
-      "main": { "$": "auto_text_key", "code":  1169, "label": "ґ" }
-    },
+    "е": { "auto": ["ê", "ё"] },
+    "у": { "auto": ["ӯ", "ў", "ӱ", "ŷ"] },
+    "г": { "auto": ["ґ"] },
     "і": {
       "main": { "$": "auto_text_key", "code":  1123, "label": "î" },
       "relevant": { "auto": ["ѣ", "ї"] }
     },
-    "о": {
-      "main": { "$": "auto_text_key", "code":  333, "label": "ō" },
-      "relevant": [{ "$": "auto_text_key", "code":  244, "label": "ô" }]
-    },
-    "ь": {
-      "main": { "$": "auto_text_key", "code":  1098, "label": "ъ" }
-    },
+    "о": { "auto": ["ō", "ô"] },
+    "ь": { "auto": ["ъ"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".edu", ".org", ".net"]

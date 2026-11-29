@@ -1,13 +1,7 @@
 {
   "all": {
-    "क": {
-      "main": { "$": "auto_text_key", "code": 2392, "label": "क़" },
-      "relevant": [{ "$": "auto_text_key", "code": 2393, "label": "ख़" }]
-    },
-    "ग": {
-      "main": { "$": "auto_text_key", "code": 2394, "label": "ग़" },
-      "relevant": [{ "$": "auto_text_key", "code": 2427, "label": "ॻ" }]
-    },
+    "क": { "auto": ["क़", "ख़"] },
+    "ग": { "auto": ["ग़", "ॻ"] },
     "च": {
       "relevant": [
         { "$": "auto_text_key", "code": 2385, "label": " ॑" },
@@ -33,27 +27,16 @@
         { "$": "auto_text_key", "code": 2424, "label": "ॸ" }
       ]
     },
-    "न": {
-      "main": { "$": "auto_text_key", "code": 2329, "label": "ङ" },
-      "relevant": { "auto": ["ऩ", "ञ"] }
-    },
+    "न": { "auto": ["ङ", "ऩ", "ञ"] },
     "फ": {
       "main": { "$": "auto_text_key", "code": 2398, "label": "फ़" }
     },
     "ब": {
       "relevant": { "auto": ["ॿ", "ऽ", "॰"] }
     },
-    "म": {
-      "main": { "$": "auto_text_key", "code": 2305, "label": "ँ" },
-      "relevant": [{ "$": "auto_text_key", "code": 2304, "label": "ऀ" }]
-    },
-    "य": {
-      "main": { "$": "auto_text_key", "code": 2426, "label": "ॺ" }
-    },
-    "र": {
-      "main": { "$": "auto_text_key", "code": 2315, "label": "ऋ" },
-      "relevant": { "auto": ["ॠ", "ॄ", "ऱ"] }
-    },
+    "म": { "auto": ["ँ", "ऀ"] },
+    "य": { "auto": ["ॺ"] },
+    "र": { "auto": ["ऋ", "ॠ", "ॄ", "ऱ"] },
     "ल": {
       "relevant": { "auto": ["ॢ", "ॣ", "ऌ", "ॡ", "ऴ"] }
     },
@@ -67,14 +50,8 @@
       "main": { "$": "multi_text_key", "codePoints": [2358, 2381, 2352], "label": "श्र" },
       "relevant": [{ "$": "auto_text_key", "code": 2359, "label": "ष" }]
     },
-    "ा": {
-      "main": { "$": "auto_text_key", "code": 2310, "label": "आ" },
-      "relevant": { "auto": ["ॅ", "ॲ", "ऄ"] }
-    },
-    "ि": {
-      "main": { "$": "auto_text_key", "code": 2311, "label": "इ" },
-      "relevant": [{ "$": "auto_text_key", "code": 2312, "label": "ई" }]
-    },
+    "ा": { "auto": ["आ", "ॅ", "ॲ", "ऄ"] },
+    "ि": { "auto": ["इ", "ई"] },
     "ु": {
       "main": { "$": "auto_text_key", "code": 2313, "label": "उ" },
       "relevant": [

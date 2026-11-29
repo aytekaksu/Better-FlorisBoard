@@ -1,9 +1,6 @@
 {
   "all": {
-    "a": {
-      "main": { "$": "auto_text_key", "code":  228, "label": "ä" },
-      "relevant": { "auto": ["æ", "ã", "å", "ā", "â", "à", "á"] }
-    },
+    "a": { "auto": ["ä", "æ", "ã", "å", "ā", "â", "à", "á"] },
     "c": {
       "relevant": { "auto": ["ç"] }
     },
@@ -16,10 +13,7 @@
     "n": {
       "relevant": { "auto": ["ñ", "ń"] }
     },
-    "o": {
-      "main": { "$": "auto_text_key", "code":  246, "label": "ö" },
-      "relevant": { "auto": ["ō", "ø", "õ", "œ", "ó", "ò", "ô"] }
-    },
+    "o": { "auto": ["ö", "ō", "ø", "õ", "œ", "ó", "ò", "ô"] },
     "s": {
       "main": { "$": "case_selector",
         "lower": { "code":  223, "label": "ß" },
@@ -27,10 +21,7 @@
       },
       "relevant": { "auto": ["š", "ś"] }
     },
-    "u": {
-      "main": { "$": "auto_text_key", "code":  252, "label": "ü" },
-      "relevant": { "auto": ["ū", "ù", "û", "ú"] }
-    },
+    "u": { "auto": ["ü", "ū", "ù", "û", "ú"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".ch", ".de", ".at", ".net"]

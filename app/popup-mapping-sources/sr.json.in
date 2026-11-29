@@ -9,9 +9,7 @@
     "s": {
       "relevant": { "auto": ["š"] }
     },
-    "z": {
-      "main": { "$": "auto_text_key", "code":  382, "label": "ž" }
-    },
+    "z": { "auto": ["ž"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".org", ".eu", ".rs", ".net"]
