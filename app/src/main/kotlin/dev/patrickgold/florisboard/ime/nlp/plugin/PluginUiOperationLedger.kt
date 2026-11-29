@@ -27,7 +27,6 @@ internal class PluginUiOperationLedger {
     }
 
     fun finish(id: Long): Operation? = pending.remove(id)
-    fun owns(id: Long) = id in pending
     fun isLatest(id: Long) = id == latestId
     fun tombstone(id: Long) { latestId = id }
     fun clear() = pending.clear()

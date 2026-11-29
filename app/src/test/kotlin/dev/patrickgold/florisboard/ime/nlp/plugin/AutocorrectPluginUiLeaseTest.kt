@@ -42,11 +42,12 @@ class AutocorrectPluginUiLeaseTest :
             ledger.start(1, PluginUiOperationLedger.Kind.READ)
             ledger.start(2, PluginUiOperationLedger.Kind.READ)
 
-            ledger.owns(1) shouldBe false
-            ledger.owns(2) shouldBe true
-            ledger.start(3, PluginUiOperationLedger.Kind.MUTATION)
-            ledger.owns(2) shouldBe false
-            ledger.owns(3) shouldBe true
+            ledger.finish(1) shouldBe null
+            ledger.finish(2)?.kind shouldBe PluginUiOperationLedger.Kind.READ
+            ledger.start(3, PluginUiOperationLedger.Kind.READ)
+            ledger.start(4, PluginUiOperationLedger.Kind.MUTATION)
+            ledger.finish(3) shouldBe null
+            ledger.finish(4)?.kind shouldBe PluginUiOperationLedger.Kind.MUTATION
         }
 
         test("out-of-order actions keep independent grants and only the latest identity") {
@@ -59,8 +60,8 @@ class AutocorrectPluginUiLeaseTest :
             ledger.grantFor(11) shouldBe "provider"
             ledger.isLatest(10) shouldBe false
             ledger.isLatest(11) shouldBe true
-            ledger.finish(11)
-            ledger.owns(11) shouldBe false
+            ledger.finish(11)?.kind shouldBe PluginUiOperationLedger.Kind.ACTION
+            ledger.finish(11) shouldBe null
             ledger.isLatest(11) shouldBe true // The issued ID remains a stale-reply tombstone.
         }
 
@@ -72,8 +73,7 @@ class AutocorrectPluginUiLeaseTest :
             ledger.hasDocument shouldBe true
             ledger.invalidateDocuments()
             ledger.hasDocument shouldBe false
-            ledger.owns(20) shouldBe true
-            ledger.owns(21) shouldBe false
+            ledger.finish(21) shouldBe null
             ledger.grantFor(20) shouldBe "provider"
         }
 
@@ -86,7 +86,7 @@ class AutocorrectPluginUiLeaseTest :
             ledger.grantFor(30) shouldBe "provider-a"
             ledger.revokeGrant(30, "provider-a")
             ledger.grantFor(30) shouldBe null
-            ledger.owns(30) shouldBe true
+            ledger.finish(30)?.kind shouldBe PluginUiOperationLedger.Kind.ACTION
             ledger.grantFor(31) shouldBe "provider-a"
         }
 
@@ -96,7 +96,7 @@ class AutocorrectPluginUiLeaseTest :
             ledger.start(41, PluginUiOperationLedger.Kind.ACTION, "provider")
             ledger.finish(41) // Simulate a send failure after assigning the latest ID.
 
-            ledger.owns(40) shouldBe true
+            ledger.grantFor(40) shouldBe "provider"
             ledger.isLatest(40) shouldBe false
             ledger.isLatest(41) shouldBe true
             ledger.clear() // A malformed reply without an ID fails all pending operations.
