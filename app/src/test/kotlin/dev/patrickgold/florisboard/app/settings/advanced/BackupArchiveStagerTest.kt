@@ -41,18 +41,16 @@ class BackupArchiveStagerTest :
             val preferences = "selected preferences".encodeToByteArray()
             val snapshot = root.snapshot(
                 "selected-only.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(BackupArchive.PREFERENCES_PATH, preferences),
                 fixtureDirectory(BackupArchive.KEYBOARD_ROOT),
                 fixtureFile("${BackupArchive.THEME_ROOT}/theme.flex", "unselected".encodeToByteArray()),
             )
             val stagingParent = root.stagingParent("selected-only")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(
-                    BackupComponent.PREFERENCES,
-                    BackupComponent.KEYBOARD_EXTENSIONS,
-                )
+            snapshot.withPlan(
+                BackupComponent.PREFERENCES,
+                BackupComponent.KEYBOARD_EXTENSIONS,
+            ) { session, plan ->
                 val staged = session.stageValid(plan, stagingParent)
                 try {
                     Files.readAllBytes(staged.root.resolve(BackupArchive.PREFERENCES_PATH))
@@ -71,13 +69,11 @@ class BackupArchiveStagerTest :
             val contents = "keyboard".encodeToByteArray()
             val snapshot = root.snapshot(
                 "implicit-parents.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(keyboardPath, contents),
             )
             val stagingParent = root.stagingParent("implicit-parents")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.KEYBOARD_EXTENSIONS)
+            snapshot.withPlan(BackupComponent.KEYBOARD_EXTENSIONS) { session, plan ->
                 val staged = session.stageValid(plan, stagingParent)
                 try {
                     Files.readAllBytes(staged.root.resolve(keyboardPath)).contentEquals(contents) shouldBe true
@@ -88,11 +84,7 @@ class BackupArchiveStagerTest :
         }
 
         test("rejects a foreign-session plan before creating a staging directory") {
-            val snapshot = root.snapshot(
-                "foreign-plan.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, byteArrayOf(1)),
-            )
+            val snapshot = root.preferencesSnapshot("foreign-plan.zip", byteArrayOf(1))
             val stagingParent = root.stagingParent("foreign-plan")
             val first = snapshot.validSession()
             val second = snapshot.validSession()
@@ -110,14 +102,9 @@ class BackupArchiveStagerTest :
 
         test("enforces the declared payload at the runtime budget boundary") {
             val preferences = byteArrayOf(1, 2, 3, 4)
-            val snapshot = root.snapshot(
-                "budget.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, preferences),
-            )
+            val snapshot = root.preferencesSnapshot("budget.zip", preferences)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 plan.declaredComponentBytes shouldBe preferences.size.toLong()
 
                 val exactParent = root.stagingParent("budget-exact")
@@ -141,19 +128,12 @@ class BackupArchiveStagerTest :
         }
 
         test("rejects runtime checksum mismatch and removes its owned container") {
-            val snapshot = root.snapshot(
-                "checksum-mismatch.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, "checksum".encodeToByteArray()),
-            ).patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
-                val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
-                bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
-            }
+            val snapshot = root.preferencesSnapshot("checksum-mismatch.zip", "checksum".encodeToByteArray())
+                .withWrongChecksum(BackupArchive.PREFERENCES_PATH)
             val stagingParent = root.stagingParent("checksum-mismatch")
             val stageId = UUID(0L, 1L)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
                     BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -162,16 +142,11 @@ class BackupArchiveStagerTest :
 
         test("rejects in-place STORED payload mutation after opening the session") {
             val originalPreferences = "original".encodeToByteArray()
-            val snapshot = root.storedSnapshot(
-                "stored-payload-mutation.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, originalPreferences),
-            )
+            val snapshot = root.preferencesSnapshot("stored-payload-mutation.zip", originalPreferences, stored = true)
             val stagingParent = root.stagingParent("stored-payload-mutation")
             val stageId = UUID(0L, 6L)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 snapshot.overwriteStoredPayload(
                     BackupArchive.PREFERENCES_PATH,
                     "modified".encodeToByteArray(),
@@ -184,19 +159,15 @@ class BackupArchiveStagerTest :
         }
 
         test("rejects runtime size mismatch and removes its owned container") {
-            val snapshot = root.snapshot(
-                "size-mismatch.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, "size".encodeToByteArray()),
-            ).patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
-                val size = bytes.u32(offset + CENTRAL_UNCOMPRESSED_SIZE_OFFSET)
-                bytes.putU32(offset + CENTRAL_UNCOMPRESSED_SIZE_OFFSET, size + 1L)
-            }
+            val snapshot = root.preferencesSnapshot("size-mismatch.zip", "size".encodeToByteArray())
+                .patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
+                    val size = bytes.u32(offset + CENTRAL_UNCOMPRESSED_SIZE_OFFSET)
+                    bytes.putU32(offset + CENTRAL_UNCOMPRESSED_SIZE_OFFSET, size + 1L)
+                }
             val stagingParent = root.stagingParent("size-mismatch")
             val stageId = UUID(0L, 2L)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
                     BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_SIZE_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -204,19 +175,14 @@ class BackupArchiveStagerTest :
         }
 
         test("preserves a pre-existing partial container at a fixed stage ID") {
-            val snapshot = root.snapshot(
-                "container-collision.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, byteArrayOf(1)),
-            )
+            val snapshot = root.preferencesSnapshot("container-collision.zip", byteArrayOf(1))
             val stagingParent = root.stagingParent("container-collision")
             val stageId = UUID(0L, 3L)
             val sentinel = stagingParent.stageContainer(stageId).resolve("work/sentinel")
             Files.createDirectories(sentinel.parent)
             Files.write(sentinel, "keep".encodeToByteArray())
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
                     BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.DESTINATION_COLLISION)
                 Files.readAllBytes(sentinel).decodeToString() shouldBe "keep"
@@ -224,11 +190,7 @@ class BackupArchiveStagerTest :
         }
 
         test("preserves a symlink collision and its external sentinel") {
-            val snapshot = root.snapshot(
-                "symlink-collision.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, byteArrayOf(1)),
-            )
+            val snapshot = root.preferencesSnapshot("symlink-collision.zip", byteArrayOf(1))
             val stagingParent = root.stagingParent("symlink-collision")
             val stageId = UUID(0L, 4L)
             val externalRoot = Files.createDirectories(root.resolve("external-sentinel"))
@@ -236,8 +198,7 @@ class BackupArchiveStagerTest :
             val collision = stagingParent.stageContainer(stageId)
             Files.createSymbolicLink(collision, externalRoot)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
                     BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
                 Files.isSymbolicLink(collision) shouldBe true
@@ -248,23 +209,14 @@ class BackupArchiveStagerTest :
 
         test("stages from the open channel after the snapshot pathname is replaced") {
             val originalPreferences = "original preferences".encodeToByteArray()
-            val snapshot = root.snapshot(
-                "path-replacement.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, originalPreferences),
-            )
-            val replacement = root.snapshot(
+            val snapshot = root.preferencesSnapshot("path-replacement.zip", originalPreferences)
+            val replacement = root.preferencesSnapshot(
                 "path-replacement-new.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(
-                    BackupArchive.PREFERENCES_PATH,
-                    "replacement preferences".encodeToByteArray(),
-                ),
+                "replacement preferences".encodeToByteArray(),
             )
             val stagingParent = root.stagingParent("path-replacement")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 Files.move(
                     replacement.path,
                     snapshot.path,
@@ -284,15 +236,10 @@ class BackupArchiveStagerTest :
         test("successful staged restores are immutable redacted and idempotently closeable") {
             val marker = "private-stage-marker"
             val preferences = marker.encodeToByteArray()
-            val snapshot = root.snapshot(
-                "$marker.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, preferences),
-            )
+            val snapshot = root.preferencesSnapshot("$marker.zip", preferences)
             val stagingParent = root.stagingParent(marker)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 val result = session.stageFixture(plan, stagingParent)
                 val staged = result.validStagedRestore()
                 Files.readAllBytes(staged.root.resolve(BackupArchive.PREFERENCES_PATH))
@@ -317,17 +264,12 @@ class BackupArchiveStagerTest :
         }
 
         test("owned-tree cleanup unlinks inner symlinks without following them") {
-            val snapshot = root.snapshot(
-                "inner-symlink-cleanup.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, byteArrayOf(1)),
-            )
+            val snapshot = root.preferencesSnapshot("inner-symlink-cleanup.zip", byteArrayOf(1))
             val stagingParent = root.stagingParent("inner-symlink-cleanup")
             val externalRoot = Files.createDirectory(root.resolve("inner-symlink-external"))
             val sentinel = Files.write(externalRoot.resolve("sentinel"), "keep".encodeToByteArray())
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.PREFERENCES)
+            snapshot.withPlan(BackupComponent.PREFERENCES) { session, plan ->
                 val staged = session.stageValid(plan, stagingParent)
                 val innerLink = Files.createSymbolicLink(
                     staged.root.resolve("external-link"),
@@ -344,11 +286,7 @@ class BackupArchiveStagerTest :
         }
 
         test("cancellation after partial root creation cleans the owned container") {
-            val snapshot = root.snapshot(
-                "cancel.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
-                fixtureFile(BackupArchive.PREFERENCES_PATH, "cancel".encodeToByteArray()),
-            )
+            val snapshot = root.preferencesSnapshot("cancel.zip", "cancel".encodeToByteArray())
             val stagingParent = root.stagingParent("cancel")
             val stageId = UUID(0L, 5L)
 
@@ -389,15 +327,13 @@ class BackupArchiveStagerTest :
             val textIndex = "[]".encodeToByteArray()
             val snapshot = root.snapshot(
                 "unselected-media.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(BackupArchive.CLIPBOARD_TEXT_PATH, textIndex),
                 fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, "[]".encodeToByteArray()),
                 fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", "media".encodeToByteArray()),
             )
             val stagingParent = root.stagingParent("unselected-media")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_TEXT)
+            snapshot.withPlan(BackupComponent.CLIPBOARD_TEXT) { session, plan ->
                 plan.clipboardMediaCandidatesToStage shouldBe emptyList()
                 val staged = session.stageValid(plan, stagingParent)
                 try {
@@ -418,7 +354,6 @@ class BackupArchiveStagerTest :
             val selectedMedia = "image".encodeToByteArray()
             val snapshot = root.snapshot(
                 "selected-media-references.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, imageIndex),
                 fixtureFile(BackupArchive.CLIPBOARD_VIDEO_PATH, videoIndex),
                 fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", selectedMedia),
@@ -430,14 +365,10 @@ class BackupArchiveStagerTest :
                     "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44",
                     "orphan".encodeToByteArray(),
                 ),
-            ).patchCentral("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44") { bytes, offset ->
-                val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
-                bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
-            }
+            ).withWrongChecksum("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44")
             val stagingParent = root.stagingParent("selected-media-references")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
+            snapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
                 plan.declaredComponentBytes shouldBe imageIndex.size.toLong()
                 plan.clipboardMediaCandidatesToStage.size shouldBe 3
 
@@ -477,7 +408,6 @@ class BackupArchiveStagerTest :
         test("returns typed failures for invalid or incomplete clipboard archives") {
             val malformedSnapshot = root.snapshot(
                 "malformed-selected-index.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(
                     BackupArchive.CLIPBOARD_IMAGES_PATH,
                     mediaIndexJson(ItemType.IMAGE, sourceId = 42),
@@ -490,11 +420,10 @@ class BackupArchiveStagerTest :
             )
             val malformedParent = root.stagingParent("malformed-selected-index")
             val malformedStageId = UUID(0L, 8L)
-            malformedSnapshot.validSession().use { session ->
-                val plan = session.validPlan(
-                    BackupComponent.CLIPBOARD_IMAGES,
-                    BackupComponent.CLIPBOARD_VIDEOS,
-                )
+            malformedSnapshot.withPlan(
+                BackupComponent.CLIPBOARD_IMAGES,
+                BackupComponent.CLIPBOARD_VIDEOS,
+            ) { session, plan ->
                 session.stageFixture(plan, malformedParent, stageId = malformedStageId) shouldBe
                     BackupArchiveStagingResult.Invalid(
                         BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
@@ -508,15 +437,13 @@ class BackupArchiveStagerTest :
 
             val missingSnapshot = root.snapshot(
                 "missing-selected-media.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(
                     BackupArchive.CLIPBOARD_IMAGES_PATH,
                     mediaIndexJson(ItemType.IMAGE, sourceId = 42),
                 ),
             )
             val missingParent = root.stagingParent("missing-selected-media")
-            missingSnapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
+            missingSnapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
                 session.stageFixture(plan, missingParent) shouldBe
                     BackupArchiveStagingResult.Invalid(
                         BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
@@ -527,12 +454,12 @@ class BackupArchiveStagerTest :
 
             val invalidSourceSnapshot = root.snapshot(
                 "invalid-source-package.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson(packageName = "keyboard")),
                 fixtureFile(
                     BackupArchive.CLIPBOARD_IMAGES_PATH,
                     mediaIndexJson(ItemType.IMAGE, sourceId = 42),
                 ),
                 fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", byteArrayOf(1)),
+                packageName = "keyboard",
             )
             BackupArchiveSession.open(invalidSourceSnapshot) shouldBe
                 BackupArchiveSessionResult.Invalid(
@@ -548,16 +475,11 @@ class BackupArchiveStagerTest :
                 .encodeToByteArray()
             val invalidMimeSnapshot = root.snapshot(
                 "invalid-mime-before-media.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, invalidMimeIndex),
                 fixtureFile(mediaPath, "corrupt if copied".encodeToByteArray()),
-            ).patchCentral(mediaPath) { bytes, offset ->
-                val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
-                bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
-            }
+            ).withWrongChecksum(mediaPath)
             val invalidMimeParent = root.stagingParent("invalid-mime-before-media")
-            invalidMimeSnapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
+            invalidMimeSnapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
                 session.stageFixture(plan, invalidMimeParent) shouldBe
                     BackupArchiveStagingResult.Invalid(
                         BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
@@ -568,7 +490,6 @@ class BackupArchiveStagerTest :
 
             val crossTypeSnapshot = root.snapshot(
                 "cross-type-before-media.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(
                     BackupArchive.CLIPBOARD_IMAGES_PATH,
                     mediaIndexJson(ItemType.IMAGE, sourceId = 42),
@@ -578,16 +499,12 @@ class BackupArchiveStagerTest :
                     mediaIndexJson(ItemType.VIDEO, sourceId = 42),
                 ),
                 fixtureFile(mediaPath, "corrupt if copied".encodeToByteArray()),
-            ).patchCentral(mediaPath) { bytes, offset ->
-                val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
-                bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
-            }
+            ).withWrongChecksum(mediaPath)
             val crossTypeParent = root.stagingParent("cross-type-before-media")
-            crossTypeSnapshot.validSession().use { session ->
-                val plan = session.validPlan(
-                    BackupComponent.CLIPBOARD_IMAGES,
-                    BackupComponent.CLIPBOARD_VIDEOS,
-                )
+            crossTypeSnapshot.withPlan(
+                BackupComponent.CLIPBOARD_IMAGES,
+                BackupComponent.CLIPBOARD_VIDEOS,
+            ) { session, plan ->
                 session.stageFixture(plan, crossTypeParent) shouldBe
                     BackupArchiveStagingResult.Invalid(
                         BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
@@ -604,7 +521,6 @@ class BackupArchiveStagerTest :
             }
             var snapshot = root.snapshot(
                 "aggregate-media-quota.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(
                     BackupArchive.CLIPBOARD_IMAGES_PATH,
                     mediaIndexJson(ItemType.IMAGE, sourceIds),
@@ -623,8 +539,7 @@ class BackupArchiveStagerTest :
             }
             val stagingParent = root.stagingParent("aggregate-media-quota")
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
+            snapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
                 session.stageFixture(plan, stagingParent, budget = testBudget(1L shl 30)) shouldBe
                     BackupArchiveStagingResult.Invalid(
                         BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
@@ -639,18 +554,13 @@ class BackupArchiveStagerTest :
             val mediaPath = "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42"
             val snapshot = root.snapshot(
                 "selected-media-checksum.zip",
-                fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson()),
                 fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, imageIndex),
                 fixtureFile(mediaPath, "image".encodeToByteArray()),
-            ).patchCentral(mediaPath) { bytes, offset ->
-                val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
-                bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
-            }
+            ).withWrongChecksum(mediaPath)
             val stagingParent = root.stagingParent("selected-media-checksum")
             val stageId = UUID(0L, 7L)
 
-            snapshot.validSession().use { session ->
-                val plan = session.validPlan(BackupComponent.CLIPBOARD_IMAGES)
+            snapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
                 session.stageFixture(plan, stagingParent, stageId = stageId) shouldBe
                     BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.ENTRY_CHECKSUM_MISMATCH)
                 Files.notExists(stagingParent.stageContainer(stageId), LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -687,29 +597,30 @@ private fun mediaIndexJson(type: ItemType, sourceIds: List<Long>): ByteArray {
     }.encodeToByteArray()
 }
 
-private fun Path.snapshot(name: String, vararg entries: FixtureEntry): ArchiveSnapshot {
-    val file = resolve(name)
-    ZipOutputStream(Files.newOutputStream(file)).use { zip ->
-        entries.forEach { fixture ->
-            zip.putNextEntry(ZipEntry(fixture.path))
-            fixture.contents?.let(zip::write)
-            zip.closeEntry()
-        }
-    }
-    return ArchiveSnapshot(file, Files.size(file))
-}
+private fun Path.preferencesSnapshot(name: String, contents: ByteArray, stored: Boolean = false): ArchiveSnapshot =
+    snapshot(name, fixtureFile(BackupArchive.PREFERENCES_PATH, contents), stored = stored)
 
-private fun Path.storedSnapshot(name: String, vararg entries: FixtureEntry): ArchiveSnapshot {
+private fun Path.snapshot(
+    name: String,
+    vararg entries: FixtureEntry,
+    stored: Boolean = false,
+    packageName: String = "dev.patrickgold.florisboard",
+): ArchiveSnapshot {
     val file = resolve(name)
+    val fixtures = listOf(fixtureFile(BackupArchive.METADATA_JSON_NAME, metadataJson(packageName))) + entries
     ZipOutputStream(Files.newOutputStream(file)).use { zip ->
-        entries.forEach { fixture ->
-            val contents = fixture.contents ?: byteArrayOf()
-            val checksum = CRC32().apply { update(contents) }.value
-            val entry = ZipEntry(fixture.path).apply {
-                method = ZipEntry.STORED
-                size = contents.size.toLong()
-                compressedSize = size
-                crc = checksum
+        fixtures.forEach { fixture ->
+            val entry = if (stored) {
+                val contents = fixture.contents ?: byteArrayOf()
+                val checksum = CRC32().apply { update(contents) }.value
+                ZipEntry(fixture.path).apply {
+                    method = ZipEntry.STORED
+                    size = contents.size.toLong()
+                    compressedSize = size
+                    crc = checksum
+                }
+            } else {
+                ZipEntry(fixture.path)
             }
             zip.putNextEntry(entry)
             fixture.contents?.let(zip::write)
@@ -717,6 +628,18 @@ private fun Path.storedSnapshot(name: String, vararg entries: FixtureEntry): Arc
         }
     }
     return ArchiveSnapshot(file, Files.size(file))
+}
+
+private fun ArchiveSnapshot.withWrongChecksum(path: String): ArchiveSnapshot = patchCentral(path) { bytes, offset ->
+    val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
+    bytes.putU32(offset + CENTRAL_CRC_OFFSET, crc xor 1L)
+}
+
+private suspend inline fun ArchiveSnapshot.withPlan(
+    vararg components: BackupComponent,
+    action: (BackupArchiveSession, RestorePlan) -> Unit,
+) {
+    validSession().use { session -> action(session, session.validPlan(*components)) }
 }
 
 private suspend fun ArchiveSnapshot.validSession(): BackupArchiveSession =
@@ -780,7 +703,7 @@ private fun ArchiveSnapshot.overwriteStoredPayload(entryName: String, replacemen
     }
 }
 
-private fun metadataJson(packageName: String = "dev.patrickgold.florisboard"): ByteArray =
+private fun metadataJson(packageName: String): ByteArray =
     """{"package":"$packageName","versionCode":64,"versionName":"test","timestamp":1}"""
         .encodeToByteArray()
 
