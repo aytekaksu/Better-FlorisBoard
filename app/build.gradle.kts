@@ -72,62 +72,57 @@ abstract class GenerateBuiltInThemeAssets : GeneratedAssetsTask() {
     @TaskAction
     fun generate() {
         val targetRoot = GeneratedAssetSafety.clearTarget(outputDirectory.get().asFile, "ime/theme", "theme")
+        val base = readObject(baseStylesheet.get().asFile)
+        val overlays = overlaysDirectory.get().asFile
+        val parsedOverlays = mutableMapOf<String, Map<String, Any?>>()
+        fun readOverlay(layer: String) = parsedOverlays.getOrPut(layer) { readObject(overlays.resolve("$layer.json")) }
+
+        val night = listOf("night")
+        val pureNight = night + "pure-night"
+        val staticBorderless = listOf("borderless", "static-borderless")
         generateFamily(
-            baseStylesheet.get().asFile,
-            overlaysDirectory.get().asFile,
+            base,
+            ::readOverlay,
             targetRoot.resolve("org.florisboard.themes/stylesheets"),
             mapOf(
-                "floris_night" to listOf("night"),
-                "floris_pure_night" to listOf("night", "pure-night"),
-                "floris_day_borderless" to listOf("borderless", "static-borderless", "day-borderless"),
-                "floris_night_borderless" to listOf("night", "borderless", "static-borderless"),
-                "floris_pure_night_borderless" to listOf(
-                    "night",
-                    "pure-night",
-                    "borderless",
-                    "static-borderless",
-                ),
+                "floris_night" to night,
+                "floris_pure_night" to pureNight,
+                "floris_day_borderless" to staticBorderless + "day-borderless",
+                "floris_night_borderless" to night + staticBorderless,
+                "floris_pure_night_borderless" to pureNight + staticBorderless,
             ),
         )
+        val materialDay = listOf("material-you/day")
+        val materialNight = materialDay + "material-you/night"
+        val materialPureNight = materialNight + "material-you/pure-night"
+        val materialBorderless = listOf("borderless", "material-you/borderless")
         generateFamily(
-            baseStylesheet.get().asFile,
-            overlaysDirectory.get().asFile,
+            base,
+            ::readOverlay,
             targetRoot.resolve("org.florisboard.themes.my/stylesheets"),
             mapOf(
-                "floris_day_my" to listOf("material-you/day"),
-                "floris_night_my" to listOf("material-you/day", "material-you/night"),
-                "floris_pure_night_my" to listOf(
-                    "material-you/day",
-                    "material-you/night",
-                    "material-you/pure-night",
-                ),
-                "floris_day_my_borderless" to listOf("material-you/day", "borderless", "material-you/borderless"),
-                "floris_night_my_borderless" to listOf(
-                    "material-you/day",
-                    "material-you/night",
-                    "borderless",
-                    "material-you/borderless",
-                ),
-                "floris_pure_night_my_borderless" to listOf(
-                    "material-you/day",
-                    "material-you/night",
-                    "material-you/pure-night",
-                    "borderless",
-                    "material-you/borderless",
-                ),
+                "floris_day_my" to materialDay,
+                "floris_night_my" to materialNight,
+                "floris_pure_night_my" to materialPureNight,
+                "floris_day_my_borderless" to materialDay + materialBorderless,
+                "floris_night_my_borderless" to materialNight + materialBorderless,
+                "floris_pure_night_my_borderless" to materialPureNight + materialBorderless,
             ),
         )
     }
 
-    private fun generateFamily(baseFile: File, overlays: File, target: File, stylesheets: Map<String, List<String>>) {
-        val base = readObject(baseFile)
+    private fun generateFamily(
+        base: Map<String, Any?>,
+        readOverlay: (String) -> Map<String, Any?>,
+        target: File,
+        stylesheets: Map<String, List<String>>,
+    ) {
         check(target.mkdirs()) { "Unable to create generated theme directory" }
 
         for ((name, layers) in stylesheets) {
             val result = base.toMutableMap()
             for (layer in layers) {
-                val overlay = readObject(overlays.resolve("$layer.json"))
-                for ((rule, value) in overlay) {
+                for ((rule, value) in readOverlay(layer)) {
                     result[rule] = if (rule == "@defines") {
                         readObject(result[rule], "base @defines") + readObject(value, "$layer @defines")
                     } else {
