@@ -183,18 +183,10 @@
 🫷;mano che spinge a sinistra;alt|aspettare|batti cinque|fermare|indietro|mano che spinge verso sinistra|palmo|rifiutare|sinistra|spingere|spinta|stop
 🫸;mano che spinge a destra;alt|aspettare|batti cinque|destra|fermare|indietro|mano che spinge verso destra|palmo|rifiutare|spingere|spinta|stop
 👌;mano che fa OK;bene|capito|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
-	👌🏻;mano che fa OK: carnagione chiara;bene|capito|carnagione chiara|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
-	👌🏼;mano che fa OK: carnagione abbastanza chiara;bene|capito|carnagione abbastanza chiara|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
-	👌🏽;mano che fa OK: carnagione olivastra;bene|capito|carnagione olivastra|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
-	👌🏾;mano che fa OK: carnagione abbastanza scura;bene|capito|carnagione abbastanza scura|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
-	👌🏿;mano che fa OK: carnagione scura;bene|capito|carnagione scura|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
+	@namedToneVariantsInOrder;bene|capito|{tone}|d’accordo|dito|gesto di ok|ho capito|indice e pollice|mano che fa OK|OK con la mano|segno di OK|va bene
 🤌;mano a pigna;che vuoi|cosa vuoi|dita unite|gesto della mano|interrogativo|ma che dici|mano a borsa|mano a carciofo|mano a cuoppo|mano a pigna|mano a tulipano|sarcastico
 🤏;mano che fa il gesto del pizzico;dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
-	🤏🏻;mano che fa il gesto del pizzico: carnagione chiara;carnagione chiara|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
-	🤏🏼;mano che fa il gesto del pizzico: carnagione abbastanza chiara;carnagione abbastanza chiara|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
-	🤏🏽;mano che fa il gesto del pizzico: carnagione olivastra;carnagione olivastra|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
-	🤏🏾;mano che fa il gesto del pizzico: carnagione abbastanza scura;carnagione abbastanza scura|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
-	🤏🏿;mano che fa il gesto del pizzico: carnagione scura;carnagione scura|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
+	@namedToneVariantsInOrder;{tone}|dita|gesto|mano che fa il gesto del pizzico|piccola quantità|piccolo|poco|un po’|un pochino
 ✌️;vittoria;due|forbice|mano|segno di vittoria|vittoria|yeah
 🤞;dita incrociate;buona fortuna|dita|dita incrociate|fortuna|incrociare|incrociare le dita|mano
 🫰;mano con indice e pollice incrociati;amore|caro|costa|costoso|cuore|denaro|mano|mano con indice e pollice incrociati|schioccare|soldi
@@ -210,11 +202,7 @@
 ☝️;indice verso l’alto;dito|dito verso l’alto|in alto|indicare|indice verso l’alto|io|sopra|tu
 🫵;indice verso l’osservatore;dito puntato|indicare|indice puntato|indice verso l’osservatore|mano|puntare|tu
 👍;pollice in su;+1|bene|capito|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
-	👍🏻;pollice in su: carnagione chiara;+1|bene|capito|carnagione chiara|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
-	👍🏼;pollice in su: carnagione abbastanza chiara;+1|bene|capito|carnagione abbastanza chiara|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
-	👍🏽;pollice in su: carnagione olivastra;+1|bene|capito|carnagione olivastra|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
-	👍🏾;pollice in su: carnagione abbastanza scura;+1|bene|capito|carnagione abbastanza scura|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
-	👍🏿;pollice in su: carnagione scura;+1|bene|capito|carnagione scura|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
+	@namedToneVariantsInOrder;+1|bene|capito|{tone}|certo|d’accordo|dito|mi piace|ok|perfetto|pollice in su|sì|va bene
 👎;pollice verso;giù|in basso|mano|no|non mi piace|pollice|pollice abbassato|pollice in giù|pollice verso|segno
 ✊;pugno;alzato|lotta|mano|pugno|pugno chiuso|sasso|solidarietà
 👊;pugno chiuso;d’accordo|mano|ok|patto|pugno|pugno chiuso|rock|sì
@@ -291,11 +279,7 @@
 🙆;persona con gesto OK;donna|donna con braccia alzate|esercizio|fitness|gesto|mani|OK|persona|persona con gesto OK|tutto bene|yoga
 🙆‍♂️;uomo con gesto OK;cerchio|d’accordo|esercizio|gesto|mani|mano|ok|uomo con braccia a cerchio|uomo con braccia alzate|uomo con gesto OK|ymca
 🙆‍♀️;donna con gesto OK;d’accordo|donna|donna con gesto OK|gesto|ok
-	🙆🏻‍♀️;donna con gesto OK: carnagione chiara;carnagione chiara|d’accordo|donna|donna con gesto OK|gesto|ok
-	🙆🏼‍♀️;donna con gesto OK: carnagione abbastanza chiara;carnagione abbastanza chiara|d’accordo|donna|donna con gesto OK|gesto|ok
-	🙆🏽‍♀️;donna con gesto OK: carnagione olivastra;carnagione olivastra|d’accordo|donna|donna con gesto OK|gesto|ok
-	🙆🏾‍♀️;donna con gesto OK: carnagione abbastanza scura;carnagione abbastanza scura|d’accordo|donna|donna con gesto OK|gesto|ok
-	🙆🏿‍♀️;donna con gesto OK: carnagione scura;carnagione scura|d’accordo|donna|donna con gesto OK|gesto|ok
+	@namedToneVariantsInOrder;{tone}|d’accordo|donna|donna con gesto OK|gesto|ok
 💁;persona con mano capovolta;aiuto|capovolgere la mano|gesto con i capelli|gossip|informazioni|mano|mano all’insù|pettegolezzo|sarcasmo|sfacciataggine|sul serio
 💁‍♂️;uomo con mano capovolta;aiuto|capovolgere la mano|gesto con i capelli|gossip|informazioni|mano|mano all’insù|pettegolezzo|sarcasmo|sarcastico|sfacciato
 💁‍♀️;donna con mano capovolta;aiuto|capovolgere la mano|gesto con i capelli|mano|mano all’insù|sarcastica|sfacciata

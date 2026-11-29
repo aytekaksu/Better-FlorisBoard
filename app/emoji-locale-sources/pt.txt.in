@@ -183,17 +183,9 @@
 🫷;mão empurrando para a esquerda;bate aqui|bloquear|empurrar|esperar|esquerda|high five|mão|parar|pausar|recusar|toca aqui
 🫸;mão empurrando para a direita;bate aqui|bloquear|direita|empurrar|esperar|high five|mão|parar|pausar|recusar|toca aqui
 👌;sinal de ok;beliscar|certo|concordo|mão|ok|ótimo|rude|sinal|sinalizando
-	👌🏻;sinal de ok: pele clara;beliscar|certo|concordo|mão|ok|ótimo|pele clara|rude|sinal|sinalizando
-	👌🏼;sinal de ok: pele morena clara;beliscar|certo|concordo|mão|ok|ótimo|pele morena clara|rude|sinal|sinalizando
-	👌🏽;sinal de ok: pele morena;beliscar|certo|concordo|mão|ok|ótimo|pele morena|rude|sinal|sinalizando
-	👌🏾;sinal de ok: pele morena escura;beliscar|certo|concordo|mão|ok|ótimo|pele morena escura|rude|sinal|sinalizando
-	👌🏿;sinal de ok: pele escura;beliscar|certo|concordo|mão|ok|ótimo|pele escura|rude|sinal|sinalizando
+	@namedToneVariantsInOrder;beliscar|certo|concordo|mão|ok|ótimo|{tone}|rude|sinal|sinalizando
 🤌;dedos comprimidos;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|sarcástico
-	🤌🏻;dedos comprimidos: pele clara;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|pele clara|sarcástico
-	🤌🏼;dedos comprimidos: pele morena clara;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|pele morena clara|sarcástico
-	🤌🏽;dedos comprimidos: pele morena;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|pele morena|sarcástico
-	🤌🏾;dedos comprimidos: pele morena escura;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|pele morena escura|sarcástico
-	🤌🏿;dedos comprimidos: pele escura;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|pele escura|sarcástico
+	@namedToneVariantsInOrder;beliscado|coxinha|dedos|gesto de mão|hã|interrogação|itália|italiana|mão|maravilha|o quê|{tone}|sarcástico
 🤏;mão beliscando;beliscar|mão|pequena quantidade|pequeno|pouco|pouquinho
 ✌️;mão em V de vitória;beleza|mão|paz|sim|V de vitória|vitória
 🤞;dedos cruzados;boa sorte|cruzados|dedos|mão|sorte|torcendo
@@ -210,11 +202,7 @@
 	🤟🏾;gesto de &quot;te amo&quot;: pele morena escura;amor|gesto|mão|pele morena escura|te amo
 	🤟🏿;gesto de &quot;te amo&quot;: pele escura;amor|gesto|mão|pele escura|te amo
 🤘;saudação do rock;chifres|dedos|mão|metal|rock|saudação do rock
-	🤘🏻;saudação do rock: pele clara;chifres|dedos|mão|metal|pele clara|rock|saudação do rock
-	🤘🏼;saudação do rock: pele morena clara;chifres|dedos|mão|metal|pele morena clara|rock|saudação do rock
-	🤘🏽;saudação do rock: pele morena;chifres|dedos|mão|metal|pele morena|rock|saudação do rock
-	🤘🏾;saudação do rock: pele morena escura;chifres|dedos|mão|metal|pele morena escura|rock|saudação do rock
-	🤘🏿;saudação do rock: pele escura;chifres|dedos|mão|metal|pele escura|rock|saudação do rock
+	@namedToneVariantsInOrder;chifres|dedos|mão|metal|{tone}|rock|saudação do rock
 🤙;sinal &quot;me liga&quot;;legal|ligar|mão|me liga
 	🤙🏻;sinal &quot;me liga&quot;: pele clara;legal|ligar|mão|me liga|pele clara
 	🤙🏼;sinal &quot;me liga&quot;: pele morena clara;legal|ligar|mão|me liga|pele morena clara
@@ -228,18 +216,10 @@
 👇;dorso da mão com indicador apontando para baixo;abaixo|costas da mão|dedo|dedo apontado para baixo|dedo indicador|dedo para baixo|dorso da mão com dedo indicador apontando para baixo|embaixo
 ☝️;indicador apontando para cima;dedo|dedo apontando para cima|eu|indicador|indicador apontando para cima|mão
 🫵;indicador apontando para o visualizador;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|tu|você
-	🫵🏻;indicador apontando para o visualizador: pele clara;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|pele clara|tu|você
-	🫵🏼;indicador apontando para o visualizador: pele morena clara;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|pele morena clara|tu|você
-	🫵🏽;indicador apontando para o visualizador: pele morena;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|pele morena|tu|você
-	🫵🏾;indicador apontando para o visualizador: pele morena escura;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|pele morena escura|tu|você
-	🫵🏿;indicador apontando para o visualizador: pele escura;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|pele escura|tu|você
+	@namedToneVariantsInOrder;aí|apontar|cutucar|dedo|indicador|indicador apontando para o visualizador|mão|{tone}|tu|você
 👍;polegar para cima;beleza|cima|concordo|dedão|joia|mão|ok|polegar|sim|sinal|valeu
 👎;polegar para baixo;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|polegar para baixo|ruim|sinal
-	👎🏻;polegar para baixo: pele clara;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|pele clara|polegar para baixo|ruim|sinal
-	👎🏼;polegar para baixo: pele morena clara;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|pele morena clara|polegar para baixo|ruim|sinal
-	👎🏽;polegar para baixo: pele morena;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|pele morena|polegar para baixo|ruim|sinal
-	👎🏾;polegar para baixo: pele morena escura;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|pele morena escura|polegar para baixo|ruim|sinal
-	👎🏿;polegar para baixo: pele escura;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|pele escura|polegar para baixo|ruim|sinal
+	@namedToneVariantsInOrder;dedão|dedão para baixo|desaprovação|desaprovado|mão|não|não gostei|para baixo|{tone}|polegar para baixo|ruim|sinal
 ✊;punho levantado;pedra|punho|punho erguido|punho levantado|solidariedade
 👊;soco;beleza|fechado|força|mão|punho|soco|tá ligado
 🤛;punho esquerdo;esquerdo|fechada|mão|punho|soco
@@ -259,26 +239,14 @@
 ✍️;escrevendo à mão;caneta|escrevendo|escrevendo à mão|mão
 💅;esmalte de unha;cosméticos|esmalte|esmalte de unha|manicure|mão|unhas
 🤳;selfie;camera|câmera|celular|foto|selfie|smartphone
-	🤳🏻;selfie: pele clara;camera|câmera|celular|foto|pele clara|selfie|smartphone
-	🤳🏼;selfie: pele morena clara;camera|câmera|celular|foto|pele morena clara|selfie|smartphone
-	🤳🏽;selfie: pele morena;camera|câmera|celular|foto|pele morena|selfie|smartphone
-	🤳🏾;selfie: pele morena escura;camera|câmera|celular|foto|pele morena escura|selfie|smartphone
-	🤳🏿;selfie: pele escura;camera|câmera|celular|foto|pele escura|selfie|smartphone
+	@namedToneVariantsInOrder;camera|câmera|celular|foto|{tone}|selfie|smartphone
 💪;bíceps;academia|bíceps|contraído|engraçado|forte|musculação|músculo
 🦾;braço mecânico;acessibilidade|braço mecânico|prótese
 🦿;perna mecânica;acessibilidade|perna mecânica|prótese
 🦵;perna;chute|joelho|membro|pé|perna|perna dobrada
-	🦵🏻;perna: pele clara;chute|joelho|membro|pé|pele clara|perna|perna dobrada
-	🦵🏼;perna: pele morena clara;chute|joelho|membro|pé|pele morena clara|perna|perna dobrada
-	🦵🏽;perna: pele morena;chute|joelho|membro|pé|pele morena|perna|perna dobrada
-	🦵🏾;perna: pele morena escura;chute|joelho|membro|pé|pele morena escura|perna|perna dobrada
-	🦵🏿;perna: pele escura;chute|joelho|membro|pé|pele escura|perna|perna dobrada
+	@namedToneVariantsInOrder;chute|joelho|membro|pé|{tone}|perna|perna dobrada
 🦶;pé;calcanhar|chutar|chute|pé|pisão|pisar|tornozelo
-	🦶🏻;pé: pele clara;calcanhar|chutar|chute|pé|pele clara|pisão|pisar|tornozelo
-	🦶🏼;pé: pele morena clara;calcanhar|chutar|chute|pé|pele morena clara|pisão|pisar|tornozelo
-	🦶🏽;pé: pele morena;calcanhar|chutar|chute|pé|pele morena|pisão|pisar|tornozelo
-	🦶🏾;pé: pele morena escura;calcanhar|chutar|chute|pé|pele morena escura|pisão|pisar|tornozelo
-	🦶🏿;pé: pele escura;calcanhar|chutar|chute|pé|pele escura|pisão|pisar|tornozelo
+	@namedToneVariantsInOrder;calcanhar|chutar|chute|pé|{tone}|pisão|pisar|tornozelo
 👂;orelha;corpo|escutar|orelha|ouvido
 🦻;ouvido com aparelho auditivo;acessibilidade|aparelho auditivo|deficiência auditiva|ouvido com aparelho auditivo|surda|surdo
 👃;nariz;cheirar|cheiro|corpo|nariz|odor|rosto
@@ -293,11 +261,7 @@
 👄;boca;batom|beijo|boca|corpo|lábios|rosto
 🫦;mordendo o lábio;ansioso|batom|beijo|flertar|lábios|medo|mordida|nervoso|preocupação|sedução|sexy|vontade
 👶;bebê;bebê|bebezinho|grávida|neném|pessoas|recém-nascido
-	👶🏻;bebê: pele clara;bebê|bebezinho|grávida|neném|pele clara|pessoas|recém-nascido
-	👶🏼;bebê: pele morena clara;bebê|bebezinho|grávida|neném|pele morena clara|pessoas|recém-nascido
-	👶🏽;bebê: pele morena;bebê|bebezinho|grávida|neném|pele morena|pessoas|recém-nascido
-	👶🏾;bebê: pele morena escura;bebê|bebezinho|grávida|neném|pele morena escura|pessoas|recém-nascido
-	👶🏿;bebê: pele escura;bebê|bebezinho|grávida|neném|pele escura|pessoas|recém-nascido
+	@namedToneVariantsInOrder;bebê|bebezinho|grávida|neném|{tone}|pessoas|recém-nascido
 🧒;criança;criança|filho|jovem|neto|pequeno
 👦;menino;garoto|guri|jovem|loiro|menino|pessoas|piá
 👧;menina;filha|garota|menina|menininha|neta|pessoas
@@ -335,11 +299,7 @@
 🧓;idoso;adulto|avô|idoso|sábio|velho|vovó
 👴;homem idoso;adulto|avô|careca|homem|idoso|pessoas|vovô
 👵;idosa;adulta|idosa|mulher|pessoas|velhinha|vovó|vovozinha
-	👵🏻;idosa: pele clara;adulta|idosa|mulher|pele clara|pessoas|velhinha|vovó|vovozinha
-	👵🏼;idosa: pele morena clara;adulta|idosa|mulher|pele morena clara|pessoas|velhinha|vovó|vovozinha
-	👵🏽;idosa: pele morena;adulta|idosa|mulher|pele morena|pessoas|velhinha|vovó|vovozinha
-	👵🏾;idosa: pele morena escura;adulta|idosa|mulher|pele morena escura|pessoas|velhinha|vovó|vovozinha
-	👵🏿;idosa: pele escura;adulta|idosa|mulher|pele escura|pessoas|velhinha|vovó|vovozinha
+	@namedToneVariantsInOrder;adulta|idosa|mulher|{tone}|pessoas|velhinha|vovó|vovozinha
 🙍;franzindo a sobrancelha;brava|bravo|chateada|chateado|franzindo a sobrancelha|franzindo a testa|gesto|pessoa|pessoa franzindo a sobrancelha|triste
 🙍‍♂️;homem franzindo a sobrancelha;carrancudo|chateado|desconfiado|gesto|homem|homem franzindo a sobrancelha|magoado|menino
 🙍‍♀️;mulher franzindo a sobrancelha;carrancuda|desconfiada|mulher|mulher franzindo a sobrancelha
@@ -348,86 +308,42 @@
 🙎‍♀️;mulher fazendo bico;bico|cara feia|mulher|mulher fazendo bico
 🙅;pessoa fazendo gesto de “não”;de jeito nenhum|gesto|mão|não|proibido|sem chance
 🙅‍♂️;homem fazendo gesto de “não”;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|proibido|proibir
-	🙅🏻‍♂️;homem fazendo gesto de “não”: pele clara;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|pele clara|proibido|proibir
-	🙅🏼‍♂️;homem fazendo gesto de “não”: pele morena clara;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|pele morena clara|proibido|proibir
-	🙅🏽‍♂️;homem fazendo gesto de “não”: pele morena;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|pele morena|proibido|proibir
-	🙅🏾‍♂️;homem fazendo gesto de “não”: pele morena escura;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|pele morena escura|proibido|proibir
-	🙅🏿‍♂️;homem fazendo gesto de “não”: pele escura;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|pele escura|proibido|proibir
+	@namedToneVariantsInOrder;gesto|homem|homem fazendo gesto de “não”|mão|menino|não|{tone}|proibido|proibir
 🙅‍♀️;mulher fazendo gesto de “não”;gesto|mão|mulher|mulher fazendo gesto de “não”|proibido
-	🙅🏻‍♀️;mulher fazendo gesto de “não”: pele clara;gesto|mão|mulher|mulher fazendo gesto de “não”|pele clara|proibido
-	🙅🏼‍♀️;mulher fazendo gesto de “não”: pele morena clara;gesto|mão|mulher|mulher fazendo gesto de “não”|pele morena clara|proibido
-	🙅🏽‍♀️;mulher fazendo gesto de “não”: pele morena;gesto|mão|mulher|mulher fazendo gesto de “não”|pele morena|proibido
-	🙅🏾‍♀️;mulher fazendo gesto de “não”: pele morena escura;gesto|mão|mulher|mulher fazendo gesto de “não”|pele morena escura|proibido
-	🙅🏿‍♀️;mulher fazendo gesto de “não”: pele escura;gesto|mão|mulher|mulher fazendo gesto de “não”|pele escura|proibido
+	@namedToneVariantsInOrder;gesto|mão|mulher|mulher fazendo gesto de “não”|{tone}|proibido
 🙆;pessoa fazendo gesto de “OK”;exercício|gesto|gesto para OK|mão|mãos para cima|OK|pessoa|pessoa fazendo gesto de “OK”
 🙆‍♂️;homem fazendo gesto de “OK”;cabeça|exercício|gesto|homem|mão|menino|nossa|ok
-	🙆🏻‍♂️;homem fazendo gesto de “OK”: pele clara;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|pele clara
-	🙆🏼‍♂️;homem fazendo gesto de “OK”: pele morena clara;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|pele morena clara
-	🙆🏽‍♂️;homem fazendo gesto de “OK”: pele morena;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|pele morena
-	🙆🏾‍♂️;homem fazendo gesto de “OK”: pele morena escura;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|pele morena escura
-	🙆🏿‍♂️;homem fazendo gesto de “OK”: pele escura;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|pele escura
+	@namedToneVariantsInOrder;cabeça|exercício|gesto|homem|mão|menino|nossa|ok|{tone}
 🙆‍♀️;mulher fazendo gesto de “OK”;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK
-	🙆🏻‍♀️;mulher fazendo gesto de “OK”: pele clara;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|pele clara
-	🙆🏼‍♀️;mulher fazendo gesto de “OK”: pele morena clara;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|pele morena clara
-	🙆🏽‍♀️;mulher fazendo gesto de “OK”: pele morena;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|pele morena
-	🙆🏾‍♀️;mulher fazendo gesto de “OK”: pele morena escura;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|pele morena escura
-	🙆🏿‍♀️;mulher fazendo gesto de “OK”: pele escura;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|pele escura
+	@namedToneVariantsInOrder;gesto|mão|mulher|mulher fazendo gesto de “OK”|OK|{tone}
 💁;pessoa com a palma virada para cima;ajuda|diva|divo|fala sério|fofoca|informações|jogada de cabelo|mão|pessoa|pessoa com a mão virada para cima|pessoa com a palma virada para cima|sarcasmo
 💁‍♂️;homem com a palma virada para cima;ajuda|fofoca|garoto|gorjeta|guri|homem|homem com a palma virada para cima|menino|sarcasmo|sarcástico
 💁‍♀️;mulher com a palma virada para cima;mulher|mulher com a palma virada para cima
 🙋;pessoa levantando a mão;dúvida|eu|eu sei|feliz|gesto|levantando a mão|levantar a mão|mão|pessoa|pessoa levantando a mão
 🙋‍♂️;homem levantando a mão;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pergunta|voluntário
-	🙋🏻‍♂️;homem levantando a mão: pele clara;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pele clara|pergunta|voluntário
-	🙋🏼‍♂️;homem levantando a mão: pele morena clara;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pele morena clara|pergunta|voluntário
-	🙋🏽‍♂️;homem levantando a mão: pele morena;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pele morena|pergunta|voluntário
-	🙋🏾‍♂️;homem levantando a mão: pele morena escura;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pele morena escura|pergunta|voluntário
-	🙋🏿‍♂️;homem levantando a mão: pele escura;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|pele escura|pergunta|voluntário
+	@namedToneVariantsInOrder;eu|eu sei|gesto|homem|homem levantando a mão|levantando a mão|mão|menino|pedir a palavra|{tone}|pergunta|voluntário
 🙋‍♀️;mulher levantando a mão;gesto|mão|mulher|mulher levantando a mão|pedir a palavra
-	🙋🏻‍♀️;mulher levantando a mão: pele clara;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|pele clara
-	🙋🏼‍♀️;mulher levantando a mão: pele morena clara;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|pele morena clara
-	🙋🏽‍♀️;mulher levantando a mão: pele morena;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|pele morena
-	🙋🏾‍♀️;mulher levantando a mão: pele morena escura;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|pele morena escura
-	🙋🏿‍♀️;mulher levantando a mão: pele escura;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|pele escura
+	@namedToneVariantsInOrder;gesto|mão|mulher|mulher levantando a mão|pedir a palavra|{tone}
 🧏;pessoa surda;acessibilidade|audição|orelha|pessoa surda|surda|surdo|surdos
 🧏‍♂️;homem surdo;homem|surdo
 🧏‍♀️;mulher surda;mulher|surda
 🙇;pessoa fazendo reverência;arrependimento|desculpa|desculpe|gesto|meditação|perdão|pessoa|pessoa fazendo reverência|reverência|reverência respeitosa
 🙇‍♂️;homem fazendo reverência;desculpas|gesto|homem|homem fazendo reverência|homem pedindo desculpas|respeito|reverência
 🙇‍♀️;mulher fazendo reverência;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|respeito|reverência
-	🙇🏻‍♀️;mulher fazendo reverência: pele clara;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|pele clara|respeito|reverência
-	🙇🏼‍♀️;mulher fazendo reverência: pele morena clara;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|pele morena clara|respeito|reverência
-	🙇🏽‍♀️;mulher fazendo reverência: pele morena;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|pele morena|respeito|reverência
-	🙇🏾‍♀️;mulher fazendo reverência: pele morena escura;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|pele morena escura|respeito|reverência
-	🙇🏿‍♀️;mulher fazendo reverência: pele escura;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|pele escura|respeito|reverência
+	@namedToneVariantsInOrder;desculpas|desculpe|gesto|meditação|meditar|mulher|mulher fazendo reverência|mulher pedindo desculpas|{tone}|respeito|reverência
 🤦;pessoa decepcionada;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pessoa|pessoa dececionada
-	🤦🏻;pessoa decepcionada: pele clara;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pele clara|pessoa|pessoa dececionada
-	🤦🏼;pessoa decepcionada: pele morena clara;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pele morena clara|pessoa|pessoa dececionada
-	🤦🏽;pessoa decepcionada: pele morena;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pele morena|pessoa|pessoa dececionada
-	🤦🏾;pessoa decepcionada: pele morena escura;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pele morena escura|pessoa|pessoa dececionada
-	🤦🏿;pessoa decepcionada: pele escura;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|pele escura|pessoa|pessoa dececionada
+	@namedToneVariantsInOrder;como assim|decepção|decepcionada|decepcionado|desapontamento|descrença|inacreditável|meu deus|não acredito|não é possível|{tone}|pessoa|pessoa dececionada
 🤦‍♂️;homem decepcionado;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível
-	🤦🏻‍♂️;homem decepcionado: pele clara;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|pele clara
-	🤦🏼‍♂️;homem decepcionado: pele morena clara;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|pele morena clara
-	🤦🏽‍♂️;homem decepcionado: pele morena;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|pele morena
-	🤦🏾‍♂️;homem decepcionado: pele morena escura;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|pele morena escura
-	🤦🏿‍♂️;homem decepcionado: pele escura;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|pele escura
+	@namedToneVariantsInOrder;como assim|decepção|decepcionado|desapontamento|homem|inacreditável|meu deus|não acredito|não é possível|{tone}
 🤦‍♀️;mulher decepcionada;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível
-	🤦🏻‍♀️;mulher decepcionada: pele clara;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|pele clara
-	🤦🏼‍♀️;mulher decepcionada: pele morena clara;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|pele morena clara
-	🤦🏽‍♀️;mulher decepcionada: pele morena;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|pele morena
-	🤦🏾‍♀️;mulher decepcionada: pele morena escura;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|pele morena escura
-	🤦🏿‍♀️;mulher decepcionada: pele escura;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|pele escura
+	@namedToneVariantsInOrder;como assim|decepção|decepcionada|desapontamento|inacreditável|meu deus|mulher|não acredito|não é possível|{tone}
 🤷;pessoa dando de ombros;dar de ombros|dúvida|ignorância|indiferença|não sei|ombros|pessoa|pessoa dando de ombros|quem sabe|sei lá|tanto faz
 🤷‍♂️;homem dando de ombros;dar de ombros|dúvida|homem|homem dando de ombros|indiferença|menino|não sei|quem sabe|sei lá|tanto faz
 🤷‍♀️;mulher dando de ombros;dar de ombros|dúvida|garota|indiferença|menina|mulher|mulher dando de ombros|não sei|quem sabe|sei lá|tanto faz
 🧑‍⚕️;profissional de saúde;cuidados de saúde|enfermeira|médico|profissional de saúde|terapeuta
 👨‍⚕️;homem profissional da saúde;doutor|enfermeiro|homem|homem profissional da saúde|médico|saúde|terapeuta
 👩‍⚕️;mulher profissional da saúde;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|saúde|terapeuta
-	👩🏻‍⚕️;mulher profissional da saúde: pele clara;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|pele clara|saúde|terapeuta
-	👩🏼‍⚕️;mulher profissional da saúde: pele morena clara;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|pele morena clara|saúde|terapeuta
-	👩🏽‍⚕️;mulher profissional da saúde: pele morena;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|pele morena|saúde|terapeuta
-	👩🏾‍⚕️;mulher profissional da saúde: pele morena escura;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|pele morena escura|saúde|terapeuta
-	👩🏿‍⚕️;mulher profissional da saúde: pele escura;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|pele escura|saúde|terapeuta
+	@namedToneVariantsInOrder;doutora|enfermeira|garota|guria|médica|menina|mulher|mulher profissional da saúde|{tone}|saúde|terapeuta
 🧑‍🎓;aluno;aluno|estudante|graduando
 👨‍🎓;estudante;aluno|colando grau|estudante|formando|graduação|homem
 👩‍🎓;aluna;aluna|estudante|formanda|mulher
@@ -436,17 +352,9 @@
 👩‍🏫;professora;instrutora|mestra|mulher|professora
 🧑‍⚖️;juiz no tribunal;balança|juiz|juiz no tribunal
 👨‍⚖️;juiz;balança|homem|juiz|juíz|justiça
-	👨🏻‍⚖️;juiz: pele clara;balança|homem|juiz|juíz|justiça|pele clara
-	👨🏼‍⚖️;juiz: pele morena clara;balança|homem|juiz|juíz|justiça|pele morena clara
-	👨🏽‍⚖️;juiz: pele morena;balança|homem|juiz|juíz|justiça|pele morena
-	👨🏾‍⚖️;juiz: pele morena escura;balança|homem|juiz|juíz|justiça|pele morena escura
-	👨🏿‍⚖️;juiz: pele escura;balança|homem|juiz|juíz|justiça|pele escura
+	@namedToneVariantsInOrder;balança|homem|juiz|juíz|justiça|{tone}
 👩‍⚖️;juíza;balança|juíza|justiça|mulher
-	👩🏻‍⚖️;juíza: pele clara;balança|juíza|justiça|mulher|pele clara
-	👩🏼‍⚖️;juíza: pele morena clara;balança|juíza|justiça|mulher|pele morena clara
-	👩🏽‍⚖️;juíza: pele morena;balança|juíza|justiça|mulher|pele morena
-	👩🏾‍⚖️;juíza: pele morena escura;balança|juíza|justiça|mulher|pele morena escura
-	👩🏿‍⚖️;juíza: pele escura;balança|juíza|justiça|mulher|pele escura
+	@namedToneVariantsInOrder;balança|juíza|justiça|mulher|{tone}
 🧑‍🌾;agricultor;agricultor|jardineiro|rancheiro
 👨‍🌾;fazendeiro;agricultor|fazendeiro|homem|jardineiro
 👩‍🌾;fazendeira;agricultora|fazendeira|jardineira|mulher
@@ -457,11 +365,7 @@
 👨‍🔧;mecânico;eletricista|encanador|homem|mecânico|prestador de serviços
 👩‍🔧;mecânica;eletricista|encanadora|mecânica|mulher|prestadora de serviços
 🧑‍🏭;funcionário de fábrica;fábrica|funcionário de fábrica|industrial|montagem|trabalhador
-	🧑🏻‍🏭;funcionário de fábrica: pele clara;fábrica|funcionário de fábrica|industrial|montagem|pele clara|trabalhador
-	🧑🏼‍🏭;funcionário de fábrica: pele morena clara;fábrica|funcionário de fábrica|industrial|montagem|pele morena clara|trabalhador
-	🧑🏽‍🏭;funcionário de fábrica: pele morena;fábrica|funcionário de fábrica|industrial|montagem|pele morena|trabalhador
-	🧑🏾‍🏭;funcionário de fábrica: pele morena escura;fábrica|funcionário de fábrica|industrial|montagem|pele morena escura|trabalhador
-	🧑🏿‍🏭;funcionário de fábrica: pele escura;fábrica|funcionário de fábrica|industrial|montagem|pele escura|trabalhador
+	@namedToneVariantsInOrder;fábrica|funcionário de fábrica|industrial|montagem|{tone}|trabalhador
 👨‍🏭;operário;fábrica|homem|indústria|metalúrgico|operário|trabalhador
 👩‍🏭;operária;fábrica|indústria|mulher|operária|trabalhadora
 🧑‍💼;trabalhador de escritório;arquiteto|colarinho branco|gerente|negócios|trabalhador de escritório
@@ -489,41 +393,21 @@
 👨‍🚒;bombeiro homem;bombeiro|caminhão|corpo de bombeiros|fogo|homem|incêndio
 👩‍🚒;bombeira;bombeira|caminhão|corpo de bombeiros|fogo|incêndio|mulher
 👮;policial;autoridade|multar|pessoa|polícia|policial|prender
-	👮🏻;policial: pele clara;autoridade|multar|pele clara|pessoa|polícia|policial|prender
-	👮🏼;policial: pele morena clara;autoridade|multar|pele morena clara|pessoa|polícia|policial|prender
-	👮🏽;policial: pele morena;autoridade|multar|pele morena|pessoa|polícia|policial|prender
-	👮🏾;policial: pele morena escura;autoridade|multar|pele morena escura|pessoa|polícia|policial|prender
-	👮🏿;policial: pele escura;autoridade|multar|pele escura|pessoa|polícia|policial|prender
+	@namedToneVariantsInOrder;autoridade|multar|{tone}|pessoa|polícia|policial|prender
 👮‍♂️;policial homem;homem|polícia|policial|tira
-	👮🏻‍♂️;policial homem: pele clara;homem|pele clara|polícia|policial|tira
-	👮🏼‍♂️;policial homem: pele morena clara;homem|pele morena clara|polícia|policial|tira
-	👮🏽‍♂️;policial homem: pele morena;homem|pele morena|polícia|policial|tira
-	👮🏾‍♂️;policial homem: pele morena escura;homem|pele morena escura|polícia|policial|tira
-	👮🏿‍♂️;policial homem: pele escura;homem|pele escura|polícia|policial|tira
+	@namedToneVariantsInOrder;homem|{tone}|polícia|policial|tira
 👮‍♀️;policial mulher;autoridade|mulher|multar|polícia|policial|prender|tira
-	👮🏻‍♀️;policial mulher: pele clara;autoridade|mulher|multar|pele clara|polícia|policial|prender|tira
-	👮🏼‍♀️;policial mulher: pele morena clara;autoridade|mulher|multar|pele morena clara|polícia|policial|prender|tira
-	👮🏽‍♀️;policial mulher: pele morena;autoridade|mulher|multar|pele morena|polícia|policial|prender|tira
-	👮🏾‍♀️;policial mulher: pele morena escura;autoridade|mulher|multar|pele morena escura|polícia|policial|prender|tira
-	👮🏿‍♀️;policial mulher: pele escura;autoridade|mulher|multar|pele escura|polícia|policial|prender|tira
+	@namedToneVariantsInOrder;autoridade|mulher|multar|{tone}|polícia|policial|prender|tira
 🕵️;detetive;detetive|espião|investigador|rosto|rosto com lupa
 🕵️‍♂️;detetive homem;detetive homem|espião|homem|investigador
 🕵️‍♀️;detetive mulher;detetive|espiã|espionar|investigadora|investigar|mulher
-	🕵🏻‍♀️;detetive mulher: pele clara;detetive|espiã|espionar|investigadora|investigar|mulher|pele clara
-	🕵🏼‍♀️;detetive mulher: pele morena clara;detetive|espiã|espionar|investigadora|investigar|mulher|pele morena clara
-	🕵🏽‍♀️;detetive mulher: pele morena;detetive|espiã|espionar|investigadora|investigar|mulher|pele morena
-	🕵🏾‍♀️;detetive mulher: pele morena escura;detetive|espiã|espionar|investigadora|investigar|mulher|pele morena escura
-	🕵🏿‍♀️;detetive mulher: pele escura;detetive|espiã|espionar|investigadora|investigar|mulher|pele escura
+	@namedToneVariantsInOrder;detetive|espiã|espionar|investigadora|investigar|mulher|{tone}
 💂;guarda;guarda|londres|palácio|pessoas|segurança
 💂‍♂️;guarda homem;guarda|homem|segurança
 💂‍♀️;guarda mulher;buckingham|guarda|Londres|mulher|palacio|realeza|segurança
 🥷;ninja;assassino|furtividade|guerra|habilidades|luta|lutador|ninja|oculto|pessoa|soldado
 👷;trabalhador de construção civil;capacete|chapéu|construção|construção civil|construir|pessoa|trabalhador|trabalhador de construção civil
-	👷🏻;trabalhador de construção civil: pele clara;capacete|chapéu|construção|construção civil|construir|pele clara|pessoa|trabalhador|trabalhador de construção civil
-	👷🏼;trabalhador de construção civil: pele morena clara;capacete|chapéu|construção|construção civil|construir|pele morena clara|pessoa|trabalhador|trabalhador de construção civil
-	👷🏽;trabalhador de construção civil: pele morena;capacete|chapéu|construção|construção civil|construir|pele morena|pessoa|trabalhador|trabalhador de construção civil
-	👷🏾;trabalhador de construção civil: pele morena escura;capacete|chapéu|construção|construção civil|construir|pele morena escura|pessoa|trabalhador|trabalhador de construção civil
-	👷🏿;trabalhador de construção civil: pele escura;capacete|chapéu|construção|construção civil|construir|pele escura|pessoa|trabalhador|trabalhador de construção civil
+	@namedToneVariantsInOrder;capacete|chapéu|construção|construção civil|construir|{tone}|pessoa|trabalhador|trabalhador de construção civil
 👷‍♂️;pedreiro;construção|homem|operário|pedreiro
 👷‍♀️;pedreira;capacete|construção|contrução|mulher|operária|operário|pedreira|pedreiro
 🫅;pessoa com coroa;coroa|monarca|nobre|pessoa|pessoa com coroa|princesa|príncipe|rainha|real|realeza|rei|reino
@@ -541,67 +425,31 @@
 👰‍♂️;noivo com véu;noivo|noivo com véu|véu
 👰‍♀️;noiva com véu;noiva|noiva com véu|véu
 🤰;grávida;estou grávida|grávida|gravidez|mulher
-	🤰🏻;grávida: pele clara;estou grávida|grávida|gravidez|mulher|pele clara
-	🤰🏼;grávida: pele morena clara;estou grávida|grávida|gravidez|mulher|pele morena clara
-	🤰🏽;grávida: pele morena;estou grávida|grávida|gravidez|mulher|pele morena
-	🤰🏾;grávida: pele morena escura;estou grávida|grávida|gravidez|mulher|pele morena escura
-	🤰🏿;grávida: pele escura;estou grávida|grávida|gravidez|mulher|pele escura
+	@namedToneVariantsInOrder;estou grávida|grávida|gravidez|mulher|{tone}
 🫃;homem grávido;barriga|cheia|cheio|comi demais|excesso de peso|gravidez|grávido|homem|inchado|pessoa
 🫄;pessoa grávida;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pessoa
-	🫄🏻;pessoa grávida: pele clara;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pele clara|pessoa
-	🫄🏼;pessoa grávida: pele morena clara;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pele morena clara|pessoa
-	🫄🏽;pessoa grávida: pele morena;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pele morena|pessoa
-	🫄🏾;pessoa grávida: pele morena escura;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pele morena escura|pessoa
-	🫄🏿;pessoa grávida: pele escura;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|pele escura|pessoa
+	@namedToneVariantsInOrder;barriga|cheia|cheio|comi demais|excesso|excesso de peso|grávida|gravidez|inchada|{tone}|pessoa
 🤱;amamentando;amamentação|bebê|leite|mãe|materno|neném
-	🤱🏻;amamentando: pele clara;amamentação|bebê|leite|mãe|materno|neném|pele clara
-	🤱🏼;amamentando: pele morena clara;amamentação|bebê|leite|mãe|materno|neném|pele morena clara
-	🤱🏽;amamentando: pele morena;amamentação|bebê|leite|mãe|materno|neném|pele morena
-	🤱🏾;amamentando: pele morena escura;amamentação|bebê|leite|mãe|materno|neném|pele morena escura
-	🤱🏿;amamentando: pele escura;amamentação|bebê|leite|mãe|materno|neném|pele escura
+	@namedToneVariantsInOrder;amamentação|bebê|leite|mãe|materno|neném|{tone}
 👩‍🍼;mulher alimentando bebê;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pessoa|recém|recém-nascido
-	👩🏻‍🍼;mulher alimentando bebê: pele clara;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pele clara|pessoa|recém|recém-nascido
-	👩🏼‍🍼;mulher alimentando bebê: pele morena clara;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pele morena clara|pessoa|recém|recém-nascido
-	👩🏽‍🍼;mulher alimentando bebê: pele morena;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pele morena|pessoa|recém|recém-nascido
-	👩🏾‍🍼;mulher alimentando bebê: pele morena escura;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pele morena escura|pessoa|recém|recém-nascido
-	👩🏿‍🍼;mulher alimentando bebê: pele escura;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|pele escura|pessoa|recém|recém-nascido
+	@namedToneVariantsInOrder;alimentando|amamentação|amamentando|amor|bebê|mãe|mamãe|mulher|nascido|neném|{tone}|pessoa|recém|recém-nascido
 👨‍🍼;homem alimentando bebê;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pessoa|recém nascido|recém-nascido
-	👨🏻‍🍼;homem alimentando bebê: pele clara;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pele clara|pessoa|recém nascido|recém-nascido
-	👨🏼‍🍼;homem alimentando bebê: pele morena clara;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pele morena clara|pessoa|recém nascido|recém-nascido
-	👨🏽‍🍼;homem alimentando bebê: pele morena;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pele morena|pessoa|recém nascido|recém-nascido
-	👨🏾‍🍼;homem alimentando bebê: pele morena escura;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pele morena escura|pessoa|recém nascido|recém-nascido
-	👨🏿‍🍼;homem alimentando bebê: pele escura;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|pele escura|pessoa|recém nascido|recém-nascido
+	@namedToneVariantsInOrder;alimentando|amamentação|amamentando|amor|bebê|homem|neném|pai|papai|{tone}|pessoa|recém nascido|recém-nascido
 🧑‍🍼;pessoa alimentando bebê;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pessoa|recém-nascido
-	🧑🏻‍🍼;pessoa alimentando bebê: pele clara;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pele clara|pessoa|recém-nascido
-	🧑🏼‍🍼;pessoa alimentando bebê: pele morena clara;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pele morena clara|pessoa|recém-nascido
-	🧑🏽‍🍼;pessoa alimentando bebê: pele morena;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pele morena|pessoa|recém-nascido
-	🧑🏾‍🍼;pessoa alimentando bebê: pele morena escura;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pele morena escura|pessoa|recém-nascido
-	🧑🏿‍🍼;pessoa alimentando bebê: pele escura;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|pele escura|pessoa|recém-nascido
+	@namedToneVariantsInOrder;alimentando|amamentação|amamentar|bebê|homem|mãe|mulher|neném|pai|{tone}|pessoa|recém-nascido
 👼;bebê anjo;anjo|bebê|conto|fadas|rosto
 🎅;Papai Noel;comemoração|festas|natal|noel|papai
 🤶;Mamãe Noel;comemoração|mamãe|Natal|noel|vovó
 🧑‍🎄;noel;chapéu|feliz|festas|gorro|mamãe|natal|Noel|pessoa
 🦸;super-herói;bem|boa|bom|herói|heroína|super-herói|super-homem|superman|superpoder
-	🦸🏻;super-herói: pele clara;bem|boa|bom|herói|heroína|pele clara|super-herói|super-homem|superman|superpoder
-	🦸🏼;super-herói: pele morena clara;bem|boa|bom|herói|heroína|pele morena clara|super-herói|super-homem|superman|superpoder
-	🦸🏽;super-herói: pele morena;bem|boa|bom|herói|heroína|pele morena|super-herói|super-homem|superman|superpoder
-	🦸🏾;super-herói: pele morena escura;bem|boa|bom|herói|heroína|pele morena escura|super-herói|super-homem|superman|superpoder
-	🦸🏿;super-herói: pele escura;bem|boa|bom|herói|heroína|pele escura|super-herói|super-homem|superman|superpoder
+	@namedToneVariantsInOrder;bem|boa|bom|herói|heroína|{tone}|super-herói|super-homem|superman|superpoder
 🦸‍♂️;homem super-herói;bom|herói|homem|homem super-herói|superpoder
 🦸‍♀️;super-heroína;boa|herói|heroína|mulher|super-heroína|superpoder
-	🦸🏻‍♀️;super-heroína: pele clara;boa|herói|heroína|mulher|pele clara|super-heroína|superpoder
-	🦸🏼‍♀️;super-heroína: pele morena clara;boa|herói|heroína|mulher|pele morena clara|super-heroína|superpoder
-	🦸🏽‍♀️;super-heroína: pele morena;boa|herói|heroína|mulher|pele morena|super-heroína|superpoder
-	🦸🏾‍♀️;super-heroína: pele morena escura;boa|herói|heroína|mulher|pele morena escura|super-heroína|superpoder
-	🦸🏿‍♀️;super-heroína: pele escura;boa|herói|heroína|mulher|pele escura|super-heroína|superpoder
+	@namedToneVariantsInOrder;boa|herói|heroína|mulher|{tone}|super-heroína|superpoder
 🦹;supervilão;bandido|criminoso|mal|malvado|mau|superpoder|supervilão|vilão
 🦹‍♂️;homem supervilão;criminoso|homem|homem supervilão|mal|superpoder|vilão
 🦹‍♀️;supervilã;criminosa|má|mulher|superpoder|supervilã|vilã
-	🦹🏻‍♀️;supervilã: pele clara;criminosa|má|mulher|pele clara|superpoder|supervilã|vilã
-	🦹🏼‍♀️;supervilã: pele morena clara;criminosa|má|mulher|pele morena clara|superpoder|supervilã|vilã
-	🦹🏽‍♀️;supervilã: pele morena;criminosa|má|mulher|pele morena|superpoder|supervilã|vilã
-	🦹🏾‍♀️;supervilã: pele morena escura;criminosa|má|mulher|pele morena escura|superpoder|supervilã|vilã
-	🦹🏿‍♀️;supervilã: pele escura;criminosa|má|mulher|pele escura|superpoder|supervilã|vilã
+	@namedToneVariantsInOrder;criminosa|má|mulher|{tone}|superpoder|supervilã|vilã
 🧙;mago;bruxa|fantasia|feiticeira|feiticeiro|feitiço|maga|magia|mago|rpg
 🧙‍♂️;homem mago;feiticeiro|homem mago|mago
 🧙‍♀️;maga;bruxa|feiticeira|maga
@@ -627,11 +475,7 @@
 🫈;criatura peluda;críptido|EUA|floresta|gigante|pé grande|pé‑grande|peludo|sasquatch|yeti
 💆;pessoa recebendo massagem facial;dor de cabeça|massagem|massagem facial|pele|pessoa recebendo massagem facial|relaxar|rosto|spa|tensão
 💆‍♂️;homem recebendo massagem facial;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|relaxamento|relaxar|rosto|salão|tensão|tenso
-	💆🏻‍♂️;homem recebendo massagem facial: pele clara;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|pele clara|relaxamento|relaxar|rosto|salão|tensão|tenso
-	💆🏼‍♂️;homem recebendo massagem facial: pele morena clara;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|pele morena clara|relaxamento|relaxar|rosto|salão|tensão|tenso
-	💆🏽‍♂️;homem recebendo massagem facial: pele morena;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|pele morena|relaxamento|relaxar|rosto|salão|tensão|tenso
-	💆🏾‍♂️;homem recebendo massagem facial: pele morena escura;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|pele morena escura|relaxamento|relaxar|rosto|salão|tensão|tenso
-	💆🏿‍♂️;homem recebendo massagem facial: pele escura;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|pele escura|relaxamento|relaxar|rosto|salão|tensão|tenso
+	@namedToneVariantsInOrder;acalmar|dor de cabeça|homem|homem recebendo massagem facial|massagem|menino|{tone}|relaxamento|relaxar|rosto|salão|tensão|tenso
 💆‍♀️;mulher recebendo massagem facial;massagem|mulher|mulher recebendo massagem facial|relaxamento
 💇;pessoa cortando o cabelo;beleza|cortando o cabelo|corte de cabelo|pessoa|pessoa cortando o cabelo|salão|salão de beleza
 💇‍♂️;homem cortando o cabelo;barbeiro|beleza|cabelo|corte|homem|menino|salão
@@ -676,11 +520,7 @@
 🏃‍♀️‍➡️;mulher correndo: de frente para a direita;a|corredora|correndo|corrida|de|direita|esporte|frente|garota|guria|maratona|menina|mulher|para|pressa|rápida|rápido
 🏃‍♂️‍➡️;homem correndo: de frente para a direita;a|corrida|de|direita|esporte|frente|homem|homem correndo|maratona|para
 🧑‍🩰;bailarina;bailarino|balé|ballet|dançarina|dançarino
-	🧑🏻‍🩰;bailarina: pele clara;bailarino|balé|ballet|dançarina|dançarino|pele clara
-	🧑🏼‍🩰;bailarina: pele morena clara;bailarino|balé|ballet|dançarina|dançarino|pele morena clara
-	🧑🏽‍🩰;bailarina: pele morena;bailarino|balé|ballet|dançarina|dançarino|pele morena
-	🧑🏾‍🩰;bailarina: pele morena escura;bailarino|balé|ballet|dançarina|dançarino|pele morena escura
-	🧑🏿‍🩰;bailarina: pele escura;bailarino|balé|ballet|dançarina|dançarino|pele escura
+	@namedToneVariantsInOrder;bailarino|balé|ballet|dançarina|dançarino|{tone}
 💃;mulher dançando;bailarina|dança|dançando|flamenco|mulher|pessoas|salsa|tango|vamos dançar
 🕺;homem dançando;dançando|homem
 🕴️;homem de terno levitando;homem|homem de terno|homem de terno levitando|terno
@@ -870,11 +710,7 @@
 🧘‍♂️;homem na posição de lótus;homem na posição de lótus|ioga|meditação|yoga
 🧘‍♀️;mulher na posição de lótus;ioga|meditação|mulher na posição de lótus|yoga
 🛀;pessoa tomando banho;água|banheira|banho|espuma|pessoa
-	🛀🏻;pessoa tomando banho: pele clara;água|banheira|banho|espuma|pele clara|pessoa
-	🛀🏼;pessoa tomando banho: pele morena clara;água|banheira|banho|espuma|pele morena clara|pessoa
-	🛀🏽;pessoa tomando banho: pele morena;água|banheira|banho|espuma|pele morena|pessoa
-	🛀🏾;pessoa tomando banho: pele morena escura;água|banheira|banho|espuma|pele morena escura|pessoa
-	🛀🏿;pessoa tomando banho: pele escura;água|banheira|banho|espuma|pele escura|pessoa
+	@namedToneVariantsInOrder;água|banheira|banho|espuma|{tone}|pessoa
 🛌;pessoa deitada na cama;boa|cama|cochilo|dormindo|dormir|hotel|noite|pessoa|soneca|sono
 🧑‍🤝‍🧑;pessoas de mãos dadas;amigos|casal|dadas|gêmeos|mãos|parceiros|parceria|pessoa
 👭;duas mulheres de mãos dadas;amigas|casal|dadas|gêmeas|mãos|parceiras|parceria|pessoa

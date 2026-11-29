@@ -192,17 +192,9 @@
 🤘;mano haciendo el signo de cuernos;cuernos|dedo|mano|mano haciendo el signo de cuernos|rock
 🤙;mano haciendo el gesto de llamar;llamar|mano|mano haciendo el gesto de llamar|meñique|pulgar
 👈;dorso de mano con índice a la izquierda;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano
-	👈🏻;dorso de mano con índice a la izquierda: tono de piel claro;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|tono de piel claro
-	👈🏼;dorso de mano con índice a la izquierda: tono de piel claro medio;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|tono de piel claro medio
-	👈🏽;dorso de mano con índice a la izquierda: tono de piel medio;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|tono de piel medio
-	👈🏾;dorso de mano con índice a la izquierda: tono de piel oscuro medio;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|tono de piel oscuro medio
-	👈🏿;dorso de mano con índice a la izquierda: tono de piel oscuro;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|tono de piel oscuro
+	@namedToneVariantsInOrder;dedo|dorso de mano con índice a la izquierda|índice|izquierda|mano|{tone}
 👉;dorso de mano con índice a la derecha;dedo|derecha|dorso de mano con índice a la derecha|índice|mano
-	👉🏻;dorso de mano con índice a la derecha: tono de piel claro;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|tono de piel claro
-	👉🏼;dorso de mano con índice a la derecha: tono de piel claro medio;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|tono de piel claro medio
-	👉🏽;dorso de mano con índice a la derecha: tono de piel medio;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|tono de piel medio
-	👉🏾;dorso de mano con índice a la derecha: tono de piel oscuro medio;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|tono de piel oscuro medio
-	👉🏿;dorso de mano con índice a la derecha: tono de piel oscuro;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|tono de piel oscuro
+	@namedToneVariantsInOrder;dedo|derecha|dorso de mano con índice a la derecha|índice|mano|{tone}
 👆;dorso de mano con índice hacia arriba;apuntar|arriba|dedo|dorso de mano con índice hacia arriba|mano
 🖕;dedo corazón hacia arriba;corazón|dedo|dedo corazón hacia arriba|mano|peineta
 👇;dorso de mano con índice hacia abajo;abajo|apuntar|dedo|dorso de mano con índice hacia abajo|mano
@@ -349,11 +341,7 @@
 👨‍🍳;chef hombre;chef|cocinero|hombre|pinche
 👩‍🍳;chef mujer;chef|cocinera|mujer|pinche
 🧑‍🔧;profesional de la mecánica;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico
-	🧑🏻‍🔧;profesional de la mecánica: tono de piel claro;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|tono de piel claro
-	🧑🏼‍🔧;profesional de la mecánica: tono de piel claro medio;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|tono de piel claro medio
-	🧑🏽‍🔧;profesional de la mecánica: tono de piel medio;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|tono de piel medio
-	🧑🏾‍🔧;profesional de la mecánica: tono de piel oscuro medio;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|tono de piel oscuro medio
-	🧑🏿‍🔧;profesional de la mecánica: tono de piel oscuro;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|tono de piel oscuro
+	@namedToneVariantsInOrder;electricista|fontanero|mecánico|operario|profesional de la mecánica|técnico|{tone}
 👨‍🔧;profesional de la mecánica hombre;electricista|fontanero|hombre|mecánico|operario|profesional de la mecánica hombre
 👩‍🔧;profesional de la mecánica mujer;electricista|fontanera|mecánica|mujer|operaria|profesional de la mecánica mujer
 🧑‍🏭;profesional industrial;fábrica|montaje|obrero|operario|profesional industrial|trabajador
@@ -418,32 +406,16 @@
 👨‍🍼;hombre alimentando a bebé;alimentar|amamantar|bebé|hombre|hombre alimentando a bebé|lactancia
 🧑‍🍼;persona alimentando a bebé;alimentar|amamantar|bebé|lactancia|persona|persona alimentando a bebé
 👼;bebé ángel;ángel|bebé|cara|cuento
-	👼🏻;bebé ángel: tono de piel claro;ángel|bebé|cara|cuento|tono de piel claro
-	👼🏼;bebé ángel: tono de piel claro medio;ángel|bebé|cara|cuento|tono de piel claro medio
-	👼🏽;bebé ángel: tono de piel medio;ángel|bebé|cara|cuento|tono de piel medio
-	👼🏾;bebé ángel: tono de piel oscuro medio;ángel|bebé|cara|cuento|tono de piel oscuro medio
-	👼🏿;bebé ángel: tono de piel oscuro;ángel|bebé|cara|cuento|tono de piel oscuro
+	@namedToneVariantsInOrder;ángel|bebé|cara|cuento|{tone}
 🎅;Papá Noel;celebración|claus|cuento|fantasía|feliz|fiestas|Navidad|padre|Papá Noel|santa
 🤶;Mamá Noel;celebración|claus|cuento|fantasía|feliz|fiestas|madre|Mamá Noel|Navidad|santa
 🧑‍🎄;Noel;celebración|claus|cuento|fantasía|feliz|fiestas|Navidad|Noel|santa
 🦸;personaje de superhéroe;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder
-	🦸🏻;personaje de superhéroe: tono de piel claro;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|tono de piel claro
-	🦸🏼;personaje de superhéroe: tono de piel claro medio;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|tono de piel claro medio
-	🦸🏽;personaje de superhéroe: tono de piel medio;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|tono de piel medio
-	🦸🏾;personaje de superhéroe: tono de piel oscuro medio;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|tono de piel oscuro medio
-	🦸🏿;personaje de superhéroe: tono de piel oscuro;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|tono de piel oscuro
+	@namedToneVariantsInOrder;bien|héroe|heroína|personaje de superhéroe|superhéroe|superheroína|superpoder|{tone}
 🦸‍♂️;superhéroe;bueno|héroe|hombre|superhéroe|superhombre|superpoder
-	🦸🏻‍♂️;superhéroe: tono de piel claro;bueno|héroe|hombre|superhéroe|superhombre|superpoder|tono de piel claro
-	🦸🏼‍♂️;superhéroe: tono de piel claro medio;bueno|héroe|hombre|superhéroe|superhombre|superpoder|tono de piel claro medio
-	🦸🏽‍♂️;superhéroe: tono de piel medio;bueno|héroe|hombre|superhéroe|superhombre|superpoder|tono de piel medio
-	🦸🏾‍♂️;superhéroe: tono de piel oscuro medio;bueno|héroe|hombre|superhéroe|superhombre|superpoder|tono de piel oscuro medio
-	🦸🏿‍♂️;superhéroe: tono de piel oscuro;bueno|héroe|hombre|superhéroe|superhombre|superpoder|tono de piel oscuro
+	@namedToneVariantsInOrder;bueno|héroe|hombre|superhéroe|superhombre|superpoder|{tone}
 🦸‍♀️;superheroína;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder
-	🦸🏻‍♀️;superheroína: tono de piel claro;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|tono de piel claro
-	🦸🏼‍♀️;superheroína: tono de piel claro medio;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|tono de piel claro medio
-	🦸🏽‍♀️;superheroína: tono de piel medio;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|tono de piel medio
-	🦸🏾‍♀️;superheroína: tono de piel oscuro medio;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|tono de piel oscuro medio
-	🦸🏿‍♀️;superheroína: tono de piel oscuro;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|tono de piel oscuro
+	@namedToneVariantsInOrder;bondad|héroe|heroína|mujer|superhéroe|superheroína|superpoder|{tone}
 🦹;personaje de supervillano;mal|personaje de supervillano|superpoder|supervillana|supervillano|villana|villano
 🦹‍♂️;supervillano;hombre|mal|malvado|supervillano|villano
 🦹‍♀️;supervillana;mal|malvada|mujer|supervillana|villana
@@ -462,11 +434,7 @@
 🧝;elfo;elfo|mágico
 🧝‍♂️;elfo hombre;elfo|elfo hombre|mágico
 🧝‍♀️;elfa;elfa|mágico|mujer
-	🧝🏻‍♀️;elfa: tono de piel claro;elfa|mágico|mujer|tono de piel claro
-	🧝🏼‍♀️;elfa: tono de piel claro medio;elfa|mágico|mujer|tono de piel claro medio
-	🧝🏽‍♀️;elfa: tono de piel medio;elfa|mágico|mujer|tono de piel medio
-	🧝🏾‍♀️;elfa: tono de piel oscuro medio;elfa|mágico|mujer|tono de piel oscuro medio
-	🧝🏿‍♀️;elfa: tono de piel oscuro;elfa|mágico|mujer|tono de piel oscuro
+	@namedToneVariantsInOrder;elfa|mágico|mujer|{tone}
 🧞;genio;genio|lámpara
 🧞‍♂️;genio hombre;djinn|genio|genio hombre|lámpara
 🧞‍♀️;genio mujer;genio|genio mujer|lámpara
@@ -521,11 +489,7 @@
 🏃‍♀️‍➡️;mujer corriendo: hacia la derecha;carrera|correr|derecha|hacia|la|maratón|mujer|mujer corriendo
 🏃‍♂️‍➡️;hombre corriendo: hacia la derecha;carrera|correr|derecha|hacia|hombre|hombre corriendo|la|maratón
 🧑‍🩰;bailarina de ballet;bailarín|bailarina|ballet
-	🧑🏻‍🩰;bailarina de ballet: tono de piel claro;bailarín|bailarina|ballet|tono de piel claro
-	🧑🏼‍🩰;bailarina de ballet: tono de piel claro medio;bailarín|bailarina|ballet|tono de piel claro medio
-	🧑🏽‍🩰;bailarina de ballet: tono de piel medio;bailarín|bailarina|ballet|tono de piel medio
-	🧑🏾‍🩰;bailarina de ballet: tono de piel oscuro medio;bailarín|bailarina|ballet|tono de piel oscuro medio
-	🧑🏿‍🩰;bailarina de ballet: tono de piel oscuro;bailarín|bailarina|ballet|tono de piel oscuro
+	@namedToneVariantsInOrder;bailarín|bailarina|ballet|{tone}
 💃;mujer bailando;bailar|mujer|mujer bailando
 🕺;hombre bailando;bailar|hombre|hombre bailando
 🕴️;persona trajeada levitando;levitar|negocios|persona|persona trajeada levitando|traje
