@@ -105,18 +105,10 @@ editor metadata, and exception messages must never enter logs or diagnostics.
 
 Backups use explicit wire records, not Room entity serializers.
 
-Clipboard restore stages selected indexes, semantically validates their records
-to find canonical media references, then stages only matching files. Media-file
-validation finishes before install, and selected history types commit in one
-Room transaction. Install receipts keep newly copied media removable until that
-transaction commits.
-
-For a shared file, record validation settles its MIME types and display name
-once; preparation checks the staged file before building one media entry.
-
-The wider restore snapshots preferences and extensions, commits clipboard last,
-and rolls touched components back after an in-process failure. It is not
-crash- or power-loss safe; see [Backup and restore](../backup-restore/README.md).
+Restore validates selected indexes, stages only referenced files, and checks
+each file before install. A shared file gets one entry with its validated MIME
+types and display name. See [commit and rollback](../backup-restore/README.md#commit-and-rollback)
+for transaction order, install receipts, and recovery limits.
 
 A provider timeout, malformed payload, unavailable database, failed metadata
 write, opaque system state, cancellation, or stale generation rejects the
