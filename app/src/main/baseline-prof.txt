@@ -8856,7 +8856,7 @@ HSPLdev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$Exter
 Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$ExternalSyntheticLambda1;
 HSPLdev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider;)V
 Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$ExternalSyntheticLambda2;-><init>(Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider;)V
+HSPLdev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$$ExternalSyntheticLambda2;-><init>()V
 Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$Companion;
 HSPLdev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$Companion;->**(**)**
 Ldev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider$LanguagePackRefreshInput;
