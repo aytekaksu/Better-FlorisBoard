@@ -310,14 +310,18 @@ private class GeneratedAssetSafety {
             )
         }
 
-        fun writeWithCleanup(target: File, write: () -> Unit) {
+        fun writeWithCleanup(target: File, write: () -> Unit) = writeWithCleanup(listOf(target), write)
+
+        fun writeWithCleanup(targets: Collection<File>, write: () -> Unit) {
             try {
                 write()
             } catch (cause: Exception) {
-                try {
-                    removeTreeNoFollow(target.toPath())
-                } catch (cleanupFailure: Exception) {
-                    cause.addSuppressed(cleanupFailure)
+                for (target in targets) {
+                    try {
+                        removeTreeNoFollow(target.toPath())
+                    } catch (cleanupFailure: Exception) {
+                        cause.addSuppressed(cleanupFailure)
+                    }
                 }
                 throw cause
             }
@@ -913,6 +917,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         requireDirectory(static)
         render(sourceDirectory.get().asFile, static.resolve("characters"), extension, output)
         renderSymbols(symbolSources.get().asFile, static, extension, output)
+        renderNumberPads(static, extension, output)
     }
 
     companion object {
@@ -928,6 +933,8 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         private const val FRAGMENT_PLACEHOLDER = "__florisboard_symbol_key"
         private val FILE_NAME = Regex("[a-z0-9_]+\\.json")
         private val SOURCE_NAME = Regex("[a-z0-9_]+")
+        private val PAD_DIGIT =
+            Regex("""(?m)^(    \{ "code": +)([0-9]+)(, "label": ")([0-9])(?=", "type": "numeric")""")
 
         fun render(sources: File, staticFiles: File, extensionFile: File, output: File) {
             val target = GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/characters", "character layout")
@@ -970,6 +977,67 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             }
         }
 
+        private fun renderNumberPads(static: File, extensionFile: File, output: File) {
+            val targets = listOf("numeric", "numericAdvanced", "phone").associateWith { type ->
+                GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/$type", "$type layout")
+            }
+            val staticNames = targets.keys.associateWith { type -> staticLayoutNames(static.resolve(type)) }
+            val simple = readSource(static.resolve("numeric/western_arabic.json"))
+            val advanced = readSource(static.resolve("numericAdvanced/western_arabic.json"))
+            val bengali = advanced.mapPadDigits { '০' + it }
+                .replacePadKey("""{ "code":   42, "label": "*" }""", """{ "code":   215, "label": "×" }""")
+                .replacePadKey("""{ "code":   47, "label": "/" }""", """{ "code":   247, "label": "÷" }""")
+                .removeSuffix("\n") // Keep the existing bundled asset bytes for export.
+            val phone = simple.replacePadKey(
+                """{ "code":   44, "label": "," }""",
+                """{ "code": -207, "label": "view_phone2", "type": "system_gui" }""",
+            )
+            val generated = mapOf(
+                "numeric" to mapOf("western_arabic_pc.json" to simple.mapPadDigits(::pcDigit)),
+                "numericAdvanced" to mapOf(
+                    "western_arabic_pc.json" to advanced.mapPadDigits(::pcDigit),
+                    "bengali.json" to bengali,
+                ),
+                "phone" to mapOf("telpad.json" to phone),
+            )
+            for ((type, layouts) in generated) {
+                val label = "$type layout"
+                val expected = expectedFiles(extensionFile, type, label)
+                checkLayoutFiles(label, expected, staticNames.getValue(type), layouts.keys)
+                layouts.forEach { (name, text) -> validateLayout(text, name) }
+            }
+            GeneratedAssetSafety.writeWithCleanup(targets.values) {
+                generated.forEach { (type, layouts) -> writeLayouts(targets.getValue(type), layouts) }
+            }
+        }
+
+        private fun pcDigit(digit: Int): Char = '0' + when (digit) {
+            in 1..3 -> digit + 6
+            in 7..9 -> digit - 6
+            else -> digit
+        }
+
+        private fun String.mapPadDigits(transform: (Int) -> Char): String {
+            val digits = mutableSetOf<Int>()
+            val result = PAD_DIGIT.replace(this) { match ->
+                val (prefix, code, labelStart, label) = match.destructured
+                val digit = label.single() - '0'
+                check(digits.add(digit) && code.toIntOrNull() == '0'.code + digit) {
+                    "Number pad needs each ASCII digit once with its matching code"
+                }
+                val mapped = transform(digit)
+                "$prefix${mapped.code}$labelStart$mapped"
+            }
+            check(digits.size == 10) { "Number pad needs all ten ASCII digits" }
+            return result
+        }
+
+        private fun String.replacePadKey(before: String, after: String): String {
+            val start = indexOf(before)
+            check(start >= 0 && start == lastIndexOf(before)) { "Number pad key must appear exactly once" }
+            return replaceRange(start, start + before.length, after)
+        }
+
         private fun expandSymbolKeys(template: String, name: String, fragments: Map<String, String>): String {
             check(template.endsWith('\n') && '\r' !in template) { "$name must use LF-terminated lines" }
             check(FRAGMENT_PLACEHOLDER !in template) { "$name contains a reserved layout marker" }
@@ -1002,6 +1070,16 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         ): Map<String, String> {
             val label = if (type == "characters") "character layout" else "$type layout"
             val expected = expectedFiles(extensionFile, type, label)
+            val static = staticLayoutNames(staticFiles)
+            val generated = listFiles(sources, ".json.in").associate { file ->
+                val name = file.name.removeSuffix(".in")
+                name to expandTemplate(readSource(file), file.name)
+            }
+            checkLayoutFiles(label, expected, static, generated.keys)
+            return generated
+        }
+
+        private fun staticLayoutNames(staticFiles: File): Set<String> {
             val staticLayouts = if (Files.notExists(staticFiles.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 // An entirely generated group has no static directory in a checkout.
                 requireDirectory(staticFiles.absoluteFile.parentFile)
@@ -1009,23 +1087,26 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             } else {
                 listFiles(staticFiles, ".json")
             }
-            val static = staticLayouts.mapTo(mutableSetOf()) { file ->
+            return staticLayouts.mapTo(mutableSetOf()) { file ->
                 check(!hasCompactKeyField(validateLayout(readSource(file), file.name))) {
                     "${file.name} needs a generated template for compact keys"
                 }
                 file.name
             }
-            val generated = listFiles(sources, ".json.in").associate { file ->
-                val name = file.name.removeSuffix(".in")
-                name to expandTemplate(readSource(file), file.name)
-            }
-            check(static.intersect(generated.keys).isEmpty()) { "Static and generated $label files collide" }
-            check(static + generated.keys == expected) {
+        }
+
+        private fun checkLayoutFiles(
+            label: String,
+            expected: Set<String>,
+            static: Set<String>,
+            generated: Set<String>,
+        ) {
+            check(static.intersect(generated).isEmpty()) { "Static and generated $label files collide" }
+            check(static + generated == expected) {
                 "$label files differ from extension metadata: " +
-                    "missing=${expected - static - generated.keys}, " +
-                    "extra=${(static + generated.keys) - expected}"
+                    "missing=${expected - static - generated}, " +
+                    "extra=${(static + generated) - expected}"
             }
-            return generated
         }
 
         private fun writeLayouts(target: File, layouts: Map<String, String>) {
