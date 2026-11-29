@@ -570,17 +570,9 @@
 👰‍♀️;Frau mit Schleier;Frau|Frau mit Schleier|Schleier
 🤰;schwangere Frau;Frau|schwanger|schwangere Frau
 🫃;schwangerer Mann;
-	🫃🏻;schwangerer Mann: helle Hautfarbe;aufgebläht|Bauch|dick|helle Hautfarbe|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
-	🫃🏼;schwangerer Mann: mittelhelle Hautfarbe;aufgebläht|Bauch|dick|mittelhelle Hautfarbe|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
-	🫃🏽;schwangerer Mann: mittlere Hautfarbe;aufgebläht|Bauch|dick|mittlere Hautfarbe|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
-	🫃🏾;schwangerer Mann: mitteldunkle Hautfarbe;aufgebläht|Bauch|dick|mitteldunkle Hautfarbe|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
-	🫃🏿;schwangerer Mann: dunkle Hautfarbe;aufgebläht|Bauch|dick|dunkle Hautfarbe|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
+	@namedToneVariantsInOrder;aufgebläht|Bauch|dick|{tone}|Person|schwanger|schwangerer Mann|überfressen|zu viel gegessen
 🫄;schwangere Person;
-	🫄🏻;schwangere Person: helle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|helle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
-	🫄🏼;schwangere Person: mittelhelle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|mittelhelle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
-	🫄🏽;schwangere Person: mittlere Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|mittlere Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
-	🫄🏾;schwangere Person: mitteldunkle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|mitteldunkle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
-	🫄🏿;schwangere Person: dunkle Hautfarbe;aufgebläht|Bauch|dick|dicker Bauch|dunkle Hautfarbe|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
+	@namedToneVariantsInOrder;aufgebläht|Bauch|dick|dicker Bauch|{tone}|Person|schwanger|schwangere Person|Schwangerschaft|überfressen|zu viel gegessen
 🤱;Stillen;
 	@namedToneVariants;Baby|Brust|Frau|Person|stillen|Stillen
 👩‍🍼;Frau, die Baby die Flasche gibt;

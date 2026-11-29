@@ -1322,6 +1322,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private val LOCALES = setOf("de", "en", "es", "fr", "it", "pt")
         private const val INHERIT_HEADER = "@inheritEnglishStructure"
         private const val NAMED_VARIANTS = "\t@namedToneVariants"
+        private const val ORDERED_NAMED_VARIANTS = "\t@namedToneVariantsInOrder"
+        private const val TONE_SLOT = "{tone}"
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
 
@@ -1519,11 +1521,21 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                 "Tone variants must replace a whole valid group"
                             }
                             val named = line.startsWith(NAMED_VARIANTS)
+                            val inOrder = line.startsWith(ORDERED_NAMED_VARIANTS)
                             val keywords = if (named) {
-                                check(!isEnglish && line.startsWith("$NAMED_VARIANTS;")) {
+                                val marker = if (inOrder) ORDERED_NAMED_VARIANTS else NAMED_VARIANTS
+                                check(!isEnglish && line.startsWith("$marker;")) {
                                     "Malformed localized named tone variant marker"
                                 }
-                                line.removePrefix("$NAMED_VARIANTS;").split('|').also { words ->
+                                line.removePrefix("$marker;").split('|').also { words ->
+                                    if (inOrder) {
+                                        check(words.count { it == TONE_SLOT } == 1) {
+                                            "Ordered named tone variants need exactly one {tone} slot"
+                                        }
+                                        check(tokens.none(words::contains)) {
+                                            "Ordered named tone variants must use {tone} for tone keywords"
+                                        }
+                                    }
                                     check(words.all(::isPlainToken) && words.distinct().size == words.size) {
                                         "Named tone variant keywords must be distinct plain tokens"
                                     }
@@ -1567,8 +1579,11 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                 } else {
                                     ""
                                 }
-                                val words = (keywords + toneWords).distinct()
-                                    .sortedBy { it.lowercase(Locale.ROOT) }
+                                val words = if (inOrder) {
+                                    keywords.map { if (it == TONE_SLOT) toneWords.single() else it }
+                                } else {
+                                    (keywords + toneWords).distinct().sortedBy { it.lowercase(Locale.ROOT) }
+                                }
                                 add("\t$glyph;$name;${words.joinToString("|")}")
                             }
                             hasVariation = true
@@ -2491,6 +2506,30 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "\t@namedToneVariants" to "Malformed localized named tone variant marker",
             "\t@namedToneVariants;Zulu||alpha" to "keywords must be distinct plain tokens",
             "$namedVariants\n$namedVariants" to "must replace the whole group",
+        )) {
+            rejectSource("de", failure) { template.replace(namedVariants, replacement) }
+        }
+        val orderedVariants = "\t@namedToneVariantsInOrder;Zulu|{tone}|alpha"
+        val ordered = exercise { root ->
+            root.writeFixture("sources/de.txt.in", template.replace(namedVariants, orderedVariants))
+        }.resolve("de.txt").readText()
+        check(
+            ordered.endsWith(
+                "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
+                    "✋;Hand;base\n\t✋🏻;Hand: Light;Zulu|Light|alpha\n" +
+                    "\t✋🏼;Hand: Medium-light;Zulu|Medium-light|alpha\n\t✋🏽;Hand: Medium;Zulu|Medium|alpha\n" +
+                    "\t✋🏾;Hand: Medium-dark;Zulu|Medium-dark|alpha\n\t✋🏿;Hand: Dark;Zulu|Dark|alpha\n" +
+                    "#;Localized ignored;opaque;exception\n",
+            ),
+        )
+        for ((replacement, failure) in listOf(
+            orderedVariants.replace(";Zulu", "Zulu") to "Malformed localized named tone variant marker",
+            orderedVariants.replace("|{tone}", "") to "exactly one {tone} slot",
+            "$orderedVariants|{tone}" to "exactly one {tone} slot",
+            orderedVariants.replace("Zulu", "Light") to "use {tone} for tone keywords",
+            orderedVariants.replace("Zulu", "Zulu;extra") to "keywords must be distinct plain tokens",
+            orderedVariants.replace("|alpha", "||alpha") to "keywords must be distinct plain tokens",
+            "$orderedVariants\n\t✋🏻;Hand: Light;Zulu|Light|alpha" to "must replace the whole group",
         )) {
             rejectSource("de", failure) { template.replace(namedVariants, replacement) }
         }
