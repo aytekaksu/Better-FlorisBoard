@@ -13,8 +13,7 @@ import io.kotest.matchers.shouldBe
 class AutocorrectHostRequestOrderingTest :
     FunSpec({
         test("a newer request cancels and retires its predecessor before being issued") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val first = host.issue()
 
             val effects = host.dispatch(
@@ -33,36 +32,26 @@ class AutocorrectHostRequestOrderingTest :
         }
 
         test("late and out-of-order replies cannot replace the newest request") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val first = host.issue()
             val second = host.dispatch(
                 HostEvent.IssueRequest(host.state.editorGeneration, T0),
             ).singleEffect<HostEffect.RequestSuggestions>().lease
 
-            val late = host.dispatch(
-                HostEvent.RequestReply(first, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.RejectReply>()
+            val late = host.replySuccess(first, T0).singleEffect<HostEffect.RejectReply>()
             late.reason shouldBe ReplyRejectionReason.SUPERSEDED
             host.state.pendingRequest?.lease shouldBe second
 
-            host.dispatch(
-                HostEvent.RequestReply(second, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.AcceptReply>().lease shouldBe second
+            host.replySuccess(second, T0).singleEffect<HostEffect.AcceptReply>().lease shouldBe second
             host.state.pendingRequest shouldBe null
         }
 
         test("a duplicate accepted reply is explicitly classified and rejected") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val request = host.issue()
 
-            host.dispatch(
-                HostEvent.RequestReply(request, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.AcceptReply>()
-            val duplicate = host.dispatch(
-                HostEvent.RequestReply(request, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.RejectReply>()
+            host.replySuccess(request, T0).singleEffect<HostEffect.AcceptReply>()
+            val duplicate = host.replySuccess(request, T0).singleEffect<HostEffect.RejectReply>()
 
             duplicate.reason shouldBe ReplyRejectionReason.DUPLICATE
         }
@@ -84,16 +73,13 @@ class AutocorrectHostRequestOrderingTest :
             )
 
             for ((reply, reason) in cases) {
-                host.dispatch(
-                    HostEvent.RequestReply(reply, RequestOutcome.Success, T0),
-                ).singleEffect<HostEffect.RejectReply>().reason shouldBe reason
+                host.replySuccess(reply, T0).singleEffect<HostEffect.RejectReply>().reason shouldBe reason
                 host.state.pendingRequest?.lease shouldBe request
             }
         }
 
         test("generation invalidation rejects captured work before it can issue") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val capturedGeneration = host.state.editorGeneration
             host.dispatch(HostEvent.InvalidateEditor)
 
@@ -109,8 +95,7 @@ class AutocorrectHostRequestOrderingTest :
         }
 
         test("reply from the old binding stays rejected after provider reconnection") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val oldRequest = host.issue()
             val oldBinding = (host.state.binding as BindingState.Connected).lease
 
@@ -124,38 +109,34 @@ class AutocorrectHostRequestOrderingTest :
             val newBinding = lossEffects.singleEffect<HostEffect.Bind>().lease
             newBinding.epoch.value shouldBe oldBinding.epoch.value + 1
 
-            val rejection = host.dispatch(
-                HostEvent.RequestReply(oldRequest, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.RejectReply>()
+            val rejection = host.replySuccess(oldRequest, T0).singleEffect<HostEffect.RejectReply>()
             rejection.reason shouldBe ReplyRejectionReason.CANCELLED
         }
 
         test("retired request history is bounded without weakening current request validation") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             var oldest: RequestLease? = null
 
             repeat(AutocorrectHostReducer.RETIRED_REQUEST_LIMIT + 12) { index ->
                 val request = host.issue()
                 if (index == 0) oldest = request
-                host.dispatch(HostEvent.RequestReply(request, RequestOutcome.Success, T0))
+                host.replySuccess(request, T0)
             }
 
             host.state.retiredRequests.size shouldBe AutocorrectHostReducer.RETIRED_REQUEST_LIMIT
             val evicted = requireNotNull(oldest)
             host.state.retiredRequests.any { it.lease == evicted } shouldBe false
             val current = host.issue()
-            host.dispatch(HostEvent.RequestReply(evicted, RequestOutcome.Success, T0))
+            host.replySuccess(evicted, T0)
                 .singleEffect<HostEffect.RejectReply>().reason shouldBe ReplyRejectionReason.UNKNOWN_REQUEST
             host.state.pendingRequest?.lease shouldBe current
-            host.dispatch(HostEvent.RequestReply(current, RequestOutcome.Success, T0))
+            host.replySuccess(current, T0)
                 .singleEffect<HostEffect.AcceptReply>().lease shouldBe current
             host.state.requireValid()
         }
 
         test("caller cancellation is idempotent and late completion cannot be accepted") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val request = host.issue()
 
             val cancel = host.dispatch(
@@ -167,15 +148,12 @@ class AutocorrectHostRequestOrderingTest :
                 HostEvent.CancelRequest(request.requestId),
             ).singleEffect<HostEffect.EventIgnored>().reason shouldBe
                 IgnoredReason.UNKNOWN_REQUEST
-            host.dispatch(
-                HostEvent.RequestReply(request, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.RejectReply>().reason shouldBe
+            host.replySuccess(request, T0).singleEffect<HostEffect.RejectReply>().reason shouldBe
                 ReplyRejectionReason.CANCELLED
         }
 
         test("an old reply cannot complete after the editor opens another session") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val old = host.issue()
             host.dispatch(HostEvent.InvalidateEditor)
             val start = host.dispatch(
@@ -185,18 +163,17 @@ class AutocorrectHostRequestOrderingTest :
             host.dispatch(HostEvent.SessionStartResult(start, successful = true, T0))
             val current = host.issue()
 
-            host.dispatch(HostEvent.RequestReply(old, RequestOutcome.Success, T0))
+            host.replySuccess(old, T0)
                 .singleEffect<HostEffect.RejectReply>().reason shouldBe ReplyRejectionReason.CANCELLED
             host.state.pendingRequest?.lease shouldBe current
         }
 
         test("switching providers rejects the old request") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val old = host.issue()
             host.dispatch(HostEvent.SelectProvider(ProviderB))
 
-            host.dispatch(HostEvent.RequestReply(old, RequestOutcome.Success, T0))
+            host.replySuccess(old, T0)
                 .singleEffect<HostEffect.RejectReply>().reason shouldBe ReplyRejectionReason.CANCELLED
         }
     })
