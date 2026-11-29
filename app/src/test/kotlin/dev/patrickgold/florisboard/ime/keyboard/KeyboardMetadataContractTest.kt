@@ -110,12 +110,12 @@ class KeyboardMetadataContractTest :
         test("bundled layout metadata points to packaged arrangements") {
             val assetRoot = sequenceOf("src/main/assets", "app/src/main/assets")
                 .map { File(it, "ime/keyboard/org.florisboard.layouts") }.first { it.isDirectory }
-            val generatedRoot = File(
-                requireNotNull(System.getProperty("florisboard.characterLayoutAssetRoot")) {
-                    "Bundled layout unit tests need the generated asset root"
-                },
-            )
-            generatedRoot.isDirectory shouldBe true
+            val generatedRoots = listOf("characterLayout", "numericRow").map { kind ->
+                val path = requireNotNull(System.getProperty("florisboard.${kind}AssetRoot")) {
+                    "Bundled layout unit tests need the generated $kind asset root"
+                }
+                File(path).also { it.isDirectory shouldBe true }
+            }
             val extension = ExtensionJsonConfig.decodeFromString(
                 KeyboardExtension.serializer(),
                 assetRoot.resolve("extension.json").readText(),
@@ -149,27 +149,18 @@ class KeyboardMetadataContractTest :
                 val type = requireNotNull(LayoutType.fromId(typeId))
                 components.map { it.arrangementFile(type) }
             }
-            val packagedFiles = assetRoot.walkTopDown()
-                .filter { it.isFile }
-                .map { it.relativeTo(assetRoot).invariantSeparatorsPath }
-                .filter { it != "extension.json" }
-                .toList()
-            val generatedNumericRows = setOf(
-                "devanagari", "eastern_arabic", "gujarati", "gurmukhi", "kannada", "malayalam",
-                "oriya", "persian", "tamil", "telugu", "warang_citi",
-            ).mapTo(mutableSetOf()) { "layouts/numericRow/$it.json" }
-            val generatedLayouts = generatedRoot.resolve("layouts").walkTopDown()
-                .filter(File::isFile)
-                .map { it.relativeTo(generatedRoot).invariantSeparatorsPath }
-                .toList()
-            val allFiles = packagedFiles + generatedLayouts + generatedNumericRows
-            allFiles.size shouldBe allFiles.toSet().size
-            allFiles.toSet() shouldBe declaredFiles.toSet()
-            packagedFiles.forEach { path ->
-                DefaultJsonConfig.decodeFromString<LayoutArrangement>(assetRoot.resolve(path).readText())
+            val arrangementFiles = (listOf(assetRoot) + generatedRoots).flatMap { root ->
+                root.walkTopDown()
+                    .filter(File::isFile)
+                    .filterNot { it == assetRoot.resolve("extension.json") }
+                    .map { it.relativeTo(root).invariantSeparatorsPath to it }
+                    .toList()
             }
-            generatedLayouts.forEach { path ->
-                DefaultJsonConfig.decodeFromString<LayoutArrangement>(generatedRoot.resolve(path).readText())
+            val paths = arrangementFiles.map { (path, _) -> path }
+            paths.size shouldBe paths.toSet().size
+            paths.toSet() shouldBe declaredFiles.toSet()
+            arrangementFiles.forEach { (_, file) ->
+                DefaultJsonConfig.decodeFromString<LayoutArrangement>(file.readText())
             }
         }
 

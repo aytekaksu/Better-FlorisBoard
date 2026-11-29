@@ -151,45 +151,86 @@ abstract class GenerateBuiltInThemeAssets : GeneratedAssetsTask() {
 abstract class GenerateNumericRowAssets : GeneratedAssetsTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val templateFile: RegularFileProperty
+    abstract val popupGlyphsFile: RegularFileProperty
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val zeroDigitsFile: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val westernShiftedKeysFile: RegularFileProperty
+
     @TaskAction
     fun generate() {
-        val digits = JsonSlurper().parse(zeroDigitsFile.get().asFile) as? Map<*, *>
-            ?: error("Numeric row digits must be a JSON object")
         val target = GeneratedAssetSafety.clearTarget(
             outputDirectory.get().asFile,
-            "ime/keyboard/org.florisboard.layouts/layouts/numericRow",
+            "${BundledNumericRows.ASSET_PATH}/layouts/numericRow",
             "numeric row",
         )
-        check(target.mkdirs()) { "Unable to create generated numeric row directory" }
-
-        for ((nameValue, zeroValue) in digits) {
-            val name = nameValue as? String ?: error("Numeric row name must be a string")
-            check(name.matches(Regex("[a-z_]+"))) { "Invalid numeric row name: $name" }
-            val zero = (zeroValue as? Number)?.toInt() ?: error("$name needs a zero-digit code point")
-            check(Character.isValidCodePoint(zero + 9)) { "Invalid zero-digit code point for $name" }
-
-            val layout = JsonSlurper().parse(templateFile.get().asFile) as? List<*>
-                ?: error("Numeric row template must be an array")
-            val row = layout.singleOrNull() as? List<*>
-                ?: error("Numeric row template must contain one row")
-            check(row.size == 10) { "Numeric row template must contain ten keys" }
-            for ((index, value) in row.withIndex()) {
-                @Suppress("UNCHECKED_CAST")
-                val key = value as? MutableMap<String, Any?>
-                    ?: error("Numeric row template key must be an object")
-                val digit = if (index == 9) 0 else index + 1
-                val codePoint = zero + digit
-                key["code"] = codePoint
-                key["label"] = String(Character.toChars(codePoint))
+        val rows = BundledNumericRows.generate(
+            readSource(zeroDigitsFile),
+            readSource(popupGlyphsFile),
+            readSource(westernShiftedKeysFile),
+        )
+        GeneratedAssetSafety.writeWithCleanup(target) {
+            check(target.mkdirs()) { "Unable to create generated numeric row directory" }
+            rows.forEach { (name, layout) ->
+                target.resolve("$name.json").writeText(JsonOutput.toJson(layout) + "\n", Charsets.UTF_8)
             }
-            target.resolve("$name.json").writeText(JsonOutput.toJson(layout) + "\n", Charsets.UTF_8)
         }
+    }
+
+    private fun readSource(input: RegularFileProperty): Any? =
+        JsonSlurper().parseText(GeneratedAssetSafety.readSource(input.get().asFile, "Numeric row"))
+}
+
+private object BundledNumericRows {
+    const val ASSET_PATH = "ime/keyboard/org.florisboard.layouts"
+
+    fun generate(digitSource: Any?, popupSource: Any?, shiftedSource: Any?) = buildMap {
+        val families = digitSource as? Map<*, *> ?: error("Numeric row digits need family objects")
+        val glyphs = popupSource as? Map<*, *> ?: error("Numeric row popups need family arrays")
+        val shifted = shiftedSource as? List<*> ?: error("Western shifted keys must be an array")
+        check(shifted.size == 10 && shifted.all { it is Map<*, *> }) { "Expected ten Western shifted keys" }
+        check(families.isNotEmpty() && families.keys == glyphs.keys) { "Numeric popup and digit families must match" }
+
+        val validName = Regex("[a-z_]+")
+        for ((family, value) in families) {
+            val zeroDigits = value as? Map<*, *> ?: error("Numeric row family must contain named digit sets")
+            val popupGlyphs = glyphs[family] as? List<*> ?: error("Numeric row family must contain popups")
+            check(popupGlyphs.size == 10) { "Numeric row family needs ten popups" }
+            val popups = popupGlyphs.map(::numericPopup)
+            for ((nameValue, zeroValue) in zeroDigits) {
+                val name = nameValue as? String ?: error("Numeric row name must be a string")
+                check(name.matches(validName) && name !in this) { "Invalid or duplicate numeric row name" }
+                val zero = zeroValue as? Int ?: error("Numeric row needs a zero-digit code point")
+                check(zero in 0..Character.MAX_CODE_POINT - 9 && (0..9).all { Character.digit(zero + it, 10) == it }) {
+                    "Numeric row needs a contiguous set of decimal digits"
+                }
+                val row = popups.mapIndexed { index, popup ->
+                    val key = numericGlyph(zero + (index + 1) % 10) + mapOf("type" to "numeric", "popup" to popup)
+                    if (name == "western_arabic") {
+                        mapOf("\$" to "shift_state_selector", "shiftedManual" to shifted[index], "default" to key)
+                    } else {
+                        key
+                    }
+                }
+                put(name, listOf(row))
+            }
+        }
+        check("western_arabic" in this) { "Missing Western Arabic numeric row for the shifted keys" }
+    }
+
+    private fun numericGlyph(code: Int) = mapOf("code" to code, "label" to String(Character.toChars(code)))
+
+    private fun numericPopup(value: Any?): Map<String, Any> {
+        val entry = value as? List<*> ?: error("Numeric popup needs a main glyph and ordered alternatives")
+        check(entry.size == 2 && entry.all { it is String }) { "Invalid numeric popup glyphs" }
+        val main = (entry[0] as String).codePoints().toArray()
+        val alternatives = (entry[1] as String).codePoints().toArray()
+        check(main.size == 1 && (main + alternatives).none { it in 0xD800..0xDFFF }) { "Invalid Unicode popup glyph" }
+        return mapOf("main" to numericGlyph(main.single()), "relevant" to alternatives.map(::numericGlyph))
     }
 }
 
@@ -2230,12 +2271,9 @@ val generateBundledComposerAssets by tasks.registering(GenerateBundledComposerAs
     outputDirectory.set(layout.buildDirectory.dir("generated/bundledComposerAssets/shared"))
 }
 val generateNumericRowAssets by tasks.registering(GenerateNumericRowAssets::class) {
-    templateFile.set(
-        layout.projectDirectory.file(
-            "src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/numericRow/bengali.json",
-        ),
-    )
+    popupGlyphsFile.set(layout.projectDirectory.file("numeric-row-popups.json"))
     zeroDigitsFile.set(layout.projectDirectory.file("numeric-row-zero-digits.json"))
+    westernShiftedKeysFile.set(layout.projectDirectory.file("numeric-row-western-shifted.json"))
     outputDirectory.set(layout.buildDirectory.dir("generated/numericRowAssets/shared"))
 }
 val generateLocalizationAssets by tasks.registering(GenerateLocalizationAssets::class) {
@@ -2285,6 +2323,7 @@ androidComponents {
         tasks.withType<Test>().matching { it.name == "test${variantName}UnitTest" }.configureEach {
             dependsOn(
                 generateBundledComposerAssets,
+                generateNumericRowAssets,
                 generateLocalizationAssets,
                 generateCharacterLayoutAssets,
                 testLocalizationAssetGenerator,
@@ -2297,6 +2336,11 @@ androidComponents {
             }
             inputs.file(composerManifest)
             systemProperty("florisboard.bundledComposerManifest", composerManifest.get().asFile.absolutePath)
+            val numericRowAssets = generateNumericRowAssets.flatMap {
+                it.outputDirectory.dir(BundledNumericRows.ASSET_PATH)
+            }
+            inputs.dir(numericRowAssets)
+            systemProperty("florisboard.numericRowAssetRoot", numericRowAssets.get().asFile.absolutePath)
             inputs.dir(generateLocalizationAssets.flatMap { it.outputDirectory })
             inputs.dir(generateCharacterLayoutAssets.flatMap { it.outputDirectory })
             inputs.dir(generateEmojiLocaleAssets.flatMap { it.outputDirectory })
