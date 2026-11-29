@@ -31,7 +31,7 @@ class LegacyPreferencePayloadPreprocessorTest :
             val unrelated = "b;correction__auto_capitalization;false\r\ninvalid\r\n"
             LegacyPreferencePayloadPreprocessor.process(unrelated) shouldBe unrelated
 
-            val canonical = encodedPreferences(
+            val canonical = preferencePayload(
                 """x;keyboard__window_config;malformed""",
                 """i;keyboard__height_factor_portrait;125""",
             )
@@ -39,13 +39,13 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
 
         test("expected-type duplicates use the last physical value") {
-            val invalidLast = encodedPreferences(
+            val invalidLast = preferencePayload(
                 """i;keyboard__height_factor_portrait;125""",
                 """i;keyboard__height_factor_portrait;invalid""",
             )
             LegacyPreferencePayloadPreprocessor.process(invalidLast, sourceVersionCode = 104) shouldBe invalidLast
 
-            val wrongTypeLast = encodedPreferences(
+            val wrongTypeLast = preferencePayload(
                 """i;keyboard__height_factor_portrait;125""",
                 """s;keyboard__height_factor_portrait;"75"""",
             )
@@ -62,7 +62,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("combined one-handed settings preserve effective portrait geometry") {
             val processed = LegacyPreferencePayloadPreprocessor.process(
-                payload = encodedPreferences(
+                payload = preferencePayload(
                     """i;keyboard__height_factor_portrait;120""",
                     """i;keyboard__bottom_offset_portrait;12""",
                     """s;keyboard__one_handed_mode;"start"""",
@@ -103,7 +103,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("split and unknown schemas do not accidentally enable one-handed mode") {
             val split = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;keyboard__one_handed_mode;"END"""",
                     """i;keyboard__one_handed_mode_scale_factor;70""",
                 ),
@@ -112,7 +112,7 @@ class LegacyPreferencePayloadPreprocessorTest :
             split.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
 
             val unknown = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;keyboard__one_handed_mode;"START"""",
                     """i;keyboard__one_handed_mode_scale_factor;90""",
                 ),
@@ -134,7 +134,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("version hints distinguish combined and split stores") {
             val combined = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;internal__version_last_use;"0.4.6"""",
                     """s;keyboard__one_handed_mode;"END"""",
                 ),
@@ -142,14 +142,14 @@ class LegacyPreferencePayloadPreprocessorTest :
             combined.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
 
             val split = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;internal__version_last_use;"0.5.2"""",
                     """s;keyboard__one_handed_mode;"END"""",
                 ),
             )
             split.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
 
-            val current = encodedPreferences(
+            val current = preferencePayload(
                 """s;internal__version_last_use;"0.6.0-alpha02"""",
                 """i;keyboard__height_factor_portrait;125""",
             )
@@ -157,7 +157,7 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
 
         test("version boundaries and semantic names select the intended schema") {
-            val combined = encodedPreferences("""s;keyboard__one_handed_mode;"END"""")
+            val combined = preferencePayload("""s;keyboard__one_handed_mode;"END"""")
             migratedConfig(combined, sourceVersionCode = 104)
                 .getValue(ImeFormFactor.Type.PHONE_PORTRAIT)
                 .fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
@@ -182,7 +182,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("split stores recover combined intent only with an old install marker") {
             val recovered = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;internal__version_on_install;"0.4.6"""",
                     """s;internal__version_last_use;"0.5.2"""",
                     """s;keyboard__one_handed_mode;"START"""",
@@ -192,7 +192,7 @@ class LegacyPreferencePayloadPreprocessorTest :
                 ImeWindowMode.Fixed.COMPACT
 
             val nativeSplit = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """s;internal__version_on_install;"0.5.0"""",
                     """s;internal__version_last_use;"0.5.2"""",
                     """s;keyboard__one_handed_mode;"START"""",
@@ -204,7 +204,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("landscape settings cover five legacy form factors but never desktop") {
             val config = migratedConfig(
-                encodedPreferences(
+                preferencePayload(
                     """i;keyboard__height_factor_portrait;999""",
                     """i;keyboard__bottom_offset_portrait;999""",
                     """i;keyboard__height_factor_landscape;999""",
@@ -235,7 +235,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("reconstruction uses historical one-handed defaults") {
             val config = migratedConfig(
-                encodedPreferences("""s;keyboard__one_handed_mode;"START""""),
+                preferencePayload("""s;keyboard__one_handed_mode;"START""""),
                 sourceVersionCode = 104,
             )
             val type = ImeFormFactor.Type.PHONE_PORTRAIT
@@ -293,7 +293,7 @@ class LegacyPreferencePayloadPreprocessorTest :
                 ImeFormFactor.Type.DESKTOP to desktop,
             )
             val config = migratedConfig(
-                payload = encodedPreferences("""i;keyboard__height_factor_portrait;120"""),
+                payload = preferencePayload("""i;keyboard__height_factor_portrait;120"""),
                 base = base,
                 sourceVersionCode = 104,
             )
@@ -338,7 +338,7 @@ class LegacyPreferencePayloadPreprocessorTest :
                 ),
             )
             val config = migratedConfig(
-                payload = encodedPreferences(
+                payload = preferencePayload(
                     """s;keyboard__one_handed_mode;"START"""",
                     """i;keyboard__one_handed_mode_scale_factor;70""",
                 ),
@@ -362,7 +362,7 @@ class LegacyPreferencePayloadPreprocessorTest :
                 fixedMode = ImeWindowMode.Fixed.COMPACT,
             )
             val config = migratedConfig(
-                payload = encodedPreferences("""s;keyboard__one_handed_mode;"START""""),
+                payload = preferencePayload("""s;keyboard__one_handed_mode;"START""""),
                 base = mapOf(type to current),
                 sourceVersionCode = 105,
             )
@@ -378,7 +378,7 @@ class LegacyPreferencePayloadPreprocessorTest :
             val current = ImeWindowConfig.Default
 
             val heightOnly = migratedConfig(
-                payload = encodedPreferences("""i;keyboard__height_factor_portrait;120"""),
+                payload = preferencePayload("""i;keyboard__height_factor_portrait;120"""),
                 base = mapOf(type to current),
                 sourceVersionCode = 104,
             ).getValue(type)
@@ -388,7 +388,7 @@ class LegacyPreferencePayloadPreprocessorTest :
             ).constrained(compactConstraints)
 
             val offsetOnly = migratedConfig(
-                payload = encodedPreferences("""i;keyboard__bottom_offset_portrait;12"""),
+                payload = preferencePayload("""i;keyboard__bottom_offset_portrait;12"""),
                 base = mapOf(type to current),
                 sourceVersionCode = 104,
             ).getValue(type)
@@ -396,7 +396,7 @@ class LegacyPreferencePayloadPreprocessorTest :
                 compactConstraints.defaultProps.copy(paddingBottom = 12.dp).constrained(compactConstraints)
 
             val disabledOnly = migratedConfig(
-                payload = encodedPreferences("""b;keyboard__one_handed_mode_enabled;false"""),
+                payload = preferencePayload("""b;keyboard__one_handed_mode_enabled;false"""),
                 base = mapOf(type to current),
                 sourceVersionCode = 105,
             ).getValue(type)
@@ -406,7 +406,7 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("Merge disables Compact without replacing newer fixed modes") {
             val type = ImeFormFactor.Type.PHONE_PORTRAIT
-            val disabled = encodedPreferences("""b;keyboard__one_handed_mode_enabled;false""")
+            val disabled = preferencePayload("""b;keyboard__one_handed_mode_enabled;false""")
 
             mapOf(
                 ImeWindowMode.Fixed.COMPACT to ImeWindowMode.Fixed.NORMAL,
@@ -422,7 +422,7 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
 
         test("preprocessing is byte-idempotent and generated string data decodes") {
-            val source = encodedPreferences(
+            val source = preferencePayload(
                 """i;keyboard__height_factor_portrait;115""",
                 """s;keyboard__one_handed_mode;"END"""",
             )
@@ -470,5 +470,3 @@ private fun baselineRootInsets(type: ImeFormFactor.Type): ImeInsets.Root {
         formFactor = measured.copy(typeGuess = type),
     )
 }
-
-private fun encodedPreferences(vararg lines: String): String = lines.joinToString(separator = "\n", postfix = "\n")

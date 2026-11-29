@@ -18,7 +18,6 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -27,9 +26,9 @@ class LegacySmartbarPreferencePayloadTest :
     FunSpec({
         test("fixed-row defaults become a shared arrangement") {
             val processed = processSmartbar(
-                rawPreferences(
+                preferencePayload(
                     """b;smartbar__secondary_row_enabled;true""",
-                    stringPreference("smartbar__actions", "[]"),
+                    preferenceString("smartbar__actions", "[]"),
                 ),
                 sourceVersionCode = 63,
             )
@@ -50,9 +49,9 @@ class LegacySmartbarPreferencePayloadTest :
                 KeyCode.IME_UI_MODE_MEDIA,
             )
             val processed = processSmartbar(
-                rawPreferences(
+                preferencePayload(
                     """b;smartbar__secondary_row_expanded;true""",
-                    stringPreference("smartbar__actions", storedOrder),
+                    preferenceString("smartbar__actions", storedOrder),
                 ),
                 sourceVersionCode = 69,
             )
@@ -70,14 +69,14 @@ class LegacySmartbarPreferencePayloadTest :
 
         test("typed rows preserve row selection and disabled secondary tools") {
             val processed = processSmartbar(
-                rawPreferences(
-                    stringPreference(
+                preferencePayload(
+                    preferenceString(
                         "smartbar__primary_actions_row_type",
                         "CLIPBOARD_CURSOR_TOOLS",
                     ),
-                    stringPreference("smartbar__secondary_actions_row_type", "QUICK_ACTIONS"),
+                    preferenceString("smartbar__secondary_actions_row_type", "QUICK_ACTIONS"),
                     """b;smartbar__secondary_actions_enabled;false""",
-                    stringPreference("smartbar__quick_actions", "[]"),
+                    preferenceString("smartbar__quick_actions", "[]"),
                 ),
                 sourceVersionCode = 70,
             )
@@ -92,9 +91,9 @@ class LegacySmartbarPreferencePayloadTest :
 
         test("typed-row extended layout normalizes the retired compact action") {
             val processed = processSmartbar(
-                rawPreferences(
+                preferencePayload(
                     """b;smartbar__secondary_actions_expanded;true""",
-                    stringPreference(
+                    preferenceString(
                         "smartbar__quick_actions",
                         legacyActionList(
                             KeyCode.COMPACT_LAYOUT_TO_RIGHT,
@@ -113,29 +112,29 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("either canonical structural key blocks the whole family") {
-            val malformedLayout = rawPreferences(
+            val malformedLayout = preferencePayload(
                 """x;smartbar__layout;malformed""",
                 """b;smartbar__secondary_row_expanded;true""",
             )
             processSmartbar(malformedLayout, sourceVersionCode = 69) shouldBe malformedLayout
 
-            val arrangementOnly = rawPreferences(
-                stringPreference("smartbar__action_arrangement", "{}"),
-                stringPreference("smartbar__quick_actions", "[]"),
+            val arrangementOnly = preferencePayload(
+                preferenceString("smartbar__action_arrangement", "{}"),
+                preferenceString("smartbar__quick_actions", "[]"),
             )
             processSmartbar(arrangementOnly, sourceVersionCode = 88) shouldBe arrangementOnly
         }
 
         test("canonical scalar targets win over trailing legacy aliases") {
-            val canonicalFirst = rawPreferences(
+            val canonicalFirst = preferencePayload(
                 """b;smartbar__flip_toggles;false""",
                 """b;smartbar__primary_row_flip_toggles;true""",
                 """b;smartbar__shared_actions_expanded;false""",
                 """b;smartbar__primary_actions_expanded;true""",
                 """b;smartbar__extended_actions_expanded;false""",
                 """b;smartbar__secondary_row_expanded;true""",
-                stringPreference("smartbar__extended_actions_placement", "ABOVE_CANDIDATES"),
-                stringPreference("smartbar__secondary_actions_placement", "OVERLAY_APP_UI"),
+                preferenceString("smartbar__extended_actions_placement", "ABOVE_CANDIDATES"),
+                preferenceString("smartbar__secondary_actions_placement", "OVERLAY_APP_UI"),
             )
             val processed = processSmartbar(canonicalFirst, sourceVersionCode = 89)
             val wire = LegacyPreferencePayload.parse(processed)
@@ -146,14 +145,14 @@ class LegacySmartbarPreferencePayloadTest :
             wire.lastString("smartbar__extended_actions_placement") shouldBe "ABOVE_CANDIDATES"
             processSmartbar(processed, sourceVersionCode = 89) shouldBe processed
 
-            val canonicalLast = rawPreferences(
+            val canonicalLast = preferencePayload(
                 """b;smartbar__primary_actions_expanded;true""",
                 """b;smartbar__shared_actions_expanded;false""",
             )
             processSmartbar(canonicalLast, sourceVersionCode = 89) shouldBe canonicalLast
 
-            val wrongTypeCanonical = rawPreferences(
-                stringPreference("smartbar__flip_toggles", "false"),
+            val wrongTypeCanonical = preferencePayload(
+                preferenceString("smartbar__flip_toggles", "false"),
                 """b;smartbar__primary_row_flip_toggles;true""",
             )
             processSmartbar(wrongTypeCanonical, sourceVersionCode = 89) shouldBe
@@ -161,7 +160,7 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("released code and version-name boundaries select the matching schema") {
-            val mixed = rawPreferences(
+            val mixed = preferencePayload(
                 """b;smartbar__secondary_row_expanded;true""",
                 """b;smartbar__secondary_actions_enabled;false""",
             )
@@ -204,23 +203,23 @@ class LegacySmartbarPreferencePayloadTest :
 
         test("install metadata only vetoes schemas which were already canonical") {
             listOf("0.0.0", "0.3.14-beta06").forEach { installVersion ->
-                val installedBeforeActionRows = rawPreferences(
-                    stringPreference("internal__version_on_install", installVersion),
+                val installedBeforeActionRows = preferencePayload(
+                    preferenceString("internal__version_on_install", installVersion),
                     """b;smartbar__secondary_row_expanded;true""",
                 )
                 migratedLayout(processSmartbar(installedBeforeActionRows)) shouldBe
                     SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
             }
 
-            val installedCanonical = rawPreferences(
-                stringPreference("internal__version_on_install", "0.4.0-alpha03"),
+            val installedCanonical = preferencePayload(
+                preferenceString("internal__version_on_install", "0.4.0-alpha03"),
                 """b;smartbar__secondary_row_expanded;true""",
             )
             processSmartbar(installedCanonical) shouldBe installedCanonical
         }
 
         test("unrecognized debug version names fall back to structural markers") {
-            val fixedDebug = rawPreferences(
+            val fixedDebug = preferencePayload(
                 """b;smartbar__secondary_row_expanded;true""",
             )
             migratedLayout(
@@ -230,7 +229,7 @@ class LegacySmartbarPreferencePayloadTest :
                 ),
             ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
 
-            val typedDebug = rawPreferences(
+            val typedDebug = preferencePayload(
                 """b;smartbar__secondary_actions_enabled;false""",
             )
             migratedLayout(
@@ -242,10 +241,10 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("typed markers win without metadata and each schema reads only its own aliases") {
-            val mixed = rawPreferences(
+            val mixed = preferencePayload(
                 """b;smartbar__secondary_row_expanded;true""",
                 """b;smartbar__secondary_actions_enabled;false""",
-                stringPreference(
+                preferenceString(
                     "smartbar__primary_actions_row_type",
                     "CLIPBOARD_CURSOR_TOOLS",
                 ),
@@ -259,19 +258,19 @@ class LegacySmartbarPreferencePayloadTest :
 
         test("last valid wire values survive malformed duplicates and old action fallback") {
             val processed = processSmartbar(
-                rawPreferences(
+                preferencePayload(
                     """b;smartbar__secondary_actions_enabled;false""",
                     """b;smartbar__secondary_actions_enabled;malformed""",
-                    stringPreference(
+                    preferenceString(
                         "smartbar__primary_actions_row_type",
                         "CLIPBOARD_CURSOR_TOOLS",
                     ),
                     """s;smartbar__primary_actions_row_type;not-json""",
-                    stringPreference(
+                    preferenceString(
                         "smartbar__quick_actions",
                         "malformed-json",
                     ),
-                    stringPreference(
+                    preferenceString(
                         "smartbar__actions",
                         legacyActionList(KeyCode.SETTINGS, KeyCode.UNDO),
                     ),
@@ -290,11 +289,11 @@ class LegacySmartbarPreferencePayloadTest :
 
         test("malformed legacy values safely reconstruct historical defaults") {
             val processed = processSmartbar(
-                rawPreferences(
+                preferencePayload(
                     """b;smartbar__secondary_actions_enabled;maybe""",
-                    stringPreference("smartbar__primary_actions_row_type", "UNKNOWN"),
-                    stringPreference("smartbar__secondary_actions_row_type", "UNKNOWN"),
-                    stringPreference("smartbar__quick_actions", "not-json"),
+                    preferenceString("smartbar__primary_actions_row_type", "UNKNOWN"),
+                    preferenceString("smartbar__secondary_actions_row_type", "UNKNOWN"),
+                    preferenceString("smartbar__quick_actions", "not-json"),
                 ),
                 sourceVersionCode = 70,
             )
@@ -317,8 +316,8 @@ class LegacySmartbarPreferencePayloadTest :
                 ),
             )
             val processed = LegacyPreferencePayloadPreprocessor.process(
-                payload = rawPreferences(
-                    stringPreference(
+                payload = preferencePayload(
+                    preferenceString(
                         "smartbar__quick_actions",
                         legacyActionList(KeyCode.SETTINGS, KeyCode.UNDO),
                     ),
@@ -360,7 +359,7 @@ class LegacySmartbarPreferencePayloadTest :
                 Triple("b;smartbar__secondary_actions_expanded;false", 70, SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED),
             ).forEach { (line, versionCode, expectedLayout) ->
                 val processed = LegacyPreferencePayloadPreprocessor.process(
-                    payload = rawPreferences(line),
+                    payload = preferencePayload(line),
                     baseSmartbar = base,
                     sourceVersionCode = versionCode,
                 )
@@ -384,9 +383,9 @@ class LegacySmartbarPreferencePayloadTest :
                 add(legacyAction(Int.MIN_VALUE, marker))
                 add(legacyAction(KeyCode.UNDO, marker))
             }.toString()
-            val original = rawPreferences(
+            val original = preferencePayload(
                 """b;smartbar__enabled;false""",
-                stringPreference("smartbar__quick_actions", actions),
+                preferenceString("smartbar__quick_actions", actions),
                 """b;smartbar__secondary_actions_expanded;true""",
             )
             val processed = processSmartbar(original, sourceVersionCode = 88)
@@ -401,14 +400,14 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("window and Smartbar families never block each other") {
-            val canonicalWindow = rawPreferences(
+            val canonicalWindow = preferencePayload(
                 """x;keyboard__window_config;malformed""",
-                stringPreference("smartbar__actions", "[]"),
+                preferenceString("smartbar__actions", "[]"),
             )
             val smartbarProcessed = processSmartbar(canonicalWindow, sourceVersionCode = 63)
             LegacyPreferencePayload.parse(smartbarProcessed).hasKey("smartbar__layout") shouldBe true
 
-            val canonicalSmartbar = rawPreferences(
+            val canonicalSmartbar = preferencePayload(
                 """x;smartbar__layout;malformed""",
                 """i;keyboard__height_factor_portrait;120""",
             )
@@ -437,10 +436,6 @@ private fun migratedArrangement(payload: String): QuickActionArrangement =
             LegacyPreferencePayload.parse(payload).lastString("smartbar__action_arrangement"),
         ),
     )
-
-private fun stringPreference(key: String, value: String): String = "s;$key;${Json.encodeToString(value)}"
-
-private fun rawPreferences(vararg lines: String): String = lines.joinToString(separator = "\n", postfix = "\n")
 
 private fun legacyActionList(vararg codes: Int): String = buildJsonArray {
     codes.forEach { add(legacyAction(it, "legacy")) }
