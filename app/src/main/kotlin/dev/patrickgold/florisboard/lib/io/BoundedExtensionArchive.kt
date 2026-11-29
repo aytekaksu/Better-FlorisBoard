@@ -78,18 +78,8 @@ internal object BoundedExtensionArchive {
 
     fun <T> protect(block: () -> T): T = failClosed(block)
 
-    /** The caller owns [admission] and commits it only after the full import succeeds. */
-    fun extract(
-        source: Path,
-        destination: Path,
-        limits: Limits = DefaultLimits,
-        admission: ExtensionImportBudget.Admission? = null,
-    ) = failClosed {
+    fun extract(source: Path, destination: Path, limits: Limits = DefaultLimits) = failClosed {
         withArchive(source, limits) { zipFile, archive ->
-            admission?.reserveArchive(
-                expandedBytes = archive.expandedBytes,
-                entries = archive.entries.size,
-            )
             publishDirectory(destination) { staging ->
                 extractValidated(zipFile, archive, staging, limits)
             }
@@ -99,22 +89,22 @@ internal object BoundedExtensionArchive {
     /**
      * Validates and reads one control file before publishing the extracted archive.
      *
-     * [inspect] runs only after the complete ZIP structure has passed validation. If it rejects
-     * the control file, no archive entry is extracted or published.
+     * The caller owns [admission]. Reserve the validated archive's budget before [inspect] runs.
+     * If inspection rejects the control file, no archive entry is extracted or published.
      */
     fun <T> extractAfterInspectingText(
         source: Path,
         destination: Path,
         relativePath: String,
         maxTextBytes: Long,
-        limits: Limits = DefaultLimits,
-        admission: ExtensionImportBudget.Admission? = null,
+        admission: ExtensionImportBudget.Admission,
         inspect: (String) -> T,
     ): T = failClosed {
+        val limits = DefaultLimits
         rejectUnless(maxTextBytes in 0L..limits.maxReadBytes)
         val validatedPath = validatePath(relativePath, EntryKind.FILE, limits)
         withArchive(source, limits) { zipFile, archive ->
-            admission?.reserveArchive(
+            admission.reserveArchive(
                 expandedBytes = archive.expandedBytes,
                 entries = archive.entries.size,
             )

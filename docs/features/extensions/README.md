@@ -12,8 +12,8 @@ Provider names, MIME types, sizes, and bytes are untrusted; MIME never authorize
 2. Read metadata and bytes in the [disposable worker](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter.kt) with a 30-second deadline; cancellation terminates it.
 3. Copy once into a generated private `.flex` file, counting the real stream and
    rejecting bytes above 64 MiB. Show only a bounded, sanitized provider label.
-4. Validate the whole ZIP, then decode and validate strict-UTF-8
-   `extension.json`, before extracting or exposing package data.
+4. Validate the ZIP and reserve its workspace budget, then decode and validate
+   strict-UTF-8 `extension.json` before extracting or exposing package data.
    Rejecting a package removes its source and extracted data.
 
 A selection allows 64 files, 256 MiB source, 512 MiB expanded data, and 16,384
