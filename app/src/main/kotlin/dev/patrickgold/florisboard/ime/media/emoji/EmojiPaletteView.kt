@@ -126,12 +126,6 @@ private val VariantsTriangleShapeRtl = GenericShape { size, _ ->
     lineTo(x = 0f, y = size.height)
 }
 
-data class EmojiMappingForView(
-    val pinned: List<EmojiSet>,
-    val recent: List<EmojiSet>,
-    val simple: List<EmojiSet>,
-)
-
 internal suspend fun filterEmojiMappings(
     mappings: EmojiDataByCategory,
     supports: (Emoji) -> Boolean,
@@ -301,55 +295,38 @@ fun EmojiPaletteView(
             }
 
             val category = visibleCategories[page]
-            val emojiMapping = if (category == EmojiCategory.RECENTLY_USED) {
-                // Purposely using remember here to prevent recomposition, as this would cause rapid
-                // emoji changes for the user when in recently used category.
-                remember(recentlyUsedVersion) {
-                    val data = prefs.emoji.historyData.get()
-                    EmojiMappingForView(
-                        pinned = data.pinned.map { EmojiSet(listOf(it)) },
-                        recent = data.recent.map { EmojiSet(listOf(it)) },
-                        simple = emptyList(),
-                    )
-                }
+            val history = if (category == EmojiCategory.RECENTLY_USED) {
+                // Keep visible history stable until the next explicit refresh.
+                remember(recentlyUsedVersion) { prefs.emoji.historyData.get() }
             } else {
-                EmojiMappingForView(
-                    pinned = emptyList(),
-                    recent = emptyList(),
-                    simple = emojiMappings[category]!!,
-                )
+                null
+            }
+            val catalog = if (history == null) emojiMappings[category]!! else emptyList()
+            val historyMessage = when {
+                history == null -> null
+                deviceLocked -> R.string.emoji__history__phone_locked_message
+                history.pinned.isEmpty() && history.recent.isEmpty() -> R.string.emoji__history__empty_message
+                else -> null
             }
 
-            val isEmojiHistoryEmpty = emojiMapping.pinned.isEmpty() && emojiMapping.recent.isEmpty()
-            when (category) {
-                EmojiCategory.RECENTLY_USED if deviceLocked -> {
+            when {
+                historyMessage != null -> key(historyMessage) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(all = 8.dp),
                     ) {
-                        Text(
-                            text = stringRes(R.string.emoji__history__phone_locked_message),
-                        )
+                        Text(text = stringRes(historyMessage))
+                        if (!deviceLocked) {
+                            Text(
+                                modifier = Modifier.padding(top = 8.dp),
+                                text = stringRes(R.string.emoji__history__usage_tip),
+                                fontStyle = FontStyle.Italic,
+                            )
+                        }
                     }
                 }
-                EmojiCategory.RECENTLY_USED if isEmojiHistoryEmpty -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(all = 8.dp),
-                    ) {
-                        Text(
-                            text = stringRes(R.string.emoji__history__empty_message),
-                        )
-                        Text(
-                            modifier = Modifier.padding(top = 8.dp),
-                            text = stringRes(R.string.emoji__history__usage_tip),
-                            fontStyle = FontStyle.Italic,
-                        )
-                    }
-                }
-                else -> key(emojiMapping) {
+                else -> key(history, catalog) {
                     LazyVerticalGrid(
                         modifier = Modifier
                             .fillMaxSize()
@@ -357,24 +334,24 @@ fun EmojiPaletteView(
                         columns = GridCells.Adaptive(minSize = EmojiBaseWidth),
                         state = lazyGridState,
                     ) {
-                        if (emojiMapping.pinned.isNotEmpty()) {
+                        if (history != null && history.pinned.isNotEmpty()) {
                             header("header_pinned") {
                                 GridHeader(text = stringRes(R.string.emoji__history__pinned))
                             }
-                            items(emojiMapping.pinned) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet, isPinned = true)
+                            items(history.pinned) { emoji ->
+                                EmojiKeyWrapper(remember(emoji) { EmojiSet(listOf(emoji)) }, isPinned = true)
                             }
                         }
-                        if (emojiMapping.recent.isNotEmpty()) {
+                        if (history != null && history.recent.isNotEmpty()) {
                             header("header_recent") {
                                 GridHeader(text = stringRes(R.string.emoji__history__recent))
                             }
-                            items(emojiMapping.recent) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet, isRecent = true)
+                            items(history.recent) { emoji ->
+                                EmojiKeyWrapper(remember(emoji) { EmojiSet(listOf(emoji)) }, isRecent = true)
                             }
                         }
-                        if (emojiMapping.simple.isNotEmpty()) {
-                            items(emojiMapping.simple) { emojiSet ->
+                        if (catalog.isNotEmpty()) {
+                            items(catalog) { emojiSet ->
                                 EmojiKeyWrapper(emojiSet)
                             }
                         }
