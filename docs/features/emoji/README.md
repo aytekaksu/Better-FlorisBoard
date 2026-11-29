@@ -9,6 +9,9 @@ worker and is cancelled when its data, EmojiCompat instance, or editor metadata
 changes. The palette shows empty category grids until the current result is
 ready. Rendering remains in `EmojiPaletteView`.
 
+The history page renders one saved snapshot, refreshed on page changes and
+history actions. The lock message takes precedence over empty or saved history.
+
 `FlorisEmojiCompat` loads one default font through AndroidX's background loader
 and publishes it only after metadata is ready. Without a provider, or when
 loading fails, the palette keeps its system-font fallback. `EmojiText` processes
