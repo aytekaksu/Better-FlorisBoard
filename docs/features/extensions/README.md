@@ -205,6 +205,10 @@ rows/variable previews without reopening the component.
 
 ## Verification
 
+The stylesheet schema shares definitions for identical Snygg value lists.
+After changing the property rules, regenerate it with
+`./gradlew :lib:snygg:updateSnyggJsonSchema`.
+
 Follow [testing strategy](../../testing.md). Run focused JVM owners while iterating,
 then generated-asset/metadata checks, the full app JVM suite, and the local gate:
 

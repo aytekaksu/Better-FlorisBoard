@@ -183,6 +183,8 @@ val updateSnyggJsonSchema by tasks.registering(UpdateSnyggJsonSchemaTask::class)
     trackedSchema.set(trackedSnyggSchema)
 }
 
+verifySnyggJsonSchema.configure { mustRunAfter(updateSnyggJsonSchema) }
+
 tasks.named("check") {
     dependsOn(verifySnyggJsonSchema)
 }

@@ -211,6 +211,64 @@
       "type": "string",
       "pattern": "^\\s*var[(]\\s*(?<varKey>--[a-zA-Z0-9-]+)\\s*[)]\\s*$"
     },
+    "snygg-background-value-choices": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/snygg-inherit-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-defined-var-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-static-color-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-dynamic-light-color-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-dynamic-dark-color-value"
+        }
+      ]
+    },
+    "snygg-border-width-value-choices": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/snygg-inherit-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-defined-var-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-dp-size-value"
+        }
+      ]
+    },
+    "snygg-font-size-value-choices": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/snygg-inherit-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-defined-var-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-sp-size-value"
+        }
+      ]
+    },
+    "snygg-margin-value-choices": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/snygg-inherit-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-defined-var-value"
+        },
+        {
+          "$ref": "#/$defs/snygg-padding-value"
+        }
+      ]
+    },
     "snygg-defines-property-set": {
       "type": "object",
       "patternProperties": {
@@ -336,42 +394,10 @@
       "type": "object",
       "properties": {
         "background": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-static-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-light-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-dark-color-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-background-value-choices"
         },
         "foreground": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-static-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-light-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-dark-color-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-background-value-choices"
         },
         "background-image": {
           "oneOf": [
@@ -400,23 +426,7 @@
           ]
         },
         "border-color": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-static-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-light-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-dark-color-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-background-value-choices"
         },
         "border-style": {
           "oneOf": [
@@ -429,17 +439,7 @@
           ]
         },
         "border-width": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dp-size-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-border-width-value-choices"
         },
         "font-family": {
           "oneOf": [
@@ -458,17 +458,7 @@
           ]
         },
         "font-size": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-sp-size-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-font-size-value-choices"
         },
         "font-style": {
           "oneOf": [
@@ -497,88 +487,22 @@
           ]
         },
         "letter-spacing": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-sp-size-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-font-size-value-choices"
         },
         "line-height": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-sp-size-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-font-size-value-choices"
         },
         "margin": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-padding-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-margin-value-choices"
         },
         "padding": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-padding-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-margin-value-choices"
         },
         "shadow-color": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-static-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-light-color-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dynamic-dark-color-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-background-value-choices"
         },
         "shadow-elevation": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/snygg-inherit-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-defined-var-value"
-            },
-            {
-              "$ref": "#/$defs/snygg-dp-size-value"
-            }
-          ]
+          "$ref": "#/$defs/snygg-border-width-value-choices"
         },
         "shape": {
           "oneOf": [
