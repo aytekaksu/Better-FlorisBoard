@@ -109,8 +109,8 @@ jobs:
             gh pr merge "$pr_number" \
               --repo "$GITHUB_REPOSITORY" \
               --rebase \
-              --auto
-            echo "Auto-merge enabled for maintainer pull request #$pr_number."
+              --match-head-commit "$pr_head_sha"
+            echo "Rebase-merged maintainer pull request #$pr_number at head $pr_head_sha."
             exit 0
           fi
 
