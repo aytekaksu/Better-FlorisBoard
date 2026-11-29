@@ -233,7 +233,6 @@ internal object BoundedExtensionArchive {
 
     private fun validateEntry(zipFile: ZipFile, zipEntry: ZipArchiveEntry, limits: Limits): ValidatedEntry {
         val kind = zipEntry.entryKind()
-        rejectUnless(kind != EntryKind.UNSUPPORTED)
         val rawPath = zipEntry.name
         val path = validatePath(rawPath, kind, limits)
         val rawName = zipEntry.rawName
@@ -277,9 +276,7 @@ internal object BoundedExtensionArchive {
             copyAndVerify(
                 input = zipFile.getInputStream(entry.zipEntry),
                 output = output,
-                expectedBytes = entry.size,
-                expectedCrc = entry.crc,
-                maxBytes = maxReadBytes,
+                entry = entry,
                 expandedBudget = ExpandedBudget(maxReadBytes),
             )
             output.toByteArray()
@@ -301,41 +298,29 @@ internal object BoundedExtensionArchive {
 
     private fun extractValidated(zipFile: ZipFile, archive: ValidatedArchive, staging: Path, limits: Limits) {
         val expandedBudget = ExpandedBudget(limits.maxExpandedBytes)
+        fun copyEntry(entry: ValidatedEntry, output: OutputStream) =
+            copyAndVerify(zipFile.getInputStream(entry.zipEntry), output, entry, expandedBudget)
+
         for (entry in archive.entries) {
             ensureNotInterrupted()
             when (entry.kind) {
                 EntryKind.DIRECTORY -> {
                     ensureDirectory(staging, entry.path)
-                    copyAndVerify(
-                        input = zipFile.getInputStream(entry.zipEntry),
-                        output = DISCARDING_OUTPUT,
-                        expectedBytes = 0L,
-                        expectedCrc = entry.crc,
-                        maxBytes = 0L,
-                        expandedBudget = expandedBudget,
-                    )
+                    copyEntry(entry, DISCARDING_OUTPUT)
                 }
 
                 EntryKind.FILE -> {
-                    val destination = resolveFile(staging, entry.path)
+                    val parentPath = entry.path.substringBeforeLast('/', missingDelimiterValue = "")
+                    val parent = if (parentPath.isEmpty()) staging else ensureDirectory(staging, parentPath)
                     Files.newOutputStream(
-                        destination,
+                        parent.resolve(entry.path.substringAfterLast('/')),
                         StandardOpenOption.CREATE_NEW,
                         StandardOpenOption.WRITE,
                         LinkOption.NOFOLLOW_LINKS,
                     ).use { output ->
-                        copyAndVerify(
-                            input = zipFile.getInputStream(entry.zipEntry),
-                            output = output,
-                            expectedBytes = entry.size,
-                            expectedCrc = entry.crc,
-                            maxBytes = limits.maxEntryBytes,
-                            expandedBudget = expandedBudget,
-                        )
+                        copyEntry(entry, output)
                     }
                 }
-
-                EntryKind.UNSUPPORTED -> reject()
             }
         }
     }
@@ -343,34 +328,25 @@ internal object BoundedExtensionArchive {
     private fun copyAndVerify(
         input: InputStream,
         output: OutputStream,
-        expectedBytes: Long,
-        expectedCrc: Long,
-        maxBytes: Long,
+        entry: ValidatedEntry,
         expandedBudget: ExpandedBudget,
     ) {
         input.use {
             val crc = CRC32()
-            val buffer = ByteArray(READ_BUFFER_BYTES)
-            var actualBytes = 0L
-            while (true) {
-                ensureNotInterrupted()
-                val readBytes = it.read(buffer)
-                if (readBytes < 0) break
-                rejectUnless(
-                    readBytes > 0 &&
-                        readBytes.toLong() <= expectedBytes - actualBytes &&
-                        readBytes.toLong() <= maxBytes - actualBytes,
-                )
+            val actualBytes = consumeBounded(it, entry.size) { buffer, readBytes ->
                 expandedBudget.add(readBytes)
                 output.write(buffer, 0, readBytes)
                 crc.update(buffer, 0, readBytes)
-                actualBytes += readBytes
             }
-            rejectUnless(actualBytes == expectedBytes && crc.value == expectedCrc)
+            rejectUnless(actualBytes == entry.size && crc.value == entry.crc)
         }
     }
 
     private fun copyBounded(input: InputStream, output: OutputStream, maxBytes: Long) {
+        consumeBounded(input, maxBytes) { buffer, readBytes -> output.write(buffer, 0, readBytes) }
+    }
+
+    private inline fun consumeBounded(input: InputStream, maxBytes: Long, onChunk: (ByteArray, Int) -> Unit): Long {
         val buffer = ByteArray(READ_BUFFER_BYTES)
         var copiedBytes = 0L
         while (true) {
@@ -378,9 +354,10 @@ internal object BoundedExtensionArchive {
             val readBytes = input.read(buffer)
             if (readBytes < 0) break
             rejectUnless(readBytes > 0 && readBytes.toLong() <= maxBytes - copiedBytes)
-            output.write(buffer, 0, readBytes)
+            onChunk(buffer, readBytes)
             copiedBytes += readBytes
         }
+        return copiedBytes
     }
 
     private fun publishDirectory(destination: Path, populate: (Path) -> Unit) {
@@ -473,13 +450,6 @@ internal object BoundedExtensionArchive {
         return current
     }
 
-    private fun resolveFile(root: Path, relativePath: String): Path {
-        val segments = relativePath.split('/')
-        val parentPath = segments.dropLast(1).joinToString("/")
-        val parent = if (parentPath.isEmpty()) root else ensureDirectory(root, parentPath)
-        return parent.resolve(segments.last())
-    }
-
     private fun deleteTree(root: Path) {
         repeat(CLEANUP_ATTEMPTS) {
             if (Files.notExists(root, LinkOption.NOFOLLOW_LINKS)) return
@@ -560,7 +530,6 @@ internal object BoundedExtensionArchive {
     private enum class EntryKind {
         DIRECTORY,
         FILE,
-        UNSUPPORTED,
     }
 
     private fun ZipArchiveEntry.entryKind(): EntryKind {
@@ -571,7 +540,7 @@ internal object BoundedExtensionArchive {
             UnixStat.FILE_FLAG -> EntryKind.FILE
             UnixStat.DIR_FLAG -> EntryKind.DIRECTORY
             0 -> if (isDirectory) EntryKind.DIRECTORY else EntryKind.FILE
-            else -> EntryKind.UNSUPPORTED
+            else -> reject()
         }
     }
 
