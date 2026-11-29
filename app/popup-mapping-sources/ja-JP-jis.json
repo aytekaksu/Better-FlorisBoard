@@ -11,17 +11,11 @@
     },
     "い": {
       "main": { "code": 12355, "label": "ぃ" },
-      "relevant": [
-        { "code":  12432, "label": "ゐ" },
-        { "code": 110928, "label": "𛅐" }
-      ]
+      "relevant": { "text": ["ゐ", "𛅐"] }
     },
     "イ": {
       "main": { "code": 12451, "label": "ィ" },
-      "relevant": [
-        { "code":  12528, "label": "ヰ" },
-        { "code": 110948, "label": "𛅤" }
-      ]
+      "relevant": { "text": ["ヰ", "𛅤"] }
     },
     "ｲ": {
       "main": { "code": 65384, "label": "ｨ" }
@@ -37,17 +31,11 @@
     },
     "え": {
       "main": { "code": 12359, "label": "ぇ" },
-      "relevant": [
-        { "code":  12433, "label": "ゑ" },
-        { "code": 110929, "label": "𛅑" }
-      ]
+      "relevant": { "text": ["ゑ", "𛅑"] }
     },
     "エ": {
       "main": { "code": 12455, "label": "ェ" },
-      "relevant": [
-        { "code":  12529, "label": "ヱ" },
-        { "code": 110949, "label": "𛅥" }
-      ]
+      "relevant": { "text": ["ヱ", "𛅥"] }
     },
     "ｴ": {
       "main": { "code": 65386, "label": "ｪ" }
@@ -90,17 +78,11 @@
     },
     "わ": {
       "main": { "code": 12434, "label": "を" },
-      "relevant": [
-        { "code":  12430, "label": "ゎ" },
-        { "code": 110930, "label": "𛅒" }
-      ]
+      "relevant": { "text": ["ゎ", "𛅒"] }
     },
     "ワ": {
       "main": { "code": 12530, "label": "ヲ" },
-      "relevant": [
-        { "code":  12526, "label": "ヮ" },
-        { "code": 110950, "label": "𛅦" }
-      ]
+      "relevant": { "text": ["ヮ", "𛅦"] }
     },
     "ﾜ": {
       "main": { "code": 65382, "label": "ｦ" }
@@ -115,14 +97,10 @@
       "main": { "code": 65391, "label": "ｯ" }
     },
     "ト": {
-      "relevant": [
-        { "code": 12787, "label": "ㇳ" }
-      ]
+      "relevant": { "text": ["ㇳ"] }
     },
     "シ": {
-      "relevant": [
-        { "code": 12785, "label": "ㇱ" }
-      ]
+      "relevant": { "text": ["ㇱ"] }
     },
     "ス": {
       "main": { "code": 12786, "label": "ㇲ" }
@@ -143,64 +121,40 @@
       "main": { "code": 12534, "label": "ヶ" }
     },
     "ヌ": {
-      "relevant": [
-        { "code": 12788, "label": "ㇴ" }
-      ]
+      "relevant": { "text": ["ㇴ"] }
     },
     "ハ": {
-      "relevant": [
-        { "code": 12789, "label": "ㇵ" }
-      ]
+      "relevant": { "text": ["ㇵ"] }
     },
     "ヒ": {
-      "relevant": [
-        { "code": 12790, "label": "ㇶ" }
-      ]
+      "relevant": { "text": ["ㇶ"] }
     },
     "フ": {
-      "relevant": [
-        { "code": 12791, "label": "ㇷ" }
-      ]
+      "relevant": { "text": ["ㇷ"] }
     },
     "ヘ": {
-      "relevant": [
-        { "code": 12792, "label": "ㇸ" }
-      ]
+      "relevant": { "text": ["ㇸ"] }
     },
     "ホ": {
-      "relevant": [
-        { "code": 12793, "label": "ㇹ" }
-      ]
+      "relevant": { "text": ["ㇹ"] }
     },
     "ム": {
-      "relevant": [
-        { "code": 12794, "label": "ㇺ" }
-      ]
+      "relevant": { "text": ["ㇺ"] }
     },
     "ラ": {
-      "relevant": [
-        { "code": 12795, "label": "ㇻ" }
-      ]
+      "relevant": { "text": ["ㇻ"] }
     },
     "リ": {
-      "relevant": [
-        { "code": 12796, "label": "ㇼ" }
-      ]
+      "relevant": { "text": ["ㇼ"] }
     },
     "ル": {
-      "relevant": [
-        { "code": 12797, "label": "ㇽ" }
-      ]
+      "relevant": { "text": ["ㇽ"] }
     },
     "レ": {
-      "relevant": [
-        { "code": 12798, "label": "ㇾ" }
-      ]
+      "relevant": { "text": ["ㇾ"] }
     },
     "ロ": {
-      "relevant": [
-        { "code": 12799, "label": "ㇿ" }
-      ]
+      "relevant": { "text": ["ㇿ"] }
     },
     "゛": {
       "main": { "code": 12443, "label": "゛" }

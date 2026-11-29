@@ -1,39 +1,25 @@
 {
   "all": {
     "о": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1255, "label": "ӧ" }
-      ]
+      "relevant": { "auto": ["ӧ"] }
     },
     "з": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1247, "label": "ӟ" }
-      ]
+      "relevant": { "auto": ["ӟ"] }
     },
     "ж": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1245, "label": "ӝ" }
-      ]
+      "relevant": { "auto": ["ӝ"] }
     },
     "ч": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1269, "label": "ӵ" }
-      ]
+      "relevant": { "auto": ["ӵ"] }
     },
     "и": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1253, "label": "ӥ" }
-      ]
+      "relevant": { "auto": ["ӥ"] }
     },
     "е": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1105, "label": "ё" }
-      ]
+      "relevant": { "auto": ["ё"] }
     },
     "ь": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1098, "label": "ъ" }
-      ]
+      "relevant": { "auto": ["ъ"] }
     },
     "~right": {
       "main": { "code":   44, "label": "," },

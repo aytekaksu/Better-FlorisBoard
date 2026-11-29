@@ -16,10 +16,7 @@
     },
     "ज": {
       "main": { "$": "auto_text_key", "code": 2395, "label": "ज़" },
-      "relevant": [
-        { "$": "auto_text_key", "code": 2428, "label": "ॼ" },
-        { "$": "auto_text_key", "code": 2425, "label": "ॹ" }
-      ]
+      "relevant": { "auto": ["ॼ", "ॹ"] }
     },
     "ड": {
       "main": { "$": "auto_text_key", "code": 2396, "label": "ड़" },
@@ -38,20 +35,13 @@
     },
     "न": {
       "main": { "$": "auto_text_key", "code": 2329, "label": "ङ" },
-      "relevant": [
-        { "$": "auto_text_key", "code": 2345, "label": "ऩ" },
-        { "$": "auto_text_key", "code": 2334, "label": "ञ" }
-      ]
+      "relevant": { "auto": ["ऩ", "ञ"] }
     },
     "फ": {
       "main": { "$": "auto_text_key", "code": 2398, "label": "फ़" }
     },
     "ब": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 2431, "label": "ॿ" },
-        { "$": "auto_text_key", "code": 2365, "label": "ऽ" },
-        { "$": "auto_text_key", "code": 2416, "label": "॰" }
-      ]
+      "relevant": { "auto": ["ॿ", "ऽ", "॰"] }
     },
     "म": {
       "main": { "$": "auto_text_key", "code": 2305, "label": "ँ" },
@@ -62,20 +52,10 @@
     },
     "र": {
       "main": { "$": "auto_text_key", "code": 2315, "label": "ऋ" },
-      "relevant": [
-        { "$": "auto_text_key", "code": 2400, "label": "ॠ" },
-        { "$": "auto_text_key", "code": 2372, "label": "ॄ" },
-        { "$": "auto_text_key", "code": 2353, "label": "ऱ" }
-      ]
+      "relevant": { "auto": ["ॠ", "ॄ", "ऱ"] }
     },
     "ल": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 2402, "label": "ॢ" },
-        { "$": "auto_text_key", "code": 2403, "label": "ॣ" },
-        { "$": "auto_text_key", "code": 2316, "label": "ऌ" },
-        { "$": "auto_text_key", "code": 2401, "label": "ॡ" },
-        { "$": "auto_text_key", "code": 2356, "label": "ऴ" }
-      ]
+      "relevant": { "auto": ["ॢ", "ॣ", "ऌ", "ॡ", "ऴ"] }
     },
     "व": {
       "relevant": [
@@ -89,11 +69,7 @@
     },
     "ा": {
       "main": { "$": "auto_text_key", "code": 2310, "label": "आ" },
-      "relevant": [
-        { "$": "auto_text_key", "code": 2373, "label": "ॅ" },
-        { "$": "auto_text_key", "code": 2418, "label": "ॲ" },
-        { "$": "auto_text_key", "code": 2308, "label": "ऄ" }
-      ]
+      "relevant": { "auto": ["ॅ", "ॲ", "ऄ"] }
     },
     "ि": {
       "main": { "$": "auto_text_key", "code": 2311, "label": "इ" },

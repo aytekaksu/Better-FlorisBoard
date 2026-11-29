@@ -1,51 +1,31 @@
 {
   "all": {
     "a": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  261, "label": "ą" },
-        { "$": "auto_text_key", "code":  224, "label": "à" }
-      ]
+      "relevant": { "auto": ["ą", "à"] }
     },
     "c": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  263, "label": "ć" }
-      ]
+      "relevant": { "auto": ["ć"] }
     },
     "e": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  281, "label": "ę" }
-      ]
+      "relevant": { "auto": ["ę"] }
     },
     "l": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  322, "label": "ł" }
-      ]
+      "relevant": { "auto": ["ł"] }
     },
     "n": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  324, "label": "ń" }
-      ]
+      "relevant": { "auto": ["ń"] }
     },
     "o": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  243, "label": "ó" }
-      ]
+      "relevant": { "auto": ["ó"] }
     },
     "s": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  347, "label": "ś" }
-      ]
+      "relevant": { "auto": ["ś"] }
     },
     "x": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  378, "label": "ź" }
-      ]
+      "relevant": { "auto": ["ź"] }
     },
     "z": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  380, "label": "ż" },
-        { "$": "auto_text_key", "code":  378, "label": "ź" }
-      ]
+      "relevant": { "auto": ["ż", "ź"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

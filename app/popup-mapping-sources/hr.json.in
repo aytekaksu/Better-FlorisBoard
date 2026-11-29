@@ -1,25 +1,16 @@
 {
   "all": {
     "c": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  269, "label": "č" },
-        { "$": "auto_text_key", "code":  263, "label": "ć" }
-      ]
+      "relevant": { "auto": ["č", "ć"] }
     },
     "d": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  273, "label": "đ" }
-      ]
+      "relevant": { "auto": ["đ"] }
     },
     "s": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  353, "label": "š" }
-      ]
+      "relevant": { "auto": ["š"] }
     },
     "z": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  382, "label": "ž" }
-      ]
+      "relevant": { "auto": ["ž"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

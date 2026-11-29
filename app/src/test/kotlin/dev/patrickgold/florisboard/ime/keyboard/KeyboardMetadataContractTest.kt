@@ -18,6 +18,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.JsonObject
 import java.io.File
 import java.security.MessageDigest
 import java.util.IdentityHashMap
@@ -176,9 +177,7 @@ class KeyboardMetadataContractTest :
             generatedRoot.isDirectory shouldBe true
             val manifestBytes = generatedRoot.resolve("extension.json").readBytes()
             // Pin the inherited preset order and the exact packaged manifest bytes.
-            MessageDigest.getInstance("SHA-256").digest(manifestBytes)
-                .joinToString("") { "%02x".format(it.toInt() and 0xff) } shouldBe
-                "3d8e4e54849e30b5da865d6ca5ed541d110e1664dd93bf027637873659ac855b"
+            manifestBytes.sha256() shouldBe "3d8e4e54849e30b5da865d6ca5ed541d110e1664dd93bf027637873659ac855b"
             val extension = ExtensionJsonConfig.decodeFromString(
                 KeyboardExtension.serializer(),
                 manifestBytes.toString(Charsets.UTF_8),
@@ -196,11 +195,17 @@ class KeyboardMetadataContractTest :
             val packagedFiles = generatedRoot.resolve("popupMappings").walkTopDown()
                 .filter(File::isFile)
                 .map { it.relativeTo(generatedRoot).invariantSeparatorsPath }
+                .sorted()
                 .toList()
-            packagedFiles.sorted() shouldBe declaredFiles.sorted()
-            packagedFiles.forEach { path ->
-                DefaultJsonConfig.decodeFromString<PopupMapping>(generatedRoot.resolve(path).readText())
+            packagedFiles shouldBe declaredFiles.sorted()
+            val orderedPopups = packagedFiles.associate { path ->
+                val text = generatedRoot.resolve(path).readText()
+                DefaultJsonConfig.decodeFromString<PopupMapping>(text)
+                path.substringAfterLast('/') to DefaultJsonConfig.parseToJsonElement(text)
             }
+            // Ordered logical JSON of the original bundled mappings, including all key variants.
+            (JsonObject(orderedPopups).toString() + "\n").encodeToByteArray().sha256() shouldBe
+                "95199879c909538227ace84083d060cae7b8282bf2142c671d3cb1634c0b8a0f"
 
             val declaredIds = extension.popupMappings.mapTo(mutableSetOf()) { it.id }
             extension.subtypePresets.filter {
@@ -210,3 +215,6 @@ class KeyboardMetadataContractTest :
             } shouldBe emptyList()
         }
     })
+
+private fun ByteArray.sha256() = MessageDigest.getInstance("SHA-256").digest(this)
+    .joinToString("") { "%02x".format(it.toInt() and 0xff) }

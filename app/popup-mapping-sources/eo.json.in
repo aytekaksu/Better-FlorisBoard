@@ -1,54 +1,34 @@
 {
   "all": {
     "c": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  265, "label": "ĉ" }
-      ]
+      "relevant": { "auto": ["ĉ"] }
     },
     "g": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  285, "label": "ĝ" }
-      ]
+      "relevant": { "auto": ["ĝ"] }
     },
     "h": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  293, "label": "ĥ" }
-      ]
+      "relevant": { "auto": ["ĥ"] }
     },
     "j": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  309, "label": "ĵ" }
-      ]
+      "relevant": { "auto": ["ĵ"] }
     },
     "s": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  349, "label": "ŝ" }
-      ]
+      "relevant": { "auto": ["ŝ"] }
     },
     "u": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  365, "label": "ŭ" }
-      ]
+      "relevant": { "auto": ["ŭ"] }
     },
     "q": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  349, "label": "ŝ" }
-      ]
+      "relevant": { "auto": ["ŝ"] }
     },
     "w": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  285, "label": "ĝ" }
-      ]
+      "relevant": { "auto": ["ĝ"] }
     },
     "x": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  265, "label": "ĉ" }
-      ]
+      "relevant": { "auto": ["ĉ"] }
     },
     "y": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  365, "label": "ŭ" }
-      ]
+      "relevant": { "auto": ["ŭ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

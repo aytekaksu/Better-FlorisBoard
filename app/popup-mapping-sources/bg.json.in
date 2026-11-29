@@ -1,9 +1,7 @@
 {
   "all": {
     "и": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 1117, "label": "ѝ" }
-      ]
+      "relevant": { "auto": ["ѝ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

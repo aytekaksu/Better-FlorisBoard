@@ -11,27 +11,17 @@
     },
     "o": {
       "main": { "$": "auto_text_key", "code" : 243, "label": "ó" },
-      "relevant": [
-        { "$": "auto_text_key", "code" : 246, "label": "ö" },
-        { "$": "auto_text_key", "code" : 337, "label": "ő" }
-      ]
+      "relevant": { "auto": ["ö", "ő"] }
     },
     "ö": {
-      "relevant": [
-        { "$": "auto_text_key", "code" : 337, "label": "ő" }
-      ]
+      "relevant": { "auto": ["ő"] }
     },
     "u": {
       "main": { "$": "auto_text_key", "code" : 250, "label": "ú" },
-      "relevant": [
-        { "$": "auto_text_key", "code" : 252, "label": "ü" },
-        { "$": "auto_text_key", "code" : 369, "label": "ű" }
-      ]
+      "relevant": { "auto": ["ü", "ű"] }
     },
     "ü": {
-      "relevant": [
-        { "$": "auto_text_key", "code" : 369, "label": "ű" }
-      ]
+      "relevant": { "auto": ["ű"] }
     },
     "~right": {
       "main": { "code" : 44, "label": "," },

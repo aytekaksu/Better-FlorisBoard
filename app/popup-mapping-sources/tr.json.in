@@ -14,18 +14,14 @@
         "lower": { "code":  305, "label": "ı" },
         "upper": { "code":   73, "label": "I" }
       },
-      "relevant": [
-        { "$": "auto_text_key", "code":  238, "label": "î" }
-      ]
+      "relevant": { "auto": ["î"] }
     },
     "ı": {
       "main": { "$": "case_selector",
         "lower": { "code":  105, "label": "i" },
         "upper": { "code":  304, "label": "İ" }
       },
-      "relevant": [
-        { "$": "auto_text_key", "code":  238, "label": "î" }
-      ]
+      "relevant": { "auto": ["î"] }
     },
     "o": {
       "main": { "$": "auto_text_key", "code":  246, "label": "ö" }
@@ -35,9 +31,7 @@
     },
     "u": {
       "main": { "$": "auto_text_key", "code":  252, "label": "ü" },
-      "relevant": [
-        { "$": "auto_text_key", "code":  251, "label": "û" }
-      ]
+      "relevant": { "auto": ["û"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

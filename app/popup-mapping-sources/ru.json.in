@@ -1,14 +1,10 @@
 {
   "all": {
     "е": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1105, "label": "ё" }
-      ]
+      "relevant": { "auto": ["ё"] }
     },
     "ь": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1098, "label": "ъ" }
-      ]
+      "relevant": { "auto": ["ъ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },
