@@ -87,13 +87,11 @@ class KeyboardMetadataContractTest :
         }
 
         test("bundled currency keys commit the symbols they display") {
-            val manifest = sequenceOf("src/main/assets", "app/src/main/assets")
-                .map { File(it, "ime/keyboard/org.florisboard.currencysets/extension.json") }
-                .first(File::isFile)
-            val extension = ExtensionJsonConfig.decodeFromString(
-                KeyboardExtension.serializer(),
-                manifest.readText(),
-            )
+            val manifest = File(checkNotNull(System.getProperty("florisboard.bundledCurrencyManifest"))).readText()
+            // Pin all original set IDs, labels and ordered slots without pinning JSON formatting.
+            (DefaultJsonConfig.parseToJsonElement(manifest).toString() + "\n").encodeToByteArray().sha256() shouldBe
+                "8b0afa0d8f39b5c543028d87f0e908abf2fffe426692e313e915e9f9a733bf02"
+            val extension = ExtensionJsonConfig.decodeFromString(KeyboardExtension.serializer(), manifest)
             extension.validateForImport().isValid shouldBe true
             extension.currencySets.size shouldBe 26
             extension.currencySets.forEach { currencySet ->

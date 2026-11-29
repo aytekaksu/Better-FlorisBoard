@@ -1,0 +1,40 @@
+{
+  "$": "ime.extension.keyboard",
+  "meta": {
+    "id": "org.florisboard.currencysets",
+    "version": "0.1.0",
+    "title": "Default currency sets",
+    "description": "Default currency sets which are always available.",
+    "maintainers": ["patrickgold <patrick@patrickgold.dev>"],
+    "license": "apache-2.0"
+  },
+  "sharedAlternatives": ["$", "€", "¢", "£", "¥"],
+  "currencySets": [
+    {"id": "armenian_dram", "label": "Armenian dram (֏)", "primary": "֏"},
+    {"id": "azerbaijani_manat", "label": "Azerbaijani manat (₼)", "primary": "₼"},
+    {"id": "bangladeshi_taka", "label": "Bangladeshi taka (৳)", "primary": "৳"},
+    {"id": "bitcoin", "label": "Bitcoin (₿)", "primary": "₿"},
+    {"id": "costa_rican_colon", "label": "Costa Rican colón (₡)", "primary": "₡"},
+    {"id": "dollar", "label": "Dollar ($)", "slots": ["$", "¢", "€", "£", "¥", "₱"]},
+    {"id": "euro", "label": "Euro (€)", "slots": ["€", "¢", "$", "£", "¥", "₱"]},
+    {"id": "georgian_lari", "label": "Georgian lari, GEL (₾)", "primary": "₾"},
+    {"id": "indian_rupee", "label": "Indian rupee (₹)", "primary": "₹"},
+    {"id": "israeli_new_shekel", "label": "Israeli new shekel (₪)", "primary": "₪"},
+    {"id": "kazakhstani_tenge", "label": "Kazakhstani tenge (₸)", "primary": "₸"},
+    {"id": "lao_kip", "label": "Lao kip (₭)", "primary": "₭"},
+    {"id": "mongolian_togrog", "label": "Mongolian tögrög (₮)", "primary": "₮"},
+    {"id": "nigerian_naira", "label": "Nigerian naira (₦)", "primary": "₦"},
+    {"id": "pakistani_rupee", "label": "Pakistani rupee (₨)", "primary": "₨"},
+    {"id": "paraguayan_guarani", "label": "Paraguayan guaraní (₲)", "primary": "₲"},
+    {"id": "peso", "label": "Peso (₱)", "primary": "₱"},
+    {"id": "pound", "label": "Pound (£)", "slots": ["£", "¢", "€", "$", "¥", "₱"]},
+    {"id": "rial", "label": "Rial (﷼)", "primary": "﷼"},
+    {"id": "russian_ruble", "label": "Russian ruble (₽)", "primary": "₽"},
+    {"id": "south_korean_won", "label": "South Korean won (₩)", "primary": "₩"},
+    {"id": "thai_baht", "label": "Thai baht (฿)", "primary": "฿"},
+    {"id": "turkish_lira", "label": "Turkish lira (₺)", "primary": "₺"},
+    {"id": "ukrainian_hryvnia", "label": "Ukrainian hryvnia (₴)", "primary": "₴"},
+    {"id": "vietnamese_dong", "label": "Vietnamese đồng (₫)", "primary": "₫"},
+    {"id": "yen", "label": "Yen (¥)", "slots": ["¥", "$", "€", "¢", "£", "₱"]}
+  ]
+}
