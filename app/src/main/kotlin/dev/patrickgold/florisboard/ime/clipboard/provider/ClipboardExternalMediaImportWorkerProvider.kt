@@ -22,7 +22,6 @@ import android.provider.OpenableColumns
 import android.system.Os
 import android.system.OsConstants
 import dev.patrickgold.florisboard.currentFlorisApplicationProcessName
-import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaImportWorkerContract as Wire
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -34,6 +33,7 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaImportWorkerContract as Wire
 
 /**
  * Runs all calls into foreign content providers in a disposable process.
