@@ -56,24 +56,8 @@ class LanguagePackExtension(
 
     companion object {
         const val SERIAL_TYPE = "ime.extension.languagepack"
-        private const val RuntimeRootDirName = "extension-runtime"
         private const val MinFreeSpaceBytes = 128L * 1_024 * 1_024
         private const val DatabaseUnavailable = "Language database is unavailable."
-        private val RuntimeRootGuard = Any()
-        private val PreparedRuntimeRoots = mutableSetOf<String>()
-
-        private fun prepareRuntimeRoot(context: Context): FsDir = synchronized(RuntimeRootGuard) {
-            val root = FsDir(context.cacheDir, RuntimeRootDirName)
-            if (PreparedRuntimeRoots.add(root.absolutePath)) {
-                check(!root.exists() || root.deleteRecursively()) {
-                    "Unable to clean stale extension runtime data."
-                }
-            }
-            check(root.isDirectory || root.mkdirs()) {
-                "Unable to create extension runtime directory."
-            }
-            root
-        }
     }
 
     override fun serialType() = SERIAL_TYPE
@@ -90,7 +74,7 @@ class LanguagePackExtension(
         unloadRuntimeLocked()
         val source = sourceRef ?: return@synchronized Result.failure(IllegalStateException(DatabaseUnavailable))
         val root = try {
-            prepareRuntimeRoot(context)
+            HanRuntimeRoot.prepare(context)
         } catch (error: Exception) {
             return@synchronized Result.failure(error)
         }
@@ -185,5 +169,23 @@ class LanguagePackExtension(
                 flogError { "Failed to close Han shape database" }
             }
         }
+    }
+}
+
+private object HanRuntimeRoot {
+    private val prepared = mutableSetOf<String>()
+
+    @Synchronized
+    fun prepare(context: Context): FsDir {
+        val root = FsDir(context.cacheDir, "extension-runtime")
+        if (prepared.add(root.absolutePath)) {
+            check(!root.exists() || root.deleteRecursively()) {
+                "Unable to clean stale extension runtime data."
+            }
+        }
+        check(root.isDirectory || root.mkdirs()) {
+            "Unable to create extension runtime directory."
+        }
+        return root
     }
 }
