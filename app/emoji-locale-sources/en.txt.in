@@ -182,41 +182,17 @@
 ✋+tones;raised hand;5|five|hand|high|raised|stop
 🖖+tones;vulcan salute;finger|hand|hands|salute|Vulcan
 🫱;rightwards hand;
-	🫱🏻;rightwards hand: light skin tone;hand|handshake|hold|light skin tone|reach|right|rightward|rightwards|shake
-	🫱🏼;rightwards hand: medium-light skin tone;hand|handshake|hold|medium-light skin tone|reach|right|rightward|rightwards|shake
-	🫱🏽;rightwards hand: medium skin tone;hand|handshake|hold|medium skin tone|reach|right|rightward|rightwards|shake
-	🫱🏾;rightwards hand: medium-dark skin tone;hand|handshake|hold|medium-dark skin tone|reach|right|rightward|rightwards|shake
-	🫱🏿;rightwards hand: dark skin tone;dark skin tone|hand|handshake|hold|reach|right|rightward|rightwards|shake
+	@namedToneVariantsByKeywordOrder;{dark}|hand|handshake|hold|{light}|{medium-light}|{medium}|{medium-dark}|reach|right|rightward|rightwards|shake
 🫲;leftwards hand;
-	🫲🏻;leftwards hand: light skin tone;hand|handshake|hold|left|leftward|leftwards|light skin tone|reach|shake
-	🫲🏼;leftwards hand: medium-light skin tone;hand|handshake|hold|left|leftward|leftwards|medium-light skin tone|reach|shake
-	🫲🏽;leftwards hand: medium skin tone;hand|handshake|hold|left|leftward|leftwards|medium skin tone|reach|shake
-	🫲🏾;leftwards hand: medium-dark skin tone;hand|handshake|hold|left|leftward|leftwards|medium-dark skin tone|reach|shake
-	🫲🏿;leftwards hand: dark skin tone;dark skin tone|hand|handshake|hold|left|leftward|leftwards|reach|shake
+	@namedToneVariantsByKeywordOrder;{dark}|hand|handshake|hold|left|leftward|leftwards|{light}|{medium-light}|{medium}|{medium-dark}|reach|shake
 🫳;palm down hand;
-	🫳🏻;palm down hand: light skin tone;dismiss|down|drop|dropped|hand|light skin tone|palm|pick|shoo|up
-	🫳🏼;palm down hand: medium-light skin tone;dismiss|down|drop|dropped|hand|medium-light skin tone|palm|pick|shoo|up
-	🫳🏽;palm down hand: medium skin tone;dismiss|down|drop|dropped|hand|medium skin tone|palm|pick|shoo|up
-	🫳🏾;palm down hand: medium-dark skin tone;dismiss|down|drop|dropped|hand|medium-dark skin tone|palm|pick|shoo|up
-	🫳🏿;palm down hand: dark skin tone;dark skin tone|dismiss|down|drop|dropped|hand|palm|pick|shoo|up
+	@namedToneVariantsByKeywordOrder;{dark}|dismiss|down|drop|dropped|hand|{light}|{medium-light}|{medium}|{medium-dark}|palm|pick|shoo|up
 🫴;palm up hand;
-	🫴🏻;palm up hand: light skin tone;beckon|catch|come|hand|hold|know|lift|light skin tone|me|offer|palm|tell
-	🫴🏼;palm up hand: medium-light skin tone;beckon|catch|come|hand|hold|know|lift|me|medium-light skin tone|offer|palm|tell
-	🫴🏽;palm up hand: medium skin tone;beckon|catch|come|hand|hold|know|lift|me|medium skin tone|offer|palm|tell
-	🫴🏾;palm up hand: medium-dark skin tone;beckon|catch|come|hand|hold|know|lift|me|medium-dark skin tone|offer|palm|tell
-	🫴🏿;palm up hand: dark skin tone;beckon|catch|come|dark skin tone|hand|hold|know|lift|me|offer|palm|tell
+	@namedToneVariantsByKeywordOrder;beckon|catch|come|{dark}|hand|hold|know|lift|{light}|me|{medium-light}|{medium}|{medium-dark}|offer|palm|tell
 🫷;leftwards pushing hand;
-	🫷🏻;leftwards pushing hand: light skin tone;block|five|halt|hand|high|hold|leftward|leftwards|light skin tone|pause|push|pushing|refuse|slap|stop|wait
-	🫷🏼;leftwards pushing hand: medium-light skin tone;block|five|halt|hand|high|hold|leftward|leftwards|medium-light skin tone|pause|push|pushing|refuse|slap|stop|wait
-	🫷🏽;leftwards pushing hand: medium skin tone;block|five|halt|hand|high|hold|leftward|leftwards|medium skin tone|pause|push|pushing|refuse|slap|stop|wait
-	🫷🏾;leftwards pushing hand: medium-dark skin tone;block|five|halt|hand|high|hold|leftward|leftwards|medium-dark skin tone|pause|push|pushing|refuse|slap|stop|wait
-	🫷🏿;leftwards pushing hand: dark skin tone;block|dark skin tone|five|halt|hand|high|hold|leftward|leftwards|pause|push|pushing|refuse|slap|stop|wait
+	@namedToneVariantsByKeywordOrder;block|{dark}|five|halt|hand|high|hold|leftward|leftwards|{light}|{medium-light}|{medium}|{medium-dark}|pause|push|pushing|refuse|slap|stop|wait
 🫸;rightwards pushing hand;
-	🫸🏻;rightwards pushing hand: light skin tone;block|five|halt|hand|high|hold|light skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
-	🫸🏼;rightwards pushing hand: medium-light skin tone;block|five|halt|hand|high|hold|medium-light skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
-	🫸🏽;rightwards pushing hand: medium skin tone;block|five|halt|hand|high|hold|medium skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
-	🫸🏾;rightwards pushing hand: medium-dark skin tone;block|five|halt|hand|high|hold|medium-dark skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
-	🫸🏿;rightwards pushing hand: dark skin tone;block|dark skin tone|five|halt|hand|high|hold|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
+	@namedToneVariantsByKeywordOrder;block|{dark}|five|halt|hand|high|hold|{light}|{medium-light}|{medium}|{medium-dark}|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
 👌+tones;OK hand;awesome|bet|dope|fleek|fosho|got|gotcha|hand|legit|OK|okay|pinch|rad|sure|sweet|three
 🤌+tones;pinched fingers;fingers|gesture|hand|hold|huh|interrogation|patience|pinched|relax|sarcastic|ugh|what|zip
 🤏+tones;pinching hand;amount|bit|fingers|hand|little|pinching|small|sort
@@ -238,11 +214,7 @@
 👇+tones;backhand index pointing down;backhand|down|finger|hand|index|point|pointing
 ☝️+tones;index pointing up;finger|hand|index|point|pointing|this|up
 🫵;index pointing at the viewer;
-	🫵🏻;index pointing at the viewer: light skin tone;at|finger|hand|index|light skin tone|pointing|poke|viewer|you
-	🫵🏼;index pointing at the viewer: medium-light skin tone;at|finger|hand|index|medium-light skin tone|pointing|poke|viewer|you
-	🫵🏽;index pointing at the viewer: medium skin tone;at|finger|hand|index|medium skin tone|pointing|poke|viewer|you
-	🫵🏾;index pointing at the viewer: medium-dark skin tone;at|finger|hand|index|medium-dark skin tone|pointing|poke|viewer|you
-	🫵🏿;index pointing at the viewer: dark skin tone;at|dark skin tone|finger|hand|index|pointing|poke|viewer|you
+	@namedToneVariantsByKeywordOrder;at|{dark}|finger|hand|index|{light}|{medium-light}|{medium}|{medium-dark}|pointing|poke|viewer|you
 👍+tones;thumbs up;+1|good|hand|like|thumb|up|yes
 👎+tones;thumbs down;-1|bad|dislike|down|good|hand|no|nope|thumb|thumbs
 ✊+tones;raised fist;clenched|fist|hand|punch|raised|solidarity
@@ -408,11 +380,7 @@
 👷‍♂️+tones;man construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|work|worker
 👷‍♀️+tones;woman construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|woman|work|worker
 🫅;person with crown;
-	🫅🏻;person with crown: light skin tone;crown|light skin tone|monarch|noble|person|regal|royal|royalty
-	🫅🏼;person with crown: medium-light skin tone;crown|medium-light skin tone|monarch|noble|person|regal|royal|royalty
-	🫅🏽;person with crown: medium skin tone;crown|medium skin tone|monarch|noble|person|regal|royal|royalty
-	🫅🏾;person with crown: medium-dark skin tone;crown|medium-dark skin tone|monarch|noble|person|regal|royal|royalty
-	🫅🏿;person with crown: dark skin tone;crown|dark skin tone|monarch|noble|person|regal|royal|royalty
+	@namedToneVariantsByKeywordOrder;crown|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|monarch|noble|person|regal|royal|royalty
 🤴+tones;prince;crown|fairy|fairytale|fantasy|king|prince|royal|royalty|tale
 👸+tones;princess;crown|fairy|fairytale|fantasy|princess|queen|royal|royalty|tale
 👳+tones;person wearing turban;person|turban|wearing
@@ -422,71 +390,31 @@
 🧕+tones;woman with headscarf;bandana|head|headscarf|hijab|kerchief|mantilla|tichel|woman
 🤵+tones;person in tuxedo;formal|person|tuxedo|wedding
 🤵‍♂️;man in tuxedo;
-	🤵🏻‍♂️;man in tuxedo: light skin tone;formal|groom|light skin tone|man|tuxedo|wedding
-	🤵🏼‍♂️;man in tuxedo: medium-light skin tone;formal|groom|man|medium-light skin tone|tuxedo|wedding
-	🤵🏽‍♂️;man in tuxedo: medium skin tone;formal|groom|man|medium skin tone|tuxedo|wedding
-	🤵🏾‍♂️;man in tuxedo: medium-dark skin tone;formal|groom|man|medium-dark skin tone|tuxedo|wedding
-	🤵🏿‍♂️;man in tuxedo: dark skin tone;dark skin tone|formal|groom|man|tuxedo|wedding
+	@namedToneVariantsByKeywordOrder;{dark}|formal|groom|{light}|man|{medium-light}|{medium}|{medium-dark}|tuxedo|wedding
 🤵‍♀️;woman in tuxedo;
-	🤵🏻‍♀️;woman in tuxedo: light skin tone;formal|light skin tone|tuxedo|wedding|woman
-	🤵🏼‍♀️;woman in tuxedo: medium-light skin tone;formal|medium-light skin tone|tuxedo|wedding|woman
-	🤵🏽‍♀️;woman in tuxedo: medium skin tone;formal|medium skin tone|tuxedo|wedding|woman
-	🤵🏾‍♀️;woman in tuxedo: medium-dark skin tone;formal|medium-dark skin tone|tuxedo|wedding|woman
-	🤵🏿‍♀️;woman in tuxedo: dark skin tone;dark skin tone|formal|tuxedo|wedding|woman
+	@namedToneVariantsByKeywordOrder;{dark}|formal|{light}|{medium-light}|{medium}|{medium-dark}|tuxedo|wedding|woman
 👰+tones;person with veil;person|veil|wedding
 👰‍♂️;man with veil;
-	👰🏻‍♂️;man with veil: light skin tone;light skin tone|man|veil|wedding
-	👰🏼‍♂️;man with veil: medium-light skin tone;man|medium-light skin tone|veil|wedding
-	👰🏽‍♂️;man with veil: medium skin tone;man|medium skin tone|veil|wedding
-	👰🏾‍♂️;man with veil: medium-dark skin tone;man|medium-dark skin tone|veil|wedding
-	👰🏿‍♂️;man with veil: dark skin tone;dark skin tone|man|veil|wedding
+	@namedToneVariantsByKeywordOrder;{light}|{dark}|man|{medium-light}|{medium}|{medium-dark}|veil|wedding
 👰‍♀️;woman with veil;
-	👰🏻‍♀️;woman with veil: light skin tone;bride|light skin tone|veil|wedding|woman
-	👰🏼‍♀️;woman with veil: medium-light skin tone;bride|medium-light skin tone|veil|wedding|woman
-	👰🏽‍♀️;woman with veil: medium skin tone;bride|medium skin tone|veil|wedding|woman
-	👰🏾‍♀️;woman with veil: medium-dark skin tone;bride|medium-dark skin tone|veil|wedding|woman
-	👰🏿‍♀️;woman with veil: dark skin tone;bride|dark skin tone|veil|wedding|woman
+	@namedToneVariantsByKeywordOrder;bride|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|veil|wedding|woman
 🤰+tones;pregnant woman;pregnant|woman
 🫃;pregnant man;
-	🫃🏻;pregnant man: light skin tone;belly|bloated|full|light skin tone|man|overeat|pregnant
-	🫃🏼;pregnant man: medium-light skin tone;belly|bloated|full|man|medium-light skin tone|overeat|pregnant
-	🫃🏽;pregnant man: medium skin tone;belly|bloated|full|man|medium skin tone|overeat|pregnant
-	🫃🏾;pregnant man: medium-dark skin tone;belly|bloated|full|man|medium-dark skin tone|overeat|pregnant
-	🫃🏿;pregnant man: dark skin tone;belly|bloated|dark skin tone|full|man|overeat|pregnant
+	@namedToneVariantsByKeywordOrder;belly|bloated|{dark}|full|{light}|man|{medium-light}|{medium}|{medium-dark}|overeat|pregnant
 🫄;pregnant person;
-	🫄🏻;pregnant person: light skin tone;belly|bloated|full|light skin tone|overeat|person|pregnant|stuffed
-	🫄🏼;pregnant person: medium-light skin tone;belly|bloated|full|medium-light skin tone|overeat|person|pregnant|stuffed
-	🫄🏽;pregnant person: medium skin tone;belly|bloated|full|medium skin tone|overeat|person|pregnant|stuffed
-	🫄🏾;pregnant person: medium-dark skin tone;belly|bloated|full|medium-dark skin tone|overeat|person|pregnant|stuffed
-	🫄🏿;pregnant person: dark skin tone;belly|bloated|dark skin tone|full|overeat|person|pregnant|stuffed
+	@namedToneVariantsByKeywordOrder;belly|bloated|{dark}|full|{light}|{medium-light}|{medium}|{medium-dark}|overeat|person|pregnant|stuffed
 🤱+tones;breast-feeding;baby|breast|breast-feeding|feeding|mom|mother|nursing|woman
 👩‍🍼;woman feeding baby;
-	👩🏻‍🍼;woman feeding baby: light skin tone;baby|feed|feeding|light skin tone|mom|mother|nanny|newborn|nursing|woman
-	👩🏼‍🍼;woman feeding baby: medium-light skin tone;baby|feed|feeding|medium-light skin tone|mom|mother|nanny|newborn|nursing|woman
-	👩🏽‍🍼;woman feeding baby: medium skin tone;baby|feed|feeding|medium skin tone|mom|mother|nanny|newborn|nursing|woman
-	👩🏾‍🍼;woman feeding baby: medium-dark skin tone;baby|feed|feeding|medium-dark skin tone|mom|mother|nanny|newborn|nursing|woman
-	👩🏿‍🍼;woman feeding baby: dark skin tone;baby|dark skin tone|feed|feeding|mom|mother|nanny|newborn|nursing|woman
+	@namedToneVariantsByKeywordOrder;baby|{dark}|feed|feeding|{light}|{medium-light}|{medium}|{medium-dark}|mom|mother|nanny|newborn|nursing|woman
 👨‍🍼;man feeding baby;
-	👨🏻‍🍼;man feeding baby: light skin tone;baby|dad|father|feed|feeding|light skin tone|man|nanny|newborn|nursing
-	👨🏼‍🍼;man feeding baby: medium-light skin tone;baby|dad|father|feed|feeding|man|medium-light skin tone|nanny|newborn|nursing
-	👨🏽‍🍼;man feeding baby: medium skin tone;baby|dad|father|feed|feeding|man|medium skin tone|nanny|newborn|nursing
-	👨🏾‍🍼;man feeding baby: medium-dark skin tone;baby|dad|father|feed|feeding|man|medium-dark skin tone|nanny|newborn|nursing
-	👨🏿‍🍼;man feeding baby: dark skin tone;baby|dad|dark skin tone|father|feed|feeding|man|nanny|newborn|nursing
+	@namedToneVariantsByKeywordOrder;baby|dad|{dark}|father|feed|feeding|{light}|man|{medium-light}|{medium}|{medium-dark}|nanny|newborn|nursing
 🧑‍🍼;person feeding baby;
-	🧑🏻‍🍼;person feeding baby: light skin tone;baby|feed|feeding|light skin tone|nanny|newborn|nursing|parent
-	🧑🏼‍🍼;person feeding baby: medium-light skin tone;baby|feed|feeding|medium-light skin tone|nanny|newborn|nursing|parent
-	🧑🏽‍🍼;person feeding baby: medium skin tone;baby|feed|feeding|medium skin tone|nanny|newborn|nursing|parent
-	🧑🏾‍🍼;person feeding baby: medium-dark skin tone;baby|feed|feeding|medium-dark skin tone|nanny|newborn|nursing|parent
-	🧑🏿‍🍼;person feeding baby: dark skin tone;baby|dark skin tone|feed|feeding|nanny|newborn|nursing|parent
+	@namedToneVariantsByKeywordOrder;baby|{dark}|feed|feeding|{light}|{medium-light}|{medium}|{medium-dark}|nanny|newborn|nursing|parent
 👼+tones;baby angel;angel|baby|church|face|fairy|fairytale|fantasy|tale
 🎅+tones;Santa Claus;celebration|Christmas|claus|fairy|fantasy|father|holiday|merry|santa|tale|xmas
 🤶+tones;Mrs. Claus;celebration|Christmas|claus|fairy|fantasy|holiday|merry|mother|Mrs|santa|tale|xmas
 🧑‍🎄;Mx Claus;
-	🧑🏻‍🎄;Mx Claus: light skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|light skin tone|merry|Mx|santa|tale|xmas
-	🧑🏼‍🎄;Mx Claus: medium-light skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium-light skin tone|merry|Mx|santa|tale|xmas
-	🧑🏽‍🎄;Mx Claus: medium skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium skin tone|merry|Mx|santa|tale|xmas
-	🧑🏾‍🎄;Mx Claus: medium-dark skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium-dark skin tone|merry|Mx|santa|tale|xmas
-	🧑🏿‍🎄;Mx Claus: dark skin tone;celebration|Christmas|claus|dark skin tone|fairy|fantasy|holiday|merry|Mx|santa|tale|xmas
+	@namedToneVariantsByKeywordOrder;celebration|Christmas|claus|{dark}|fairy|fantasy|holiday|{light}|{medium-light}|{medium}|{medium-dark}|merry|Mx|santa|tale|xmas
 🦸+tones;superhero;good|hero|superhero|superpower
 🦸‍♂️+tones;man superhero;good|hero|man|superhero|superpower
 🦸‍♀️+tones;woman superhero;good|hero|heroine|superhero|superpower|woman
@@ -562,82 +490,18 @@
 🏃‍♀️‍➡️+tones;woman running: facing right;facing|fast|hurry|marathon|move|quick|race|racing|right|run|rush|speed|woman
 🏃‍♂️‍➡️+tones;man running: facing right;facing|fast|hurry|man|marathon|move|quick|race|racing|right|run|rush|speed
 🧑‍🩰;ballet dancer;
-	🧑🏻‍🩰;ballet dancer: light skin tone;ballet|dancer|light skin tone
-	🧑🏼‍🩰;ballet dancer: medium-light skin tone;ballet|dancer|medium-light skin tone
-	🧑🏽‍🩰;ballet dancer: medium skin tone;ballet|dancer|medium skin tone
-	🧑🏾‍🩰;ballet dancer: medium-dark skin tone;ballet|dancer|medium-dark skin tone
-	🧑🏿‍🩰;ballet dancer: dark skin tone;ballet|dancer|dark skin tone
+	@namedToneVariantsByKeywordOrder;ballet|dancer|{light}|{medium-light}|{medium}|{medium-dark}|{dark}
 💃+tones;woman dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|salsa|tango|woman
 🕺+tones;man dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|man|salsa|tango
 🕴️+tones;person in suit levitating;business|levitating|person|suit
 👯+tones;people with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies
 👯‍♂️+tones;men with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|men|pair|party|partying|people|soulmate|twin|twinsies
 👯‍♀️;women with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies|women
-	👯🏻‍♀️;women with bunny ears: light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👯🏼‍♀️;women with bunny ears: medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👯🏽‍♀️;women with bunny ears: medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👯🏾‍♀️;women with bunny ears: medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👯🏿‍♀️;women with bunny ears: dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies|women
-	🧑🏻‍🐰‍🧑🏼;people with bunny ears: light skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏻‍🐰‍🧑🏽;people with bunny ears: light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏻‍🐰‍🧑🏾;people with bunny ears: light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏻‍🐰‍🧑🏿;people with bunny ears: light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏼‍🐰‍🧑🏻;people with bunny ears: medium-light skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏼‍🐰‍🧑🏽;people with bunny ears: medium-light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏼‍🐰‍🧑🏾;people with bunny ears: medium-light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏼‍🐰‍🧑🏿;people with bunny ears: medium-light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏽‍🐰‍🧑🏻;people with bunny ears: medium skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏽‍🐰‍🧑🏼;people with bunny ears: medium skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏽‍🐰‍🧑🏾;people with bunny ears: medium skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏽‍🐰‍🧑🏿;people with bunny ears: medium skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏾‍🐰‍🧑🏻;people with bunny ears: medium-dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏾‍🐰‍🧑🏼;people with bunny ears: medium-dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏾‍🐰‍🧑🏽;people with bunny ears: medium-dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏾‍🐰‍🧑🏿;people with bunny ears: medium-dark skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏿‍🐰‍🧑🏻;people with bunny ears: dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏿‍🐰‍🧑🏼;people with bunny ears: dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏿‍🐰‍🧑🏽;people with bunny ears: dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	🧑🏿‍🐰‍🧑🏾;people with bunny ears: dark skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏻‍🐰‍👨🏼;men with bunny ears: light skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏻‍🐰‍👨🏽;men with bunny ears: light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏻‍🐰‍👨🏾;men with bunny ears: light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏻‍🐰‍👨🏿;men with bunny ears: light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏼‍🐰‍👨🏻;men with bunny ears: medium-light skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏼‍🐰‍👨🏽;men with bunny ears: medium-light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏼‍🐰‍👨🏾;men with bunny ears: medium-light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏼‍🐰‍👨🏿;men with bunny ears: medium-light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏽‍🐰‍👨🏻;men with bunny ears: medium skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏽‍🐰‍👨🏼;men with bunny ears: medium skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏽‍🐰‍👨🏾;men with bunny ears: medium skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏽‍🐰‍👨🏿;men with bunny ears: medium skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏾‍🐰‍👨🏻;men with bunny ears: medium-dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏾‍🐰‍👨🏼;men with bunny ears: medium-dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏾‍🐰‍👨🏽;men with bunny ears: medium-dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏾‍🐰‍👨🏿;men with bunny ears: medium-dark skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏿‍🐰‍👨🏻;men with bunny ears: dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏿‍🐰‍👨🏼;men with bunny ears: dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏿‍🐰‍👨🏽;men with bunny ears: dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👨🏿‍🐰‍👨🏾;men with bunny ears: dark skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|men|pair|party|partying|people|soulmate|twin|twinsies
-	👩🏻‍🐰‍👩🏼;women with bunny ears: light skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏻‍🐰‍👩🏽;women with bunny ears: light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏻‍🐰‍👩🏾;women with bunny ears: light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏻‍🐰‍👩🏿;women with bunny ears: light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏼‍🐰‍👩🏻;women with bunny ears: medium-light skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏼‍🐰‍👩🏽;women with bunny ears: medium-light skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏼‍🐰‍👩🏾;women with bunny ears: medium-light skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏼‍🐰‍👩🏿;women with bunny ears: medium-light skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏽‍🐰‍👩🏻;women with bunny ears: medium skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏽‍🐰‍👩🏼;women with bunny ears: medium skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏽‍🐰‍👩🏾;women with bunny ears: medium skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏽‍🐰‍👩🏿;women with bunny ears: medium skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏾‍🐰‍👩🏻;women with bunny ears: medium-dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏾‍🐰‍👩🏼;women with bunny ears: medium-dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-dark skin tone|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏾‍🐰‍👩🏽;women with bunny ears: medium-dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium skin tone|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏾‍🐰‍👩🏿;women with bunny ears: medium-dark skin tone, dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏿‍🐰‍👩🏻;women with bunny ears: dark skin tone, light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏿‍🐰‍👩🏼;women with bunny ears: dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏿‍🐰‍👩🏽;women with bunny ears: dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-	👩🏿‍🐰‍👩🏾;women with bunny ears: dark skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
+	@namedToneRoles;,
+	@role;👯‍♀️;women with bunny ears;bestie|bff|bunny|counterpart|dancer|{dark}|double|ear|identical|{light}|{medium-light}|{medium}|{medium-dark}|pair|party|partying|people|soulmate|twin|twinsies|women
+	@role;🧑‍🐰‍🧑;people with bunny ears;bestie|bff|bunny|counterpart|dancer|{dark}|double|ear|identical|{light}|{medium}|{medium-dark}|{medium-light}|pair|party|partying|people|soulmate|twin|twinsies
+	@role;👨‍🐰‍👨;men with bunny ears;bestie|bff|bunny|counterpart|dancer|{dark}|double|ear|identical|{light}|{medium}|{medium-dark}|{medium-light}|men|pair|party|partying|people|soulmate|twin|twinsies
+	@role;👩‍🐰‍👩;women with bunny ears;bestie|bff|bunny|counterpart|dancer|{dark}|double|ear|identical|{light}|{medium}|{medium-dark}|{medium-light}|pair|party|partying|people|soulmate|twin|twinsies|women
 🧖+tones;person in steamy room;day|luxurious|pamper|person|relax|room|sauna|spa|steam|steambath|unwind
 🧖‍♂️+tones;man in steamy room;day|luxurious|man|pamper|relax|room|sauna|spa|steam|steambath|unwind
 🧖‍♀️+tones;woman in steamy room;day|luxurious|pamper|relax|room|sauna|spa|steam|steambath|unwind|woman
@@ -678,71 +542,11 @@
 🤼+tones;people wrestling;combat|duel|grapple|people|ring|tournament|wrestle|wrestling
 🤼‍♂️+tones;men wrestling;combat|duel|grapple|men|ring|tournament|wrestle|wrestling
 🤼‍♀️;women wrestling;combat|duel|grapple|ring|tournament|women|wrestle|wrestling
-	🤼🏻‍♀️;women wrestling: light skin tone;combat|duel|grapple|light skin tone|ring|tournament|women|wrestle|wrestling
-	🤼🏼‍♀️;women wrestling: medium-light skin tone;combat|duel|grapple|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	🤼🏽‍♀️;women wrestling: medium skin tone;combat|duel|grapple|medium skin tone|ring|tournament|women|wrestle|wrestling
-	🤼🏾‍♀️;women wrestling: medium-dark skin tone;combat|duel|grapple|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	🤼🏿‍♀️;women wrestling: dark skin tone;combat|dark skin tone|duel|grapple|ring|tournament|women|wrestle|wrestling
-	🧑🏻‍🫯‍🧑🏼;people wrestling: light skin tone, medium-light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏻‍🫯‍🧑🏽;people wrestling: light skin tone, medium skin tone;combat|duel|grapple|light skin tone|medium skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏻‍🫯‍🧑🏾;people wrestling: light skin tone, medium-dark skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏻‍🫯‍🧑🏿;people wrestling: light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏼‍🫯‍🧑🏻;people wrestling: medium-light skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏼‍🫯‍🧑🏽;people wrestling: medium-light skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏼‍🫯‍🧑🏾;people wrestling: medium-light skin tone, medium-dark skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏼‍🫯‍🧑🏿;people wrestling: medium-light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏽‍🫯‍🧑🏻;people wrestling: medium skin tone, light skin tone;combat|duel|grapple|light skin tone|medium skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏽‍🫯‍🧑🏼;people wrestling: medium skin tone, medium-light skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏽‍🫯‍🧑🏾;people wrestling: medium skin tone, medium-dark skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏽‍🫯‍🧑🏿;people wrestling: medium skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏾‍🫯‍🧑🏻;people wrestling: medium-dark skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏾‍🫯‍🧑🏼;people wrestling: medium-dark skin tone, medium-light skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏾‍🫯‍🧑🏽;people wrestling: medium-dark skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏾‍🫯‍🧑🏿;people wrestling: medium-dark skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏿‍🫯‍🧑🏻;people wrestling: dark skin tone, light skin tone;combat|dark skin tone|duel|grapple|light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏿‍🫯‍🧑🏼;people wrestling: dark skin tone, medium-light skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏿‍🫯‍🧑🏽;people wrestling: dark skin tone, medium skin tone;combat|dark skin tone|duel|grapple|medium skin tone|people|ring|tournament|wrestle|wrestling
-	🧑🏿‍🫯‍🧑🏾;people wrestling: dark skin tone, medium-dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|people|ring|tournament|wrestle|wrestling
-	👨🏻‍🫯‍👨🏼;men wrestling: light skin tone, medium-light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏻‍🫯‍👨🏽;men wrestling: light skin tone, medium skin tone;combat|duel|grapple|light skin tone|medium skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏻‍🫯‍👨🏾;men wrestling: light skin tone, medium-dark skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏻‍🫯‍👨🏿;men wrestling: light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏼‍🫯‍👨🏻;men wrestling: medium-light skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏼‍🫯‍👨🏽;men wrestling: medium-light skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏼‍🫯‍👨🏾;men wrestling: medium-light skin tone, medium-dark skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏼‍🫯‍👨🏿;men wrestling: medium-light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏽‍🫯‍👨🏻;men wrestling: medium skin tone, light skin tone;combat|duel|grapple|light skin tone|medium skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏽‍🫯‍👨🏼;men wrestling: medium skin tone, medium-light skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏽‍🫯‍👨🏾;men wrestling: medium skin tone, medium-dark skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏽‍🫯‍👨🏿;men wrestling: medium skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏾‍🫯‍👨🏻;men wrestling: medium-dark skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏾‍🫯‍👨🏼;men wrestling: medium-dark skin tone, medium-light skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏾‍🫯‍👨🏽;men wrestling: medium-dark skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏾‍🫯‍👨🏿;men wrestling: medium-dark skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏿‍🫯‍👨🏻;men wrestling: dark skin tone, light skin tone;combat|dark skin tone|duel|grapple|light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏿‍🫯‍👨🏼;men wrestling: dark skin tone, medium-light skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏿‍🫯‍👨🏽;men wrestling: dark skin tone, medium skin tone;combat|dark skin tone|duel|grapple|medium skin tone|men|ring|tournament|wrestle|wrestling
-	👨🏿‍🫯‍👨🏾;men wrestling: dark skin tone, medium-dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|men|ring|tournament|wrestle|wrestling
-	👩🏻‍🫯‍👩🏼;women wrestling: light skin tone, medium-light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏻‍🫯‍👩🏽;women wrestling: light skin tone, medium skin tone;combat|duel|grapple|light skin tone|medium skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏻‍🫯‍👩🏾;women wrestling: light skin tone, medium-dark skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏻‍🫯‍👩🏿;women wrestling: light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏼‍🫯‍👩🏻;women wrestling: medium-light skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏼‍🫯‍👩🏽;women wrestling: medium-light skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏼‍🫯‍👩🏾;women wrestling: medium-light skin tone, medium-dark skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏼‍🫯‍👩🏿;women wrestling: medium-light skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏽‍🫯‍👩🏻;women wrestling: medium skin tone, light skin tone;combat|duel|grapple|light skin tone|medium skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏽‍🫯‍👩🏼;women wrestling: medium skin tone, medium-light skin tone;combat|duel|grapple|medium skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏽‍🫯‍👩🏾;women wrestling: medium skin tone, medium-dark skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏽‍🫯‍👩🏿;women wrestling: medium skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏾‍🫯‍👩🏻;women wrestling: medium-dark skin tone, light skin tone;combat|duel|grapple|light skin tone|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏾‍🫯‍👩🏼;women wrestling: medium-dark skin tone, medium-light skin tone;combat|duel|grapple|medium-dark skin tone|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏾‍🫯‍👩🏽;women wrestling: medium-dark skin tone, medium skin tone;combat|duel|grapple|medium skin tone|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏾‍🫯‍👩🏿;women wrestling: medium-dark skin tone, dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏿‍🫯‍👩🏻;women wrestling: dark skin tone, light skin tone;combat|dark skin tone|duel|grapple|light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏿‍🫯‍👩🏼;women wrestling: dark skin tone, medium-light skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏿‍🫯‍👩🏽;women wrestling: dark skin tone, medium skin tone;combat|dark skin tone|duel|grapple|medium skin tone|ring|tournament|women|wrestle|wrestling
-	👩🏿‍🫯‍👩🏾;women wrestling: dark skin tone, medium-dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
+	@namedToneRoles;,
+	@role;🤼‍♀️;women wrestling;combat|{dark}|duel|grapple|{light}|{medium-light}|{medium}|{medium-dark}|ring|tournament|women|wrestle|wrestling
+	@role;🧑‍🫯‍🧑;people wrestling;combat|{dark}|duel|grapple|{light}|{medium}|{medium-dark}|{medium-light}|people|ring|tournament|wrestle|wrestling
+	@role;👨‍🫯‍👨;men wrestling;combat|{dark}|duel|grapple|{light}|{medium}|{medium-dark}|{medium-light}|men|ring|tournament|wrestle|wrestling
+	@role;👩‍🫯‍👩;women wrestling;combat|{dark}|duel|grapple|{light}|{medium}|{medium-dark}|{medium-light}|ring|tournament|women|wrestle|wrestling
 🤽+tones;person playing water polo;person|playing|polo|sport|swimming|water|waterpolo
 🤽‍♂️+tones;man playing water polo;man|playing|polo|sport|swimming|water|waterpolo
 🤽‍♀️+tones;woman playing water polo;playing|polo|sport|swimming|water|waterpolo|woman
