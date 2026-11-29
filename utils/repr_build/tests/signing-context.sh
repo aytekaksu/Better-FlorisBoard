@@ -10,6 +10,7 @@ trap 'rm -r -- "$fixture"' EXIT
 fixture="$(cd "$fixture" && pwd -P)"
 context="$fixture/checkout"
 outside="$fixture/checkout sibling"
+outside_key="$outside/private-path fixture"
 mkdir -p "$context/gradle" "$context/utils/repr_build" "$outside" "$fixture/bin"
 cp -- "$wrapper" "$context/utils/repr_build/run.sh"
 
@@ -24,12 +25,15 @@ printf '%s\n' 'projectCompileSdk = "36"' 'cmdlineTools = "1"' \
   'cmdlineToolsChecksum = "fixture"' 'buildTools = "36.0.0"' 'jdk = "17"' \
   > "$context/gradle/tools.versions.toml"
 printf '%s\n' 'synthetic data, not a signing key' > "$context/private-path fixture"
-cp -- "$context/private-path fixture" "$outside/private-path fixture"
+cp -- "$context/private-path fixture" "$outside_key"
 cp -- "$context/private-path fixture" "$outside/private-path:colon"
 ln -s "$context/private-path fixture" "$outside/private-path points inside"
-ln -s "$outside/private-path fixture" "$context/private-path points outside"
+ln -s "$outside_key" "$context/private-path points outside"
 ln -s "$outside" "$context/private-path dir link"
-ln -s "$outside/private-path fixture" "$outside/private-path alias"
+ln -s "$outside_key" "$outside/private-path alias"
+# The alias resolves to a context subdirectory, while its leaf resolves outside.
+ln -s "$context/gradle" "$outside/private-path parent alias"
+ln -s "$outside_key" "$context/gradle/private-path outward leaf"
 ln -s "$outside/private-path:colon" "$outside/private-path malformed target"
 ln -s "$outside/private-path absent" "$outside/private-path broken link"
 
@@ -37,15 +41,14 @@ invoke() {
   rm -f -- "$fixture/docker-called" "$fixture/docker-args"
   (cd "$context" && env -i PATH="$fixture/bin" \
     DOCKER_CALLED="$fixture/docker-called" DOCKER_ARGS="$fixture/docker-args" \
-    "$@") > "$fixture/output" 2>&1
+    "$@" "$BASH" utils/repr_build/run.sh interactive) > "$fixture/output" 2>&1
 }
 
 signed() {
   local path="$1"
   shift
   invoke FLSEC_SIGNING_ENABLED=1 "FLSEC_KEYFILE=$path" FLSEC_KEYALIAS=dummy-alias \
-    FLSEC_KS_PASS=dummy-store-pass FLSEC_KEY_PASS=dummy-key-pass "$@" \
-    "$BASH" utils/repr_build/run.sh interactive
+    FLSEC_KS_PASS=dummy-store-pass FLSEC_KEY_PASS=dummy-key-pass "$@"
 }
 
 failures=0
@@ -105,19 +108,11 @@ check_run() {
   fi
 }
 
-accept_signed() {
-  if signed "$2"; then
-    check_run "$1" "$outside/private-path fixture"
-  else
-    fail "$1" 'wrapper rejected the configuration'
-  fi
-}
-
-accept_unsigned() {
-  local name="$1"
-  shift
-  if invoke "$@" "$BASH" utils/repr_build/run.sh interactive; then
-    check_run "$name"
+accept() {
+  local name="$1" target="$2"
+  shift 2
+  if "$@"; then
+    check_run "$name" "$target"
   else
     fail "$name" 'wrapper rejected the configuration'
   fi
@@ -125,24 +120,25 @@ accept_unsigned() {
 
 reject 'in-context file, signing on' signed './private-path fixture'
 reject 'in-context file, signing off' invoke FLSEC_SIGNING_ENABLED=0 \
-  'FLSEC_KEYFILE=./private-path fixture' "$BASH" utils/repr_build/run.sh interactive
+  'FLSEC_KEYFILE=./private-path fixture'
 reject 'outside link to inside' signed "$outside/private-path points inside"
 reject 'inside file link to outside' signed './private-path points outside'
 reject 'inside directory link to outside' signed './private-path dir link/private-path fixture'
+reject 'outside alias to inside parent with outward leaf' signed \
+  "$outside/private-path parent alias/private-path outward leaf"
 reject 'malformed configured path' signed "$outside/private-path:colon"
 reject 'malformed resolved path' signed "$outside/private-path malformed target"
 reject 'nonregular file' signed "$outside"
 reject 'missing file' signed "$outside/private-path absent"
 reject 'broken link' signed "$outside/private-path broken link"
 reject 'missing signing path' signed ''
-reject 'missing signing credential' signed "$outside/private-path fixture" FLSEC_KEY_PASS=
+reject 'missing signing credential' signed "$outside_key" FLSEC_KEY_PASS=
 
-accept_signed 'external absolute file' "$outside/private-path fixture"
-accept_signed 'external relative file' '../checkout sibling/private-path fixture'
-accept_signed 'outside link to outside' "$outside/private-path alias"
-accept_unsigned 'unsigned, external file configured' FLSEC_SIGNING_ENABLED=0 \
-  "FLSEC_KEYFILE=$outside/private-path fixture"
-accept_unsigned 'unsigned, no path configured'
+accept 'external absolute file' "$outside_key" signed "$outside_key"
+accept 'external relative file' "$outside_key" signed '../checkout sibling/private-path fixture'
+accept 'outside link to outside' "$outside_key" signed "$outside/private-path alias"
+accept 'unsigned, external file configured' '' invoke FLSEC_SIGNING_ENABLED=0 "FLSEC_KEYFILE=$outside_key"
+accept 'unsigned, no path configured' '' invoke
 
 [ "$failures" -eq 0 ] || exit 1
 printf '%s\n' 'Signing-context checks passed (fake Docker only).'
