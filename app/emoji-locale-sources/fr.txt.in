@@ -604,60 +604,16 @@
 👫;femme et homme se tenant la main;amis|amoureux|couple|femme|femme et homme se tenant la main|homme|homme et femme se donnant la main|main dans la main|petit ami|petite amie|rendez-vous
 👬;deux hommes se tenant la main;amis|amitié|amoureux|couple|deux hommes se donnant la main|deux hommes se tenant la main|fils|frères|gay|Gémeaux|hommes|homosexuels|jumeaux|LGBT|main dans la main|meilleurs amis|petit ami|rendez-vous|zodiaque
 💏;bisou;amour|anniversaire|baiser|bisou|couple|femme|homme
-	💏🏻;bisou : peau claire;amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire
-	💏🏼;bisou : peau moyennement claire;amour|anniversaire|baiser|bisou|couple|femme|homme|peau moyennement claire
-	💏🏽;bisou : peau légèrement mate;amour|anniversaire|baiser|bisou|couple|femme|homme|peau légèrement mate
-	💏🏾;bisou : peau mate;amour|anniversaire|baiser|bisou|couple|femme|homme|peau mate
-	💏🏿;bisou : peau foncée;amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée
-	🧑🏻‍❤️‍💋‍🧑🏼;bisou : adulte, adulte, peau claire et peau moyennement claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau moyennement claire
-	🧑🏻‍❤️‍💋‍🧑🏽;bisou : adulte, adulte, peau claire et peau légèrement mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau légèrement mate
-	🧑🏻‍❤️‍💋‍🧑🏾;bisou : adulte, adulte, peau claire et peau mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau mate
-	🧑🏻‍❤️‍💋‍🧑🏿;bisou : adulte, adulte, peau claire et peau foncée;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau foncée
-	🧑🏼‍❤️‍💋‍🧑🏻;bisou : adulte, adulte, peau moyennement claire et peau claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau moyennement claire
-	🧑🏼‍❤️‍💋‍🧑🏽;bisou : adulte, adulte, peau moyennement claire et peau légèrement mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau légèrement mate|peau moyennement claire
-	🧑🏼‍❤️‍💋‍🧑🏾;bisou : adulte, adulte, peau moyennement claire et peau mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau mate|peau moyennement claire
-	🧑🏼‍❤️‍💋‍🧑🏿;bisou : adulte, adulte, peau moyennement claire et peau foncée;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau moyennement claire
-	🧑🏽‍❤️‍💋‍🧑🏻;bisou : adulte, adulte, peau légèrement mate et peau claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau légèrement mate
-	🧑🏽‍❤️‍💋‍🧑🏼;bisou : adulte, adulte, peau légèrement mate et peau moyennement claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau légèrement mate|peau moyennement claire
-	🧑🏽‍❤️‍💋‍🧑🏾;bisou : adulte, adulte, peau légèrement mate et peau mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau légèrement mate|peau mate
-	🧑🏽‍❤️‍💋‍🧑🏿;bisou : adulte, adulte, peau légèrement mate et peau foncée;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau légèrement mate
-	🧑🏾‍❤️‍💋‍🧑🏻;bisou : adulte, adulte, peau mate et peau claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau mate
-	🧑🏾‍❤️‍💋‍🧑🏼;bisou : adulte, adulte, peau mate et peau moyennement claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau mate|peau moyennement claire
-	🧑🏾‍❤️‍💋‍🧑🏽;bisou : adulte, adulte, peau mate et peau légèrement mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau légèrement mate|peau mate
-	🧑🏾‍❤️‍💋‍🧑🏿;bisou : adulte, adulte, peau mate et peau foncée;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau mate
-	🧑🏿‍❤️‍💋‍🧑🏻;bisou : adulte, adulte, peau foncée et peau claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau claire|peau foncée
-	🧑🏿‍❤️‍💋‍🧑🏼;bisou : adulte, adulte, peau foncée et peau moyennement claire;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau moyennement claire
-	🧑🏿‍❤️‍💋‍🧑🏽;bisou : adulte, adulte, peau foncée et peau légèrement mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau légèrement mate
-	🧑🏿‍❤️‍💋‍🧑🏾;bisou : adulte, adulte, peau foncée et peau mate;adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|peau foncée|peau mate
+	@namedToneRoles;et
+	@role;💏;bisou;amour|anniversaire|baiser|bisou|couple|femme|homme|{light}|{medium-light}|{medium}|{medium-dark}|{dark}
+	@role;🧑‍❤️‍💋‍🧑;bisou : adulte, adulte, {tones};adulte|amour|anniversaire|baiser|bisou|couple|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}
 👩‍❤️‍💋‍👨;bisou : femme et homme;amour|anniversaire|baiser|bisou|couple|femme|homme
 👨‍❤️‍💋‍👨;bisou : homme et homme;amour|anniversaire|baiser|bisou|couple|femme|homme
 👩‍❤️‍💋‍👩;bisou : femme et femme;amour|anniversaire|baiser|bisou|couple|femme|homme
 💑;couple avec cœur;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|rendez-vous
-	💑🏻;couple avec cœur : peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|rendez-vous
-	💑🏼;couple avec cœur : peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau moyennement claire|rendez-vous
-	💑🏽;couple avec cœur : peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|rendez-vous
-	💑🏾;couple avec cœur : peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|rendez-vous
-	💑🏿;couple avec cœur : peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|rendez-vous
-	🧑🏻‍❤️‍🧑🏼;couple avec cœur : adulte, adulte, peau claire et peau moyennement claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	🧑🏻‍❤️‍🧑🏽;couple avec cœur : adulte, adulte, peau claire et peau légèrement mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	🧑🏻‍❤️‍🧑🏾;couple avec cœur : adulte, adulte, peau claire et peau mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	🧑🏻‍❤️‍🧑🏿;couple avec cœur : adulte, adulte, peau claire et peau foncée;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	🧑🏼‍❤️‍🧑🏻;couple avec cœur : adulte, adulte, peau moyennement claire et peau claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	🧑🏼‍❤️‍🧑🏽;couple avec cœur : adulte, adulte, peau moyennement claire et peau légèrement mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	🧑🏼‍❤️‍🧑🏾;couple avec cœur : adulte, adulte, peau moyennement claire et peau mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	🧑🏼‍❤️‍🧑🏿;couple avec cœur : adulte, adulte, peau moyennement claire et peau foncée;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	🧑🏽‍❤️‍🧑🏻;couple avec cœur : adulte, adulte, peau légèrement mate et peau claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	🧑🏽‍❤️‍🧑🏼;couple avec cœur : adulte, adulte, peau légèrement mate et peau moyennement claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	🧑🏽‍❤️‍🧑🏾;couple avec cœur : adulte, adulte, peau légèrement mate et peau mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	🧑🏽‍❤️‍🧑🏿;couple avec cœur : adulte, adulte, peau légèrement mate et peau foncée;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	🧑🏾‍❤️‍🧑🏻;couple avec cœur : adulte, adulte, peau mate et peau claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	🧑🏾‍❤️‍🧑🏼;couple avec cœur : adulte, adulte, peau mate et peau moyennement claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	🧑🏾‍❤️‍🧑🏽;couple avec cœur : adulte, adulte, peau mate et peau légèrement mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	🧑🏾‍❤️‍🧑🏿;couple avec cœur : adulte, adulte, peau mate et peau foncée;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	🧑🏿‍❤️‍🧑🏻;couple avec cœur : adulte, adulte, peau foncée et peau claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	🧑🏿‍❤️‍🧑🏼;couple avec cœur : adulte, adulte, peau foncée et peau moyennement claire;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	🧑🏿‍❤️‍🧑🏽;couple avec cœur : adulte, adulte, peau foncée et peau légèrement mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	🧑🏿‍❤️‍🧑🏾;couple avec cœur : adulte, adulte, peau foncée et peau mate;adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
+	@namedToneRoles;et
+	@role;💑;couple avec cœur;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|rendez-vous
+	@role;🧑‍❤️‍🧑;couple avec cœur : adulte, adulte, {tones};adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|rendez-vous
 👩‍❤️‍👨;couple avec cœur : femme et homme;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|rendez-vous
 	👩🏻‍❤️‍👨🏻;couple avec cœur : femme, homme et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|rendez-vous
 	👩🏻‍❤️‍👨🏼;couple avec cœur : femme, homme, peau claire et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous

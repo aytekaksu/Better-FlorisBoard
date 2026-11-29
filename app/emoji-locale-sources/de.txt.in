@@ -676,60 +676,16 @@
 👬;Händchen haltende Männer;
 	@namedToneVariantsByKeywordOrder;{dark}|Händchen halten|Händchen haltende Männer|{light}|Männer|{medium-dark}|{medium-light}|{medium}|Paar|Pärchen aus Mann und Mann|Zwillinge
 💏;sich küssendes Paar;
-	💏🏻;sich küssendes Paar: helle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
-	💏🏼;sich küssendes Paar: mittelhelle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|sich küssendes Paar
-	💏🏽;sich küssendes Paar: mittlere Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittlere Hautfarbe|sich küssendes Paar
-	💏🏾;sich küssendes Paar: mitteldunkle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|sich küssendes Paar
-	💏🏿;sich küssendes Paar: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
-	🧑🏻‍❤️‍💋‍🧑🏼;sich küssendes Paar: Person, Person, helle Hautfarbe und mittelhelle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏻‍❤️‍💋‍🧑🏽;sich küssendes Paar: Person, Person, helle Hautfarbe und mittlere Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏻‍❤️‍💋‍🧑🏾;sich küssendes Paar: Person, Person, helle Hautfarbe und mitteldunkle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|Person|sich küssendes Paar
-	🧑🏻‍❤️‍💋‍🧑🏿;sich küssendes Paar: Person, Person, helle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|Person|sich küssendes Paar
-	🧑🏼‍❤️‍💋‍🧑🏻;sich küssendes Paar: Person, Person, mittelhelle Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏼‍❤️‍💋‍🧑🏽;sich küssendes Paar: Person, Person, mittelhelle Hautfarbe und mittlere Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏼‍❤️‍💋‍🧑🏾;sich küssendes Paar: Person, Person, mittelhelle Hautfarbe und mitteldunkle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏼‍❤️‍💋‍🧑🏿;sich küssendes Paar: Person, Person, mittelhelle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏽‍❤️‍💋‍🧑🏻;sich küssendes Paar: Person, Person, mittlere Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏽‍❤️‍💋‍🧑🏼;sich küssendes Paar: Person, Person, mittlere Hautfarbe und mittelhelle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏽‍❤️‍💋‍🧑🏾;sich küssendes Paar: Person, Person, mittlere Hautfarbe und mitteldunkle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏽‍❤️‍💋‍🧑🏿;sich küssendes Paar: Person, Person, mittlere Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏾‍❤️‍💋‍🧑🏻;sich küssendes Paar: Person, Person, mitteldunkle Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|Person|sich küssendes Paar
-	🧑🏾‍❤️‍💋‍🧑🏼;sich küssendes Paar: Person, Person, mitteldunkle Hautfarbe und mittelhelle Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏾‍❤️‍💋‍🧑🏽;sich küssendes Paar: Person, Person, mitteldunkle Hautfarbe und mittlere Hautfarbe;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏾‍❤️‍💋‍🧑🏿;sich küssendes Paar: Person, Person, mitteldunkle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|Person|sich küssendes Paar
-	🧑🏿‍❤️‍💋‍🧑🏻;sich küssendes Paar: Person, Person, dunkle Hautfarbe und helle Hautfarbe;dunkle Hautfarbe|Frau|helle Hautfarbe|Herz|Kuss|küssen|Küssendes Paar|Mann|Person|sich küssendes Paar
-	🧑🏿‍❤️‍💋‍🧑🏼;sich küssendes Paar: Person, Person, dunkle Hautfarbe und mittelhelle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittelhelle Hautfarbe|Person|sich küssendes Paar
-	🧑🏿‍❤️‍💋‍🧑🏽;sich küssendes Paar: Person, Person, dunkle Hautfarbe und mittlere Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mittlere Hautfarbe|Person|sich küssendes Paar
-	🧑🏿‍❤️‍💋‍🧑🏾;sich küssendes Paar: Person, Person, dunkle Hautfarbe und mitteldunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|mitteldunkle Hautfarbe|Person|sich küssendes Paar
+	@namedToneRoles;und
+	@role;💏;sich küssendes Paar;{dark}|Frau|{light}|Herz|Kuss|küssen|Küssendes Paar|Mann|{medium-light}|{medium}|{medium-dark}|sich küssendes Paar
+	@role;🧑‍❤️‍💋‍🧑;sich küssendes Paar: Person, Person, {tones};{dark}|Frau|{light}|Herz|Kuss|küssen|Küssendes Paar|Mann|{medium-dark}|{medium-light}|{medium}|Person|sich küssendes Paar
 👩‍❤️‍💋‍👨;sich küssendes Paar: Frau, Mann;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
 👨‍❤️‍💋‍👨;sich küssendes Paar: Mann, Mann;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
 👩‍❤️‍💋‍👩;sich küssendes Paar: Frau, Frau;Frau|Herz|Kuss|küssen|Küssendes Paar|Mann|sich küssendes Paar
 💑;Liebespaar;
-	💑🏻;Liebespaar: helle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|Paar
-	💑🏼;Liebespaar: mittelhelle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|Paar
-	💑🏽;Liebespaar: mittlere Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mittlere Hautfarbe|Paar
-	💑🏾;Liebespaar: mitteldunkle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|Paar
-	💑🏿;Liebespaar: dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|Paar
-	🧑🏻‍❤️‍🧑🏼;Liebespaar: Person, Person, helle Hautfarbe und mittelhelle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|Paar|Person
-	🧑🏻‍❤️‍🧑🏽;Liebespaar: Person, Person, helle Hautfarbe und mittlere Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mittlere Hautfarbe|Paar|Person
-	🧑🏻‍❤️‍🧑🏾;Liebespaar: Person, Person, helle Hautfarbe und mitteldunkle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|Paar|Person
-	🧑🏻‍❤️‍🧑🏿;Liebespaar: Person, Person, helle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|Paar|Person
-	🧑🏼‍❤️‍🧑🏻;Liebespaar: Person, Person, mittelhelle Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|Paar|Person
-	🧑🏼‍❤️‍🧑🏽;Liebespaar: Person, Person, mittelhelle Hautfarbe und mittlere Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Person
-	🧑🏼‍❤️‍🧑🏾;Liebespaar: Person, Person, mittelhelle Hautfarbe und mitteldunkle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Person
-	🧑🏼‍❤️‍🧑🏿;Liebespaar: Person, Person, mittelhelle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|Paar|Person
-	🧑🏽‍❤️‍🧑🏻;Liebespaar: Person, Person, mittlere Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mittlere Hautfarbe|Paar|Person
-	🧑🏽‍❤️‍🧑🏼;Liebespaar: Person, Person, mittlere Hautfarbe und mittelhelle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|mittlere Hautfarbe|Paar|Person
-	🧑🏽‍❤️‍🧑🏾;Liebespaar: Person, Person, mittlere Hautfarbe und mitteldunkle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Person
-	🧑🏽‍❤️‍🧑🏿;Liebespaar: Person, Person, mittlere Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mittlere Hautfarbe|Paar|Person
-	🧑🏾‍❤️‍🧑🏻;Liebespaar: Person, Person, mitteldunkle Hautfarbe und helle Hautfarbe;Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|Paar|Person
-	🧑🏾‍❤️‍🧑🏼;Liebespaar: Person, Person, mitteldunkle Hautfarbe und mittelhelle Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Paar|Person
-	🧑🏾‍❤️‍🧑🏽;Liebespaar: Person, Person, mitteldunkle Hautfarbe und mittlere Hautfarbe;Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|mittlere Hautfarbe|Paar|Person
-	🧑🏾‍❤️‍🧑🏿;Liebespaar: Person, Person, mitteldunkle Hautfarbe und dunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|Paar|Person
-	🧑🏿‍❤️‍🧑🏻;Liebespaar: Person, Person, dunkle Hautfarbe und helle Hautfarbe;dunkle Hautfarbe|Frau|helle Hautfarbe|Herz|Liebe|Liebespaar|Mann|Paar|Person
-	🧑🏿‍❤️‍🧑🏼;Liebespaar: Person, Person, dunkle Hautfarbe und mittelhelle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mittelhelle Hautfarbe|Paar|Person
-	🧑🏿‍❤️‍🧑🏽;Liebespaar: Person, Person, dunkle Hautfarbe und mittlere Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mittlere Hautfarbe|Paar|Person
-	🧑🏿‍❤️‍🧑🏾;Liebespaar: Person, Person, dunkle Hautfarbe und mitteldunkle Hautfarbe;dunkle Hautfarbe|Frau|Herz|Liebe|Liebespaar|Mann|mitteldunkle Hautfarbe|Paar|Person
+	@namedToneRoles;und
+	@role;💑;Liebespaar;{dark}|Frau|{light}|Herz|Liebe|Liebespaar|Mann|{medium-light}|{medium}|{medium-dark}|Paar
+	@role;🧑‍❤️‍🧑;Liebespaar: Person, Person, {tones};{dark}|Frau|{light}|Herz|Liebe|Liebespaar|Mann|{medium-dark}|{medium-light}|{medium}|Paar|Person
 👩‍❤️‍👨;Liebespaar: Frau, Mann;Frau|Herz|Liebe|Liebespaar|Mann|Paar
 👨‍❤️‍👨;Liebespaar: Mann, Mann;Frau|Herz|Liebe|Liebespaar|Mann|Paar
 👩‍❤️‍👩;Liebespaar: Frau, Frau;Frau|Herz|Liebe|Liebespaar|Mann|Paar

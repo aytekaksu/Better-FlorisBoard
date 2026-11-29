@@ -565,60 +565,16 @@
 👫;mujer y hombre de la mano;hombre|hombre y mujer de la mano|mujer|mujer y hombre de la mano|novios|pareja
 👬;hombres de la mano;gays|hombres|hombres de la mano|novios|pareja
 💏;beso;beso|personas|romance
-	💏🏻;beso: tono de piel claro;beso|personas|romance|tono de piel claro
-	💏🏼;beso: tono de piel claro medio;beso|personas|romance|tono de piel claro medio
-	💏🏽;beso: tono de piel medio;beso|personas|romance|tono de piel medio
-	💏🏾;beso: tono de piel oscuro medio;beso|personas|romance|tono de piel oscuro medio
-	💏🏿;beso: tono de piel oscuro;beso|personas|romance|tono de piel oscuro
-	🧑🏻‍❤️‍💋‍🧑🏼;beso: persona adulta, persona adulta, tono de piel claro, tono de piel claro medio;beso|persona adulta|personas|romance|tono de piel claro|tono de piel claro medio
-	🧑🏻‍❤️‍💋‍🧑🏽;beso: persona adulta, persona adulta, tono de piel claro, tono de piel medio;beso|persona adulta|personas|romance|tono de piel claro|tono de piel medio
-	🧑🏻‍❤️‍💋‍🧑🏾;beso: persona adulta, persona adulta, tono de piel claro, tono de piel oscuro medio;beso|persona adulta|personas|romance|tono de piel claro|tono de piel oscuro medio
-	🧑🏻‍❤️‍💋‍🧑🏿;beso: persona adulta, persona adulta, tono de piel claro, tono de piel oscuro;beso|persona adulta|personas|romance|tono de piel claro|tono de piel oscuro
-	🧑🏼‍❤️‍💋‍🧑🏻;beso: persona adulta, persona adulta, tono de piel claro medio, tono de piel claro;beso|persona adulta|personas|romance|tono de piel claro|tono de piel claro medio
-	🧑🏼‍❤️‍💋‍🧑🏽;beso: persona adulta, persona adulta, tono de piel claro medio, tono de piel medio;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel medio
-	🧑🏼‍❤️‍💋‍🧑🏾;beso: persona adulta, persona adulta, tono de piel claro medio, tono de piel oscuro medio;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel oscuro medio
-	🧑🏼‍❤️‍💋‍🧑🏿;beso: persona adulta, persona adulta, tono de piel claro medio, tono de piel oscuro;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel oscuro
-	🧑🏽‍❤️‍💋‍🧑🏻;beso: persona adulta, persona adulta, tono de piel medio, tono de piel claro;beso|persona adulta|personas|romance|tono de piel claro|tono de piel medio
-	🧑🏽‍❤️‍💋‍🧑🏼;beso: persona adulta, persona adulta, tono de piel medio, tono de piel claro medio;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel medio
-	🧑🏽‍❤️‍💋‍🧑🏾;beso: persona adulta, persona adulta, tono de piel medio, tono de piel oscuro medio;beso|persona adulta|personas|romance|tono de piel medio|tono de piel oscuro medio
-	🧑🏽‍❤️‍💋‍🧑🏿;beso: persona adulta, persona adulta, tono de piel medio, tono de piel oscuro;beso|persona adulta|personas|romance|tono de piel medio|tono de piel oscuro
-	🧑🏾‍❤️‍💋‍🧑🏻;beso: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel claro;beso|persona adulta|personas|romance|tono de piel claro|tono de piel oscuro medio
-	🧑🏾‍❤️‍💋‍🧑🏼;beso: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel claro medio;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel oscuro medio
-	🧑🏾‍❤️‍💋‍🧑🏽;beso: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel medio;beso|persona adulta|personas|romance|tono de piel medio|tono de piel oscuro medio
-	🧑🏾‍❤️‍💋‍🧑🏿;beso: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel oscuro;beso|persona adulta|personas|romance|tono de piel oscuro|tono de piel oscuro medio
-	🧑🏿‍❤️‍💋‍🧑🏻;beso: persona adulta, persona adulta, tono de piel oscuro, tono de piel claro;beso|persona adulta|personas|romance|tono de piel claro|tono de piel oscuro
-	🧑🏿‍❤️‍💋‍🧑🏼;beso: persona adulta, persona adulta, tono de piel oscuro, tono de piel claro medio;beso|persona adulta|personas|romance|tono de piel claro medio|tono de piel oscuro
-	🧑🏿‍❤️‍💋‍🧑🏽;beso: persona adulta, persona adulta, tono de piel oscuro, tono de piel medio;beso|persona adulta|personas|romance|tono de piel medio|tono de piel oscuro
-	🧑🏿‍❤️‍💋‍🧑🏾;beso: persona adulta, persona adulta, tono de piel oscuro, tono de piel oscuro medio;beso|persona adulta|personas|romance|tono de piel oscuro|tono de piel oscuro medio
+	@namedToneRoles;,
+	@role;💏;beso;beso|personas|romance|{light}|{medium-light}|{medium}|{medium-dark}|{dark}
+	@role;🧑‍❤️‍💋‍🧑;beso: persona adulta, persona adulta, {tones};beso|persona adulta|personas|romance|{light}|{medium-light}|{medium}|{dark}|{medium-dark}
 👩‍❤️‍💋‍👨;beso: mujer y hombre;beso|hombre|mujer|personas|romance
 👨‍❤️‍💋‍👨;beso: hombre y hombre;beso|hombre|personas|romance
 👩‍❤️‍💋‍👩;beso: mujer y mujer;beso|mujer|personas|romance
 💑;pareja enamorada;amor|pareja|pareja enamorada|personas enamoradas
-	💑🏻;pareja enamorada: tono de piel claro;amor|pareja|pareja enamorada|personas enamoradas|tono de piel claro
-	💑🏼;pareja enamorada: tono de piel claro medio;amor|pareja|pareja enamorada|personas enamoradas|tono de piel claro medio
-	💑🏽;pareja enamorada: tono de piel medio;amor|pareja|pareja enamorada|personas enamoradas|tono de piel medio
-	💑🏾;pareja enamorada: tono de piel oscuro medio;amor|pareja|pareja enamorada|personas enamoradas|tono de piel oscuro medio
-	💑🏿;pareja enamorada: tono de piel oscuro;amor|pareja|pareja enamorada|personas enamoradas|tono de piel oscuro
-	🧑🏻‍❤️‍🧑🏼;pareja enamorada: persona adulta, persona adulta, tono de piel claro, tono de piel claro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel claro medio
-	🧑🏻‍❤️‍🧑🏽;pareja enamorada: persona adulta, persona adulta, tono de piel claro, tono de piel medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel medio
-	🧑🏻‍❤️‍🧑🏾;pareja enamorada: persona adulta, persona adulta, tono de piel claro, tono de piel oscuro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel oscuro medio
-	🧑🏻‍❤️‍🧑🏿;pareja enamorada: persona adulta, persona adulta, tono de piel claro, tono de piel oscuro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel oscuro
-	🧑🏼‍❤️‍🧑🏻;pareja enamorada: persona adulta, persona adulta, tono de piel claro medio, tono de piel claro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel claro medio
-	🧑🏼‍❤️‍🧑🏽;pareja enamorada: persona adulta, persona adulta, tono de piel claro medio, tono de piel medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel medio
-	🧑🏼‍❤️‍🧑🏾;pareja enamorada: persona adulta, persona adulta, tono de piel claro medio, tono de piel oscuro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel oscuro medio
-	🧑🏼‍❤️‍🧑🏿;pareja enamorada: persona adulta, persona adulta, tono de piel claro medio, tono de piel oscuro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel oscuro
-	🧑🏽‍❤️‍🧑🏻;pareja enamorada: persona adulta, persona adulta, tono de piel medio, tono de piel claro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel medio
-	🧑🏽‍❤️‍🧑🏼;pareja enamorada: persona adulta, persona adulta, tono de piel medio, tono de piel claro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel medio
-	🧑🏽‍❤️‍🧑🏾;pareja enamorada: persona adulta, persona adulta, tono de piel medio, tono de piel oscuro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel medio|tono de piel oscuro medio
-	🧑🏽‍❤️‍🧑🏿;pareja enamorada: persona adulta, persona adulta, tono de piel medio, tono de piel oscuro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel medio|tono de piel oscuro
-	🧑🏾‍❤️‍🧑🏻;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel claro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel oscuro medio
-	🧑🏾‍❤️‍🧑🏼;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel claro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel oscuro medio
-	🧑🏾‍❤️‍🧑🏽;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel medio|tono de piel oscuro medio
-	🧑🏾‍❤️‍🧑🏿;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro medio, tono de piel oscuro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel oscuro|tono de piel oscuro medio
-	🧑🏿‍❤️‍🧑🏻;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro, tono de piel claro;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro|tono de piel oscuro
-	🧑🏿‍❤️‍🧑🏼;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro, tono de piel claro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel claro medio|tono de piel oscuro
-	🧑🏿‍❤️‍🧑🏽;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro, tono de piel medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel medio|tono de piel oscuro
-	🧑🏿‍❤️‍🧑🏾;pareja enamorada: persona adulta, persona adulta, tono de piel oscuro, tono de piel oscuro medio;amor|pareja|pareja enamorada|persona adulta|personas enamoradas|tono de piel oscuro|tono de piel oscuro medio
+	@namedToneRoles;,
+	@role;💑;pareja enamorada;amor|pareja|pareja enamorada|personas enamoradas|{light}|{medium-light}|{medium}|{medium-dark}|{dark}
+	@role;🧑‍❤️‍🧑;pareja enamorada: persona adulta, persona adulta, {tones};amor|pareja|pareja enamorada|persona adulta|personas enamoradas|{light}|{medium-light}|{medium}|{dark}|{medium-dark}
 👩‍❤️‍👨;pareja enamorada: mujer y hombre;amor|hombre|mujer|pareja|pareja enamorada|personas enamoradas
 👨‍❤️‍👨;pareja enamorada: hombre y hombre;amor|hombre|pareja|pareja enamorada|personas enamoradas
 👩‍❤️‍👩;pareja enamorada: mujer y mujer;amor|mujer|pareja|pareja enamorada|personas enamoradas

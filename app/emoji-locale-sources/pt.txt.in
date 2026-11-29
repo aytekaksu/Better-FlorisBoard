@@ -622,60 +622,16 @@
 	👫🏿;homem e mulher de mãos dadas: pele escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pessoas
 👬;dois homens de mãos dadas;amigos|casal|dois homens|gêmeos|homem|irmãos|mãos dadas|namorados|pessoas
 💏;beijo;amor|beijar|beijo|casal|coração|pessoas|romance
-	💏🏻;beijo: pele clara;amor|beijar|beijo|casal|coração|pele clara|pessoas|romance
-	💏🏼;beijo: pele morena clara;amor|beijar|beijo|casal|coração|pele morena clara|pessoas|romance
-	💏🏽;beijo: pele morena;amor|beijar|beijo|casal|coração|pele morena|pessoas|romance
-	💏🏾;beijo: pele morena escura;amor|beijar|beijo|casal|coração|pele morena escura|pessoas|romance
-	💏🏿;beijo: pele escura;amor|beijar|beijo|casal|coração|pele escura|pessoas|romance
-	🧑🏻‍❤️‍💋‍🧑🏼;beijo: pessoa, pessoa, pele clara e pele morena clara;amor|beijar|beijo|casal|coração|pele clara|pele morena clara|pessoa|pessoas|romance
-	🧑🏻‍❤️‍💋‍🧑🏽;beijo: pessoa, pessoa, pele clara e pele morena;amor|beijar|beijo|casal|coração|pele clara|pele morena|pessoa|pessoas|romance
-	🧑🏻‍❤️‍💋‍🧑🏾;beijo: pessoa, pessoa, pele clara e pele morena escura;amor|beijar|beijo|casal|coração|pele clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏻‍❤️‍💋‍🧑🏿;beijo: pessoa, pessoa, pele clara e pele escura;amor|beijar|beijo|casal|coração|pele clara|pele escura|pessoa|pessoas|romance
-	🧑🏼‍❤️‍💋‍🧑🏻;beijo: pessoa, pessoa, pele morena clara e pele clara;amor|beijar|beijo|casal|coração|pele clara|pele morena clara|pessoa|pessoas|romance
-	🧑🏼‍❤️‍💋‍🧑🏽;beijo: pessoa, pessoa, pele morena clara e pele morena;amor|beijar|beijo|casal|coração|pele morena|pele morena clara|pessoa|pessoas|romance
-	🧑🏼‍❤️‍💋‍🧑🏾;beijo: pessoa, pessoa, pele morena clara e pele morena escura;amor|beijar|beijo|casal|coração|pele morena clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏼‍❤️‍💋‍🧑🏿;beijo: pessoa, pessoa, pele morena clara e pele escura;amor|beijar|beijo|casal|coração|pele escura|pele morena clara|pessoa|pessoas|romance
-	🧑🏽‍❤️‍💋‍🧑🏻;beijo: pessoa, pessoa, pele morena e pele clara;amor|beijar|beijo|casal|coração|pele clara|pele morena|pessoa|pessoas|romance
-	🧑🏽‍❤️‍💋‍🧑🏼;beijo: pessoa, pessoa, pele morena e pele morena clara;amor|beijar|beijo|casal|coração|pele morena|pele morena clara|pessoa|pessoas|romance
-	🧑🏽‍❤️‍💋‍🧑🏾;beijo: pessoa, pessoa, pele morena e pele morena escura;amor|beijar|beijo|casal|coração|pele morena|pele morena escura|pessoa|pessoas|romance
-	🧑🏽‍❤️‍💋‍🧑🏿;beijo: pessoa, pessoa, pele morena e pele escura;amor|beijar|beijo|casal|coração|pele escura|pele morena|pessoa|pessoas|romance
-	🧑🏾‍❤️‍💋‍🧑🏻;beijo: pessoa, pessoa, pele morena escura e pele clara;amor|beijar|beijo|casal|coração|pele clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍💋‍🧑🏼;beijo: pessoa, pessoa, pele morena escura e pele morena clara;amor|beijar|beijo|casal|coração|pele morena clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍💋‍🧑🏽;beijo: pessoa, pessoa, pele morena escura e pele morena;amor|beijar|beijo|casal|coração|pele morena|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍💋‍🧑🏿;beijo: pessoa, pessoa, pele morena escura e pele escura;amor|beijar|beijo|casal|coração|pele escura|pele morena escura|pessoa|pessoas|romance
-	🧑🏿‍❤️‍💋‍🧑🏻;beijo: pessoa, pessoa, pele escura e pele clara;amor|beijar|beijo|casal|coração|pele clara|pele escura|pessoa|pessoas|romance
-	🧑🏿‍❤️‍💋‍🧑🏼;beijo: pessoa, pessoa, pele escura e pele morena clara;amor|beijar|beijo|casal|coração|pele escura|pele morena clara|pessoa|pessoas|romance
-	🧑🏿‍❤️‍💋‍🧑🏽;beijo: pessoa, pessoa, pele escura e pele morena;amor|beijar|beijo|casal|coração|pele escura|pele morena|pessoa|pessoas|romance
-	🧑🏿‍❤️‍💋‍🧑🏾;beijo: pessoa, pessoa, pele escura e pele morena escura;amor|beijar|beijo|casal|coração|pele escura|pele morena escura|pessoa|pessoas|romance
+	@namedToneRoles;e
+	@role;💏;beijo;amor|beijar|beijo|casal|coração|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|pessoas|romance
+	@role;🧑‍❤️‍💋‍🧑;beijo: pessoa, pessoa, {tones};amor|beijar|beijo|casal|coração|{light}|{dark}|{medium}|{medium-light}|{medium-dark}|pessoa|pessoas|romance
 👩‍❤️‍💋‍👨;beijo: mulher e homem;amor|beijar|beijo|casal|coração|homem|mulher|pessoas|romance
 👨‍❤️‍💋‍👨;beijo: homem e homem;amor|beijar|beijo|casal|coração|homem|pessoas|romance
 👩‍❤️‍💋‍👩;beijo: mulher e mulher;amor|beijar|beijo|casal|coração|mulher|pessoas|romance
 💑;casal apaixonado;casal|casal apaixonado|casal com um coração|coração|pessoas|romance
-	💑🏻;casal apaixonado: pele clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pessoas|romance
-	💑🏼;casal apaixonado: pele morena clara;casal|casal apaixonado|casal com um coração|coração|pele morena clara|pessoas|romance
-	💑🏽;casal apaixonado: pele morena;casal|casal apaixonado|casal com um coração|coração|pele morena|pessoas|romance
-	💑🏾;casal apaixonado: pele morena escura;casal|casal apaixonado|casal com um coração|coração|pele morena escura|pessoas|romance
-	💑🏿;casal apaixonado: pele escura;casal|casal apaixonado|casal com um coração|coração|pele escura|pessoas|romance
-	🧑🏻‍❤️‍🧑🏼;casal apaixonado: pessoa, pessoa, pele clara e pele morena clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena clara|pessoa|pessoas|romance
-	🧑🏻‍❤️‍🧑🏽;casal apaixonado: pessoa, pessoa, pele clara e pele morena;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena|pessoa|pessoas|romance
-	🧑🏻‍❤️‍🧑🏾;casal apaixonado: pessoa, pessoa, pele clara e pele morena escura;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏻‍❤️‍🧑🏿;casal apaixonado: pessoa, pessoa, pele clara e pele escura;casal|casal apaixonado|casal com um coração|coração|pele clara|pele escura|pessoa|pessoas|romance
-	🧑🏼‍❤️‍🧑🏻;casal apaixonado: pessoa, pessoa, pele morena clara e pele clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena clara|pessoa|pessoas|romance
-	🧑🏼‍❤️‍🧑🏽;casal apaixonado: pessoa, pessoa, pele morena clara e pele morena;casal|casal apaixonado|casal com um coração|coração|pele morena|pele morena clara|pessoa|pessoas|romance
-	🧑🏼‍❤️‍🧑🏾;casal apaixonado: pessoa, pessoa, pele morena clara e pele morena escura;casal|casal apaixonado|casal com um coração|coração|pele morena clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏼‍❤️‍🧑🏿;casal apaixonado: pessoa, pessoa, pele morena clara e pele escura;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena clara|pessoa|pessoas|romance
-	🧑🏽‍❤️‍🧑🏻;casal apaixonado: pessoa, pessoa, pele morena e pele clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena|pessoa|pessoas|romance
-	🧑🏽‍❤️‍🧑🏼;casal apaixonado: pessoa, pessoa, pele morena e pele morena clara;casal|casal apaixonado|casal com um coração|coração|pele morena|pele morena clara|pessoa|pessoas|romance
-	🧑🏽‍❤️‍🧑🏾;casal apaixonado: pessoa, pessoa, pele morena e pele morena escura;casal|casal apaixonado|casal com um coração|coração|pele morena|pele morena escura|pessoa|pessoas|romance
-	🧑🏽‍❤️‍🧑🏿;casal apaixonado: pessoa, pessoa, pele morena e pele escura;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena|pessoa|pessoas|romance
-	🧑🏾‍❤️‍🧑🏻;casal apaixonado: pessoa, pessoa, pele morena escura e pele clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍🧑🏼;casal apaixonado: pessoa, pessoa, pele morena escura e pele morena clara;casal|casal apaixonado|casal com um coração|coração|pele morena clara|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍🧑🏽;casal apaixonado: pessoa, pessoa, pele morena escura e pele morena;casal|casal apaixonado|casal com um coração|coração|pele morena|pele morena escura|pessoa|pessoas|romance
-	🧑🏾‍❤️‍🧑🏿;casal apaixonado: pessoa, pessoa, pele morena escura e pele escura;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena escura|pessoa|pessoas|romance
-	🧑🏿‍❤️‍🧑🏻;casal apaixonado: pessoa, pessoa, pele escura e pele clara;casal|casal apaixonado|casal com um coração|coração|pele clara|pele escura|pessoa|pessoas|romance
-	🧑🏿‍❤️‍🧑🏼;casal apaixonado: pessoa, pessoa, pele escura e pele morena clara;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena clara|pessoa|pessoas|romance
-	🧑🏿‍❤️‍🧑🏽;casal apaixonado: pessoa, pessoa, pele escura e pele morena;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena|pessoa|pessoas|romance
-	🧑🏿‍❤️‍🧑🏾;casal apaixonado: pessoa, pessoa, pele escura e pele morena escura;casal|casal apaixonado|casal com um coração|coração|pele escura|pele morena escura|pessoa|pessoas|romance
+	@namedToneRoles;e
+	@role;💑;casal apaixonado;casal|casal apaixonado|casal com um coração|coração|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|pessoas|romance
+	@role;🧑‍❤️‍🧑;casal apaixonado: pessoa, pessoa, {tones};casal|casal apaixonado|casal com um coração|coração|{light}|{dark}|{medium}|{medium-light}|{medium-dark}|pessoa|pessoas|romance
 👩‍❤️‍👨;casal apaixonado: mulher e homem;casal|casal apaixonado|casal com um coração|coração|homem|mulher|pessoas|romance
 👨‍❤️‍👨;casal apaixonado: homem e homem;casal|casal apaixonado|casal com um coração|coração|homem|pessoas|romance
 👩‍❤️‍👩;casal apaixonado: mulher e mulher;casal|casal apaixonado|casal com um coração|coração|mulher|pessoas|romance
