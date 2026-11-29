@@ -84,7 +84,8 @@ show the sanitized provider label.
 [Build generators](../../../app/build.gradle.kts) run once across requested variants.
 Character templates support `@autoKeys("letters")`, `@caseKeys("lower", "upper")`,
 and `@kanaKeys("hira", "full", "half")`, with optional padding. Selector alternatives
-stay explicit, without Unicode case/kana/width conversion; unusual code-label
+stay explicit, without Unicode case/kana/width conversion. Set `caseAware=false`
+after the optional width in `@autoKeys` to keep ordinary text keys. Unusual code-label
 pairs and exceptional layouts remain literal. Layout IDs may share `arrangementFile`
 without merging labels, modifiers, or subtype choices. Selectors have no text;
 concrete keys supply display/input text, and currency keys output their visible symbol.

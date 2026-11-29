@@ -1,0 +1,12 @@
+[
+  [
+    @autoKeys("صقفغعهخحجچ", width=6, caseAware=false)
+  ],
+  [
+    @autoKeys("شسیبلاتنمک", width=6, caseAware=false)
+  ],
+  [
+    { "code":  8204, "label": "half_space" },
+    @autoKeys("طزرذدوگ", width=6, caseAware=false)
+  ]
+]

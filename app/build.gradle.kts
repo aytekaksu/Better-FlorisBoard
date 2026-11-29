@@ -918,7 +918,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
 
     companion object {
         private const val ASSET_PATH = "ime/keyboard/org.florisboard.layouts/layouts"
-        private val MARKER = Regex("""^    @autoKeys\("([^"]+)"(?:, width=([4-7]))?\)(,?)$""")
+        private val MARKER = Regex("""^    @autoKeys\("([^"]+)"(?:, width=([4-7]))?(, caseAware=false)?\)(,?)$""")
         private const val CASE_ROW = """("(?:[^"\\]|\\["\\])+")"""
         private val CASE_MARKER = Regex("""^    @caseKeys\($CASE_ROW, $CASE_ROW(?:, width=([4-7]))?\)(,?)$""")
         private val KANA_MARKER =
@@ -1094,20 +1094,19 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
                     line
                 } else {
                     count++
-                    val keys = marker.groupValues[1].codePoints().toArray()
+                    val (letters, codeWidth, fixedCase, trailingComma) = marker.destructured
+                    val keys = letters.codePoints().toArray()
                     check(keys.size in 3..32 && keys.all(Character::isLetter)) {
                         "$name contains invalid @autoKeys characters"
                     }
-                    val width = marker.groupValues[2].toIntOrNull() ?: 5
-                    val trailingComma = marker.groupValues[3].isNotEmpty()
+                    val width = codeWidth.toIntOrNull() ?: 5
+                    val typeField = if (fixedCase.isEmpty()) "\"$\": \"auto_text_key\", " else ""
                     keys.mapIndexed { index, codePoint ->
                         val code = codePoint.toString()
                         check(code.length < width) { "$name has an @autoKeys code wider than $width" }
-                        val comma = if (index < keys.lastIndex || trailingComma) "," else ""
+                        val comma = if (index < keys.lastIndex || trailingComma.isNotEmpty()) "," else ""
                         val label = String(Character.toChars(codePoint))
-                        "    { \"$\": \"auto_text_key\", \"code\":${code.padStart(
-                            width,
-                        )}, \"label\": \"$label\" }$comma"
+                        "    { $typeField\"code\":${code.padStart(width)}, \"label\": \"$label\" }$comma"
                     }.joinToString("\n")
                 }
             } + "\n"
@@ -2137,6 +2136,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
         val staticLayout = "[[{\"code\":0}]]\n"
         val ascii = "[\n  [\n    @autoKeys(\"abc\")\n  ]\n]\n"
         val warang = "[\n  [\n    @autoKeys(\"𑣀𑣂𑣃\", width=7),\n    {\"code\":0}\n  ]\n]\n"
+        val plain = "[\n  [\n    @autoKeys(\"aBc\", width=6, caseAware=false),\n    {\"code\":0}\n  ]\n]\n"
         val fixture = AssetGeneratorFixture(temporaryDir)
 
         fun exercise(
@@ -2166,11 +2166,14 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
         }
 
         val generated = exercise(
-            listOf("ascii", "warang", "other"),
-            mapOf("ascii.json.in" to ascii, "warang.json.in" to warang),
+            listOf("ascii", "plain", "warang", "other"),
+            mapOf("ascii.json.in" to ascii, "plain.json.in" to plain, "warang.json.in" to warang),
             static = mapOf("other.json" to staticLayout),
         )
-        check(generated.listFiles().orEmpty().map(File::getName).sorted() == listOf("ascii.json", "warang.json"))
+        check(
+            generated.listFiles().orEmpty().map(File::getName).sorted() ==
+                listOf("ascii.json", "plain.json", "warang.json"),
+        )
         check(
             generated.resolve("ascii.json").readText() ==
                 "[\n  [\n" +
@@ -2187,6 +2190,14 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
                 "    { \"$\": \"auto_text_key\", \"code\":  71875, \"label\": \"𑣃\" },\n" +
                 "    {\"code\":0}\n  ]\n]\n",
         )
+        check(
+            generated.resolve("plain.json").readText() ==
+                "[\n  [\n" +
+                "    { \"code\":    97, \"label\": \"a\" },\n" +
+                "    { \"code\":    66, \"label\": \"B\" },\n" +
+                "    { \"code\":    99, \"label\": \"c\" },\n" +
+                "    {\"code\":0}\n  ]\n]\n",
+        ) { "Plain key run changed emitted key bytes" }
 
         val paired = "[\n  [\n    @caseKeys(\"a\\\"𑣀\", \"B\\\\𑣂\", width=7),\n" +
             "    {\"code\":0}\n  ],\n  [\n    @caseKeys(\"abc\", \"XYZ\")\n  ],\n" +
@@ -2351,6 +2362,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             ascii.replace("abc", "a:c") to "invalid @autoKeys characters",
             ascii.replace("@autoKeys", "@autoKey") to "contains no key markers",
             ascii.replace("@autoKeys(\"abc\")", "@autoKeys(\"abc\", width=8)") to "malformed @autoKeys marker",
+            ascii.replace("@autoKeys(\"abc\")", "@autoKeys(\"abc\", caseAware=true)") to "malformed @autoKeys marker",
             malformed to "malformed JSON",
         )) {
             exercise(listOf("ascii"), mapOf("ascii.json.in" to source), failure = failure)
