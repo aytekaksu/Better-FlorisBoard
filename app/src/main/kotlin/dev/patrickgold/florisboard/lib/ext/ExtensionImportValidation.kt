@@ -136,156 +136,86 @@ private class ManifestJsonShapeScanner(private val manifest: String) {
     private var depth = 0
     private var containerCount = 0
     private var totalItems = 0
-    private var stringTokenLength = 0
+    private var stringTokenLength = -1 // Negative means outside a string.
     private var primitiveTokenLength = 0
-    private var inString = false
     private var escaped = false
-    private var sawRoot = false
-    private var closedRoot = false
 
     fun scan(): Boolean {
-        var index = 0
-        var valid = true
-        while (index < manifest.length && valid) {
-            valid = consume(manifest[index])
-            index++
+        for (char in manifest) {
+            if (!consume(char)) return false
         }
-        return valid && isComplete()
+        return containerCount > 0 && depth == 0
     }
 
     private fun consume(char: Char): Boolean =
-        if (inString) consumeStringCharacter(char) else consumeStructuralCharacter(char)
+        if (stringTokenLength >= 0) consumeStringCharacter(char) else consumeStructuralCharacter(char)
 
-    private fun consumeStringCharacter(char: Char): Boolean = when {
-        char == '"' && !escaped -> {
-            inString = false
-            stringTokenLength = 0
-            true
+    private fun consumeStringCharacter(char: Char): Boolean {
+        if (char == '"' && !escaped) {
+            stringTokenLength = -1
+            return true
         }
-
-        char.isISOControl() -> false
-
-        else -> {
-            stringTokenLength++
-            val withinLimit = stringTokenLength <= ImportLimits.MANIFEST_JSON_STRING_TOKEN
-            if (withinLimit) {
-                escaped = if (escaped) false else char == '\\'
-            }
-            withinLimit
-        }
+        if (char.isISOControl() || ++stringTokenLength > ImportLimits.MANIFEST_JSON_STRING_TOKEN) return false
+        escaped = !escaped && char == '\\'
+        return true
     }
 
-    private fun consumeStructuralCharacter(char: Char): Boolean = when (char) {
-        '"' -> startString()
-        '{', '[' -> openContainer(char)
-        '}', ']' -> closeContainer(char)
-        ',' -> consumeSeparator()
-        ':' -> consumeColon()
-        ' ', '\t', '\r', '\n' -> consumeWhitespace()
-        else -> consumePrimitive(char)
+    private fun consumeStructuralCharacter(char: Char): Boolean {
+        val accepted = when (char) {
+            '"' -> startString()
+            '{', '[' -> openContainer(char)
+            '}', ']' -> closeContainer(char)
+            ',' -> consumeSeparator()
+            ':' -> depth > 0
+            ' ', '\t', '\r', '\n' -> true
+            else -> return consumePrimitive(char)
+        }
+        primitiveTokenLength = 0
+        return accepted
     }
 
     private fun startString(): Boolean {
-        val canStart = depth > 0 && !closedRoot
-        if (canStart) {
-            markCurrentContainerHasContent()
-            inString = true
-            escaped = false
-            primitiveTokenLength = 0
-        }
-        return canStart
+        if (depth == 0) return false
+        markCurrentContainerHasContent()
+        stringTokenLength = 0
+        escaped = false
+        return true
     }
 
     private fun openContainer(opener: Char): Boolean {
-        if (closedRoot || !acceptRoot(opener)) {
+        if (depth == 0 && (containerCount != 0 || opener != '{')) return false
+        if (depth >= ImportLimits.MANIFEST_JSON_DEPTH || containerCount >= ImportLimits.MANIFEST_JSON_CONTAINERS) {
             return false
         }
         markCurrentContainerHasContent()
-        if (!reserveContainer()) {
-            return false
-        }
+        containerCount++
         openers[depth] = opener
         separators[depth] = 0
         hasContent[depth] = false
         depth++
-        primitiveTokenLength = 0
         return true
-    }
-
-    private fun acceptRoot(opener: Char): Boolean {
-        if (depth > 0) {
-            return true
-        }
-        val validRoot = !sawRoot && opener == '{'
-        if (validRoot) {
-            sawRoot = true
-        }
-        return validRoot
-    }
-
-    private fun reserveContainer(): Boolean {
-        if (depth >= ImportLimits.MANIFEST_JSON_DEPTH) {
-            return false
-        }
-        containerCount++
-        return containerCount <= ImportLimits.MANIFEST_JSON_CONTAINERS
     }
 
     private fun closeContainer(closer: Char): Boolean {
         val index = depth - 1
         val expectedOpener = if (closer == '}') '{' else '['
-        if (index < 0 || openers[index] != expectedOpener) {
-            return false
-        }
+        if (index < 0 || openers[index] != expectedOpener) return false
         val itemCount = if (hasContent[index]) separators[index] + 1 else 0
         totalItems += itemCount
-        if (
-            itemCount > itemLimit(index) ||
-            totalItems > ImportLimits.MANIFEST_JSON_TOTAL_ITEMS
-        ) {
-            return false
-        }
+        if (itemCount > itemLimit(index) || totalItems > ImportLimits.MANIFEST_JSON_TOTAL_ITEMS) return false
         depth--
-        if (depth == 0) {
-            closedRoot = true
-        }
-        primitiveTokenLength = 0
         return true
     }
 
     private fun consumeSeparator(): Boolean {
-        if (depth == 0) {
-            return false
-        }
         val index = depth - 1
-        separators[index]++
-        val withinLimit = separators[index] < itemLimit(index)
-        if (withinLimit) {
-            primitiveTokenLength = 0
-        }
-        return withinLimit
-    }
-
-    private fun consumeColon(): Boolean {
-        val insideContainer = depth > 0
-        if (insideContainer) {
-            primitiveTokenLength = 0
-        }
-        return insideContainer
-    }
-
-    private fun consumeWhitespace(): Boolean {
-        primitiveTokenLength = 0
-        return true
+        return index >= 0 && ++separators[index] < itemLimit(index)
     }
 
     private fun consumePrimitive(char: Char): Boolean {
-        val canConsume = depth > 0 && !closedRoot && !char.isISOControl()
-        if (canConsume) {
-            markCurrentContainerHasContent()
-            primitiveTokenLength++
-        }
-        return canConsume && primitiveTokenLength <= ImportLimits.MANIFEST_JSON_PRIMITIVE_TOKEN
+        if (depth == 0 || char.isISOControl()) return false
+        markCurrentContainerHasContent()
+        return ++primitiveTokenLength <= ImportLimits.MANIFEST_JSON_PRIMITIVE_TOKEN
     }
 
     private fun itemLimit(index: Int): Int = if (openers[index] == '{') {
@@ -299,8 +229,6 @@ private class ManifestJsonShapeScanner(private val manifest: String) {
             hasContent[depth - 1] = true
         }
     }
-
-    private fun isComplete(): Boolean = sawRoot && closedRoot && depth == 0 && !inString
 }
 
 /**
