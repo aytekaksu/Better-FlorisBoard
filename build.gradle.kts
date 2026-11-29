@@ -8,6 +8,7 @@ import com.android.build.gradle.internal.tasks.ExpandArtProfileWildcardsTask
 import com.diffplug.gradle.spotless.SpotlessExtension
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
+import org.gradle.process.CommandLineArgumentProvider
 import java.util.Properties
 
 plugins {
@@ -347,6 +348,61 @@ val ciUnitTest by tasks.registering {
         ":lib:autocorrect-host-core:koverXmlReport",
         ":lib:autocorrect-host-core:koverHtmlReport",
     )
+}
+
+abstract class RobolectricSdkArguments : CommandLineArgumentProvider {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val sdkJars: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val mapping: RegularFileProperty
+
+    override fun asArguments() = listOf("-Drobolectric-deps.properties=${mapping.get().asFile.absolutePath}")
+
+    fun writeMapping() {
+        val file = mapping.get().asFile
+        val properties = Properties()
+        for (jar in sdkJars.files) {
+            val version = jar.name.removePrefix("android-all-instrumented-").removeSuffix(".jar")
+            properties.setProperty("$MODULE:$version", jar.absolutePath)
+        }
+        file.parentFile.mkdirs()
+        file.outputStream().use { properties.store(it, null) }
+    }
+
+    companion object {
+        const val MODULE = "org.robolectric:android-all-instrumented"
+    }
+}
+
+configure(listOf(project(":app"), project(":lib:autocorrect-api"))) {
+    // Robolectric 4.16.1: each version resolves on its own so Gradle keeps all selected SDKs.
+    val sdkFiles = mapOf(
+        28 to "9-robolectric-4913185-2-i7",
+        34 to "14-robolectric-10818077-i7",
+        35 to "15-robolectric-13954326-i7",
+        36 to "16-robolectric-13921718-i7",
+    ).mapValues { (_, version) ->
+        configurations.detachedConfiguration(dependencies.create("${RobolectricSdkArguments.MODULE}:$version"))
+            .apply { isTransitive = false }.elements
+    }
+    val runtimeSdks = if (path == ":app") listOf(28, 34) else listOf(35)
+    tasks.withType<Test>().configureEach {
+        val arguments = objects.newInstance<RobolectricSdkArguments>()
+        arguments.sdkJars.from(runtimeSdks.map(sdkFiles::getValue))
+        // The sandbox separately needs the highest SDK supported by this worker's Java.
+        arguments.sdkJars.from(
+            javaLauncher.flatMap {
+                sdkFiles.getValue(if (it.metadata.languageVersion.asInt() >= 21) 36 else 35)
+            },
+        )
+        arguments.mapping.set(layout.buildDirectory.file("tmp/$name/robolectric-deps.properties"))
+        // Recreate machine-local paths on execution; only the JAR names and bytes are test inputs.
+        localState.register(arguments.mapping)
+        jvmArgumentProviders.add(arguments)
+        doFirst { arguments.writeMapping() }
+    }
 }
 
 val ciLint by tasks.registering {
