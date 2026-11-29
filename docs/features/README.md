@@ -20,7 +20,7 @@ changes.
 | Clipboard | Synchronize text and media while keeping history, URI grants, and private files consistent | [Clipboard](clipboard/README.md) |
 | Emoji palette | Load bundled emoji data without blocking keyboard composition | [Emoji palette](emoji/README.md) |
 | User dictionary | Browse, edit, import, and export internal and system words without blocking settings | [User dictionary](user-dictionary/README.md) |
-| Extensions | Import, validate, install, edit, export, and load keyboard, theme, and language packages | [Extensions](extensions/README.md) |
+| Extensions | Import, validate, install, export, and load packages; edit themes only | [Extensions](extensions/README.md) |
 
 The [provider API guide](../../AUTOCORRECT_PLUGIN_API.md) is the authoritative
 provider-facing protocol guide. Feature documents explain the host and do not

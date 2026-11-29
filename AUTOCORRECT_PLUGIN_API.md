@@ -138,8 +138,8 @@ depend on a companion keyboard application being installed.
 
 FlorisBoard falls back to its built-in language provider when the external provider returns
 `Unhandled`, disconnects, or crashes. A successful handled result remains authoritative even when
-its candidate list is empty. Host-owned spelling, emoji, clipboard, candidate display, safe editor
-replacement, and callback behavior remain available.
+its candidate list is empty. Emoji, clipboard, candidate display, safe editor replacement, and
+callbacks remain available. Spell checking uses Android's selected service; this app provides none.
 
 ## Provider settings UI
 
