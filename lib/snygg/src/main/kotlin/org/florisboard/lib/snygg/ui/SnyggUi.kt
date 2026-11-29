@@ -36,11 +36,11 @@ import com.materialkolor.rememberDynamicColorScheme
 import org.florisboard.lib.color.MaterialYouFlags
 import org.florisboard.lib.color.systemAccentOrDefault
 import org.florisboard.lib.snygg.CompiledFontFamilyData
+import org.florisboard.lib.snygg.Snygg
 import org.florisboard.lib.snygg.SnyggQueryAttributes
 import org.florisboard.lib.snygg.SnyggRule
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.SnyggSinglePropertySet
-import org.florisboard.lib.snygg.SnyggSinglePropertySetEditor
 import org.florisboard.lib.snygg.SnyggStylesheet
 import org.florisboard.lib.snygg.SnyggTheme
 import org.florisboard.lib.snygg.value.SnyggAssetResolver
@@ -48,6 +48,7 @@ import org.florisboard.lib.snygg.value.SnyggDefaultAssetResolver
 import org.florisboard.lib.snygg.value.SnyggDpSizeValue
 import org.florisboard.lib.snygg.value.SnyggNoValue
 import org.florisboard.lib.snygg.value.SnyggPaddingValue
+import org.florisboard.lib.snygg.value.SnyggSpSizeValue
 import org.florisboard.lib.snygg.value.SnyggStaticColorValue
 import org.florisboard.lib.snygg.value.SnyggUriValue
 import org.florisboard.lib.snygg.value.SnyggValue
@@ -113,10 +114,7 @@ fun ProvideSnyggTheme(
 
     val initFontSize = MaterialTheme.typography.bodyMedium.fontSize
     val initParentStyle = remember(initFontSize) {
-        SnyggSinglePropertySetEditor().run {
-            fontSize = fontSize(initFontSize)
-            build()
-        }
+        SnyggSinglePropertySet(mapOf(Snygg.FontSize to SnyggSpSizeValue(initFontSize)))
     }
 
     CompositionLocalProvider(

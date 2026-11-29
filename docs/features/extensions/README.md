@@ -170,6 +170,8 @@ assets. Styles/file fonts compile off Compose before publication, preview compil
 holds its own lease, stale work is cancelled/discarded, and the current theme stays
 visible during replacement. Damaged fonts fall back. [Background paths](../../../lib/snygg/src/main/kotlin/org/florisboard/lib/snygg/ui/SnyggBox.kt)
 resolve off Main and clear immediately when the theme changes.
+Rendering resolves matching rules into a read-only style; mutable property editors
+are only used to build or change stylesheets.
 
 The [Han provider](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider.kt) serializes refresh/query/teardown, publishes only opened read-only
 packs, unloads removals/replacements, and never refreshes per keystroke. Language-pack

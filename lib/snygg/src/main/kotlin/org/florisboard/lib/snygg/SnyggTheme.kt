@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.isSpecified
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -24,9 +25,12 @@ import org.florisboard.lib.snygg.value.SnyggDynamicDarkColorValue
 import org.florisboard.lib.snygg.value.SnyggDynamicLightColorValue
 import org.florisboard.lib.snygg.value.SnyggFontStyleValue
 import org.florisboard.lib.snygg.value.SnyggFontWeightValue
+import org.florisboard.lib.snygg.value.SnyggInheritValue
+import org.florisboard.lib.snygg.value.SnyggSpSizeValue
 import org.florisboard.lib.snygg.value.SnyggStaticColorValue
 import org.florisboard.lib.snygg.value.SnyggUndefinedValue
 import org.florisboard.lib.snygg.value.SnyggUriValue
+import org.florisboard.lib.snygg.value.SnyggValue
 import java.io.File
 import java.util.concurrent.CancellationException
 
@@ -84,25 +88,45 @@ data class SnyggTheme internal constructor(
         dynamicDarkColorScheme: ColorScheme,
         fontSizeMultiplier: Float,
     ): SnyggSinglePropertySet {
-        val editor = SnyggSinglePropertySetEditor().also { it.inheritImplicitly(parentStyle) }
-        val styleSets = style[elementName] ?: return editor.build()
-        for ((rule, propertySet) in styleSets) {
-            if (rule.isMatchForQuery(attributes, selector)) {
-                editor.applyAll(propertySet, parentStyle, fontSizeMultiplier)
+        val parentProperties = parentStyle.properties
+        val properties = buildMap {
+            inheritMissingFrom(parentProperties)
+            val styleSets = style[elementName] ?: return@buildMap
+            for ((rule, propertySet) in styleSets) {
+                if (!rule.isMatchForQuery(attributes, selector)) continue
+                for ((property, value) in propertySet.properties) {
+                    val resolved = when {
+                        value is SnyggUndefinedValue -> null
+
+                        value is SnyggInheritValue -> parentProperties[property]
+
+                        value is SnyggSpSizeValue && value.sp.isSpecified ->
+                            SnyggSpSizeValue(value.sp * fontSizeMultiplier)
+
+                        else -> value
+                    }
+                    if (resolved == null) remove(property) else put(property, resolved)
+                }
+                inheritMissingFrom(parentProperties)
+            }
+            for (entry in entries) {
+                val color = when (val value = entry.value) {
+                    is SnyggDynamicLightColorValue -> dynamicLightColorScheme.getColor(value.colorName)
+                    is SnyggDynamicDarkColorValue -> dynamicDarkColorScheme.getColor(value.colorName)
+                    else -> continue
+                }
+                entry.setValue(SnyggStaticColorValue(color))
             }
         }
-        for ((key, value) in editor.properties) {
-            if (value is SnyggDynamicLightColorValue) {
-                editor.properties[key] = SnyggStaticColorValue(
-                    color = dynamicLightColorScheme.getColor(value.colorName),
-                )
-            } else if (value is SnyggDynamicDarkColorValue) {
-                editor.properties[key] = SnyggStaticColorValue(
-                    color = dynamicDarkColorScheme.getColor(value.colorName),
-                )
+        return SnyggSinglePropertySet(properties)
+    }
+
+    private fun MutableMap<String, SnyggValue>.inheritMissingFrom(parent: Map<String, SnyggValue>) {
+        for ((property, spec) in SnyggSpec.elementsSpec.properties) {
+            if (spec.inheritsImplicitly() && property !in this) {
+                parent[property]?.let { put(property, it) }
             }
         }
-        return editor.build()
     }
 
     companion object {
