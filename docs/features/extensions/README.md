@@ -93,8 +93,13 @@ In `app/symbol-layout-sources`, a line like `@key("hyphen")` includes one
 complete key from `fragments/hyphen.json`. Keep layout-specific keys in the
 template. The marker takes the same trailing comma as the key it replaces.
 
-Generators also expand Bengali-based digit-script rows, ordered subtype presets
-(Han/Bengali exceptions stay literal), shared punctuation popups, and themes from
+Numeric rows are grouped by their popup family and each script's zero digit.
+The Bengali family shares one popup table; Thai and Western Arabic share another.
+Each popup lists its main glyph and alternatives in order. Western Arabic's
+manual shift keys stay literal, including the currency and mirrored keys.
+
+Generators also expand ordered subtype presets (Han/Bengali exceptions stay
+literal), shared punctuation popups, and themes from
 the static day base plus Material You/night/borderless overlays. Both theme families
 apply the shared borderless layer before family overrides. Selectors replace whole
 rules; `@defines` merge by name. Generation preserves layout IDs/popups, theme

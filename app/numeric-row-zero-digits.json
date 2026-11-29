@@ -1,13 +1,20 @@
 {
-  "devanagari": 2406,
-  "eastern_arabic": 1632,
-  "gujarati": 2790,
-  "gurmukhi": 2662,
-  "kannada": 3302,
-  "malayalam": 3430,
-  "oriya": 2918,
-  "persian": 1776,
-  "tamil": 3046,
-  "telugu": 3174,
-  "warang_citi": 71904
+  "bengali": {
+    "bengali": 2534,
+    "devanagari": 2406,
+    "eastern_arabic": 1632,
+    "gujarati": 2790,
+    "gurmukhi": 2662,
+    "kannada": 3302,
+    "malayalam": 3430,
+    "oriya": 2918,
+    "persian": 1776,
+    "tamil": 3046,
+    "telugu": 3174,
+    "warang_citi": 71904
+  },
+  "western": {
+    "thai": 3664,
+    "western_arabic": 48
+  }
 }
