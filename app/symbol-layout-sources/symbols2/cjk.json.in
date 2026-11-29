@@ -24,44 +24,12 @@
     @key("degree"),
     {"widthPair": {"full": "＝", "half": "="},
       "popup": {"main": "≠", "relevant": [{"otherWidth": true}, "∞", "≈"]}},
-    { "$": "char_width_selector",
-      "full": { "code": 65371, "label": "｛", "popup": {
-          "main": { "code": 65288, "label": "（" },
-          "relevant": [
-            { "code":   123, "label": "{" },
-            { "code": 12308, "label": "〔" },
-            { "code": 12312, "label": "〘" },
-            { "code": 65375, "label": "｟" }
-          ]
-        }
-      },
-      "half": { "code":   123, "label": "{", "popup": {
-          "main": { "code": 40, "label": "(" },
-          "relevant": [
-            { "code": 65371, "label": "｛" }
-          ]
-        }
-      }
-    },
-    { "$": "char_width_selector",
-      "full": { "code": 65373, "label": "｝", "popup": {
-          "main": { "code": 65289, "label": "）" },
-          "relevant": [
-            { "code":   125, "label": "}" },
-            { "code": 12309, "label": "〕" },
-            { "code": 12313, "label": "〙" },
-            { "code": 65376, "label": "｠" }
-          ]
-        }
-      },
-      "half": { "code":   125, "label": "}", "popup": {
-          "main": { "code": 41, "label": ")" },
-          "relevant": [
-            { "code": 65373, "label": "｝" }
-          ]
-        }
-      }
-    },
+    {"$": "char_width_selector",
+      "full": {"glyph": "｛", "main": "（", "relevant": ["{", "〔", "〘", "｟"]},
+      "half": {"glyph": "{", "main": "(", "relevant": ["｛"]}},
+    {"$": "char_width_selector",
+      "full": {"glyph": "｝", "main": "）", "relevant": ["}", "〕", "〙", "｠"]},
+      "half": {"glyph": "}", "main": ")", "relevant": ["｝"]}},
     {"widthPair": {"full": "＼", "half": "\\"},
       "popup": {"main": {"otherWidth": true}}}
   ],
@@ -88,35 +56,11 @@
         }
       }
     },
-    { "$": "char_width_selector",
-      "full": { "code": 65339, "label": "［", "popup": {
-          "main": { "code":   91, "label": "[" },
-          "relevant": [
-            { "code": 12314, "label": "〚" },
-            { "code": 12304, "label": "【" },
-            { "code": 12310, "label": "〖" }
-          ]
-        }
-      },
-      "half": { "code":   91, "label": "[", "popup": {
-          "main": { "code": 65339, "label": "［" }
-        }
-      }
-    },
-    { "$": "char_width_selector",
-      "full": { "code": 65341, "label": "］", "popup": {
-          "main": { "code":   93, "label": "]" },
-          "relevant": [
-            { "code": 12315, "label": "〛" },
-            { "code": 12305, "label": "】" },
-            { "code": 12311, "label": "〗" }
-          ]
-        }
-      },
-      "half": { "code":   93, "label": "]", "popup": {
-          "main": { "code": 65341, "label": "］" }
-        }
-      }
-    }
+    {"$": "char_width_selector",
+      "full": {"glyph": "［", "main": "[", "relevant": ["〚", "【", "〖"]},
+      "half": {"glyph": "[", "main": "［"}},
+    {"$": "char_width_selector",
+      "full": {"glyph": "］", "main": "]", "relevant": ["〛", "】", "〗"]},
+      "half": {"glyph": "]", "main": "］"}}
   ]
 ]

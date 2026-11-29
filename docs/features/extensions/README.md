@@ -105,7 +105,10 @@ the following code point. Other special labels and keys stay literal.
 
 CJK symbol templates can give a `widthPair` explicit `full` and `half` labels
 and one shared `popup`. Use `{"otherWidth": true}` in `main` or `relevant` for
-the opposite-width label. Branch-specific popup choices stay literal.
+the opposite-width label. For different popups, use a `glyph` key in each width
+branch. Character templates can use the same form for both branches of a case
+or manual shift selector. Keep branches and popup choices in order; leave
+special keys and selectors with missing branches literal.
 
 Numeric rows are grouped by their popup family and each script's zero digit.
 The Bengali family shares one popup table; Thai and Western Arabic share another.
