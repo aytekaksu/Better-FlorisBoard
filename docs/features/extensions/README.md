@@ -111,6 +111,10 @@ branch. Character templates can use the same form for both branches of a case
 or manual shift selector. Keep branches and popup choices in order; leave
 special keys and selectors with missing branches literal.
 
+The two Western Arabic number pads are the sources for the PC digit order,
+the Bengali advanced pad, and the basic phone pad. The build keeps their
+existing layout paths and bytes. These pads are separate from numeric rows.
+
 Numeric rows are grouped by their popup family and each script's zero digit.
 The Bengali family shares one popup table; Thai and Western Arabic share another.
 Each popup lists its main glyph and alternatives in order. Western Arabic's
