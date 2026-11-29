@@ -26,11 +26,16 @@ methods, an exact name, or a terminal name prefix must not overlap; each needs
 a matching method in AGP's actual pre-R8 expansion. Their reviewed digest
 covers every class/method/flag on those owners, not just the matched methods,
 so dependency changes cannot silently broaden coverage.
-Keep the profile's `wildcard-coverage-v1` header. Change its counts/hash only
-after comparing an independent control (literal for the new selectors) with
-the compact profile's expansion, packaged profiles, API-routed metadata and
-mappings. Do not auto-refresh it from the output being checked. The gate does
-not measure startup speed.
+Family selectors group direct package members or nested classes (such as
+`Lexample/*;` or `Lexample/Outer$*;`), optionally with one exact method signature.
+The `family-coverage-v1` header pins each selector's effective Beta rules and
+the raw matching declarations in Profile DEX separately. Hash sorted UTF-8
+`selector<TAB>target` rows with LF endings; Beta appends a tab and a decimal flag
+mask (`H=1`, `S=2`, `P=4`, class `2`). Refresh either coverage header only after
+comparing with an independent literal control:
+check the selector-only matches, full expansion, packaged profiles, API-routed
+metadata and mappings. Do not take expected hashes from the output being
+checked. The gate does not measure startup speed.
 The startup benchmark selects the IME once per test, before its per-iteration
 setup, so cold launches are not disrupted by repeatedly selecting the service.
 Before replacing `app/src/main/baseline-prof.txt`, keep older rules that still
