@@ -49,12 +49,5 @@
         }
       ]}
   },
-  "uri": {
-    "~right": { "main": { "code": -255, "label": ".com" }, "relevant": [
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".com.bd" },
-        { "code": -255, "label": ".bd" },
-        { "code": -255, "label": ".net"
-        }
-      ]}}
+  "uri": [".com", ".org", ".com.bd", ".bd", ".net"]
 }

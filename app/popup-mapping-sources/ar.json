@@ -40,16 +40,5 @@
       "relevant": { "text": ["ً", "ٖ", "ٰ", "ٓ", "ُ", "ِ", "َ", "ـ", "ٕ", "ٔ", "ّ", "ٌ", "ٍ", "ْ"] }
     }
   },
-  "uri": {
-    "~right": {
-      "main": { "code": -255, "label": ".sa"},
-      "relevant": [
-        { "code": -255, "label": ".gov" },
-        { "code": -255, "label": ".edu" },
-        { "code": -255, "label": ".com" },
-        { "code": -255, "label": ".org" },
-        { "code": -255, "label": ".net" }
-      ]
-    }
-  }
+  "uri": [".sa", ".gov", ".edu", ".com", ".org", ".net"]
 }
