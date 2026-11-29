@@ -472,17 +472,14 @@ private class ArchivePreflightInspector(
     }
 
     private fun finishPreflight(entries: List<ValidatedArchiveEntry>): ArchiveValidation<ArchivePreflight> {
-        val controlFiles = validateControlFiles(entries)
-        return when (controlFiles) {
-            is ControlFiles.Invalid -> ArchiveValidation.Invalid(controlFiles.failure)
-
-            is ControlFiles.Valid -> ArchiveValidation.Valid(
-                buildInventory(entries).toPreflight(
-                    metadataEntry = controlFiles.metadata,
-                    manifestEntry = controlFiles.manifest,
-                ),
-            )
+        val metadata = entries.singleOrNull { it.archivePath == BackupArchive.METADATA_JSON_NAME }
+            ?.takeIf { it.kind == ArchiveEntryKind.FILE }
+            ?: return ArchiveValidation.Invalid(ArchiveFailure.INVALID_METADATA)
+        val manifest = entries.singleOrNull { it.archivePath == BackupArchive.MANIFEST_JSON_NAME }
+        if (manifest != null && manifest.kind != ArchiveEntryKind.FILE) {
+            return ArchiveValidation.Invalid(ArchiveFailure.INVALID_MANIFEST)
         }
+        return ArchiveValidation.Valid(buildInventory(entries).toPreflight(metadata, manifest))
     }
 
     private fun scanEntries(): EntryScan? {
@@ -553,24 +550,11 @@ private class ArchivePreflightInspector(
             ?: ENTRY_FAILURE_ORDER.firstOrNull { it in scan.failures }
             ?: ArchiveFailure.INVALID_ARCHIVE_SIZE.takeIf { scan.compressedBytes > archiveSize }
 
-    private fun validateControlFiles(entries: List<ValidatedArchiveEntry>): ControlFiles {
-        val metadataEntries = entries.filter { it.archivePath == BackupArchive.METADATA_JSON_NAME }
-        val metadata = metadataEntries.singleOrNull()?.takeIf { it.kind == ArchiveEntryKind.FILE }
-            ?: return ControlFiles.Invalid(ArchiveFailure.INVALID_METADATA)
-        val manifestEntries = entries.filter { it.archivePath == BackupArchive.MANIFEST_JSON_NAME }
-        val manifest = manifestEntries.singleOrNull()
-        if (manifest != null && manifest.kind != ArchiveEntryKind.FILE) {
-            return ControlFiles.Invalid(ArchiveFailure.INVALID_MANIFEST)
-        }
-        return ControlFiles.Valid(metadata, manifest)
-    }
-
     private fun buildInventory(entries: List<ValidatedArchiveEntry>): ArchiveInventory {
         val inventory = ArchiveInventory()
         entries.forEach { entry ->
             val component = entry.component()
             when {
-                entry.isControlFile() || entry.isInfrastructureDirectory() -> Unit
                 component != null -> inventory.add(component, entry)
                 entry.isClipboardMedia() -> inventory.clipboardMediaEntries += entry
             }
@@ -582,12 +566,6 @@ private class ArchivePreflightInspector(
             inventory.clipboardMediaEntries.clear()
         }
         return inventory
-    }
-
-    private sealed interface ControlFiles {
-        data class Valid(val metadata: ValidatedArchiveEntry, val manifest: ValidatedArchiveEntry?) : ControlFiles
-
-        data class Invalid(val failure: ArchiveFailure) : ControlFiles
     }
 
     companion object {
@@ -615,8 +593,7 @@ private class ArchiveDescriptorInspector(
     fun inspect(): ArchiveValidation<ValidatedArchive> {
         val metadata = validateMetadata()
             ?: return ArchiveValidation.Invalid(ArchiveFailure.INVALID_METADATA)
-        val manifest = validateManifest()
-        if (manifest is ManifestResult.Invalid) return ArchiveValidation.Invalid(manifest.failure)
+        manifestFailure()?.let { return ArchiveValidation.Invalid(it) }
         if (preflight.components.isEmpty()) {
             return ArchiveValidation.Invalid(ArchiveFailure.NOTHING_TO_RESTORE)
         }
@@ -640,44 +617,28 @@ private class ArchiveDescriptorInspector(
         }
     }
 
-    private fun validateManifest(): ManifestResult = when (val decoded = descriptor.manifest) {
-        DecodedArchiveFile.Absent -> {
-            if (preflight.hasManifest) {
-                ManifestResult.Invalid(ArchiveFailure.INVALID_MANIFEST)
-            } else {
-                ManifestResult.Valid
-            }
-        }
-
-        DecodedArchiveFile.Invalid -> ManifestResult.Invalid(ArchiveFailure.INVALID_MANIFEST)
-
-        is DecodedArchiveFile.Parsed -> validateDeclaredManifest(decoded.value)
+    private fun manifestFailure(): ArchiveFailure? = when (val decoded = descriptor.manifest) {
+        DecodedArchiveFile.Absent -> ArchiveFailure.INVALID_MANIFEST.takeIf { preflight.hasManifest }
+        DecodedArchiveFile.Invalid -> ArchiveFailure.INVALID_MANIFEST
+        is DecodedArchiveFile.Parsed -> declaredManifestFailure(decoded.value)
     }
 
-    private fun validateDeclaredManifest(manifest: BackupArchive.Manifest): ManifestResult {
-        val failure = when {
-            !preflight.hasManifest -> ArchiveFailure.INVALID_MANIFEST
-            manifest.formatVersion != BackupArchive.CURRENT_MANIFEST_VERSION -> ArchiveFailure.UNSUPPORTED_FORMAT
-            !validComponentIds(manifest.components) -> ArchiveFailure.INVALID_MANIFEST
-            else -> null
+    private fun declaredManifestFailure(manifest: BackupArchive.Manifest): ArchiveFailure? = when {
+        !preflight.hasManifest -> ArchiveFailure.INVALID_MANIFEST
+
+        manifest.formatVersion != BackupArchive.CURRENT_MANIFEST_VERSION -> ArchiveFailure.UNSUPPORTED_FORMAT
+
+        !validComponentIds(manifest.components) -> ArchiveFailure.INVALID_MANIFEST
+
+        else -> {
+            val declared = manifest.components.mapNotNull(BackupComponent::fromWireId).toSet()
+            ArchiveFailure.MANIFEST_MISMATCH.takeIf { declared != preflight.availableComponents }
         }
-        if (failure != null) return ManifestResult.Invalid(failure)
-        val declared = manifest.components.mapNotNull(BackupComponent::fromWireId).toSet()
-        if (declared != preflight.availableComponents) {
-            return ManifestResult.Invalid(ArchiveFailure.MANIFEST_MISMATCH)
-        }
-        return ManifestResult.Valid
     }
 
     private fun validComponentIds(ids: List<String>): Boolean {
         if (ids.size > MAX_COMPONENT_RECORDS || ids.distinct().size != ids.size) return false
         return ids.all { id -> id.length <= MAX_COMPONENT_ID_LENGTH && COMPONENT_ID.matches(id) }
-    }
-
-    private sealed interface ManifestResult {
-        data object Valid : ManifestResult
-
-        data class Invalid(val failure: ArchiveFailure) : ManifestResult
     }
 
     companion object {
@@ -767,9 +728,6 @@ private fun ValidatedArchiveEntry.isComponentTree(root: String): Boolean =
     (archivePath == root && kind == ArchiveEntryKind.DIRECTORY) ||
         archivePath.startsWith("$root/")
 
-private fun ValidatedArchiveEntry.isControlFile(): Boolean = archivePath == BackupArchive.METADATA_JSON_NAME ||
-    archivePath == BackupArchive.MANIFEST_JSON_NAME
-
 private fun ValidatedArchiveEntry.isClipboardMedia(): Boolean {
     if (kind != ArchiveEntryKind.FILE || !archivePath.startsWith("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/")) {
         return false
@@ -781,11 +739,6 @@ private fun ValidatedArchiveEntry.isClipboardMedia(): Boolean {
         mediaId?.toString() == relativePath
 }
 
-private fun ValidatedArchiveEntry.isInfrastructureDirectory(): Boolean {
-    if (kind != ArchiveEntryKind.DIRECTORY) return false
-    return archivePath in INFRASTRUCTURE_DIRECTORIES
-}
-
 private fun String.hasAncestorIn(paths: Set<String>): Boolean {
     var slash = indexOf('/')
     while (slash >= 0) {
@@ -794,14 +747,6 @@ private fun String.hasAncestorIn(paths: Set<String>): Boolean {
     }
     return false
 }
-
-private val INFRASTRUCTURE_DIRECTORIES = setOf(
-    "jetpref_datastore",
-    "files",
-    "files/ime",
-    BackupArchive.CLIPBOARD_ROOT,
-    BackupArchive.CLIPBOARD_MEDIA_ROOT,
-)
 
 private fun <T> Iterable<T>.immutableList(): List<T> = Collections.unmodifiableList(toList())
 
