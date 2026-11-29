@@ -48,6 +48,10 @@ Use `@namedToneVariantsByKeywordOrder` with one ordered list of words and all
 five slots: `{light}`, `{medium-light}`, `{medium}`, `{medium-dark}`, and
 `{dark}`. Each row keeps only its active slots. Use this for all five single
 tones or all 25 ordered pairs when a tone’s position among the words varies.
+`@namedToneRoles;connector` takes four tab-indented
+`@role;untoned glyph;name;ordered keywords` rows with the same five slots.
+The stems follow English's order: five single tones, then three runs of 20
+unequal pairs. Each role keeps its own name, words, and keyword order.
 French generated names keep the narrow nonbreaking space before the colon.
 The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,

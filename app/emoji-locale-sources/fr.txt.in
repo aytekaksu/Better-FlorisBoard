@@ -529,71 +529,11 @@
 	@namedToneVariantsInOrder;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|{tone}|personnes avec des oreilles de lapin|synchro
 👯‍♂️;hommes avec des oreilles de lapin;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin
 👯‍♀️;femmes avec des oreilles de lapin;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin
-	👯🏻‍♀️;femmes avec des oreilles de lapin : peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire
-	👯🏼‍♀️;femmes avec des oreilles de lapin : peau moyennement claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau moyennement claire
-	👯🏽‍♀️;femmes avec des oreilles de lapin : peau légèrement mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau légèrement mate
-	👯🏾‍♀️;femmes avec des oreilles de lapin : peau mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau mate
-	👯🏿‍♀️;femmes avec des oreilles de lapin : peau foncée;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée
-	🧑🏻‍🐰‍🧑🏼;personnes avec des oreilles de lapin : peau claire et peau moyennement claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏻‍🐰‍🧑🏽;personnes avec des oreilles de lapin : peau claire et peau légèrement mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau légèrement mate|personnes avec des oreilles de lapin|synchro
-	🧑🏻‍🐰‍🧑🏾;personnes avec des oreilles de lapin : peau claire et peau mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau mate|personnes avec des oreilles de lapin|synchro
-	🧑🏻‍🐰‍🧑🏿;personnes avec des oreilles de lapin : peau claire et peau foncée;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau foncée|personnes avec des oreilles de lapin|synchro
-	🧑🏼‍🐰‍🧑🏻;personnes avec des oreilles de lapin : peau moyennement claire et peau claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏼‍🐰‍🧑🏽;personnes avec des oreilles de lapin : peau moyennement claire et peau légèrement mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau légèrement mate|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏼‍🐰‍🧑🏾;personnes avec des oreilles de lapin : peau moyennement claire et peau mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau mate|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏼‍🐰‍🧑🏿;personnes avec des oreilles de lapin : peau moyennement claire et peau foncée;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏽‍🐰‍🧑🏻;personnes avec des oreilles de lapin : peau légèrement mate et peau claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau légèrement mate|personnes avec des oreilles de lapin|synchro
-	🧑🏽‍🐰‍🧑🏼;personnes avec des oreilles de lapin : peau légèrement mate et peau moyennement claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau légèrement mate|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏽‍🐰‍🧑🏾;personnes avec des oreilles de lapin : peau légèrement mate et peau mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau légèrement mate|peau mate|personnes avec des oreilles de lapin|synchro
-	🧑🏽‍🐰‍🧑🏿;personnes avec des oreilles de lapin : peau légèrement mate et peau foncée;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau légèrement mate|personnes avec des oreilles de lapin|synchro
-	🧑🏾‍🐰‍🧑🏻;personnes avec des oreilles de lapin : peau mate et peau claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau mate|personnes avec des oreilles de lapin|synchro
-	🧑🏾‍🐰‍🧑🏼;personnes avec des oreilles de lapin : peau mate et peau moyennement claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau mate|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏾‍🐰‍🧑🏽;personnes avec des oreilles de lapin : peau mate et peau légèrement mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau légèrement mate|peau mate|personnes avec des oreilles de lapin|synchro
-	🧑🏾‍🐰‍🧑🏿;personnes avec des oreilles de lapin : peau mate et peau foncée;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau mate|personnes avec des oreilles de lapin|synchro
-	🧑🏿‍🐰‍🧑🏻;personnes avec des oreilles de lapin : peau foncée et peau claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|peau foncée|personnes avec des oreilles de lapin|synchro
-	🧑🏿‍🐰‍🧑🏼;personnes avec des oreilles de lapin : peau foncée et peau moyennement claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	🧑🏿‍🐰‍🧑🏽;personnes avec des oreilles de lapin : peau foncée et peau légèrement mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau légèrement mate|personnes avec des oreilles de lapin|synchro
-	🧑🏿‍🐰‍🧑🏾;personnes avec des oreilles de lapin : peau foncée et peau mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|peau mate|personnes avec des oreilles de lapin|synchro
-	👨🏻‍🐰‍👨🏼;hommes avec des oreilles de lapin : peau claire et peau moyennement claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau moyennement claire
-	👨🏻‍🐰‍👨🏽;hommes avec des oreilles de lapin : peau claire et peau légèrement mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau légèrement mate
-	👨🏻‍🐰‍👨🏾;hommes avec des oreilles de lapin : peau claire et peau mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau mate
-	👨🏻‍🐰‍👨🏿;hommes avec des oreilles de lapin : peau claire et peau foncée;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau foncée
-	👨🏼‍🐰‍👨🏻;hommes avec des oreilles de lapin : peau moyennement claire et peau claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau moyennement claire
-	👨🏼‍🐰‍👨🏽;hommes avec des oreilles de lapin : peau moyennement claire et peau légèrement mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau légèrement mate|peau moyennement claire
-	👨🏼‍🐰‍👨🏾;hommes avec des oreilles de lapin : peau moyennement claire et peau mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau mate|peau moyennement claire
-	👨🏼‍🐰‍👨🏿;hommes avec des oreilles de lapin : peau moyennement claire et peau foncée;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau moyennement claire
-	👨🏽‍🐰‍👨🏻;hommes avec des oreilles de lapin : peau légèrement mate et peau claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau légèrement mate
-	👨🏽‍🐰‍👨🏼;hommes avec des oreilles de lapin : peau légèrement mate et peau moyennement claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau légèrement mate|peau moyennement claire
-	👨🏽‍🐰‍👨🏾;hommes avec des oreilles de lapin : peau légèrement mate et peau mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau légèrement mate|peau mate
-	👨🏽‍🐰‍👨🏿;hommes avec des oreilles de lapin : peau légèrement mate et peau foncée;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau légèrement mate
-	👨🏾‍🐰‍👨🏻;hommes avec des oreilles de lapin : peau mate et peau claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau mate
-	👨🏾‍🐰‍👨🏼;hommes avec des oreilles de lapin : peau mate et peau moyennement claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau mate|peau moyennement claire
-	👨🏾‍🐰‍👨🏽;hommes avec des oreilles de lapin : peau mate et peau légèrement mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau légèrement mate|peau mate
-	👨🏾‍🐰‍👨🏿;hommes avec des oreilles de lapin : peau mate et peau foncée;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau mate
-	👨🏿‍🐰‍👨🏻;hommes avec des oreilles de lapin : peau foncée et peau claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau claire|peau foncée
-	👨🏿‍🐰‍👨🏼;hommes avec des oreilles de lapin : peau foncée et peau moyennement claire;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau moyennement claire
-	👨🏿‍🐰‍👨🏽;hommes avec des oreilles de lapin : peau foncée et peau légèrement mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau légèrement mate
-	👨🏿‍🐰‍👨🏾;hommes avec des oreilles de lapin : peau foncée et peau mate;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|peau foncée|peau mate
-	👩🏻‍🐰‍👩🏼;femmes avec des oreilles de lapin : peau claire et peau moyennement claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau moyennement claire
-	👩🏻‍🐰‍👩🏽;femmes avec des oreilles de lapin : peau claire et peau légèrement mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau légèrement mate
-	👩🏻‍🐰‍👩🏾;femmes avec des oreilles de lapin : peau claire et peau mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau mate
-	👩🏻‍🐰‍👩🏿;femmes avec des oreilles de lapin : peau claire et peau foncée;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau foncée
-	👩🏼‍🐰‍👩🏻;femmes avec des oreilles de lapin : peau moyennement claire et peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau moyennement claire
-	👩🏼‍🐰‍👩🏽;femmes avec des oreilles de lapin : peau moyennement claire et peau légèrement mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau légèrement mate|peau moyennement claire
-	👩🏼‍🐰‍👩🏾;femmes avec des oreilles de lapin : peau moyennement claire et peau mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau mate|peau moyennement claire
-	👩🏼‍🐰‍👩🏿;femmes avec des oreilles de lapin : peau moyennement claire et peau foncée;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau moyennement claire
-	👩🏽‍🐰‍👩🏻;femmes avec des oreilles de lapin : peau légèrement mate et peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau légèrement mate
-	👩🏽‍🐰‍👩🏼;femmes avec des oreilles de lapin : peau légèrement mate et peau moyennement claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau légèrement mate|peau moyennement claire
-	👩🏽‍🐰‍👩🏾;femmes avec des oreilles de lapin : peau légèrement mate et peau mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau légèrement mate|peau mate
-	👩🏽‍🐰‍👩🏿;femmes avec des oreilles de lapin : peau légèrement mate et peau foncée;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau légèrement mate
-	👩🏾‍🐰‍👩🏻;femmes avec des oreilles de lapin : peau mate et peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau mate
-	👩🏾‍🐰‍👩🏼;femmes avec des oreilles de lapin : peau mate et peau moyennement claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau mate|peau moyennement claire
-	👩🏾‍🐰‍👩🏽;femmes avec des oreilles de lapin : peau mate et peau légèrement mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau légèrement mate|peau mate
-	👩🏾‍🐰‍👩🏿;femmes avec des oreilles de lapin : peau mate et peau foncée;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau mate
-	👩🏿‍🐰‍👩🏻;femmes avec des oreilles de lapin : peau foncée et peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire|peau foncée
-	👩🏿‍🐰‍👩🏼;femmes avec des oreilles de lapin : peau foncée et peau moyennement claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau moyennement claire
-	👩🏿‍🐰‍👩🏽;femmes avec des oreilles de lapin : peau foncée et peau légèrement mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau légèrement mate
-	👩🏿‍🐰‍👩🏾;femmes avec des oreilles de lapin : peau foncée et peau mate;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau foncée|peau mate
+	@namedToneRoles;et
+	@role;👯‍♀️;femmes avec des oreilles de lapin;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|{light}|{medium-light}|{medium}|{medium-dark}|{dark}
+	@role;🧑‍🐰‍🧑;personnes avec des oreilles de lapin;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|personnes avec des oreilles de lapin|synchro
+	@role;👨‍🐰‍👨;hommes avec des oreilles de lapin;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin|{light}|{dark}|{medium}|{medium-dark}|{medium-light}
+	@role;👩‍🐰‍👩;femmes avec des oreilles de lapin;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|{light}|{dark}|{medium}|{medium-dark}|{medium-light}
 🧖;personne au hammam;bien-être|chaud|détente|hammam|personne au hammam|personne dans un sauna|relaxation|sauna|spa|vapeur
 🧖‍♂️;homme au hammam;hammam|homme au hammam|sauna
 🧖‍♀️;femme au hammam;femme au hammam|hammam|sauna
@@ -640,71 +580,11 @@
 🤼;personnes faisant de la lutte;bataille|lutte|lutteur|lutteurs|personnes|personnes faisant de la lutte|sport
 🤼‍♂️;lutteurs;athlètes|bataille|force|hommes|lutte|lutteurs|personne|personnes|sport|sur le ring
 🤼‍♀️;lutteuses;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|personne|personnes|sport
-	🤼🏻‍♀️;lutteuses : peau claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|personne|personnes|sport
-	🤼🏼‍♀️;lutteuses : peau moyennement claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau moyennement claire|personne|personnes|sport
-	🤼🏽‍♀️;lutteuses : peau légèrement mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau légèrement mate|personne|personnes|sport
-	🤼🏾‍♀️;lutteuses : peau mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau mate|personne|personnes|sport
-	🤼🏿‍♀️;lutteuses : peau foncée;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|personne|personnes|sport
-	🧑🏻‍🫯‍🧑🏼;personnes faisant de la lutte : peau claire et peau moyennement claire;bataille|lutte|lutteur|lutteurs|peau claire|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏻‍🫯‍🧑🏽;personnes faisant de la lutte : peau claire et peau légèrement mate;bataille|lutte|lutteur|lutteurs|peau claire|peau légèrement mate|personnes|personnes faisant de la lutte|sport
-	🧑🏻‍🫯‍🧑🏾;personnes faisant de la lutte : peau claire et peau mate;bataille|lutte|lutteur|lutteurs|peau claire|peau mate|personnes|personnes faisant de la lutte|sport
-	🧑🏻‍🫯‍🧑🏿;personnes faisant de la lutte : peau claire et peau foncée;bataille|lutte|lutteur|lutteurs|peau claire|peau foncée|personnes|personnes faisant de la lutte|sport
-	🧑🏼‍🫯‍🧑🏻;personnes faisant de la lutte : peau moyennement claire et peau claire;bataille|lutte|lutteur|lutteurs|peau claire|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏼‍🫯‍🧑🏽;personnes faisant de la lutte : peau moyennement claire et peau légèrement mate;bataille|lutte|lutteur|lutteurs|peau légèrement mate|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏼‍🫯‍🧑🏾;personnes faisant de la lutte : peau moyennement claire et peau mate;bataille|lutte|lutteur|lutteurs|peau mate|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏼‍🫯‍🧑🏿;personnes faisant de la lutte : peau moyennement claire et peau foncée;bataille|lutte|lutteur|lutteurs|peau foncée|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏽‍🫯‍🧑🏻;personnes faisant de la lutte : peau légèrement mate et peau claire;bataille|lutte|lutteur|lutteurs|peau claire|peau légèrement mate|personnes|personnes faisant de la lutte|sport
-	🧑🏽‍🫯‍🧑🏼;personnes faisant de la lutte : peau légèrement mate et peau moyennement claire;bataille|lutte|lutteur|lutteurs|peau légèrement mate|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏽‍🫯‍🧑🏾;personnes faisant de la lutte : peau légèrement mate et peau mate;bataille|lutte|lutteur|lutteurs|peau légèrement mate|peau mate|personnes|personnes faisant de la lutte|sport
-	🧑🏽‍🫯‍🧑🏿;personnes faisant de la lutte : peau légèrement mate et peau foncée;bataille|lutte|lutteur|lutteurs|peau foncée|peau légèrement mate|personnes|personnes faisant de la lutte|sport
-	🧑🏾‍🫯‍🧑🏻;personnes faisant de la lutte : peau mate et peau claire;bataille|lutte|lutteur|lutteurs|peau claire|peau mate|personnes|personnes faisant de la lutte|sport
-	🧑🏾‍🫯‍🧑🏼;personnes faisant de la lutte : peau mate et peau moyennement claire;bataille|lutte|lutteur|lutteurs|peau mate|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏾‍🫯‍🧑🏽;personnes faisant de la lutte : peau mate et peau légèrement mate;bataille|lutte|lutteur|lutteurs|peau légèrement mate|peau mate|personnes|personnes faisant de la lutte|sport
-	🧑🏾‍🫯‍🧑🏿;personnes faisant de la lutte : peau mate et peau foncée;bataille|lutte|lutteur|lutteurs|peau foncée|peau mate|personnes|personnes faisant de la lutte|sport
-	🧑🏿‍🫯‍🧑🏻;personnes faisant de la lutte : peau foncée et peau claire;bataille|lutte|lutteur|lutteurs|peau claire|peau foncée|personnes|personnes faisant de la lutte|sport
-	🧑🏿‍🫯‍🧑🏼;personnes faisant de la lutte : peau foncée et peau moyennement claire;bataille|lutte|lutteur|lutteurs|peau foncée|peau moyennement claire|personnes|personnes faisant de la lutte|sport
-	🧑🏿‍🫯‍🧑🏽;personnes faisant de la lutte : peau foncée et peau légèrement mate;bataille|lutte|lutteur|lutteurs|peau foncée|peau légèrement mate|personnes|personnes faisant de la lutte|sport
-	🧑🏿‍🫯‍🧑🏾;personnes faisant de la lutte : peau foncée et peau mate;bataille|lutte|lutteur|lutteurs|peau foncée|peau mate|personnes|personnes faisant de la lutte|sport
-	👨🏻‍🫯‍👨🏼;lutteurs : peau claire et peau moyennement claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏻‍🫯‍👨🏽;lutteurs : peau claire et peau légèrement mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau légèrement mate|personne|personnes|sport|sur le ring
-	👨🏻‍🫯‍👨🏾;lutteurs : peau claire et peau mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau mate|personne|personnes|sport|sur le ring
-	👨🏻‍🫯‍👨🏿;lutteurs : peau claire et peau foncée;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau foncée|personne|personnes|sport|sur le ring
-	👨🏼‍🫯‍👨🏻;lutteurs : peau moyennement claire et peau claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏼‍🫯‍👨🏽;lutteurs : peau moyennement claire et peau légèrement mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau légèrement mate|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏼‍🫯‍👨🏾;lutteurs : peau moyennement claire et peau mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau mate|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏼‍🫯‍👨🏿;lutteurs : peau moyennement claire et peau foncée;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏽‍🫯‍👨🏻;lutteurs : peau légèrement mate et peau claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau légèrement mate|personne|personnes|sport|sur le ring
-	👨🏽‍🫯‍👨🏼;lutteurs : peau légèrement mate et peau moyennement claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau légèrement mate|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏽‍🫯‍👨🏾;lutteurs : peau légèrement mate et peau mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau légèrement mate|peau mate|personne|personnes|sport|sur le ring
-	👨🏽‍🫯‍👨🏿;lutteurs : peau légèrement mate et peau foncée;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau légèrement mate|personne|personnes|sport|sur le ring
-	👨🏾‍🫯‍👨🏻;lutteurs : peau mate et peau claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau mate|personne|personnes|sport|sur le ring
-	👨🏾‍🫯‍👨🏼;lutteurs : peau mate et peau moyennement claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau mate|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏾‍🫯‍👨🏽;lutteurs : peau mate et peau légèrement mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau légèrement mate|peau mate|personne|personnes|sport|sur le ring
-	👨🏾‍🫯‍👨🏿;lutteurs : peau mate et peau foncée;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau mate|personne|personnes|sport|sur le ring
-	👨🏿‍🫯‍👨🏻;lutteurs : peau foncée et peau claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau claire|peau foncée|personne|personnes|sport|sur le ring
-	👨🏿‍🫯‍👨🏼;lutteurs : peau foncée et peau moyennement claire;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau moyennement claire|personne|personnes|sport|sur le ring
-	👨🏿‍🫯‍👨🏽;lutteurs : peau foncée et peau légèrement mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau légèrement mate|personne|personnes|sport|sur le ring
-	👨🏿‍🫯‍👨🏾;lutteurs : peau foncée et peau mate;athlètes|bataille|force|hommes|lutte|lutteurs|peau foncée|peau mate|personne|personnes|sport|sur le ring
-	👩🏻‍🫯‍👩🏼;lutteuses : peau claire et peau moyennement claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau moyennement claire|personne|personnes|sport
-	👩🏻‍🫯‍👩🏽;lutteuses : peau claire et peau légèrement mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau légèrement mate|personne|personnes|sport
-	👩🏻‍🫯‍👩🏾;lutteuses : peau claire et peau mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau mate|personne|personnes|sport
-	👩🏻‍🫯‍👩🏿;lutteuses : peau claire et peau foncée;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau foncée|personne|personnes|sport
-	👩🏼‍🫯‍👩🏻;lutteuses : peau moyennement claire et peau claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau moyennement claire|personne|personnes|sport
-	👩🏼‍🫯‍👩🏽;lutteuses : peau moyennement claire et peau légèrement mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau légèrement mate|peau moyennement claire|personne|personnes|sport
-	👩🏼‍🫯‍👩🏾;lutteuses : peau moyennement claire et peau mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau mate|peau moyennement claire|personne|personnes|sport
-	👩🏼‍🫯‍👩🏿;lutteuses : peau moyennement claire et peau foncée;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau moyennement claire|personne|personnes|sport
-	👩🏽‍🫯‍👩🏻;lutteuses : peau légèrement mate et peau claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau légèrement mate|personne|personnes|sport
-	👩🏽‍🫯‍👩🏼;lutteuses : peau légèrement mate et peau moyennement claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau légèrement mate|peau moyennement claire|personne|personnes|sport
-	👩🏽‍🫯‍👩🏾;lutteuses : peau légèrement mate et peau mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau légèrement mate|peau mate|personne|personnes|sport
-	👩🏽‍🫯‍👩🏿;lutteuses : peau légèrement mate et peau foncée;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau légèrement mate|personne|personnes|sport
-	👩🏾‍🫯‍👩🏻;lutteuses : peau mate et peau claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau mate|personne|personnes|sport
-	👩🏾‍🫯‍👩🏼;lutteuses : peau mate et peau moyennement claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau mate|peau moyennement claire|personne|personnes|sport
-	👩🏾‍🫯‍👩🏽;lutteuses : peau mate et peau légèrement mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau légèrement mate|peau mate|personne|personnes|sport
-	👩🏾‍🫯‍👩🏿;lutteuses : peau mate et peau foncée;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau mate|personne|personnes|sport
-	👩🏿‍🫯‍👩🏻;lutteuses : peau foncée et peau claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau claire|peau foncée|personne|personnes|sport
-	👩🏿‍🫯‍👩🏼;lutteuses : peau foncée et peau moyennement claire;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau moyennement claire|personne|personnes|sport
-	👩🏿‍🫯‍👩🏽;lutteuses : peau foncée et peau légèrement mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau légèrement mate|personne|personnes|sport
-	👩🏿‍🫯‍👩🏾;lutteuses : peau foncée et peau mate;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|peau foncée|peau mate|personne|personnes|sport
+	@namedToneRoles;et
+	@role;🤼‍♀️;lutteuses;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|personne|personnes|sport
+	@role;🧑‍🫯‍🧑;personnes faisant de la lutte;bataille|lutte|lutteur|lutteurs|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|personnes|personnes faisant de la lutte|sport
+	@role;👨‍🫯‍👨;lutteurs;athlètes|bataille|force|hommes|lutte|lutteurs|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|personne|personnes|sport|sur le ring
+	@role;👩‍🫯‍👩;lutteuses;bataille|combat|duel|femmes|lutte|lutteuse|lutteuses|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|personne|personnes|sport
 🤽;personne jouant au water-polo;ballon|homme qui joue au water-polo|personne|personne jouant au water-polo|piscine|sport|water-polo
 🤽‍♂️;joueur de water-polo;ballon|eau|homme|jeu|joueur de water-polo|match|personne|piscine|sport|water-polo
 🤽‍♀️;joueuse de water-polo;ballon|femme|joueuse de water-polo|nager|personne|piscine|sport|water-polo
