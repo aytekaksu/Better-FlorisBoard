@@ -766,7 +766,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         private val KANA_MARKER =
             Regex("""^    @kanaKeys\($CASE_ROW, $CASE_ROW, $CASE_ROW(?:, width=([4-7]))?\)(,?)$""")
         private val SYMBOL_MARKER = Regex("""^    @key\("([a-z0-9_]+)"\)(,?)$""", RegexOption.MULTILINE)
-        private val GLYPH_FIELD = Regex("""(?<!\\)"(?:glyph|autoGlyph)"\s*:""")
+        private val COMPACT_KEY_FIELD = Regex("""(?<!\\)"(?:glyph|autoGlyph|widthPair)"\s*:""")
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private const val FRAGMENT_PLACEHOLDER = "__florisboard_symbol_key"
         private val FILE_NAME = Regex("[a-z0-9_]+\\.json")
@@ -826,14 +826,14 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             val keysInRows = validateLayout(skeleton, name).sumOf { row ->
                 (row as List<*>).count { it == placeholder }
             }
-            check((count > 0 || GLYPH_FIELD.containsMatchIn(template)) && keysInRows == count) {
+            check((count > 0 || COMPACT_KEY_FIELD.containsMatchIn(template)) && keysInRows == count) {
                 "$name must use @key markers as complete keys in layout rows"
             }
             val text = SYMBOL_MARKER.replace(template) { marker ->
                 val (key, comma) = marker.destructured
                 (fragments[key] ?: error("$name contains an unknown @key fragment: $key")) + comma
             }
-            return expandGlyphKeys(text, name)
+            return expandCompactKeys(text, name, allowWidthPairs = true)
         }
 
         private fun prepareLayouts(
@@ -845,9 +845,16 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         ): Map<String, String> {
             val label = if (type == "characters") "character layout" else "$type layout"
             val expected = expectedFiles(extensionFile, type, label)
-            val static = listFiles(staticFiles, ".json").mapTo(mutableSetOf()) { file ->
-                check(!hasGlyphField(validateLayout(readSource(file), file.name))) {
-                    "${file.name} needs a generated template for compact glyph keys"
+            val staticLayouts = if (Files.notExists(staticFiles.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                // An entirely generated group has no static directory in a checkout.
+                requireDirectory(staticFiles.absoluteFile.parentFile)
+                emptyList()
+            } else {
+                listFiles(staticFiles, ".json")
+            }
+            val static = staticLayouts.mapTo(mutableSetOf()) { file ->
+                check(!hasCompactKeyField(validateLayout(readSource(file), file.name))) {
+                    "${file.name} needs a generated template for compact keys"
                 }
                 file.name
             }
@@ -946,41 +953,46 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
                     }.joinToString("\n")
                 }
             } + "\n"
-            check(count > 0 || GLYPH_FIELD.containsMatchIn(template)) { "$name contains no key markers" }
-            return expandGlyphKeys(text, name)
+            check(count > 0 || COMPACT_KEY_FIELD.containsMatchIn(template)) { "$name contains no key markers" }
+            return expandCompactKeys(text, name)
         }
 
-        private fun isGlyphField(field: Any?) = field == "glyph" || field == "autoGlyph"
+        private fun isCompactKeyField(field: Any?) = field == "glyph" || field == "autoGlyph" || field == "widthPair"
 
-        private fun hasGlyphField(value: Any?): Boolean = when (value) {
-            is Map<*, *> -> value.keys.any(::isGlyphField) || value.values.any(::hasGlyphField)
-            is List<*> -> value.any(::hasGlyphField)
+        private fun hasCompactKeyField(value: Any?): Boolean = when (value) {
+            is Map<*, *> -> value.keys.any(::isCompactKeyField) || value.values.any(::hasCompactKeyField)
+            is List<*> -> value.any(::hasCompactKeyField)
             else -> false
         }
 
-        private fun expandGlyphKeys(text: String, name: String): String {
+        private fun expandCompactKeys(text: String, name: String, allowWidthPairs: Boolean = false): String {
             val rows = validateLayout(text, name)
-            if (!hasGlyphField(rows)) return text
+            if (!hasCompactKeyField(rows)) return text
             var expanded = 0
             val layout = rows.map { row ->
                 (row as List<*>).map { key ->
                     val fields = key as Map<*, *>
-                    if (fields.keys.none(::isGlyphField)) {
+                    if (fields.keys.none(::isCompactKeyField)) {
                         fields
                     } else {
                         expanded++
-                        expandGlyphKey(fields, name)
+                        if ("widthPair" in fields) {
+                            check(allowWidthPairs) { "$name may only use width pairs in symbol layouts" }
+                            expandWidthPair(fields, name)
+                        } else {
+                            expandGlyphKey(fields, name)
+                        }
                     }
                 }
             }
-            check(expanded == GLYPH_FIELD.findAll(text).count() && !hasGlyphField(layout)) {
-                "$name must use each glyph marker once as a complete key in a layout row"
+            check(expanded == COMPACT_KEY_FIELD.findAll(text).count() && !hasCompactKeyField(layout)) {
+                "$name must use each compact marker once as a complete key in a layout row"
             }
             return JsonOutput.prettyPrint(glyphJson.toJson(layout), true) + "\n"
         }
 
         private fun expandGlyphKey(fields: Map<*, *>, name: String): Map<String, Any> {
-            val marker = fields.keys.singleOrNull(::isGlyphField) ?: error("$name needs one glyph key type")
+            val marker = fields.keys.singleOrNull(::isCompactKeyField) ?: error("$name needs one glyph key type")
             check(fields.keys.all { it == marker || it == "main" || it == "relevant" }) {
                 "$name compact glyph keys accept only main and relevant alternatives"
             }
@@ -1012,6 +1024,43 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             }
             val key = atom(fields[marker])
             return if (popup.isEmpty()) key else key + ("popup" to popup)
+        }
+
+        private fun expandWidthPair(fields: Map<*, *>, name: String): Map<String, Any> {
+            val widths = fields["widthPair"] as? Map<*, *>
+            check(
+                fields.keys == setOf("widthPair", "popup") && widths != null && widths.keys == setOf("full", "half"),
+            ) {
+                "$name width pair needs full and half glyphs and one shared popup"
+            }
+            val popup = fields["popup"] as? Map<*, *>
+            check(popup != null && popup.isNotEmpty() && popup.keys.all { it == "main" || it == "relevant" }) {
+                "$name width pair popup needs main or relevant choices"
+            }
+            fun key(value: Any?): Map<String, Any> {
+                val label = value as? String ?: ""
+                val code = BundledGlyphKey.scalarCode(label) ?: error("$name width pair glyph needs one Unicode scalar")
+                return BundledGlyphKey.key(label, code, auto = false)
+            }
+
+            val full = key(widths["full"])
+            val half = key(widths["half"])
+            val otherWidth = mapOf("otherWidth" to true)
+            fun branch(own: Map<String, Any>, other: Map<String, Any>): Map<String, Any> {
+                fun choice(value: Any?) = if (value == otherWidth) other else key(value)
+                val choices = popup.mapValues { (field, value) ->
+                    if (field == "main") {
+                        choice(value)
+                    } else {
+                        check(value is List<*> && value.isNotEmpty()) {
+                            "$name needs nonempty width pair alternatives"
+                        }
+                        value.map(::choice)
+                    }
+                }
+                return own + ("popup" to choices)
+            }
+            return mapOf("\$" to "char_width_selector", "full" to branch(full, half), "half" to branch(half, full))
         }
 
         private fun expandSelectorKeys(marker: MatchResult, name: String, kana: Boolean): String {
@@ -2033,6 +2082,8 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             """{"glyph":"a","autoGlyph":"b"}""" to "needs one glyph key type",
             """{"glyph":"a","glyph":"b"}""" to "as a complete key",
             """{"popup":{"main":{"glyph":"a"}}}""" to "as a complete key",
+            """{"widthPair":{"full":"＃","half":"#"},"popup":{"main":{"otherWidth":true}}}""" to
+                "only use width pairs in symbol layouts",
         )) {
             exercise(listOf("glyph"), mapOf("glyph.json.in" to "[[$key]]\n"), failure = failure)
         }
@@ -2129,13 +2180,12 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
         val symbolRoot = temporaryDir.resolve("shared-symbol-keys")
         GeneratedAssetSafety.removeTreeNoFollow(symbolRoot.toPath())
         val symbolSources = symbolRoot.resolve("sources")
-        val symbolStatic = symbolRoot.resolve("static")
+        val symbolStatic = symbolRoot.resolve("static").apply { mkdirs() }
         val symbolOutput = symbolRoot.resolve("output")
         val template = "[\n  [\n    @key(\"probe\"),\n    {\"code\":2},\n    @key(\"probe\")\n  ]\n]\n"
         val types = listOf("symbols", "symbols2")
         for (type in types) {
             symbolSources.resolve(type).mkdirs()
-            symbolStatic.resolve(type).mkdirs()
             symbolSources.resolve("$type/demo.json.in").writeText(template)
         }
         val fragment = symbolSources.resolve("fragments/probe.json").apply {
@@ -2155,27 +2205,44 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             check(symbolOutput.resolve(path).readText() == expected)
         }
         val secondarySymbolTemplate = symbolSources.resolve("symbols2/demo.json.in")
-        fun verifyNoSymbolOutput() = types.forEach { type ->
-            check(!symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$type").exists())
+        fun verifySymbolFailure(reason: String) {
+            val error = runCatching { renderSymbols() }.exceptionOrNull()
+            check(error?.message?.contains(reason) == true) { "Expected symbol source rejection: $reason, got $error" }
+            types.forEach { type ->
+                check(!symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$type").exists())
+            }
         }
+        check(secondarySymbolTemplate.delete())
+        verifySymbolFailure("missing=[demo.json]")
+        secondarySymbolTemplate.writeText(template)
+
+        val invalidStatic = symbolStatic.resolve("symbols").toPath()
+        val invalidStaticReason = "Keyboard layout directory is missing or linked: symbols"
+        for (target in listOf(symbolSources.resolve("symbols"), symbolRoot.resolve("unwritten"))) {
+            Files.createSymbolicLink(invalidStatic, target.toPath())
+            verifySymbolFailure(invalidStaticReason)
+            Files.delete(invalidStatic)
+        }
+        Files.writeString(invalidStatic, "not a directory")
+        verifySymbolFailure(invalidStaticReason)
+        Files.delete(invalidStatic)
+
         for ((badTemplate, reason) in listOf(
             template.replace("probe", "missing") to "unknown @key fragment",
             template.replace("@key(", "@key (") to "malformed @key marker",
             "[[{\"nested\":\n    @key(\"probe\")\n}]]\n" to "complete keys in layout rows",
+            """[[{"widthPair":{"full":"＃"},"popup":{"main":{"otherWidth":true}}}]]""" + "\n" to
+                "needs full and half glyphs",
+            """[[{"widthPair":{"full":"＃","half":"#"},"popup":{"main":{"otherWidth":false}}}]]""" + "\n" to
+                "width pair glyph needs one Unicode scalar",
         )) {
             secondarySymbolTemplate.writeText(badTemplate)
-            val error = runCatching { renderSymbols() }.exceptionOrNull()
-            check(error?.message?.contains(reason) == true) { "Expected shared symbol key rejection: $reason" }
-            verifyNoSymbolOutput()
+            verifySymbolFailure(reason)
         }
         secondarySymbolTemplate.writeText(template)
         renderSymbols()
         fragment.writeText("    {\"code\":1},\n    {\"code\":2}\n")
-        val error = runCatching { renderSymbols() }.exceptionOrNull()
-        check(error?.message?.contains("must contain one key object") == true) {
-            "Accepted multiple keys in one fragment"
-        }
-        verifyNoSymbolOutput()
+        verifySymbolFailure("must contain one key object")
 
         for ((path, taskName) in listOf(
             "ime/theme" to "builtInThemeAssets",

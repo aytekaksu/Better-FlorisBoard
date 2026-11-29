@@ -98,6 +98,10 @@ The optional `main` and `relevant` entries keep popup choices in order.
 An entry such as `{"dotted": "◌̩"}` displays the circle but inserts only
 the following code point. Other special labels and keys stay literal.
 
+CJK symbol templates can give a `widthPair` explicit `full` and `half` labels
+and one shared `popup`. Use `{"otherWidth": true}` in `main` or `relevant` for
+the opposite-width label. Branch-specific popup choices stay literal.
+
 Numeric rows are grouped by their popup family and each script's zero digit.
 The Bengali family shares one popup table; Thai and Western Arabic share another.
 Each popup lists its main glyph and alternatives in order. Western Arabic's

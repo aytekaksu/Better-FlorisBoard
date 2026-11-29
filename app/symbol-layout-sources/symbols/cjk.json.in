@@ -8,27 +8,8 @@
       },
       "half": { "code": 64, "label": "@" }
     },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65283, "label": "＃", "popup": {
-          "main": { "code": 35, "label": "#" },
-          "relevant": [
-            { "code": 12306, "label": "〒"},
-            { "code": 12320, "label": "〠" },
-            { "code": 8470, "label": "№" }
-          ]
-        }
-      },
-      "half": { "code": 35, "label": "#", "popup": {
-          "main": { "code": 65283, "label": "＃" },
-          "relevant": [
-            { "code": 12306, "label": "〒"},
-            { "code": 12320, "label": "〠" },
-            { "code": 8470, "label": "№" }
-          ]
-        }
-      }
-    },
+    {"widthPair": {"full": "＃", "half": "#"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["〒", "〠", "№"]}},
     { "code": -801, "label": "currency_slot_1", "popup": {
         "main": { "code": -802, "label": "currency_slot_2" },
         "relevant": [
@@ -39,36 +20,10 @@
         ]
       }
     },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65285, "label": "％", "popup": {
-          "main": { "code": 37, "label": "%" },
-          "relevant": [
-            { "code": 8240, "label": "‰" },
-            { "code": 8453, "label": "℅" }
-          ]
-        }
-      },
-      "half": { "code": 37, "label": "%", "popup": {
-          "main": { "code": 65285, "label": "％" },
-          "relevant": [
-            { "code": 8240, "label": "‰" },
-            { "code": 8453, "label": "℅" }
-          ]
-        }
-      }
-    },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65286, "label": "＆", "popup": {
-          "main": { "code": 38, "label": "&" }
-        }
-      },
-      "half": { "code": 38, "label": "&", "popup": {
-          "main": { "code": 65286, "label": "＆" }
-        }
-      }
-    },
+    {"widthPair": {"full": "％", "half": "%"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["‰", "℅"]}},
+    {"widthPair": {"full": "＆", "half": "&"},
+      "popup": {"main": {"otherWidth": true}}},
     {
       "$": "char_width_selector",
       "full": { "code": 65293, "label": "－", "popup": {
@@ -94,27 +49,8 @@
         }
       }
     },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65291, "label": "＋", "popup": {
-          "main": { "code": 43, "label": "+" },
-          "relevant": [
-            { "code":   177, "label": "±" },
-            { "code":    61, "label": "=" },
-            { "code": 65309, "label": "＝" }
-          ]
-        }
-      },
-      "half": { "code": 43, "label": "+", "popup": {
-          "main": { "code": 65291, "label": "＋" },
-          "relevant": [
-            { "code":   177, "label": "±" },
-            { "code":    61, "label": "=" },
-            { "code": 65309, "label": "＝" }
-          ]
-        }
-      }
-    },
+    {"widthPair": {"full": "＋", "half": "+"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["±", "=", "＝"]}},
     {
       "$": "char_width_selector",
       "full": { "code": 12300, "label": "「", "popup": {
@@ -163,17 +99,8 @@
         }
       }
     },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65295, "label": "／", "popup": {
-          "main": { "code": 47, "label": "/" }
-        }
-      },
-      "half": { "code": 47, "label": "/", "popup": {
-          "main": { "code": 65295, "label": "／" }
-        }
-      }
-    }
+    {"widthPair": {"full": "／", "half": "/"},
+      "popup": {"main": {"otherWidth": true}}}
   ],
   [
     {
@@ -219,69 +146,13 @@
         ]
       }
     },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65306, "label": "：", "popup": {
-          "main": { "code": 58, "label": ":" },
-          "relevant": [
-            { "code": 8942, "label": "⋮" }
-          ]
-        }
-      },
-      "half": { "code": 58, "label": ":", "popup": {
-          "main": { "code": 65306, "label": "：" },
-          "relevant": [
-            { "code": 8942, "label": "⋮" }
-          ]
-        }
-      }
-    },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65307, "label": "；", "popup": {
-          "main": { "code": 59, "label": ";" }
-        }
-      },
-      "half": { "code": 59, "label": ";", "popup": {
-          "main": { "code": 65307, "label": "；" }
-        }
-      }
-    },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65281, "label": "！", "popup": {
-          "main": { "code": 33, "label": "!" },
-          "relevant": [
-            { "code": 161, "label": "¡" }
-          ]
-        }
-      },
-      "half": { "code": 33, "label": "!", "popup": {
-          "main": { "code": 65281, "label": "！" },
-          "relevant": [
-            { "code": 161, "label": "¡" }
-          ]
-        }
-      }
-    },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65311, "label": "？", "popup": {
-          "main": { "code": 63, "label": "?" },
-          "relevant": [
-            { "code": 191, "label": "¿" },
-            { "code": 8253, "label": "‽" }
-          ]
-        }
-      },
-      "half": {  "code": 63, "label": "?", "popup": {
-          "main": { "code": 65311, "label": "？" },
-          "relevant": [
-            { "code": 191, "label": "¿" },
-            { "code": 8253, "label": "‽" }
-          ]
-        }
-      }
-    }
+    {"widthPair": {"full": "：", "half": ":"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["⋮"]}},
+    {"widthPair": {"full": "；", "half": ";"},
+      "popup": {"main": {"otherWidth": true}}},
+    {"widthPair": {"full": "！", "half": "!"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["¡"]}},
+    {"widthPair": {"full": "？", "half": "?"},
+      "popup": {"main": {"otherWidth": true}, "relevant": ["¿", "‽"]}}
   ]
 ]

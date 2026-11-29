@@ -163,15 +163,21 @@ class KeyboardMetadataContractTest :
             arrangementFiles.forEach { (_, file) ->
                 DefaultJsonConfig.decodeFromString<LayoutArrangement>(file.readText())
             }
-            val ipaLayouts = arrangementFiles.filter { (path, _) -> path.endsWith("/ipa.json") }
-                .sortedBy { (path, _) -> path }
-                .associate { (path, file) ->
-                    val layoutTypeId = path.substringBeforeLast('/').substringAfterLast('/')
-                    layoutTypeId to DefaultJsonConfig.parseToJsonElement(file.readText())
-                }
-            // Ordered logical JSON of all three original IPA pages.
-            (JsonObject(ipaLayouts).toString() + "\n").encodeToByteArray().sha256() shouldBe
+            val filesByPath = arrangementFiles.toMap()
+            fun orderedLayoutDigest(id: String, vararg types: String): String {
+                val layouts = JsonObject(
+                    types.associateWith { type ->
+                        val text = filesByPath.getValue("layouts/$type/$id.json").readText()
+                        DefaultJsonConfig.parseToJsonElement(text)
+                    },
+                )
+                return (layouts.toString() + "\n").encodeToByteArray().sha256()
+            }
+            // Ordered logical JSON of the original arrangements, including popup choices.
+            orderedLayoutDigest("ipa", "characters", "symbols", "symbols2") shouldBe
                 "46f9bfffeab70af5e4307667f0e1c52ff4df447622675eae3d6110ad7320f686"
+            orderedLayoutDigest("cjk", "symbols", "symbols2") shouldBe
+                "39f3416e02a9ab893e621bb957218f67a15994830a917b588808c9bc20eac548"
         }
 
         test("bundled localization metadata exposes its presets and mappings") {
