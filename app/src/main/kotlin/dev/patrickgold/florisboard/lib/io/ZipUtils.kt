@@ -136,29 +136,22 @@ object ZipUtils {
         }
     }
 
-    fun zip(context: Context, srcDir: FsDir, dstRef: FlorisRef) = runCatching {
-        val limits = extensionWriteLimits()
-        val entries = collectZipEntries(srcDir, limits)
-        when {
-            dstRef.isCache || dstRef.isInternal -> {
-                val flexFile = FsFile(dstRef.absolutePath(context))
-                writeZipFile(entries, flexFile.toPath(), limits)
-            }
-            else -> error("Unsupported destination!")
-        }
-    }
+    fun zip(context: Context, srcDir: FsDir, dstRef: FlorisRef) =
+        writeExtensionArchive(context, srcDir, dstRef, replaceExisting = true)
 
-    fun zipNew(context: Context, srcDir: FsDir, dstRef: FlorisRef) = runCatching {
-        check(dstRef.isCache || dstRef.isInternal) { "Unsupported destination!" }
-        val limits = extensionWriteLimits()
-        val entries = collectZipEntries(srcDir, limits)
-        writeZipFile(
-            entries = entries,
-            destination = FsFile(dstRef.absolutePath(context)).toPath(),
-            limits = limits,
-            replaceExisting = false,
-        )
-    }
+    fun zipNew(context: Context, srcDir: FsDir, dstRef: FlorisRef) =
+        writeExtensionArchive(context, srcDir, dstRef, replaceExisting = false)
+
+    private fun writeExtensionArchive(context: Context, srcDir: FsDir, dstRef: FlorisRef, replaceExisting: Boolean) =
+        runCatching {
+            fun checkDestination() = check(dstRef.isCache || dstRef.isInternal) { "Unsupported destination!" }
+            // Preserve which failure wins when both the source and destination are invalid.
+            if (!replaceExisting) checkDestination()
+            val limits = extensionWriteLimits()
+            val entries = collectZipEntries(srcDir, limits)
+            if (replaceExisting) checkDestination()
+            writeZipFile(entries, dstRef.absoluteFile(context).toPath(), limits, replaceExisting)
+        }
 
     fun zip(srcDir: FsDir, dstFile: FsFile) {
         zip(srcDir, dstFile, WriteLimits.Unbounded)
