@@ -162,6 +162,10 @@ abstract class GenerateNumericRowAssets : GeneratedAssetsTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val westernShiftedKeysFile: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val explicitRowsFile: RegularFileProperty
+
     @TaskAction
     fun generate() {
         val target = GeneratedAssetSafety.clearTarget(
@@ -173,6 +177,7 @@ abstract class GenerateNumericRowAssets : GeneratedAssetsTask() {
             readSource(zeroDigitsFile),
             readSource(popupGlyphsFile),
             readSource(westernShiftedKeysFile),
+            readSource(explicitRowsFile),
         )
         GeneratedAssetSafety.writeWithCleanup(target) {
             check(target.mkdirs()) { "Unable to create generated numeric row directory" }
@@ -189,28 +194,33 @@ abstract class GenerateNumericRowAssets : GeneratedAssetsTask() {
 private object BundledNumericRows {
     const val ASSET_PATH = "ime/keyboard/org.florisboard.layouts"
 
-    fun generate(digitSource: Any?, popupSource: Any?, shiftedSource: Any?) = buildMap {
+    fun generate(digitSource: Any?, popupSource: Any?, shiftedSource: Any?, explicitSource: Any?) = buildMap {
         val families = digitSource as? Map<*, *> ?: error("Numeric row digits need family objects")
         val glyphs = popupSource as? Map<*, *> ?: error("Numeric row popups need family arrays")
         val shifted = shiftedSource as? List<*> ?: error("Western shifted keys must be an array")
         check(shifted.size == 10 && shifted.all { it is Map<*, *> }) { "Expected ten Western shifted keys" }
         check(families.isNotEmpty() && families.keys == glyphs.keys) { "Numeric popup and digit families must match" }
 
-        val validName = Regex("[a-z_]+")
+        val validName = Regex("[a-z_][a-z0-9_]*")
+        fun availableName(value: Any?): String {
+            val name = value as? String ?: error("Numeric row name must be a string")
+            check(name.matches(validName) && name !in this) { "Invalid or duplicate numeric row name" }
+            return name
+        }
+
         for ((family, value) in families) {
             val zeroDigits = value as? Map<*, *> ?: error("Numeric row family must contain named digit sets")
             val popupGlyphs = glyphs[family] as? List<*> ?: error("Numeric row family must contain popups")
             check(popupGlyphs.size == 10) { "Numeric row family needs ten popups" }
             val popups = popupGlyphs.map(::numericPopup)
             for ((nameValue, zeroValue) in zeroDigits) {
-                val name = nameValue as? String ?: error("Numeric row name must be a string")
-                check(name.matches(validName) && name !in this) { "Invalid or duplicate numeric row name" }
+                val name = availableName(nameValue)
                 val zero = zeroValue as? Int ?: error("Numeric row needs a zero-digit code point")
                 check(zero in 0..Character.MAX_CODE_POINT - 9 && (0..9).all { Character.digit(zero + it, 10) == it }) {
                     "Numeric row needs a contiguous set of decimal digits"
                 }
                 val row = popups.mapIndexed { index, popup ->
-                    val key = numericGlyph(zero + (index + 1) % 10) + mapOf("type" to "numeric", "popup" to popup)
+                    val key = numericKey(zero + (index + 1) % 10, popup)
                     if (name == "western_arabic") {
                         mapOf("\$" to "shift_state_selector", "shiftedManual" to shifted[index], "default" to key)
                     } else {
@@ -221,17 +231,68 @@ private object BundledNumericRows {
             }
         }
         check("western_arabic" in this) { "Missing Western Arabic numeric row for the shifted keys" }
+
+        val explicit = explicitSource as? Map<*, *> ?: error("Explicit numeric rows must be an object")
+        check(explicit.isNotEmpty()) { "Expected explicit numeric rows" }
+        for ((nameValue, value) in explicit) {
+            val name = availableName(nameValue)
+            check(value is List<*> && value.isNotEmpty()) { "Explicit numeric row $name needs keys" }
+            put(name, listOf(value.map(::explicitNumericKey)))
+        }
     }
+
+    private fun explicitNumericKey(value: Any?): Map<*, *> {
+        val row = value as? Map<*, *> ?: error("Explicit numeric key must be an object")
+        if (row.keys == setOf("literal")) {
+            val key = row["literal"] as? Map<*, *> ?: error("Literal numeric key must be an object")
+            check(
+                key.keys == setOf("code", "label", "type", "popup") &&
+                    key["code"] is Int && key["label"] is String &&
+                    key["type"] == "numeric" && key["popup"] is Map<*, *>,
+            ) { "Literal numeric key needs code, label, numeric type, and a popup" }
+            return key
+        }
+        check("key" in row && row.keys.all { it in setOf("key", "main", "alternatives", "shifted") }) {
+            "Explicit numeric key has missing or unknown fields"
+        }
+        val popup = buildMap {
+            if ("main" in row) put("main", numericGlyph(glyphCode(row["main"])))
+            if ("alternatives" in row) {
+                val codes = glyphCodes(row["alternatives"])
+                check(codes.isNotEmpty()) { "Numeric alternatives must not be empty" }
+                put("relevant", codes.map(::numericGlyph))
+            }
+        }
+        check(popup.isNotEmpty()) { "Explicit numeric key needs a popup" }
+        val key = numericKey(glyphCode(row["key"]), popup)
+        if ("shifted" !in row) return key
+        return buildMap {
+            put("\$", "shift_state_selector")
+            row["shifted"]?.let { put("shiftedManual", numericKey(glyphCode(it), popup)) }
+            put("default", key)
+        }
+    }
+
+    private fun numericKey(code: Int, popup: Map<String, Any>) =
+        numericGlyph(code) + mapOf("type" to "numeric", "popup" to popup)
 
     private fun numericGlyph(code: Int) = mapOf("code" to code, "label" to String(Character.toChars(code)))
 
     private fun numericPopup(value: Any?): Map<String, Any> {
         val entry = value as? List<*> ?: error("Numeric popup needs a main glyph and ordered alternatives")
-        check(entry.size == 2 && entry.all { it is String }) { "Invalid numeric popup glyphs" }
-        val main = (entry[0] as String).codePoints().toArray()
-        val alternatives = (entry[1] as String).codePoints().toArray()
-        check(main.size == 1 && (main + alternatives).none { it in 0xD800..0xDFFF }) { "Invalid Unicode popup glyph" }
-        return mapOf("main" to numericGlyph(main.single()), "relevant" to alternatives.map(::numericGlyph))
+        check(entry.size == 2) { "Invalid numeric popup glyphs" }
+        val main = numericGlyph(glyphCode(entry[0]))
+        return mapOf("main" to main, "relevant" to glyphCodes(entry[1]).map(::numericGlyph))
+    }
+
+    private fun glyphCode(value: Any?): Int =
+        glyphCodes(value).singleOrNull() ?: error("Numeric key needs one glyph")
+
+    private fun glyphCodes(value: Any?): IntArray {
+        val glyphs = value as? String ?: error("Numeric glyphs must be a string")
+        return glyphs.codePoints().toArray().also { codes ->
+            check(codes.none { it in 0xD800..0xDFFF }) { "Invalid Unicode numeric glyph" }
+        }
     }
 }
 
@@ -2570,6 +2631,7 @@ val generateNumericRowAssets by tasks.registering(GenerateNumericRowAssets::clas
     popupGlyphsFile.set(layout.projectDirectory.file("numeric-row-popups.json"))
     zeroDigitsFile.set(layout.projectDirectory.file("numeric-row-zero-digits.json"))
     westernShiftedKeysFile.set(layout.projectDirectory.file("numeric-row-western-shifted.json"))
+    explicitRowsFile.set(layout.projectDirectory.file("numeric-row-explicit.json"))
     outputDirectory.set(layout.buildDirectory.dir("generated/numericRowAssets/shared"))
 }
 val generateLocalizationAssets by tasks.registering(GenerateLocalizationAssets::class) {
