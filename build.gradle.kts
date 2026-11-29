@@ -978,7 +978,7 @@ val verifyBaselineProfile by tasks.registering(Exec::class) {
     commandLine(
         "python3",
         checker.asFile.absolutePath,
-        "--apk",
+        "--profile-apk",
         profileApk.asFile.absolutePath,
         "--apk",
         betaApk.asFile.absolutePath,

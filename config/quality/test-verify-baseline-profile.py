@@ -28,6 +28,14 @@ NARROW = HEADER + (
     "Lsample/Live;\nHSPLsample/Live;->go*(**)**\n"
     "HSPLsample/Live;->other(**)**\nPLsample/Post;->finish(**)**\n"
 )
+FAMILY_CLASS = "Lsample/*;"
+FAMILY_METHOD = "HSPLsample/Group$*;->go()V"
+FAMILY_SOURCE = (
+    "# family-coverage-v1 beta=e0cd507383fd948a7b24e56a7dac68f8bc449a562166697f87a24d35a348c488 "
+    "dex=9188bea96d500ebc1eee9a86ba3111701fe064c0f20ac45033f7319feb2692a6\n"
+    f"{FAMILY_CLASS}\n{FAMILY_METHOD}\n"
+)
+FAMILY_EXPANDED = "Lsample/Group$A;\nHSPLsample/Group$A;->go()V\nLsample/Group$B;\nHSPLsample/Group$B;->go()V\n"
 
 
 class BaselineProfileVerifierTest(unittest.TestCase):
@@ -44,9 +52,9 @@ class BaselineProfileVerifierTest(unittest.TestCase):
         with zipfile.ZipFile(self.apk, "w") as apk:
             apk.writestr("classes.dex" if dex is not None else "other.txt", dex or b"")
 
-    def verify(self, *extra):
+    def verify(self, *extra, apk_option="--apk"):
         output = io.StringIO()
-        args = ["verify-baseline-profile.py", "--apk", str(self.apk), "--profile", str(self.profile), *extra]
+        args = ["verify-baseline-profile.py", apk_option, str(self.apk), "--profile", str(self.profile), *extra]
         with patch.object(sys, "argv", args), contextlib.redirect_stdout(output):
             result = checker.main()
         return result, output.getvalue()
@@ -150,6 +158,37 @@ class BaselineProfileVerifierTest(unittest.TestCase):
         with patch.object(checker, "dex_definitions", return_value=({"Lsample/Live;"}, set())):
             with self.assertRaisesRegex(ValueError, "Wildcard owner missing from APKs"):
                 self.verify("--expanded-profile", str(self.expanded))
+
+    def test_family_coverage_checks_literal_beta_and_raw_profile_independently(self):
+        self.make_apk(b"dex\n")
+        a, b, c = (f"Lsample/Group${member};" for member in "ABC")
+        synthetic = "Lsample/Group$$ExternalSyntheticLambda0;"
+        classes = {a, b, "Lsample/sub/NotADirectMember;"}
+        methods = {f"{a}->go()V", f"{b}->go()V", f"{b}->go(I)V"}
+        args = ("--expanded-profile", str(self.expanded))
+        self.profile.write_text(FAMILY_SOURCE, encoding="utf-8")
+        self.expanded.write_text(FAMILY_EXPANDED, encoding="utf-8")
+        with patch.object(checker, "dex_definitions", return_value=(classes, methods)):
+            self.assertEqual(self.verify(*args, apk_option="--profile-apk")[0], 0)
+        for source, expanded, dex, error in (
+            (FAMILY_SOURCE, FAMILY_EXPANDED.replace(a, c), (classes, methods), "Family Beta coverage changed"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED.replace("HSP" + a, "SP" + a), (classes, methods), "Family Beta coverage changed"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED.replace(f"{a}->go()V", f"{a}->go(I)V"), (classes, methods), "Family Beta coverage changed"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED, (classes - {a} | {c}, {rule.replace(a, c) for rule in methods}), "Profile DEX coverage changed"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED, (classes, methods - {f"{a}->go()V"} | {f"{a}->go(I)V"}), "Profile DEX coverage changed"),
+            (FAMILY_SOURCE + "Lmissing/Empty$*;\n", FAMILY_EXPANDED, (classes, methods), "no Beta targets"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED, (classes, {f"{b}->go(I)V"}), "no Profile DEX targets"),
+            (FAMILY_SOURCE + "HSPLsample/*;->go()V\n", FAMILY_EXPANDED, (classes, methods), "Overlapping family selectors"),
+            (FAMILY_SOURCE + f"{a}\n", FAMILY_EXPANDED, (classes, methods), "overlaps a literal"),
+            (FAMILY_SOURCE, FAMILY_EXPANDED, (classes | {synthetic}, methods), "synthetic target"),
+            (HEADER + FAMILY_SOURCE + f"HSP{a}->**(**)**\n", FAMILY_EXPANDED, (classes, methods), "overlaps an exact-owner wildcard"),
+            (FAMILY_SOURCE.replace("->go()V", "->go(*)V"), FAMILY_EXPANDED, (classes, methods), "Unsupported wildcard"),
+        ):
+            with self.subTest(error=error, source=source, expanded=expanded):
+                self.profile.write_text(source, encoding="utf-8")
+                self.expanded.write_text(expanded, encoding="utf-8")
+                with patch.object(checker, "dex_definitions", return_value=dex), self.assertRaisesRegex(ValueError, error):
+                    self.verify(*args, apk_option="--profile-apk")
 
 
 if __name__ == "__main__":
