@@ -89,6 +89,10 @@ pairs and exceptional layouts remain literal. Layout IDs may share `arrangementF
 without merging labels, modifiers, or subtype choices. Selectors have no text;
 concrete keys supply display/input text, and currency keys output their visible symbol.
 
+In `app/symbol-layout-sources`, a line like `@key("hyphen")` includes one
+complete key from `fragments/hyphen.json`. Keep layout-specific keys in the
+template. The marker takes the same trailing comma as the key it replaces.
+
 Generators also expand Bengali-based digit-script rows, ordered subtype presets
 (Han/Bengali exceptions stay literal), shared punctuation popups, and themes from
 the static day base plus Material You/night/borderless overlays. Both theme families

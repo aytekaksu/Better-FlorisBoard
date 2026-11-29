@@ -1,0 +1,42 @@
+[
+  [
+    { "code":   64, "label": "@" },
+    { "code":   35, "label": "#", "popup": {
+      "main": { "code": 8470, "label": "№" }
+    } },
+    @key("currency_slot_1"),
+    @key("percent"),
+    { "code":   38, "label": "&" },
+    { "code":   45, "label": "-", "popup": {
+      "main": { "code":   95, "label": "_" },
+      "relevant": [
+        { "code": 8315, "label": "⁻" },
+        { "code": 8212, "label": "—" },
+        { "code": 8211, "label": "–" },
+        { "code":  183, "label": "·" }
+      ]
+    } },
+    { "code":   43, "label": "+", "popup": {
+      "main": { "code":  177, "label": "±" },
+      "relevant": [
+        { "code": 8314, "label": "⁺" }
+      ]
+    } },
+    @key("western_open_paren"),
+    @key("western_close_paren"),
+    { "code":   47, "label": "/" }
+  ],
+  [
+    @key("asterisk"),
+    @key("double_quote"),
+    @key("apostrophe"),
+    { "code":   58, "label": ":", "popup": {
+      "main": { "code":  8942, "label": "⋮" }
+    } },
+    { "code":   59, "label": ";" },
+    { "code":   33, "label": "!", "popup": {
+      "main": { "code":  161, "label": "¡" }
+    } },
+    @key("question_mark")
+  ]
+]

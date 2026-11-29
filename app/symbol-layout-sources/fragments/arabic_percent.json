@@ -1,0 +1,7 @@
+    { "code": 1642, "label": "٪", "popup": {
+      "main": { "code":   37, "label": "%" },
+      "relevant": [
+        { "code": 8453, "label": "℅" },
+        { "code": 8240, "label": "‰" }
+      ]
+    } }

@@ -1,0 +1,6 @@
+    { "code":  176, "label": "°", "popup": {
+      "main": { "code": 8242, "label": "′" },
+      "relevant": [
+        { "code": 8243, "label": "″" }
+      ]
+    } }

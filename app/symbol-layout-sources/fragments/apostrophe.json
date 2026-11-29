@@ -1,0 +1,9 @@
+    { "code":   39, "label": "'", "popup": {
+      "main": { "code": 8217, "label": "’" },
+      "relevant": [
+        { "code": 8218, "label": "‚" },
+        { "code": 8216, "label": "‘" },
+        { "code": 8249, "label": "‹" },
+        { "code": 8250, "label": "›" }
+      ]
+    } }
