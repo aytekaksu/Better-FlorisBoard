@@ -16,18 +16,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,13 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.lib.util.launchPluginHttpsUrl
-import dev.patrickgold.florisboard.lib.util.safePluginHttpsUrlOrNull
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import org.florisboard.autocorrect.api.AutocorrectPluginUiItem
@@ -138,56 +131,24 @@ private fun AppPluginUiItem(
     onDocumentPickerClosed: (PluginUiPickerLease) -> Unit,
     onDocumentPickerFailed: () -> Unit,
 ) {
-    val context = LocalContext.current
     when (item.kind) {
-        AutocorrectPluginUiItemKind.NAVIGATION -> AppPluginListItem(
-            item = item,
-            trailing = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
-            onClick = { item.target?.let(onNavigate) },
-        )
-
-        AutocorrectPluginUiItemKind.SWITCH -> {
-            val checked = item.value.toBoolean()
-            AppPluginListItem(
-                item = item,
-                trailing = {
-                    Switch(
-                        checked = checked,
-                        enabled = item.enabled,
-                        onCheckedChange = null,
-                    )
-                },
-                onToggle = { onSetValue(item.id, it.toString()) },
-            )
-        }
-
         AutocorrectPluginUiItemKind.SLIDER,
         AutocorrectPluginUiItemKind.TEXT,
-        -> AppPluginListItem(
+        -> PluginListItem(
             item = item,
+            inSettings = true,
             secondaryText = when (item.kind) {
                 AutocorrectPluginUiItemKind.SLIDER -> item.formattedCurrentSliderValue() ?: item.summary
                 AutocorrectPluginUiItemKind.TEXT -> item.value ?: item.summary
                 else -> item.summary
             },
-            trailing = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
+            trailing = { PluginItemArrow() },
             onClick = { onEdit(item) },
         )
 
         AutocorrectPluginUiItemKind.CHOICE -> AppPluginChoiceListItem(
             item = item,
             onClick = { onEdit(item) },
-        )
-
-        AutocorrectPluginUiItemKind.ACTION -> AppPluginListItem(
-            item = item,
-            onClick = {
-                onAction(item) { onInvoke(item.id) }
-            },
         )
 
         AutocorrectPluginUiItemKind.DOCUMENT_IMPORT -> AppPluginDocumentItem(
@@ -216,48 +177,25 @@ private fun AppPluginUiItem(
             onDocumentPickerFailed = onDocumentPickerFailed,
         )
 
-        AutocorrectPluginUiItemKind.INFO -> AppPluginListItem(item = item)
-
-        AutocorrectPluginUiItemKind.EXTERNAL_LINK -> {
-            val target = item.target?.safePluginHttpsUrlOrNull()
-            AppPluginListItem(
-                item = item,
-                trailing = if (target != null) {
-                    {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                        )
-                    }
-                } else {
-                    null
-                },
-                onClick = target?.let { { context.launchPluginHttpsUrl(it) } },
-            )
-        }
-
         AutocorrectPluginUiItemKind.PROGRESS -> {
-            val progress = item.value?.toFloatOrNull()
-                ?.takeIf(Float::isFinite)
-                ?.coerceIn(0f, 1f)
             Column(modifier = Modifier.fillMaxWidth()) {
-                AppPluginListItem(item = item)
-                if (progress == null) {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                } else {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
+                PluginListItem(item, inSettings = true)
+                PluginItemProgress(item, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
             }
         }
+
+        AutocorrectPluginUiItemKind.NAVIGATION,
+        AutocorrectPluginUiItemKind.SWITCH,
+        AutocorrectPluginUiItemKind.ACTION,
+        AutocorrectPluginUiItemKind.INFO,
+        AutocorrectPluginUiItemKind.EXTERNAL_LINK,
+        -> CommonPluginUiItem(
+            item = item,
+            inSettings = true,
+            onNavigate = onNavigate,
+            onSetValue = onSetValue,
+            onAction = { onAction(item) { onInvoke(item.id) } },
+        )
     }
 }
 
@@ -296,8 +234,9 @@ private fun <I> AppPluginDocumentItem(
             }
         }
     }
-    AppPluginListItem(
+    PluginListItem(
         item = item,
+        inSettings = true,
         onClick = {
             onAction(item) {
                 if (pickerLease.value == null) {
@@ -419,25 +358,6 @@ private fun AppPluginValueDialog(item: AutocorrectPluginUiItem, onDismiss: () ->
 }
 
 @Composable
-private fun AppPluginListItem(
-    item: AutocorrectPluginUiItem,
-    secondaryText: String? = item.summary,
-    trailing: @Composable (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-    onToggle: ((Boolean) -> Unit)? = null,
-) {
-    JetPrefListItem(
-        text = item.title,
-        secondaryText = secondaryText,
-        icon = item.icon.imageVector()?.let { icon ->
-            { Icon(icon, contentDescription = null) }
-        },
-        trailing = trailing,
-        modifier = Modifier.pluginUiItemModifier(item, onClick, onToggle),
-    )
-}
-
-@Composable
 private fun AppPluginChoiceListItem(item: AutocorrectPluginUiItem, onClick: () -> Unit) {
     val supportingText = item.appChoiceSupportingText()
     ListItem(
@@ -459,9 +379,7 @@ private fun AppPluginChoiceListItem(item: AutocorrectPluginUiItem, onClick: () -
         leadingContent = item.icon.imageVector()?.let { icon ->
             { Icon(icon, contentDescription = null) }
         },
-        trailingContent = {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-        },
+        trailingContent = { PluginItemArrow() },
         modifier = Modifier.clickable(enabled = item.enabled, onClick = onClick),
     )
 }
