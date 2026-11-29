@@ -55,6 +55,7 @@ import org.florisboard.autocorrect.api.pluginUiRequestBundle
 import org.florisboard.autocorrect.api.pluginUiResultFromBundle
 import org.florisboard.autocorrect.host.core.BindingState
 import org.florisboard.autocorrect.host.core.DiscoveryState
+import org.florisboard.autocorrect.host.core.ProviderId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,10 +114,7 @@ class AutocorrectHostBinderAndroidTest {
         manager = targetContext.autocorrectPluginManager().value
         // The host no longer constructs the keyboard while reading live traits.
         targetContext.keyboardManager().value
-        control("release_finish")
-        control("release_suggest_b")
-        control("release_ui_action")
-        control("release_ui_document")
+        releaseFixtureGates()
         manager.finishSession()
         prefs.suggestion.enabled.set(true).getOrThrow()
         prefs.suggestion.autocorrectPluginComponent
@@ -130,10 +128,7 @@ class AutocorrectHostBinderAndroidTest {
     @After
     fun restoreSelection() {
         if (!::manager.isInitialized) return
-        control("release_finish")
-        control("release_suggest_b")
-        control("release_ui_action")
-        control("release_ui_document")
+        releaseFixtureGates()
         manager.releasePluginUi()
         manager.finishSession()
         val eventsBeforeRestore = snapshot().events
@@ -514,10 +509,7 @@ class AutocorrectHostBinderAndroidTest {
 
     @Test
     fun sessionStartsBeforeSuggestAndHeldFinishKeepsItsBinding(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
+        withPlainTextEditor(release = { control("release_finish") }) {
             val result = suggestOnce(manager.captureEditorGeneration())
             assertTrue(result.handled)
             assertTrue(result.candidates.isEmpty())
@@ -535,9 +527,6 @@ class AutocorrectHostBinderAndroidTest {
             val released = waitForEvent("UNBOUND")
             assertTrue(released.events.indexOf("SUGGEST") < released.events.indexOf("FINISH"))
             assertTrue(released.events.indexOf("FINISH") < released.events.indexOf("UNBOUND"))
-        } finally {
-            control("release_finish")
-            editor.handleStartInput(oldInfo)
         }
     }
 
@@ -639,10 +628,7 @@ class AutocorrectHostBinderAndroidTest {
 
     @Test
     fun providerProcessDeathReconnectsWithANewEpochBeforeSuggestingAgain(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
+        withPlainTextEditor {
             val generation = manager.captureEditorGeneration()
             assertTrue(suggestOnce(generation).handled)
             val first = waitForEvent("SUGGEST")
@@ -659,17 +645,15 @@ class AutocorrectHostBinderAndroidTest {
             val secondSuggest = events.lastIndexOf("SUGGEST")
             assertTrue("events=$events", firstSuggest < secondStart)
             assertTrue("events=$events", secondStart < secondSuggest)
-        } finally {
-            editor.handleStartInput(oldInfo)
         }
     }
 
     @Test
     fun providerSwitchWithHeldFinishRejectsOldEpochReply(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
+        withPlainTextEditor(release = {
+            control("release_suggest_b")
+            control("release_finish")
+        }) {
             val generation = manager.captureEditorGeneration()
             assertTrue(suggestOnce(generation).handled)
             val oldReply = currentReplyMessenger()
@@ -704,21 +688,12 @@ class AutocorrectHostBinderAndroidTest {
             control("release_suggest_b")
             assertTrue(withTimeout(20_000) { next.await() }.handled)
             waitForEvent("B_SUGGEST")
-        } finally {
-            control("release_suggest_b")
-            control("release_finish")
-            editor.handleStartInput(oldInfo)
         }
     }
 
     @Test
     fun malformedSuggestionWithCurrentIdFailsPromptlyAndUpdatesHealth(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
-            selectSecondProvider()
-            control("hold_suggest_b")
+        withHeldSecondProviderSuggestions {
             val suggestCount = snapshot().events.count { it == "B_SUGGEST" }
             val pending = async(Dispatchers.Default) { suggestOnce(manager.captureEditorGeneration()) }
             waitForEventCount("B_SUGGEST", suggestCount + 1)
@@ -732,20 +707,12 @@ class AutocorrectHostBinderAndroidTest {
             assertNull(state.pendingRequest)
             assertEquals(failuresBefore + 1, state.healthOf(lease.providerId).consecutiveFailures)
             assertMalformedFailure(lease.requestId.value)
-        } finally {
-            control("release_suggest_b")
-            editor.handleStartInput(oldInfo)
         }
     }
 
     @Test
     fun malformedSuggestionWithoutIdFailsCurrentBindingAndAllowsNextRequest(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
-            selectSecondProvider()
-            control("hold_suggest_b")
+        withHeldSecondProviderSuggestions {
             val generation = manager.captureEditorGeneration()
             val suggestCount = snapshot().events.count { it == "B_SUGGEST" }
             val pending = async(Dispatchers.Default) { suggestOnce(generation) }
@@ -764,20 +731,12 @@ class AutocorrectHostBinderAndroidTest {
             control("release_suggest_b")
             assertTrue(suggestOnce(generation).handled)
             waitForEventCount("B_SUGGEST", suggestCount + 2)
-        } finally {
-            control("release_suggest_b")
-            editor.handleStartInput(oldInfo)
         }
     }
 
     @Test
     fun malformedSuggestionWithStaleIdCannotFailNewerRequest(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
-            selectSecondProvider()
-            control("hold_suggest_b")
+        withHeldSecondProviderSuggestions {
             val generation = manager.captureEditorGeneration()
             val suggestCount = snapshot().events.count { it == "B_SUGGEST" }
             val first = async(Dispatchers.Default) { suggestOnce(generation) }
@@ -803,20 +762,12 @@ class AutocorrectHostBinderAndroidTest {
             control("release_suggest_b")
             assertFalse(withTimeout(10_000) { first.await() }.handled)
             assertTrue(withTimeout(10_000) { next.await() }.handled)
-        } finally {
-            control("release_suggest_b")
-            editor.handleStartInput(oldInfo)
         }
     }
 
     @Test
     fun consumedHintsRetireRequestBeforeLateMalformedReply(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
-            selectSecondProvider()
-            control("hold_suggest_b")
+        withHeldSecondProviderSuggestions {
             val suggestCount = snapshot().events.count { it == "B_SUGGEST" }
             val pending = async(Dispatchers.Default) { suggestOnce(manager.captureEditorGeneration()) }
             waitForEventCount("B_SUGGEST", suggestCount + 1)
@@ -825,27 +776,13 @@ class AutocorrectHostBinderAndroidTest {
 
             manager.consumePredictionHints()
             assertFalse(withTimeout(10_000) { pending.await() }.handled)
-            assertNull(manager.hostStateSnapshot().pendingRequest)
-            val rejectedBefore = malformedReplyRejectionCount()
-            assertTrue(sendMalformedSuggestion(requestId = null))
-            waitForMalformedReplyRejectionCount(rejectedBefore + 1)
-            val state = manager.hostStateSnapshot()
-            assertNull(state.pendingRequest)
-            assertEquals(failuresBefore, state.healthOf(lease.providerId).consecutiveFailures)
-        } finally {
-            control("release_suggest_b")
-            editor.handleStartInput(oldInfo)
+            assertRetiredRequestIgnoresLateMalformedReply(lease.providerId, failuresBefore)
         }
     }
 
     @Test
     fun callerCancellationRetiresRequestBeforeLateMalformedReply(): Unit = runBlocking {
-        val editor by targetContext.editorInstance()
-        val oldInfo = editor.activeInfo
-        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
-        try {
-            selectSecondProvider()
-            control("hold_suggest_b")
+        withHeldSecondProviderSuggestions {
             val suggestCount = snapshot().events.count { it == "B_SUGGEST" }
             val pending = async(Dispatchers.Default) { suggestOnce(manager.captureEditorGeneration()) }
             waitForEventCount("B_SUGGEST", suggestCount + 1)
@@ -853,17 +790,37 @@ class AutocorrectHostBinderAndroidTest {
             val failuresBefore = manager.hostStateSnapshot().healthOf(lease.providerId).consecutiveFailures
 
             pending.cancelAndJoin()
-            assertNull(manager.hostStateSnapshot().pendingRequest)
-            val rejectedBefore = malformedReplyRejectionCount()
-            assertTrue(sendMalformedSuggestion(requestId = null))
-            waitForMalformedReplyRejectionCount(rejectedBefore + 1)
-            val state = manager.hostStateSnapshot()
-            assertNull(state.pendingRequest)
-            assertEquals(failuresBefore, state.healthOf(lease.providerId).consecutiveFailures)
+            assertRetiredRequestIgnoresLateMalformedReply(lease.providerId, failuresBefore)
+        }
+    }
+
+    private inline fun withPlainTextEditor(release: () -> Unit = {}, block: () -> Unit) {
+        val editor by targetContext.editorInstance()
+        val oldInfo = editor.activeInfo
+        editor.handleStartInput(plainTextEditorInfo(imeOptions = 0))
+        try {
+            block()
         } finally {
-            control("release_suggest_b")
+            release()
             editor.handleStartInput(oldInfo)
         }
+    }
+
+    private suspend inline fun withHeldSecondProviderSuggestions(block: () -> Unit) =
+        withPlainTextEditor(release = { control("release_suggest_b") }) {
+            selectSecondProvider()
+            control("hold_suggest_b")
+            block()
+        }
+
+    private fun assertRetiredRequestIgnoresLateMalformedReply(providerId: ProviderId, failuresBefore: Int) {
+        assertNull(manager.hostStateSnapshot().pendingRequest)
+        val rejectedBefore = malformedReplyRejectionCount()
+        assertTrue(sendMalformedSuggestion(requestId = null))
+        waitForMalformedReplyRejectionCount(rejectedBefore + 1)
+        val state = manager.hostStateSnapshot()
+        assertNull(state.pendingRequest)
+        assertEquals(failuresBefore, state.healthOf(providerId).consecutiveFailures)
     }
 
     private suspend fun suggestOnce(generation: Long) = withTimeout(20_000) {
@@ -909,6 +866,13 @@ class AutocorrectHostBinderAndroidTest {
         targetContext.contentResolver.call(CONTROL_URI, method, null, extras),
     )
 
+    private fun releaseFixtureGates() {
+        control("release_finish")
+        control("release_suggest_b")
+        control("release_ui_action")
+        control("release_ui_document")
+    }
+
     private fun snapshot(): Snapshot = control("snapshot").let { bundle ->
         Snapshot(
             events = bundle.getStringArrayList("events").orEmpty(),
@@ -918,15 +882,7 @@ class AutocorrectHostBinderAndroidTest {
         )
     }
 
-    private fun waitForEvent(event: String): Snapshot {
-        val deadline = SystemClock.uptimeMillis() + 10_000
-        do {
-            val state = snapshot()
-            if (event in state.events) return state
-            SystemClock.sleep(25)
-        } while (SystemClock.uptimeMillis() < deadline)
-        throw AssertionError("Synthetic provider did not observe $event; events=${snapshot().events}")
-    }
+    private fun waitForEvent(event: String): Snapshot = waitForEventCount(event, 1)
 
     private fun waitForEventCount(event: String, count: Int): Snapshot {
         val deadline = SystemClock.uptimeMillis() + 10_000
