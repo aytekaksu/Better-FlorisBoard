@@ -33,63 +33,36 @@ The wire format and provider responsibilities are documented in the
 | Tap trace capture | [`TextKeyboardLayout.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardLayout.kt) |
 | Gesture trace and fallback | [`GlideTypingManager.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingManager.kt) |
 
-The Android manager remains the public facade. The host core decides discovery,
-binding and session lifecycle, request identity, reply admission, and circuit
-health. The manager applies those transitions and executes their effects through
-Android binding, `Messenger`, document pickers, and content resolvers. It handles
-request effects synchronously and queues lifecycle effects; do not duplicate
-reducer decisions in the adapter.
+The [host core](../../architecture/autocorrect-host-core.md) owns lifecycle and
+reply decisions. The Android manager remains the facade: it runs request effects
+synchronously and queues lifecycle effects without redoing those decisions.
 
 ## Data and lifecycle
 
-```text
-editor + subtype + preferences
-        │
-        ▼
-eligibility → discover exact protocol → bind selected component
-        │                              │
-        └──────── built-in fallback ◀──┤ failure/disconnect
-                                       ▼
-start session → suggest/callbacks → finish acknowledgement → unbind when idle
-                       │
-                       ▼
-           validate identity + generation + ranges
-                       │
-                       ▼
-          host candidates and editor operations
-```
+Typing needs enabled suggestions, a selected provider, and an
+[eligible editor](#privacy-and-trust-boundary). The session records normalized
+language, input, caps, learning, editor, and emoji traits. UI can keep the service
+bound without a typing session.
 
-A typing session is eligible only when suggestions are enabled, a provider is
-selected, and the editor is neither private/incognito, raw, nor a password
-field. The session records normalized language, input, caps, learning, editor,
-and emoji traits. A provider UI lease can keep the service bound without a
-typing session.
+Before granting prediction hints or building a suggestion or final request,
+the host reads an immutable snapshot of the shared keyboard state without
+constructing `KeyboardManager`. New hints must honor current incognito state,
+and request caps must reflect current shift. The host uses live editor-info and
+content readers and captures final content when the session closes.
 
-The host samples immutable keyboard traits from the app's shared keyboard
-state when leasing prediction hints and building each suggestion or final
-request. This reader does not construct `KeyboardManager`. It does not freeze
-privacy or shift at session start: incognito changes must deny new hints, and
-request caps must reflect the current shift state.
+NLP reads live editor content, including pending edits, and owns provider
+requests and lifecycle. The [Smartbar controller](../smartbar-candidates/README.md)
+assembles and publishes candidates and owns shared-action expansion and
+animation suppression. `KeyboardManager` starts neither owner: it gets a lazy
+suggestion-session port and a live auto-commit reader.
 
-`NlpManager` reads editor content through an app-supplied live reader, including
-edits still pending in the editor's expected-content queue.
-The app passes `KeyboardManager` a lazy suggestion-session port and a live
-candidate-owner auto-commit reader. NLP keeps provider requests and lifecycle;
-the candidate owner keeps assembly and publication. Keyboard construction does
-not start either lazy owner.
-Shared-action expansion and animation suppression belong to the app's shared
-[Smartbar controller](../smartbar-candidates/README.md), not NLP.
-The app owns one lazy set of built-in Latin and Han provider instances. NLP
-retains their create/preload lifecycle, while an independent composing policy
-reads the same instances for the editor and NLP suggestion-strip decisions.
-The editor no longer resolves NLP to determine composing. The policy reads the
-active subtype and suggestion preferences on each call. A selected external
-provider uses the default word boundary and does not force suggestions on,
-even if that provider is unavailable; NLP still handles actual external
-requests and built-in fallback. The Han provider receives the full subtype-list
-flow and a lazy language-pack flow, and refreshes bindings when either changes.
-`FlorisApplication` also supplies the autocorrect host with live editor-info
-and content readers; final content is still captured when the session closes.
+NLP creates and preloads the app's shared lazy Latin and Han providers.
+The editor and NLP use a separate composing policy that reads those instances,
+the active subtype, and suggestion preferences on each call. Selecting an
+external provider keeps the default word boundary and never forces suggestions
+on, even if it is unavailable; NLP still handles requests and fallback. The Han
+provider refreshes its bindings when the subtype list or lazy language-pack flow
+changes.
 
 The host binds but never starts a provider service. Session starts, admitted
 callbacks, and finish work stay in wire order. Binding demand ends only after
@@ -154,10 +127,11 @@ does not wait forever. A stale same-binding reply without an ID can therefore
 fail newer work. Replies with a recoverable stale or unknown ID leave newer work
 alone. A handled empty result is authoritative and must stay empty.
 
-The base service answers suggestions for a non-active session with `Unhandled`
-rather than silently dropping them. Request-scoped cancellation retires
-superseded work, but a provider that never answers an active request can leave
-it pending until supersession or lifecycle cleanup.
+The SDK answers suggestions for an inactive session with `Unhandled`. A silent
+active provider stays pending until newer input or lifecycle cleanup cancels
+the request. There is no wall-clock timeout. A future deadline needs measured
+latency, a policy for valid late replies, and a separately tested watchdog for
+stuck bindings and session finishes.
 
 Glide uses the built-in classifier when the external provider does not handle a
 gesture or its current result cannot be committed. UI mutations keep the last
@@ -166,12 +140,6 @@ state. Closing a page cancels UI-only observation and picker ownership.
 Malformed current UI replies keep that snapshot, end the affected operation and
 dictionary-action grant, and show an error. A reply without a readable ID fails
 all pending UI operations without revoking document-picker ownership.
-
-There is currently no wall-clock suggestion timeout: newer input or lifecycle
-cleanup cancels obsolete work. Do not add an arbitrary timeout. A future
-presentation deadline must use measured latency, preserve a valid late provider
-result policy, and have a separately tested stuck-binding/finalization
-watchdog.
 
 ## Performance budget
 
@@ -197,20 +165,10 @@ Public API codecs and Robolectric service lifecycle:
 ./gradlew :lib:autocorrect-api:testDebugUnitTest
 ```
 
-Real editor replacement and one-shot autocorrection revert through Android's
-input connection and selection acknowledgement:
-
-```shell
-./gradlew :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.editor.EditorKeyboardStateAndroidTest
-```
-
-Touch-surface integration when the trace or gesture path changes:
-
-```shell
-./gradlew :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboardTouchE2eTest
-```
+Use the [touch-input device commands](../touch-input/README.md#verification):
+the editor suite covers replacement and one-shot revert through Android's input
+connection and selection acknowledgement; the touch suite covers trace and
+gesture integration.
 
 For real cross-process provider behavior, install the separate
 [Binder fixture](../../../autocorrect-provider-fixture/README.md), then run:
