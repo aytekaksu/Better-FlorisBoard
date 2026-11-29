@@ -197,15 +197,16 @@ internal object LegacyPreferencePayloadPreprocessor {
         legacy: LegacyWindowValues,
         side: LegacyOneHandMode?,
     ): ImeWindowProps.Fixed {
-        val seed = legacyCompactProps(
-            rootInsets = rootInsets,
-            normalHeight = migratedNormal.keyboardHeight,
-            bottomOffset = legacy.offsetPortrait ?: DEFAULT_BOTTOM_OFFSET,
-            scalePercent = legacy.oneHandScale ?: DEFAULT_ONE_HAND_SCALE_PERCENT,
-            side = side ?: LegacyOneHandMode.END,
-        )
         if (!isMerge || (currentCompact == null && legacy.controlsCompactGeometry)) {
-            return seed
+            val scale = (legacy.oneHandScale ?: DEFAULT_ONE_HAND_SCALE_PERCENT) / 100f
+            val totalPadding = rootInsets.boundsDp.width * (1f - scale)
+            val resolvedSide = side ?: LegacyOneHandMode.END
+            return ImeWindowProps.Fixed(
+                keyboardHeight = migratedNormal.keyboardHeight * scale,
+                paddingLeft = if (resolvedSide == LegacyOneHandMode.END) totalPadding else 0.dp,
+                paddingRight = if (resolvedSide == LegacyOneHandMode.START) totalPadding else 0.dp,
+                paddingBottom = (legacy.offsetPortrait ?: DEFAULT_BOTTOM_OFFSET).dp,
+            ).constrained(compactConstraints)
         }
         return mergeCompactProps(
             rootInsets = rootInsets,
@@ -310,24 +311,6 @@ internal object LegacyPreferencePayloadPreprocessor {
         return config.copy(
             fixedProps = config.fixedProps + (ImeWindowMode.Fixed.NORMAL to normal),
         )
-    }
-
-    private fun legacyCompactProps(
-        rootInsets: ImeInsets.Root,
-        normalHeight: androidx.compose.ui.unit.Dp,
-        bottomOffset: Int,
-        scalePercent: Int,
-        side: LegacyOneHandMode,
-    ): ImeWindowProps.Fixed {
-        val constraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.COMPACT)
-        val scale = scalePercent / 100f
-        val totalPadding = rootInsets.boundsDp.width * (1f - scale)
-        return ImeWindowProps.Fixed(
-            keyboardHeight = normalHeight * scale,
-            paddingLeft = if (side == LegacyOneHandMode.END) totalPadding else 0.dp,
-            paddingRight = if (side == LegacyOneHandMode.START) totalPadding else 0.dp,
-            paddingBottom = bottomOffset.dp,
-        ).constrained(constraints)
     }
 
     private fun resolveOneHand(
