@@ -46,6 +46,7 @@
     <ID>LongMethod:AutocorrectPluginService.kt:AutocorrectPluginService.IncomingBinding$fun handleMessage</ID>
     <ID>LongMethod:AutocorrectPluginUi.kt:@Composable fun AutocorrectPluginUiHost</ID>
     <ID>LongMethod:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginValueDialog</ID>
+    <ID>LongMethod:AutocorrectPluginUiKeyboard.kt:@Composable private fun KeyboardPluginUiItem</ID>
     <ID>LongMethod:AutocorrectPublicApiCompatibilityTest.kt:AutocorrectPublicApiCompatibilityTest$private fun classSignature: String</ID>
     <ID>MagicNumber:AutocorrectPluginContract.kt:0x1F3FB</ID>
     <ID>MagicNumber:AutocorrectPluginContract.kt:0x1F3FF</ID>
