@@ -1751,6 +1751,37 @@ configure<ApplicationExtension> {
     }
 }
 
+private class AssetGeneratorFixture(private val directory: File) {
+    private var caseNumber = 0
+
+    fun nextCase(prefix: String = "case") = reset("$prefix-${caseNumber++}")
+
+    fun reset(name: String) = directory.resolve(name).also {
+        GeneratedAssetSafety.removeTreeNoFollow(it.toPath())
+    }
+
+    fun verify(failure: String?, absent: List<File> = emptyList(), generate: () -> Unit) {
+        if (failure == null) {
+            generate()
+            return
+        }
+        val error = runCatching(generate).exceptionOrNull()
+        check(error?.message?.contains(failure) == true) { "Expected generator failure '$failure', got $error" }
+        absent.forEach { file -> check(!file.exists()) { "Invalid generator source produced ${file.name}" } }
+    }
+}
+
+private fun File.writeFixture(path: String, text: String) = resolve(path).apply {
+    parentFile.mkdirs()
+    writeText(text)
+}
+
+private fun File.linkFixture(path: String, target: File) {
+    val link = resolve(path)
+    link.parentFile.mkdirs()
+    Files.createSymbolicLink(link.toPath(), target.toPath())
+}
+
 val testLocalizationAssetGenerator by tasks.registering {
     group = "verification"
     description = "Exercises bundled manifest and popup generation with synthetic sources."
@@ -1771,7 +1802,7 @@ val testLocalizationAssetGenerator by tasks.registering {
         val secondLiteral = "{\"languageTag\":\"de\",\"composer\":\"org.florisboard.composers:appender\"," +
             "\"currencySet\":\"org.florisboard.currencysets:euro\",\"preferred\":{" +
             "\"characters\":\"org.florisboard.layouts:qwertz\"}}"
-        var caseNumber = 0
+        val fixture = AssetGeneratorFixture(temporaryDir)
 
         fun exercise(
             ids: List<String>,
@@ -1780,10 +1811,9 @@ val testLocalizationAssetGenerator by tasks.registering {
             failure: String? = null,
             expectOutputAbsent: Boolean = true,
             outputPath: String = "output",
+            root: File = fixture.nextCase(),
             prepare: (File) -> Unit = {},
         ): File {
-            val root = temporaryDir.resolve("case-${caseNumber++}")
-            GeneratedAssetSafety.removeTreeNoFollow(root.toPath())
             val sources = root.resolve("sources").apply { mkdirs() }
             for ((name, text) in files) sources.resolve(name).writeText(text)
             val sharedFile = root.resolve("right.inc").apply { writeText("$shared\n") }
@@ -1797,28 +1827,16 @@ val testLocalizationAssetGenerator by tasks.registering {
                 )
             }
             val output = root.resolve(outputPath)
+            val popups = output.resolve(assetPath)
+            val manifest = popups.parentFile.resolve("extension.json")
             prepare(root)
-            val error = runCatching {
+            fixture.verify(failure, listOf(popups, manifest).takeIf { expectOutputAbsent }.orEmpty()) {
                 GenerateLocalizationAssets.render(sources, sharedFile, extension, output)
-            }.exceptionOrNull()
-            if (failure == null) {
-                check(error == null) { "Localization generator unexpectedly failed: ${error?.message}" }
-            } else {
-                check(error?.message?.contains(failure) == true) {
-                    "Expected localization generator failure '$failure', got '${error?.message}'"
-                }
-                if (expectOutputAbsent) {
-                    check(!output.resolve(assetPath).exists()) { "Invalid localization data produced popups" }
-                    check(!output.resolve("ime/keyboard/org.florisboard.localization/extension.json").exists()) {
-                        "Invalid localization data produced a manifest"
-                    }
-                }
             }
-            return output.resolve(assetPath)
+            return popups
         }
 
-        var siblingOutside: File? = null
-        var generatedOutput: File? = null
+        val generatedRoot = fixture.nextCase()
         val generated = exercise(
             listOf("en", "fr", "ar"),
             mapOf(
@@ -1827,17 +1845,14 @@ val testLocalizationAssetGenerator by tasks.registering {
                 "fr.json.in" to "{\"all\":{\n$marker\n},\"uri\":{}}\n",
                 "ar.json" to "{\"all\":{\"a\":{}}}\n",
             ),
+            root = generatedRoot,
         ) { root ->
-            val output = root.resolve("output").apply { mkdirs() }
-            output.resolve("stale.json").writeText("stale")
-            val outside = root.resolve("outside").apply { mkdirs() }
-            outside.resolve("keep.json").writeText("safe")
-            Files.createSymbolicLink(output.resolve("stale-link").toPath(), outside.toPath())
-            siblingOutside = outside
-            generatedOutput = output
+            root.writeFixture("output/stale.json", "stale")
+            val sentinel = root.writeFixture("outside/keep.json", "safe")
+            root.linkFixture("output/stale-link", sentinel.parentFile)
         }
-        check(generatedOutput?.listFiles().orEmpty().map(File::getName) == listOf("ime"))
-        check(siblingOutside?.resolve("keep.json")?.readText() == "safe")
+        check(generatedRoot.resolve("output").listFiles().orEmpty().map(File::getName) == listOf("ime"))
+        check(generatedRoot.resolve("outside/keep.json").readText() == "safe")
         check(
             generated.listFiles().orEmpty().map(File::getName).sorted() ==
                 listOf("ar.json", "en.json", "fr.json"),
@@ -2017,86 +2032,49 @@ val testLocalizationAssetGenerator by tasks.registering {
             Files.createSymbolicLink(linked.toPath(), outside.toPath())
         }
         exercise(listOf("en"), mapOf("en.json.in" to "{\"uri\":{\n$marker\n}}"), failure = "all.~right")
-        exercise(
-            listOf("en"),
-            mapOf("en.json.in" to "{\"all\":{\n$marker\n}}"),
-            shared = "    \"~right\": {\n      broken\n    }",
-            failure = "malformed JSON",
-        )
-        exercise(
-            listOf("en"),
-            mapOf("en.json.in" to "{\"all\":{\n$marker\n}}"),
-            shared = "    \"~right\": {},\n    \"extra\": {\n    }",
-            failure = "only one ~right entry",
-        )
-        exercise(
-            listOf("en"),
-            mapOf("en.json.in" to "{\"all\":{\n$marker\n}}"),
-            shared = "    \"~right\": {},\n    \"~right\": {\n    }",
-            failure = "only one ~right entry",
-        )
-        exercise(listOf("en"), mapOf("en.json" to "{broken}"), failure = "malformed JSON") { root ->
-            root.resolve("output/$assetPath/stale.json").apply {
-                parentFile.mkdirs()
-                writeText("{}")
-            }
+        val sharedPopup = mapOf("en.json.in" to "{\"all\":{\n$marker\n}}")
+        for ((shared, failure) in listOf(
+            "    \"~right\": {\n      broken\n    }" to "malformed JSON",
+            "    \"~right\": {},\n    \"extra\": {\n    }" to "only one ~right entry",
+            "    \"~right\": {},\n    \"~right\": {\n    }" to "only one ~right entry",
+        )) {
+            exercise(listOf("en"), sharedPopup, shared = shared, failure = failure)
         }
-        var nestedOutside: File? = null
-        exercise(listOf("en"), mapOf("en.json" to "{broken}"), failure = "malformed JSON") { root ->
-            val outside = root.resolve("outside").apply { mkdirs() }
-            outside.resolve("keep.json").writeText("safe")
-            val target = root.resolve("output/$assetPath").apply { mkdirs() }
-            Files.createSymbolicLink(target.resolve("nested").toPath(), outside.toPath())
-            nestedOutside = outside
+        val malformedPopup = mapOf("en.json" to "{broken}")
+        exercise(listOf("en"), malformedPopup, failure = "malformed JSON") { root ->
+            root.writeFixture("output/$assetPath/stale.json", "{}")
         }
-        check(nestedOutside?.resolve("keep.json")?.readText() == "safe")
+        val nested = fixture.nextCase()
+        exercise(listOf("en"), malformedPopup, failure = "malformed JSON", root = nested) { root ->
+            val sentinel = root.writeFixture("outside/keep.json", "safe")
+            root.linkFixture("output/$assetPath/nested", sentinel.parentFile)
+        }
+        check(nested.resolve("outside/keep.json").readText() == "safe")
 
-        var parentOutside: File? = null
-        exercise(
-            listOf("en"),
-            mapOf("en.json" to "{}"),
-        ) { root ->
-            val outside = root.resolve("outside")
-            outside.resolve("keyboard/org.florisboard.localization/popupMappings/stale.json").apply {
-                parentFile.mkdirs()
-                writeText("safe")
-            }
-            Files.createDirectories(root.resolve("output").toPath())
-            Files.createSymbolicLink(root.resolve("output/ime").toPath(), outside.toPath())
-            parentOutside = outside
+        val emptyPopup = mapOf("en.json" to "{}")
+        val imeLink = fixture.nextCase()
+        val stale = "outside/keyboard/org.florisboard.localization/popupMappings/stale.json"
+        exercise(listOf("en"), emptyPopup, root = imeLink) { root ->
+            root.writeFixture(stale, "safe")
+            root.linkFixture("output/ime", root.resolve("outside"))
         }
-        check(
-            parentOutside?.resolve("keyboard/org.florisboard.localization/popupMappings/stale.json")?.readText() ==
-                "safe",
-        )
+        check(imeLink.resolve(stale).readText() == "safe")
 
-        var rootOutside: File? = null
-        exercise(
-            listOf("en"),
-            mapOf("en.json" to "{}"),
-            failure = "output path is linked",
-            expectOutputAbsent = false,
-        ) { root ->
-            val outside = root.resolve("outside").apply { mkdirs() }
-            outside.resolve("keep.json").writeText("safe")
-            Files.createSymbolicLink(root.resolve("output").toPath(), outside.toPath())
-            rootOutside = outside
+        for ((output, link) in listOf("output" to "output", "linked/debug" to "linked")) {
+            val linkedRoot = fixture.nextCase()
+            exercise(
+                listOf("en"),
+                emptyPopup,
+                failure = "output path is linked",
+                expectOutputAbsent = false,
+                outputPath = output,
+                root = linkedRoot,
+            ) { root ->
+                val sentinel = root.writeFixture("outside/keep.json", "safe")
+                root.linkFixture(link, sentinel.parentFile)
+            }
+            check(linkedRoot.resolve("outside/keep.json").readText() == "safe")
         }
-        check(rootOutside?.resolve("keep.json")?.readText() == "safe")
-        var parentLinkOutside: File? = null
-        exercise(
-            listOf("en"),
-            mapOf("en.json" to "{}"),
-            failure = "output path is linked",
-            expectOutputAbsent = false,
-            outputPath = "linked/debug",
-        ) { root ->
-            val outside = root.resolve("outside").apply { mkdirs() }
-            outside.resolve("keep.json").writeText("safe")
-            Files.createSymbolicLink(root.resolve("linked").toPath(), outside.toPath())
-            parentLinkOutside = outside
-        }
-        check(parentLinkOutside?.resolve("keep.json")?.readText() == "safe")
         exercise(listOf("en", "en"), mapOf("en.json" to "{}"), failure = "Duplicate popup mapping ID")
         exercise(listOf("../other"), emptyMap(), failure = "Invalid popup mapping ID")
     }
@@ -2111,7 +2089,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
         val staticLayout = "[[{\"code\":0}]]\n"
         val ascii = "[\n  [\n    @autoKeys(\"abc\")\n  ]\n]\n"
         val warang = "[\n  [\n    @autoKeys(\"𑣀𑣂𑣃\", width=7),\n    {\"code\":0}\n  ]\n]\n"
-        var caseNumber = 0
+        val fixture = AssetGeneratorFixture(temporaryDir)
 
         fun exercise(
             ids: List<String>,
@@ -2121,8 +2099,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             expectOutputAbsent: Boolean = true,
             prepare: (File) -> Unit = {},
         ): File {
-            val root = temporaryDir.resolve("case-${caseNumber++}")
-            GeneratedAssetSafety.removeTreeNoFollow(root.toPath())
+            val root = fixture.nextCase()
             val sources = root.resolve("sources").apply { mkdirs() }
             val staticFiles = root.resolve("static").apply { mkdirs() }
             templates.forEach { (name, text) -> sources.resolve(name).writeText(text, Charsets.UTF_8) }
@@ -2132,23 +2109,12 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
                 writeText("{\"layouts\":{\"characters\":[$components]}}", Charsets.UTF_8)
             }
             val output = root.resolve("output")
+            val generated = output.resolve(assetPath)
             prepare(root)
-            val error = runCatching {
+            fixture.verify(failure, listOf(generated).takeIf { expectOutputAbsent }.orEmpty()) {
                 GenerateCharacterLayoutAssets.render(sources, staticFiles, extension, output)
-            }.exceptionOrNull()
-            if (failure == null) {
-                check(error == null) { "Character layout generator unexpectedly failed: ${error?.message}" }
-            } else {
-                check(error?.message?.contains(failure) == true) {
-                    "Expected character layout failure '$failure', got '${error?.message}'"
-                }
-                if (expectOutputAbsent) {
-                    check(!output.resolve(assetPath).exists()) {
-                        "Invalid character layouts produced assets"
-                    }
-                }
             }
-            return output.resolve(assetPath)
+            return generated
         }
 
         val generated = exercise(
@@ -2331,31 +2297,16 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
                 "{\"layouts\":{\"characters\":[{\"id\":\"ascii\",\"arrangementFile\":\"../outside\"}]}}",
             )
         }
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to ascii.replace("abc", "ab")),
-            failure = "invalid @autoKeys characters",
-        )
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to ascii.replace("abc", "a:c")),
-            failure = "invalid @autoKeys characters",
-        )
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to ascii.replace("@autoKeys", "@autoKey")),
-            failure = "contains no key markers",
-        )
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to ascii.replace("@autoKeys(\"abc\")", "@autoKeys(\"abc\", width=8)")),
-            failure = "malformed @autoKeys marker",
-        )
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to "[\n  [\n    @autoKeys(\"abc\")\n"),
-            failure = "malformed JSON",
-        )
+        val malformed = "[\n  [\n    @autoKeys(\"abc\")\n"
+        for ((source, failure) in listOf(
+            ascii.replace("abc", "ab") to "invalid @autoKeys characters",
+            ascii.replace("abc", "a:c") to "invalid @autoKeys characters",
+            ascii.replace("@autoKeys", "@autoKey") to "contains no key markers",
+            ascii.replace("@autoKeys(\"abc\")", "@autoKeys(\"abc\", width=8)") to "malformed @autoKeys marker",
+            malformed to "malformed JSON",
+        )) {
+            exercise(listOf("ascii"), mapOf("ascii.json.in" to source), failure = failure)
+        }
         exercise(listOf("ascii"), mapOf("ascii.json.in" to ascii), failure = "malformed UTF-8") { root ->
             Files.write(root.resolve("sources/ascii.json.in").toPath(), byteArrayOf(0xc3.toByte(), 0x28))
         }
@@ -2367,27 +2318,15 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             val outside = root.resolve("outside.json").apply { writeText(staticLayout) }
             Files.createSymbolicLink(root.resolve("static/other.json").toPath(), outside.toPath())
         }
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to "[\n  [\n    @autoKeys(\"abc\")\n"),
-            failure = "malformed JSON",
-        ) { root ->
-            root.resolve("output/$assetPath/stale.json").apply {
-                parentFile.mkdirs()
-                writeText("stale")
-            }
+        val malformedLayout = mapOf("ascii.json.in" to malformed)
+        exercise(listOf("ascii"), malformedLayout, failure = "malformed JSON") { root ->
+            root.writeFixture("output/$assetPath/stale.json", "stale")
         }
-        val outside = temporaryDir.resolve("outside-nested").apply { mkdirs() }
-        outside.resolve("keep.json").writeText("safe")
-        exercise(
-            listOf("ascii"),
-            mapOf("ascii.json.in" to "[\n  [\n    @autoKeys(\"abc\")\n"),
-            failure = "malformed JSON",
-        ) { root ->
-            val target = root.resolve("output/$assetPath").apply { mkdirs() }
-            Files.createSymbolicLink(target.resolve("nested").toPath(), outside.toPath())
+        val sentinel = temporaryDir.writeFixture("outside-nested/keep.json", "safe")
+        exercise(listOf("ascii"), malformedLayout, failure = "malformed JSON") { root ->
+            root.linkFixture("output/$assetPath/nested", sentinel.parentFile)
         }
-        check(outside.resolve("keep.json").readText() == "safe")
+        check(sentinel.readText() == "safe")
         exercise(
             listOf("ascii"),
             mapOf("ascii.json.in" to ascii),
@@ -2395,11 +2334,10 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             expectOutputAbsent = false,
         ) { root ->
             val parent = root.resolve("elsewhere").apply { mkdirs() }
-            Files.createSymbolicLink(root.resolve("output").toPath(), parent.toPath())
+            root.linkFixture("output", parent)
         }
 
-        val symbolRoot = temporaryDir.resolve("shared-symbol-keys")
-        GeneratedAssetSafety.removeTreeNoFollow(symbolRoot.toPath())
+        val symbolRoot = fixture.reset("shared-symbol-keys")
         val symbolSources = symbolRoot.resolve("sources")
         val symbolStatic = symbolRoot.resolve("static").apply { mkdirs() }
         val symbolOutput = symbolRoot.resolve("output")
@@ -2426,13 +2364,8 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             check(symbolOutput.resolve(path).readText() == expected)
         }
         val secondarySymbolTemplate = symbolSources.resolve("symbols2/demo.json.in")
-        fun verifySymbolFailure(reason: String) {
-            val error = runCatching { renderSymbols() }.exceptionOrNull()
-            check(error?.message?.contains(reason) == true) { "Expected symbol source rejection: $reason, got $error" }
-            types.forEach { type ->
-                check(!symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$type").exists())
-            }
-        }
+        val generatedSymbols = types.map { symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$it") }
+        fun verifySymbolFailure(reason: String) = fixture.verify(reason, generatedSymbols, ::renderSymbols)
         check(secondarySymbolTemplate.delete())
         verifySymbolFailure("missing=[demo.json]")
         secondarySymbolTemplate.writeText(template)
@@ -2469,33 +2402,21 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             "ime/theme" to "builtInThemeAssets",
             "ime/keyboard/org.florisboard.layouts/layouts/numericRow" to "numericRowAssets",
         )) {
-            for (linkedPath in listOf(path, "ime")) {
-                val root = temporaryDir.resolve("output-link-${caseNumber++}")
-                GeneratedAssetSafety.removeTreeNoFollow(root.toPath())
-                val output = root.resolve("output")
+            val buildOutput = "build/generated/$taskName/debug"
+            for ((output, link, sentinelPath) in listOf(
+                Triple("output", "output/$path", "outside/keep.json"),
+                Triple("output", "output/ime", "outside/keep.json"),
+                Triple(buildOutput, "build", "$buildOutput/$path/stale.json"),
+            )) {
+                val root = fixture.nextCase(if (output == "output") "output-link" else "output-parent-link")
                 val outside = root.resolve("outside").apply { mkdirs() }
-                outside.resolve("keep.json").writeText("safe")
-                val link = output.resolve(linkedPath)
-                link.parentFile.mkdirs()
-                Files.createSymbolicLink(link.toPath(), outside.toPath())
-                val error = runCatching { GeneratedAssetSafety.clearTarget(output, path, "test") }.exceptionOrNull()
-                check(error?.message?.contains("output path is linked") == true)
-                check(outside.resolve("keep.json").readText() == "safe")
+                root.linkFixture(link, outside)
+                val marker = root.writeFixture(sentinelPath, "safe")
+                fixture.verify("output path is linked") {
+                    GeneratedAssetSafety.clearTarget(root.resolve(output), path, "test")
+                }
+                check(marker.readText() == "safe")
             }
-
-            val root = temporaryDir.resolve("output-parent-link-${caseNumber++}")
-            GeneratedAssetSafety.removeTreeNoFollow(root.toPath())
-            val outside = root.resolve("outside").apply { mkdirs() }
-            val linkedBuild = root.resolve("build")
-            Files.createSymbolicLink(linkedBuild.toPath(), outside.toPath())
-            val output = linkedBuild.resolve("generated/$taskName/debug")
-            val sentinel = output.resolve("$path/stale.json").apply {
-                parentFile.mkdirs()
-                writeText("safe")
-            }
-            val error = runCatching { GeneratedAssetSafety.clearTarget(output, path, "test") }.exceptionOrNull()
-            check(error?.message?.contains("output path is linked") == true)
-            check(sentinel.readText() == "safe")
         }
     }
 }
@@ -2520,27 +2441,19 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
             "🤝;Handshake;pair|alpha\n👐;Hands;Zulu|alpha\n✋;Hand;base\n$namedVariants\n"
         val names = listOf("de", "en", "es", "fr", "it", "pt")
-        var caseNumber = 0
+        val fixture = AssetGeneratorFixture(temporaryDir)
         fun exercise(failure: String? = null, prepare: (File) -> Unit = {}): File {
-            val root = temporaryDir.resolve("case-${caseNumber++}")
-            GeneratedAssetSafety.removeTreeNoFollow(root.toPath())
+            val root = fixture.nextCase()
             val sources = root.resolve("sources").apply { mkdirs() }
             names.forEach { sources.resolve("$it.txt.in").writeText(template, Charsets.UTF_8) }
             sources.resolve("en.txt.in").writeText(english, Charsets.UTF_8)
             val output = root.resolve("output")
+            val generated = output.resolve("ime/media/emoji")
             prepare(root)
-            val error = runCatching {
+            fixture.verify(failure, listOf(generated)) {
                 GenerateEmojiLocaleAssets.render(sources, output)
-            }.exceptionOrNull()
-            if (failure == null) {
-                check(error == null) { "Emoji locale generator unexpectedly failed: ${error?.message}" }
-            } else {
-                check(error?.message?.contains(failure) == true) {
-                    "Expected emoji locale failure '$failure', got '${error?.message}'"
-                }
-                check(!output.resolve("ime/media/emoji").exists()) { "Invalid emoji sources produced assets" }
             }
-            return output.resolve("ime/media/emoji")
+            return generated
         }
 
         fun rejectSource(locale: String, failure: String, text: () -> String) {
@@ -2667,29 +2580,16 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         exercise("malformed UTF-8") { root ->
             Files.write(root.resolve("sources/de.txt.in").toPath(), byteArrayOf(0xc3.toByte(), 0x28))
         }
-        exercise("missing or linked") { root ->
-            root.resolve("sources/de.txt.in").delete()
-            Files.createSymbolicLink(
-                root.resolve("sources/de.txt.in").toPath(),
-                root.resolve("sources/en.txt.in").toPath(),
-            )
-        }
-        exercise("missing or linked") { root ->
-            root.resolve("sources/en.txt.in").delete()
-            Files.createSymbolicLink(
-                root.resolve("sources/en.txt.in").toPath(),
-                root.resolve("sources/de.txt.in").toPath(),
-            )
+        for ((source, target) in listOf("de" to "en", "en" to "de")) {
+            exercise("missing or linked") { root ->
+                val sourceFile = "sources/$source.txt.in"
+                root.resolve(sourceFile).delete()
+                root.linkFixture(sourceFile, root.resolve("sources/$target.txt.in"))
+            }
         }
         exercise("every English key") { root ->
-            root.resolve("sources/de.txt.in").writeText(
-                template.replace("👐;Hands;Zulu|alpha\n", ""),
-                Charsets.UTF_8,
-            )
-            root.resolve("output/ime/media/emoji/stale.txt").apply {
-                parentFile.mkdirs()
-                writeText("stale")
-            }
+            root.writeFixture("sources/de.txt.in", template.replace("👐;Hands;Zulu|alpha\n", ""))
+            root.writeFixture("output/ime/media/emoji/stale.txt", "stale")
         }
     }
 }
