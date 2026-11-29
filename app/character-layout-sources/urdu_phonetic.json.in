@@ -1,0 +1,11 @@
+[
+  [
+    @autoKeys("قوعرتےءیهپ", width=6, caseAware=false)
+  ],
+  [
+    @autoKeys("اسدفگحجکل", width=6, caseAware=false)
+  ],
+  [
+    @autoKeys("ذشچطبنم", width=6, caseAware=false)
+  ]
+]

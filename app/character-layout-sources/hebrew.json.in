@@ -23,9 +23,7 @@
         { "code": 1459, "label": "ס\u05b3" }
       ]
     } },
-    { "code":  1512, "label": "ר" },
-    { "code":  1488, "label": "א" },
-    { "code":  1496, "label": "ט" },
+    @autoKeys("ראט", width=6, caseAware=false),
     { "code":  1493, "label": "ו", "popup": {
       "relevant": [
         { "code": 1465, "label": "ס\u05b9" }
@@ -51,18 +49,13 @@
         { "code": 1468, "label": "ס\u05bc" }
       ]
     } },
-    { "code":  1490, "label": "ג" },
-    { "code":  1499, "label": "כ" },
-    { "code":  1506, "label": "ע" },
-    { "code":  1497, "label": "י" },
+    @autoKeys("גכעי", width=6, caseAware=false),
     { "code":  1495, "label": "ח", "popup": {
       "relevant": [
         { "code": 1460, "label": "ס\u05b4" }
       ]
     } },
-    { "code":  1500, "label": "ל" },
-    { "code":  1498, "label": "ך" },
-    { "code":  1507, "label": "ף" }
+    @autoKeys("לךף", width=6, caseAware=false)
   ],
   [
     { "code":  1494, "label": "ז" },
@@ -72,10 +65,7 @@
         { "code": 1457, "label": "ס\u05b1" }
       ]
     } },
-    { "code":  1489, "label": "ב" },
-    { "code":  1492, "label": "ה" },
-    { "code":  1504, "label": "נ" },
-    { "code":  1502, "label": "מ" },
+    @autoKeys("בהנמ", width=6, caseAware=false),
     { "code":  1510, "label": "צ", "popup": {
       "relevant": [
         { "code": 1461, "label": "ס\u05b5" }
