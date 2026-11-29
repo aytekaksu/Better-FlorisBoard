@@ -1,4 +1,4 @@
-# wildcard-coverage-v1 classes=1007 methods=5504 sha256=51932fe47bf0be6de933737af0f5187ae5b77215ba43afef38c5cb246b424e4e
+# wildcard-coverage-v1 classes=1006 methods=5499 sha256=d06ea45f9b3e909d6a3718ecc15769f69a7d33ae6ec49b82784f7d186cfe731a
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
@@ -11609,12 +11609,15 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalS
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda10;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda13;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda13;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda13;->invoke()Ljava/lang/Object;
+Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
@@ -11630,19 +11633,14 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalS
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda6;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda6;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda9;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda9;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda9;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$Normal;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$Normal;->**(**)**
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$WhenMappings;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$WhenMappings;-><clinit>()V
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;
@@ -11650,7 +11648,7 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;-><clinit>
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;-><init>(**)**
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyMarginH_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyMarginV_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyboardHeight_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->normalKeyboardHeight$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyboardWidth_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defaultProps_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Ldev/patrickgold/florisboard/ime/window/ImeWindowProps$Fixed;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyMarginH-D9Ej5fM()F
@@ -11658,8 +11656,6 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKe
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyboardHeight-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyboardWidth-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefaultProps()Ldev/patrickgold/florisboard/ime/window/ImeWindowProps$Fixed;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDesiredDefPaddingHorizontal-D9Ej5fM()F
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDesiredMinPaddingHorizontal-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMaxKeyboardHeight-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMaxKeyboardWidth-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMaxPaddingHorizontal-D9Ej5fM()F
@@ -11697,7 +11693,11 @@ Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt$WhenMappings;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt$WhenMappings;-><clinit>()V
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->access$fixedSizing(Ldev/patrickgold/florisboard/ime/window/ImeFormFactor$Type;)Ldev/patrickgold/florisboard/ime/window/FixedSizing;
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->access$scaledIn-sWRgOFQ(FFFF)F
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->access$scaledMin-De6cCo0(FFF)F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->fixedSizing(Ldev/patrickgold/florisboard/ime/window/ImeFormFactor$Type;)Ldev/patrickgold/florisboard/ime/window/FixedSizing;
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->scaledIn-sWRgOFQ(FFFF)F
+HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt;->scaledMin-De6cCo0(FFF)F
 Ldev/patrickgold/florisboard/ime/window/ImeWindowController$1;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowController$1;->**(**)**
 Ldev/patrickgold/florisboard/ime/window/ImeWindowController$2;
