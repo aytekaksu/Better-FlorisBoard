@@ -1,22 +1,9 @@
 [
   [
     @autoKeys("jduaxphlmw"),
-    { "$": "case_selector",
-      "lower": {
-        "code":  223, "label": "ß", "popup": {
-          "relevant": [
-            { "code":  180, "label": "´" }
-          ]
-        }
-      },
-      "upper": {
-        "code": 7838, "label": "ẞ", "popup": {
-          "relevant": [
-            { "code":  180, "label": "´" }
-          ]
-        }
-      }
-    }
+    {"$": "case_selector",
+      "lower": {"glyph": "ß", "relevant": ["´"]},
+      "upper": {"glyph": "ẞ", "relevant": ["´"]}}
   ],
   [
     @autoKeys("ctieobnrsgq")

@@ -2,47 +2,26 @@
   [
     { "$": "auto_text_key", "code": 12615, "label": "ㅇ"},
     { "$": "auto_text_key", "code": 12641, "label": "ㅡ"},
-    { "$": "case_selector",
-      "lower": { "code": 12628, "label": "ㅔ" },
-      "upper": { "code": 12630, "label": "ㅖ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㅔ"}, "upper": {"glyph": "ㅖ"}},
     { "$": "auto_text_key", "code": 12601, "label": "ㄹ"},
     { "$": "auto_text_key", "code": 12620, "label": "ㅌ"},
-    { "$": "case_selector",
-      "lower": { "code": 12624, "label": "ㅐ" },
-      "upper": { "code": 12626, "label": "ㅒ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㅐ"}, "upper": {"glyph": "ㅒ"}},
     @autoKeys("ㅜㅣㅗㅍ", width=6)
   ],
   [
     { "$": "auto_text_key", "code": 12623, "label": "ㅏ"},
-    { "$": "case_selector",
-      "lower": { "code": 12613, "label": "ㅅ" },
-      "upper": { "code": 12614, "label": "ㅆ" }
-    },
-    { "$": "case_selector",
-      "lower": { "code": 12599, "label": "ㄷ" },
-      "upper": { "code": 12600, "label": "ㄸ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㅅ"}, "upper": {"glyph": "ㅆ"}},
+    {"$": "case_selector", "lower": {"glyph": "ㄷ"}, "upper": {"glyph": "ㄸ"}},
     { "$": "auto_text_key", "code": 12625, "label": "ㅑ"},
-    { "$": "case_selector",
-      "lower": { "code": 12593, "label": "ㄱ" },
-      "upper": { "code": 12594, "label": "ㄲ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㄱ"}, "upper": {"glyph": "ㄲ"}},
     { "$": "auto_text_key", "code": 12622, "label": "ㅎ"},
-    { "$": "case_selector",
-      "lower": { "code": 12616, "label": "ㅈ" },
-      "upper": { "code": 12617, "label": "ㅉ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㅈ"}, "upper": {"glyph": "ㅉ"}},
     { "$": "auto_text_key", "code": 12619, "label": "ㅋ"},
     { "$": "auto_text_key", "code": 12635, "label": "ㅛ"}
   ],
   [
     @autoKeys("ㅕㅠㅊㅓ", width=6),
-    { "$": "case_selector",
-      "lower": { "code": 12610, "label": "ㅂ" },
-      "upper": { "code": 12611, "label": "ㅃ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ㅂ"}, "upper": {"glyph": "ㅃ"}},
     { "$": "auto_text_key", "code": 12596, "label": "ㄴ"},
     { "$": "auto_text_key", "code": 12609, "label": "ㅁ"}
   ]

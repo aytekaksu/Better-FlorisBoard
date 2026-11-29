@@ -996,7 +996,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
                 val (key, comma) = marker.destructured
                 (fragments[key] ?: error("$name contains an unknown @key fragment: $key")) + comma
             }
-            return expandCompactKeys(text, name, allowWidthPairs = true)
+            return expandCompactKeys(text, name, isSymbolLayout = true)
         }
 
         private fun prepareLayouts(
@@ -1128,22 +1128,47 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             else -> false
         }
 
-        private fun expandCompactKeys(text: String, name: String, allowWidthPairs: Boolean = false): String {
+        private fun expandCompactKeys(text: String, name: String, isSymbolLayout: Boolean = false): String {
             val rows = validateLayout(text, name)
             if (!hasCompactKeyField(rows)) return text
             var expanded = 0
             val layout = rows.map { row ->
                 (row as List<*>).map { key ->
                     val fields = key as Map<*, *>
-                    if (fields.keys.none(::isCompactKeyField)) {
+                    if (!hasCompactKeyField(fields)) {
                         fields
-                    } else {
+                    } else if (fields.keys.any(::isCompactKeyField)) {
                         expanded++
                         if ("widthPair" in fields) {
-                            check(allowWidthPairs) { "$name may only use width pairs in symbol layouts" }
+                            check(isSymbolLayout) { "$name may only use width pairs in symbol layouts" }
                             expandWidthPair(fields, name)
                         } else {
                             expandGlyphKey(fields, name)
+                        }
+                    } else {
+                        val branches = when (fields["\$"]) {
+                            "case_selector" -> listOf("lower", "upper").takeUnless { isSymbolLayout }
+                            "shift_state_selector" -> listOf("shiftedManual", "default").takeUnless { isSymbolLayout }
+                            "char_width_selector" -> listOf("full", "half").takeIf { isSymbolLayout }
+                            else -> null
+                        }
+                        check(branches != null) {
+                            "$name must use each compact marker once as a complete key in a layout row"
+                        }
+                        check(fields.keys.toList() == listOf("\$") + branches) {
+                            "$name compact selector needs its two ordered branches"
+                        }
+                        fields.mapValues { (field, value) ->
+                            if (field == "\$") {
+                                value
+                            } else {
+                                val branch = value as? Map<*, *>
+                                check(branch != null && "glyph" in branch) {
+                                    "$name compact selector needs a glyph key in each branch"
+                                }
+                                expanded++
+                                expandGlyphKey(branch, name)
+                            }
                         }
                     }
                 }
@@ -2271,6 +2296,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
                 failure = failure,
             )
         }
+        val caseGlyphs = """{"${'$'}":"case_selector","lower":{"glyph":"a"},"upper":{"glyph":"B"}}"""
         for ((key, failure) in listOf(
             """{"glyph":"◌̩"}""" to "needs one Unicode scalar",
             """{"glyph":{"dotted":"x̩"}}""" to "needs the display circle",
@@ -2280,6 +2306,10 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             """{"popup":{"main":{"glyph":"a"}}}""" to "as a complete key",
             """{"widthPair":{"full":"＃","half":"#"},"popup":{"main":{"otherWidth":true}}}""" to
                 "only use width pairs in symbol layouts",
+            caseGlyphs.replace("\"upper\"", "\"default\"") to "needs its two ordered branches",
+            caseGlyphs.replace("\"glyph\":\"B\"", "\"code\":66,\"label\":\"B\"") to "needs a glyph key in each branch",
+            caseGlyphs.replace("\"glyph\":\"B\"", "\"glyph\":\"Q\",\"glyph\":\"B\"") to "as a complete key",
+            """{"${'$'}":"char_width_selector","full":{"glyph":"＃"},"half":{"glyph":"#"}}""" to "as a complete key",
         )) {
             exercise(listOf("glyph"), mapOf("glyph.json.in" to "[[$key]]\n"), failure = failure)
         }

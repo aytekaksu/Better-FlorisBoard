@@ -1,18 +1,9 @@
 [
   [
     @autoKeys("qwfpbjluy"),
-    { "$": "case_selector",
-      "lower": { "code":   59, "label": ";", "popup": {
-        "relevant": [
-          { "code":   58, "label": ":" }
-        ]
-      } },
-      "upper": { "code":   58, "label": ":", "popup": {
-        "relevant": [
-          { "code":   59, "label": ";" }
-        ]
-      } }
-    }
+    {"$": "case_selector",
+      "lower": {"glyph": ";", "relevant": [":"]},
+      "upper": {"glyph": ":", "relevant": [";"]}}
   ],
   [
     @autoKeys("arstgmneio")

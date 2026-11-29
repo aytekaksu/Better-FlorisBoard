@@ -1,13 +1,8 @@
 [
   [
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65312, "label": "＠", "popup": {
-          "main": { "code": 64, "label": "@" }
-        }
-      },
-      "half": { "code": 64, "label": "@" }
-    },
+    {"$": "char_width_selector",
+      "full": {"glyph": "＠", "main": "@"},
+      "half": {"glyph": "@"}},
     {"widthPair": {"full": "＃", "half": "#"},
       "popup": {"main": {"otherWidth": true}, "relevant": ["〒", "〠", "№"]}},
     { "code": -801, "label": "currency_slot_1", "popup": {
@@ -24,108 +19,24 @@
       "popup": {"main": {"otherWidth": true}, "relevant": ["‰", "℅"]}},
     {"widthPair": {"full": "＆", "half": "&"},
       "popup": {"main": {"otherWidth": true}}},
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65293, "label": "－", "popup": {
-          "main": { "code": 65343, "label": "＿" },
-          "relevant": [
-            { "code": 45, "label": "-" },
-            { "code": 95, "label": "_" },
-            { "code": 8212, "label": "—" },
-            { "code": 8211, "label": "–" },
-            { "code": 183, "label": "·" }
-          ]
-        }
-      },
-      "half": { "code": 45, "label": "-", "popup": {
-          "main": { "code": 95, "label": "_" },
-          "relevant": [
-            { "code": 65293, "label": "－" },
-            { "code": 65343, "label": "＿" },
-            { "code": 8212, "label": "—" },
-            { "code": 8211, "label": "–" },
-            { "code": 183, "label": "·" }
-          ]
-        }
-      }
-    },
+    {"$": "char_width_selector",
+      "full": {"glyph": "－", "main": "＿", "relevant": ["-", "_", "—", "–", "·"]},
+      "half": {"glyph": "-", "main": "_", "relevant": ["－", "＿", "—", "–", "·"]}},
     {"widthPair": {"full": "＋", "half": "+"},
       "popup": {"main": {"otherWidth": true}, "relevant": ["±", "=", "＝"]}},
-    {
-      "$": "char_width_selector",
-      "full": { "code": 12300, "label": "「", "popup": {
-          "main": { "code": 12302, "label": "『" },
-          "relevant": [
-            { "code": 12304, "label": "【" },
-            { "code": 12310, "label": "〖" },
-            { "code": 65288, "label": "（" },
-            { "code": 65339, "label": "［" }
-          ]
-        }
-      },
-      "half": { "code": 65378, "label": "｢", "popup": {
-          "main": { "code": 12300, "label": "「" },
-          "relevant": [
-            { "code": 12302, "label": "『" },
-            { "code": 12304, "label": "【" },
-            { "code": 12310, "label": "〖" },
-            { "code":    40, "label": "(" },
-            { "code":    91, "label": "[" }
-          ]
-        }
-      }
-    },
-    {
-      "$": "char_width_selector",
-      "full": { "code": 12301, "label": "」", "popup": {
-          "main": { "code": 12303, "label": "』" },
-          "relevant": [
-            { "code": 12305, "label": "】" },
-            { "code": 12311, "label": "〗" },
-            { "code": 65289, "label": "）" },
-            { "code": 65341, "label": "］" }
-          ]
-        }
-      },
-      "half": { "code": 65379, "label": "｣", "popup": {
-          "main": { "code": 12301, "label": "」" },
-          "relevant": [
-            { "code": 12303, "label": "』" },
-            { "code": 12305, "label": "】" },
-            { "code": 12311, "label": "〗" },
-            { "code":    41, "label": ")" },
-            { "code":    93, "label": "]" }
-          ]
-        }
-      }
-    },
+    {"$": "char_width_selector",
+      "full": {"glyph": "「", "main": "『", "relevant": ["【", "〖", "（", "［"]},
+      "half": {"glyph": "｢", "main": "「", "relevant": ["『", "【", "〖", "(", "["]}},
+    {"$": "char_width_selector",
+      "full": {"glyph": "」", "main": "』", "relevant": ["】", "〗", "）", "］"]},
+      "half": {"glyph": "｣", "main": "」", "relevant": ["』", "】", "〗", ")", "]"]}},
     {"widthPair": {"full": "／", "half": "/"},
       "popup": {"main": {"otherWidth": true}}}
   ],
   [
-    {
-      "$": "char_width_selector",
-      "full": { "code": 65290, "label": "＊", "popup": {
-          "main": { "code": 8251, "label": "※" },
-          "relevant": [
-            { "code": 42, "label": "*" },
-            { "code": 8224, "label": "†" },
-            { "code": 9733, "label": "★" },
-            { "code": 8225, "label": "‡" }
-          ]
-        }
-      },
-      "half": {  "code": 42, "label": "*", "popup": {
-          "main": { "code": 65290, "label": "＊" },
-          "relevant": [
-            { "code": 8251, "label": "※" },
-            { "code": 8224, "label": "†" },
-            { "code": 9733, "label": "★" },
-            { "code": 8225, "label": "‡" }
-          ]
-        }
-      }
-    },
+    {"$": "char_width_selector",
+      "full": {"glyph": "＊", "main": "※", "relevant": ["*", "†", "★", "‡"]},
+      "half": {"glyph": "*", "main": "＊", "relevant": ["※", "†", "★", "‡"]}},
     { "glyph": "\"", "main": "”", "relevant": ["„", "“", "«", "»"] },
     { "glyph": "'", "main": "’", "relevant": ["‚", "‘", "‹", "›"] },
     {"widthPair": {"full": "：", "half": ":"},

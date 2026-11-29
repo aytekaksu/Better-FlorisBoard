@@ -1,27 +1,15 @@
 [
   [
-    { "$": "case_selector",
-      "lower": { "code": 7909, "label": "ụ" },
-      "upper": { "code": 7908, "label": "Ụ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ụ"}, "upper": {"glyph": "Ụ"}},
     @autoKeys("wertyuiop")
   ],
   [
     @autoKeys("asdfghjkl"),
-    { "$": "case_selector",
-      "lower": { "code": 7883, "label": "ị" },
-      "upper": { "code": 7882, "label": "Ị" }
-    }
+    {"$": "case_selector", "lower": {"glyph": "ị"}, "upper": {"glyph": "Ị"}}
   ],
   [
-    { "$": "case_selector",
-      "lower": { "code": 7749, "label": "ṅ" },
-      "upper": { "code": 7748, "label": "Ṅ" }
-    },
-    { "$": "case_selector",
-      "lower": { "code": 7885, "label": "ọ" },
-      "upper": { "code": 7884, "label": "Ọ" }
-    },
+    {"$": "case_selector", "lower": {"glyph": "ṅ"}, "upper": {"glyph": "Ṅ"}},
+    {"$": "case_selector", "lower": {"glyph": "ọ"}, "upper": {"glyph": "Ọ"}},
     @autoKeys("zcvbnm")
   ]
 ]
