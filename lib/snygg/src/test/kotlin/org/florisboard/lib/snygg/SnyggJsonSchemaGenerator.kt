@@ -20,6 +20,13 @@ import org.florisboard.lib.snygg.value.SnyggValueSpec
 import java.io.File
 
 object SnyggJsonSchemaGenerator {
+    private val sharedValueChoices by lazy {
+        SnyggSpec.elementsSpec.properties.entries
+            .groupBy({ (_, property) -> property.encoders.toList() }, { (name, _) -> name })
+            .filter { (encoders, names) -> encoders.isNotEmpty() && names.size > 1 }
+            .mapValues { (_, names) -> "snygg-${names.first()}-value-choices" }
+    }
+
     @OptIn(ExperimentalSerializationApi::class)
     @JvmStatic
     fun main(args: Array<String>) {
@@ -60,6 +67,9 @@ object SnyggJsonSchemaGenerator {
             "\$defs" to buildMap {
                 spec.allEncoders.forEach { encoder ->
                     put(encoder.id(), encoder.schema())
+                }
+                for ((encoders, id) in sharedValueChoices) {
+                    check(put(id, mapOf("oneOf" to oneOfList(encoders))) == null) { "Duplicate schema definition: $id" }
                 }
                 for ((ruleDecl, propertySetSpec) in spec.annotationSpecs) {
                     put(ruleDecl.propertySetId(), convertToSchema(propertySetSpec))
@@ -128,14 +138,20 @@ object SnyggJsonSchemaGenerator {
     }
 
     private fun SnyggSpecDecl.Property.schema(): Map<String, Any> {
+        val sharedId = sharedValueChoices[encoders.toList()]
+        val choices = if (sharedId == null) {
+            "oneOf" to oneOfList(encoders)
+        } else {
+            "\$ref" to "#/\$defs/$sharedId"
+        }
         return mapWithoutEmptyValuesOf(
             "title" to meta.title,
             "description" to meta.description,
-            "oneOf" to oneOfList(encoders),
+            choices,
         )
     }
 
-    private fun oneOfList(encoders: Set<SnyggValueEncoder>): List<Map<String, Any>> {
+    private fun oneOfList(encoders: Iterable<SnyggValueEncoder>): List<Map<String, Any>> {
         return encoders.map { encoder ->
             mapOf(
                 "\$ref" to "#/\$defs/${encoder.id()}",
