@@ -1,0 +1,27 @@
+[
+  [
+    {"glyph": "ˈ", "main": "ˌ"},
+    {"glyph": "ː", "main": "ˑ", "relevant": [{"dotted": "◌̆"}]},
+    { "code":   8599, "label": "↗︎", "popup": {
+      "main": { "code":   42779, "label": "ꜛ" }
+    } },
+    { "code":   8600, "label": "↘︎", "popup": {
+      "main": { "code":   42780, "label": "ꜜ" }
+    } },
+    {"glyph": "˩", "main": {"dotted": "◌̏"}},
+    {"glyph": "˨", "main": {"dotted": "◌̀"}, "relevant": [{"dotted": "◌̌"}]},
+    {"glyph": "˧", "main": {"dotted": "◌̄"}},
+    {"glyph": "˦", "main": {"dotted": "◌́"}, "relevant": [{"dotted": "◌̂"}]},
+    {"glyph": "˥", "main": {"dotted": "◌̋"}},
+    {"glyph": {"dotted": "◌͡"}, "main": "‿"}
+  ],
+  [
+    {"glyph": {"dotted": "◌̈"}},
+    {"glyph": {"dotted": "◌̹"}, "main": {"dotted": "◌͗"}, "relevant": [{"dotted": "◌̜"}, {"dotted": "◌͑"}]},
+    {"glyph": {"dotted": "◌̠"}, "main": {"dotted": "◌˗"}},
+    {"glyph": {"dotted": "◌̃"}, "main": {"dotted": "◌̴"}, "relevant": [{"dotted": "◌˞"}]},
+    {"glyph": "[", "relevant": ["(", "⸨", "⟦", "⟨", "⟪", "{"]},
+    {"glyph": "]", "relevant": [")", "⸩", "⟧", "⟩", "⟫", "}"]},
+    {"glyph": "/", "main": "\\", "relevant": ["⫽", "‖", "|"]}
+  ]
+]

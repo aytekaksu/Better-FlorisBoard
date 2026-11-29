@@ -518,6 +518,19 @@ private object SubtypePresetManifest {
     }
 }
 
+private object BundledGlyphKey {
+    fun scalarCode(label: String): Int? {
+        if (label.isEmpty()) return null
+        val code = label.codePointAt(0)
+        return code.takeIf { it !in 0xD800..0xDFFF && label.length == Character.charCount(it) }
+    }
+
+    fun key(label: String, code: Int, auto: Boolean): Map<String, Any> {
+        val key = mapOf("code" to code, "label" to label)
+        return if (auto) mapOf("\$" to "auto_text_key") + key else key
+    }
+}
+
 @CacheableTask
 abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
     @get:InputDirectory
@@ -669,12 +682,11 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                 check(glyphs.isNotEmpty()) { "$name needs a nonempty glyph popup list" }
                 return glyphs.map { item ->
                     val label = item as? String ?: ""
-                    val code = label.codePoints().toArray().singleOrNull()
-                    check(code != null && code !in 0xD800..0xDFFF) {
+                    val code = BundledGlyphKey.scalarCode(label)
+                    check(code != null) {
                         "$name glyph popup choices must be single Unicode scalars"
                     }
-                    val key = mapOf("code" to code, "label" to label)
-                    if (kind == "auto") mapOf("\$" to "auto_text_key") + key else key
+                    BundledGlyphKey.key(label, code, auto = kind == "auto")
                 }
             }
 
@@ -754,6 +766,8 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         private val KANA_MARKER =
             Regex("""^    @kanaKeys\($CASE_ROW, $CASE_ROW, $CASE_ROW(?:, width=([4-7]))?\)(,?)$""")
         private val SYMBOL_MARKER = Regex("""^    @key\("([a-z0-9_]+)"\)(,?)$""", RegexOption.MULTILINE)
+        private val GLYPH_FIELD = Regex("""(?<!\\)"(?:glyph|autoGlyph)"\s*:""")
+        private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private const val FRAGMENT_PLACEHOLDER = "__florisboard_symbol_key"
         private val FILE_NAME = Regex("[a-z0-9_]+\\.json")
         private val SOURCE_NAME = Regex("[a-z0-9_]+")
@@ -812,11 +826,14 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             val keysInRows = validateLayout(skeleton, name).sumOf { row ->
                 (row as List<*>).count { it == placeholder }
             }
-            check(count > 0 && keysInRows == count) { "$name must use @key markers as complete keys in layout rows" }
-            return SYMBOL_MARKER.replace(template) { marker ->
+            check((count > 0 || GLYPH_FIELD.containsMatchIn(template)) && keysInRows == count) {
+                "$name must use @key markers as complete keys in layout rows"
+            }
+            val text = SYMBOL_MARKER.replace(template) { marker ->
                 val (key, comma) = marker.destructured
                 (fragments[key] ?: error("$name contains an unknown @key fragment: $key")) + comma
-            }.also { validateLayout(it, name) }
+            }
+            return expandGlyphKeys(text, name)
         }
 
         private fun prepareLayouts(
@@ -829,7 +846,9 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             val label = if (type == "characters") "character layout" else "$type layout"
             val expected = expectedFiles(extensionFile, type, label)
             val static = listFiles(staticFiles, ".json").mapTo(mutableSetOf()) { file ->
-                validateLayout(readSource(file), file.name)
+                check(!hasGlyphField(validateLayout(readSource(file), file.name))) {
+                    "${file.name} needs a generated template for compact glyph keys"
+                }
                 file.name
             }
             val generated = listFiles(sources, ".json.in").associate { file ->
@@ -927,9 +946,72 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
                     }.joinToString("\n")
                 }
             } + "\n"
-            check(count > 0) { "$name contains no key markers" }
-            validateLayout(text, name)
-            return text
+            check(count > 0 || GLYPH_FIELD.containsMatchIn(template)) { "$name contains no key markers" }
+            return expandGlyphKeys(text, name)
+        }
+
+        private fun isGlyphField(field: Any?) = field == "glyph" || field == "autoGlyph"
+
+        private fun hasGlyphField(value: Any?): Boolean = when (value) {
+            is Map<*, *> -> value.keys.any(::isGlyphField) || value.values.any(::hasGlyphField)
+            is List<*> -> value.any(::hasGlyphField)
+            else -> false
+        }
+
+        private fun expandGlyphKeys(text: String, name: String): String {
+            val rows = validateLayout(text, name)
+            if (!hasGlyphField(rows)) return text
+            var expanded = 0
+            val layout = rows.map { row ->
+                (row as List<*>).map { key ->
+                    val fields = key as Map<*, *>
+                    if (fields.keys.none(::isGlyphField)) {
+                        fields
+                    } else {
+                        expanded++
+                        expandGlyphKey(fields, name)
+                    }
+                }
+            }
+            check(expanded == GLYPH_FIELD.findAll(text).count() && !hasGlyphField(layout)) {
+                "$name must use each glyph marker once as a complete key in a layout row"
+            }
+            return JsonOutput.prettyPrint(glyphJson.toJson(layout), true) + "\n"
+        }
+
+        private fun expandGlyphKey(fields: Map<*, *>, name: String): Map<String, Any> {
+            val marker = fields.keys.singleOrNull(::isGlyphField) ?: error("$name needs one glyph key type")
+            check(fields.keys.all { it == marker || it == "main" || it == "relevant" }) {
+                "$name compact glyph keys accept only main and relevant alternatives"
+            }
+
+            fun atom(value: Any?): Map<String, Any> {
+                val label: String
+                val code: Int
+                if (value is Map<*, *>) {
+                    label = value["dotted"] as? String ?: ""
+                    val points = label.codePoints().toArray()
+                    check(value.size == 1 && points.size == 2 && points[0] == 0x25CC && points[1] !in 0xD800..0xDFFF) {
+                        "$name dotted glyph needs the display circle followed by one Unicode scalar"
+                    }
+                    code = points[1]
+                } else {
+                    label = value as? String ?: ""
+                    code = BundledGlyphKey.scalarCode(label) ?: error("$name glyph needs one Unicode scalar")
+                }
+                return BundledGlyphKey.key(label, code, auto = marker == "autoGlyph")
+            }
+
+            val popup = fields.filterKeys { it != marker }.mapValues { (field, value) ->
+                if (field == "main") {
+                    atom(value)
+                } else {
+                    check(value is List<*> && value.isNotEmpty()) { "$name needs a nonempty glyph alternative list" }
+                    value.map(::atom)
+                }
+            }
+            val key = atom(fields[marker])
+            return if (popup.isEmpty()) key else key + ("popup" to popup)
         }
 
         private fun expandSelectorKeys(marker: MatchResult, name: String, kana: Boolean): String {
@@ -1943,6 +2025,16 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
                 mapOf("kana.json.in" to "[\n  [\n    @kanaKeys($row)\n  ]\n]\n"),
                 failure = failure,
             )
+        }
+        for ((key, failure) in listOf(
+            """{"glyph":"◌̩"}""" to "needs one Unicode scalar",
+            """{"glyph":{"dotted":"x̩"}}""" to "needs the display circle",
+            """{"glyph":"a","relevant":[]}""" to "nonempty glyph alternative list",
+            """{"glyph":"a","autoGlyph":"b"}""" to "needs one glyph key type",
+            """{"glyph":"a","glyph":"b"}""" to "as a complete key",
+            """{"popup":{"main":{"glyph":"a"}}}""" to "as a complete key",
+        )) {
+            exercise(listOf("glyph"), mapOf("glyph.json.in" to "[[$key]]\n"), failure = failure)
         }
 
         exercise(listOf("ascii"), emptyMap(), failure = "missing=[ascii.json]")
