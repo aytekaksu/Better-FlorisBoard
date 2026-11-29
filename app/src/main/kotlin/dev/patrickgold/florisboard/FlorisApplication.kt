@@ -227,7 +227,12 @@ class FlorisApplication : Application(), Configuration.Provider {
     }
     val extensionManager = lazy { ExtensionManager(this) }
     val glideTypingManager = lazy { GlideTypingManager(this) }
-    val keyboardExtensionRepository = lazy { KeyboardExtensionRepository(this) }
+    val keyboardExtensionRepository = lazy {
+        KeyboardExtensionRepository(
+            extensionManager.value.keyboardExtensions.refreshed,
+            CoroutineScope(Dispatchers.Default + SupervisorJob()),
+        )
+    }
     val keyboardManager = lazy {
         KeyboardManager(
             this,
