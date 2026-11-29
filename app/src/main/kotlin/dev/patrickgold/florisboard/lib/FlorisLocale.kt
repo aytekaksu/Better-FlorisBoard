@@ -6,8 +6,6 @@
 
 package dev.patrickgold.florisboard.lib
 
-import android.content.Context
-import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.lib.FlorisLocale.Companion.default
 import java.util.Locale
 import kotlinx.serialization.KSerializer
@@ -62,15 +60,6 @@ class FlorisLocale private constructor(val base: Locale) {
 
         /** Wraps the locales installed on the system. */
         fun installedSystemLocales(): List<FlorisLocale> = Locale.getAvailableLocales().map { from(it) }
-
-        /** Includes locales supplied by installed language packs. */
-        fun extendedAvailableLocales(context: Context): List<FlorisLocale> {
-            val extensionManager by context.extensionManager()
-            val packLocales = extensionManager.languagePacks.value.flatMap { pack ->
-                pack.items.map { it.locale }
-            }
-            return mergeAvailableLocales(installedSystemLocales(), packLocales)
-        }
     }
 
     private fun buildLocaleString(delimiter: Char) = buildString {
