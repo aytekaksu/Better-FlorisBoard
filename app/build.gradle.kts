@@ -1720,6 +1720,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             }
             check(rows.size == 5) { "Named tone roles need exactly four role rows" }
             check(glyphs.size == 65) { "Named tone roles need five single tones and three runs of 20 pairs" }
+            val pairSeparator = if (connector == ",") ", " else " $connector "
             val runs = listOf(glyphs.take(5)) + glyphs.drop(5).chunked(20)
             val stems = mutableSetOf<String>()
             return rows.drop(1).zip(runs).flatMapIndexed { index, (row, run) ->
@@ -1745,7 +1746,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 checkNamedKeywords(keywords)
                 run.zip(codes).map { (glyph, points) ->
                     val active = points.map { tones[it - toneRange.first] }
-                    val toneName = active.joinToString(" $connector ")
+                    val toneName = active.joinToString(pairSeparator)
                     val words = keywordToneWords(keywords, tones, active).joinToString("|")
                     "\t$glyph;$name$namedToneSeparator$toneName;$words"
                 }
@@ -2857,16 +2858,22 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         val roleRows = listOf("✋", "🫱‍🫲", "🫱‍🫲‍♂️", "🫱‍🫲‍♀️")
             .mapIndexed { index, stem -> "\t@role;$stem;Role $index;$roleKeywords" }
         val roleBase = "🤝;Handshake;pair|alpha"
+        fun exerciseRoles(base: String, rows: List<String>, failure: String? = null, marker: String = roleMarker) =
+            exercise(failure) { root ->
+                root.writeFixture("sources/en.txt.in", english.replace(englishVariants, roleVariants))
+                val roles = (listOf(marker) + rows).joinToString("\n", postfix = "\n")
+                root.writeFixture("sources/de.txt.in", template.replace("$roleBase\n", "$base\n$roles"))
+                root.writeFixture("output/ime/media/emoji/stale.txt", "stale")
+            }
+        val commaOutput = exerciseRoles(roleBase, roleRows, marker = "\t@namedToneRoles;,")
+        check("\t🫱🏻‍🫲🏿;Role 1: Light, Dark;Dark|sample|Light" in commaOutput.resolve("de.txt").readLines()) {
+            "Comma joins paired tone names without a leading space"
+        }
         for ((base, rows, failure) in listOf(
             Triple("🤝;Handshake", roleRows, "need a three-field base row"),
             Triple(roleBase, listOf(roleRows[0], roleRows[2], roleRows[1], roleRows[3]), "English glyph stem order"),
         )) {
-            exercise(failure) { root ->
-                root.writeFixture("sources/en.txt.in", english.replace(englishVariants, roleVariants))
-                val roles = (listOf(roleMarker) + rows).joinToString("\n", postfix = "\n")
-                root.writeFixture("sources/de.txt.in", template.replace("$roleBase\n", "$base\n$roles"))
-                root.writeFixture("output/ime/media/emoji/stale.txt", "stale")
-            }
+            exerciseRoles(base, rows, failure)
         }
         for (marker in listOf(roleMarker, roleRows.first().trimStart())) {
             rejectSource("en", "Misplaced named tone role marker") { english.replace(englishVariants, marker) }

@@ -568,71 +568,11 @@
 👯‍♂️;Männer mit Hasenohren;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
 	@namedToneVariantsByKeywordOrder;Bunnys|{dark}|Hasenohren|{light}|Männer|Männer mit Hasenohren|{medium-light}|{medium}|{medium-dark}|Party|tanzen|Zwillinge
 👯‍♀️;Frauen mit Hasenohren;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|Party
-	👯🏻‍♀️;Frauen mit Hasenohren: helle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|Party
-	👯🏼‍♀️;Frauen mit Hasenohren: mittelhelle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|Party
-	👯🏽‍♀️;Frauen mit Hasenohren: mittlere Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mittlere Hautfarbe|Party
-	👯🏾‍♀️;Frauen mit Hasenohren: mitteldunkle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|Party
-	👯🏿‍♀️;Frauen mit Hasenohren: dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|Party
-	🧑🏻‍🐰‍🧑🏼;Personen mit Hasenohren: helle Hautfarbe, mittelhelle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏻‍🐰‍🧑🏽;Personen mit Hasenohren: helle Hautfarbe, mittlere Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏻‍🐰‍🧑🏾;Personen mit Hasenohren: helle Hautfarbe, mitteldunkle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mitteldunkle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏻‍🐰‍🧑🏿;Personen mit Hasenohren: helle Hautfarbe, dunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|helle Hautfarbe|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏼‍🐰‍🧑🏻;Personen mit Hasenohren: mittelhelle Hautfarbe, helle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏼‍🐰‍🧑🏽;Personen mit Hasenohren: mittelhelle Hautfarbe, mittlere Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mittelhelle Hautfarbe|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏼‍🐰‍🧑🏾;Personen mit Hasenohren: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏼‍🐰‍🧑🏿;Personen mit Hasenohren: mittelhelle Hautfarbe, dunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏽‍🐰‍🧑🏻;Personen mit Hasenohren: mittlere Hautfarbe, helle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏽‍🐰‍🧑🏼;Personen mit Hasenohren: mittlere Hautfarbe, mittelhelle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mittelhelle Hautfarbe|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏽‍🐰‍🧑🏾;Personen mit Hasenohren: mittlere Hautfarbe, mitteldunkle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏽‍🐰‍🧑🏿;Personen mit Hasenohren: mittlere Hautfarbe, dunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏾‍🐰‍🧑🏻;Personen mit Hasenohren: mitteldunkle Hautfarbe, helle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|helle Hautfarbe|Leute|mitteldunkle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏾‍🐰‍🧑🏼;Personen mit Hasenohren: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏾‍🐰‍🧑🏽;Personen mit Hasenohren: mitteldunkle Hautfarbe, mittlere Hautfarbe;Bunny|Bunnys|doppelt|Hasenohren|Leute|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏾‍🐰‍🧑🏿;Personen mit Hasenohren: mitteldunkle Hautfarbe, dunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mitteldunkle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏿‍🐰‍🧑🏻;Personen mit Hasenohren: dunkle Hautfarbe, helle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|helle Hautfarbe|Leute|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏿‍🐰‍🧑🏼;Personen mit Hasenohren: dunkle Hautfarbe, mittelhelle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mittelhelle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏿‍🐰‍🧑🏽;Personen mit Hasenohren: dunkle Hautfarbe, mittlere Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mittlere Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	🧑🏿‍🐰‍🧑🏾;Personen mit Hasenohren: dunkle Hautfarbe, mitteldunkle Hautfarbe;Bunny|Bunnys|doppelt|dunkle Hautfarbe|Hasenohren|Leute|mitteldunkle Hautfarbe|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
-	👨🏻‍🐰‍👨🏼;Männer mit Hasenohren: helle Hautfarbe, mittelhelle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏻‍🐰‍👨🏽;Männer mit Hasenohren: helle Hautfarbe, mittlere Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏻‍🐰‍👨🏾;Männer mit Hasenohren: helle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏻‍🐰‍👨🏿;Männer mit Hasenohren: helle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
-	👨🏼‍🐰‍👨🏻;Männer mit Hasenohren: mittelhelle Hautfarbe, helle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏼‍🐰‍👨🏽;Männer mit Hasenohren: mittelhelle Hautfarbe, mittlere Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏼‍🐰‍👨🏾;Männer mit Hasenohren: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏼‍🐰‍👨🏿;Männer mit Hasenohren: mittelhelle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏽‍🐰‍👨🏻;Männer mit Hasenohren: mittlere Hautfarbe, helle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏽‍🐰‍👨🏼;Männer mit Hasenohren: mittlere Hautfarbe, mittelhelle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏽‍🐰‍👨🏾;Männer mit Hasenohren: mittlere Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏽‍🐰‍👨🏿;Männer mit Hasenohren: mittlere Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏾‍🐰‍👨🏻;Männer mit Hasenohren: mitteldunkle Hautfarbe, helle Hautfarbe;Bunnys|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏾‍🐰‍👨🏼;Männer mit Hasenohren: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏾‍🐰‍👨🏽;Männer mit Hasenohren: mitteldunkle Hautfarbe, mittlere Hautfarbe;Bunnys|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏾‍🐰‍👨🏿;Männer mit Hasenohren: mitteldunkle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏿‍🐰‍👨🏻;Männer mit Hasenohren: dunkle Hautfarbe, helle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|helle Hautfarbe|Männer|Männer mit Hasenohren|Party|tanzen|Zwillinge
-	👨🏿‍🐰‍👨🏼;Männer mit Hasenohren: dunkle Hautfarbe, mittelhelle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mittelhelle Hautfarbe|Party|tanzen|Zwillinge
-	👨🏿‍🐰‍👨🏽;Männer mit Hasenohren: dunkle Hautfarbe, mittlere Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mittlere Hautfarbe|Party|tanzen|Zwillinge
-	👨🏿‍🐰‍👨🏾;Männer mit Hasenohren: dunkle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Hasenohren|Männer|Männer mit Hasenohren|mitteldunkle Hautfarbe|Party|tanzen|Zwillinge
-	👩🏻‍🐰‍👩🏼;Frauen mit Hasenohren: helle Hautfarbe, mittelhelle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mittelhelle Hautfarbe|Party
-	👩🏻‍🐰‍👩🏽;Frauen mit Hasenohren: helle Hautfarbe, mittlere Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏻‍🐰‍👩🏾;Frauen mit Hasenohren: helle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mitteldunkle Hautfarbe|Party
-	👩🏻‍🐰‍👩🏿;Frauen mit Hasenohren: helle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|Party
-	👩🏼‍🐰‍👩🏻;Frauen mit Hasenohren: mittelhelle Hautfarbe, helle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mittelhelle Hautfarbe|Party
-	👩🏼‍🐰‍👩🏽;Frauen mit Hasenohren: mittelhelle Hautfarbe, mittlere Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏼‍🐰‍👩🏾;Frauen mit Hasenohren: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party
-	👩🏼‍🐰‍👩🏿;Frauen mit Hasenohren: mittelhelle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|Party
-	👩🏽‍🐰‍👩🏻;Frauen mit Hasenohren: mittlere Hautfarbe, helle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏽‍🐰‍👩🏼;Frauen mit Hasenohren: mittlere Hautfarbe, mittelhelle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏽‍🐰‍👩🏾;Frauen mit Hasenohren: mittlere Hautfarbe, mitteldunkle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏽‍🐰‍👩🏿;Frauen mit Hasenohren: mittlere Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mittlere Hautfarbe|Party
-	👩🏾‍🐰‍👩🏻;Frauen mit Hasenohren: mitteldunkle Hautfarbe, helle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|mitteldunkle Hautfarbe|Party
-	👩🏾‍🐰‍👩🏼;Frauen mit Hasenohren: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Party
-	👩🏾‍🐰‍👩🏽;Frauen mit Hasenohren: mitteldunkle Hautfarbe, mittlere Hautfarbe;Bunnys|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|mittlere Hautfarbe|Party
-	👩🏾‍🐰‍👩🏿;Frauen mit Hasenohren: mitteldunkle Hautfarbe, dunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|Party
-	👩🏿‍🐰‍👩🏻;Frauen mit Hasenohren: dunkle Hautfarbe, helle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|helle Hautfarbe|Party
-	👩🏿‍🐰‍👩🏼;Frauen mit Hasenohren: dunkle Hautfarbe, mittelhelle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mittelhelle Hautfarbe|Party
-	👩🏿‍🐰‍👩🏽;Frauen mit Hasenohren: dunkle Hautfarbe, mittlere Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mittlere Hautfarbe|Party
-	👩🏿‍🐰‍👩🏾;Frauen mit Hasenohren: dunkle Hautfarbe, mitteldunkle Hautfarbe;Bunnys|dunkle Hautfarbe|Frauen|Frauen mit Hasenohren|Hasenohren|mitteldunkle Hautfarbe|Party
+	@namedToneRoles;,
+	@role;👯‍♀️;Frauen mit Hasenohren;Bunnys|{dark}|Frauen|Frauen mit Hasenohren|Hasenohren|{light}|{medium-light}|{medium}|{medium-dark}|Party
+	@role;🧑‍🐰‍🧑;Personen mit Hasenohren;Bunny|Bunnys|doppelt|{dark}|Hasenohren|{light}|Leute|{medium-dark}|{medium-light}|{medium}|Party|Person|Personen mit Hasenohren|seelenverwandt|Tanzen|Tänzerinnen|Zwillinge
+	@role;👨‍🐰‍👨;Männer mit Hasenohren;Bunnys|{dark}|Hasenohren|{light}|Männer|Männer mit Hasenohren|{medium-dark}|{medium-light}|{medium}|Party|tanzen|Zwillinge
+	@role;👩‍🐰‍👩;Frauen mit Hasenohren;Bunnys|{dark}|Frauen|Frauen mit Hasenohren|Hasenohren|{light}|{medium-dark}|{medium-light}|{medium}|Party
 🧖;Person in Dampfsauna;
 	@namedToneVariants;abschalten|Dampfbad|Dampfsauna|entspannen|Frau|luxuriös|Person|Person in Dampfsauna|Relaxen|Sauna|Spa
 🧖‍♂️;Mann in Dampfsauna;Dampfsauna|Mann in Dampfsauna|Sauna
@@ -696,71 +636,11 @@
 🤼‍♂️;ringende Männer;Catchen|Catcher|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
 	@namedToneVariantsByKeywordOrder;Catchen|Catcher|{light}|{dark}|Männer|{medium-light}|{medium}|{medium-dark}|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
 🤼‍♀️;ringende Frauen;
-	🤼🏻‍♀️;ringende Frauen: helle Hautfarbe;catchen|Catcherin|helle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	🤼🏼‍♀️;ringende Frauen: mittelhelle Hautfarbe;catchen|Catcherin|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	🤼🏽‍♀️;ringende Frauen: mittlere Hautfarbe;catchen|Catcherin|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	🤼🏾‍♀️;ringende Frauen: mitteldunkle Hautfarbe;catchen|Catcherin|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	🤼🏿‍♀️;ringende Frauen: dunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	🧑🏻‍🫯‍🧑🏼;Ringer(in): helle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|helle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏻‍🫯‍🧑🏽;Ringer(in): helle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|helle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏻‍🫯‍🧑🏾;Ringer(in): helle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|helle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏻‍🫯‍🧑🏿;Ringer(in): helle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|helle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏼‍🫯‍🧑🏻;Ringer(in): mittelhelle Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏼‍🫯‍🧑🏽;Ringer(in): mittelhelle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏼‍🫯‍🧑🏾;Ringer(in): mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏼‍🫯‍🧑🏿;Ringer(in): mittelhelle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏽‍🫯‍🧑🏻;Ringer(in): mittlere Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏽‍🫯‍🧑🏼;Ringer(in): mittlere Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏽‍🫯‍🧑🏾;Ringer(in): mittlere Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏽‍🫯‍🧑🏿;Ringer(in): mittlere Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏾‍🫯‍🧑🏻;Ringer(in): mitteldunkle Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏾‍🫯‍🧑🏼;Ringer(in): mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏾‍🫯‍🧑🏽;Ringer(in): mitteldunkle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏾‍🫯‍🧑🏿;Ringer(in): mitteldunkle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏿‍🫯‍🧑🏻;Ringer(in): dunkle Hautfarbe, helle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|helle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏿‍🫯‍🧑🏼;Ringer(in): dunkle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏿‍🫯‍🧑🏽;Ringer(in): dunkle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	🧑🏿‍🫯‍🧑🏾;Ringer(in): dunkle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
-	👨🏻‍🫯‍👨🏼;ringende Männer: helle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏻‍🫯‍👨🏽;ringende Männer: helle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏻‍🫯‍👨🏾;ringende Männer: helle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mitteldunkle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏻‍🫯‍👨🏿;ringende Männer: helle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|helle Hautfarbe|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏼‍🫯‍👨🏻;ringende Männer: mittelhelle Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏼‍🫯‍👨🏽;ringende Männer: mittelhelle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|Männer|mittelhelle Hautfarbe|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏼‍🫯‍👨🏾;ringende Männer: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|Männer|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏼‍🫯‍👨🏿;ringende Männer: mittelhelle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏽‍🫯‍👨🏻;ringende Männer: mittlere Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏽‍🫯‍👨🏼;ringende Männer: mittlere Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|Männer|mittelhelle Hautfarbe|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏽‍🫯‍👨🏾;ringende Männer: mittlere Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|Männer|mitteldunkle Hautfarbe|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏽‍🫯‍👨🏿;ringende Männer: mittlere Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏾‍🫯‍👨🏻;ringende Männer: mitteldunkle Hautfarbe, helle Hautfarbe;Catchen|Catcher|helle Hautfarbe|Männer|mitteldunkle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏾‍🫯‍👨🏼;ringende Männer: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|Männer|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏾‍🫯‍👨🏽;ringende Männer: mitteldunkle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|Männer|mitteldunkle Hautfarbe|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏾‍🫯‍👨🏿;ringende Männer: mitteldunkle Hautfarbe, dunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mitteldunkle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏿‍🫯‍👨🏻;ringende Männer: dunkle Hautfarbe, helle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|helle Hautfarbe|Männer|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏿‍🫯‍👨🏼;ringende Männer: dunkle Hautfarbe, mittelhelle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mittelhelle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏿‍🫯‍👨🏽;ringende Männer: dunkle Hautfarbe, mittlere Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mittlere Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👨🏿‍🫯‍👨🏾;ringende Männer: dunkle Hautfarbe, mitteldunkle Hautfarbe;Catchen|Catcher|dunkle Hautfarbe|Männer|mitteldunkle Hautfarbe|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
-	👩🏻‍🫯‍👩🏼;ringende Frauen: helle Hautfarbe, mittelhelle Hautfarbe;catchen|Catcherin|helle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏻‍🫯‍👩🏽;ringende Frauen: helle Hautfarbe, mittlere Hautfarbe;catchen|Catcherin|helle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏻‍🫯‍👩🏾;ringende Frauen: helle Hautfarbe, mitteldunkle Hautfarbe;catchen|Catcherin|helle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏻‍🫯‍👩🏿;ringende Frauen: helle Hautfarbe, dunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|helle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏼‍🫯‍👩🏻;ringende Frauen: mittelhelle Hautfarbe, helle Hautfarbe;catchen|Catcherin|helle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏼‍🫯‍👩🏽;ringende Frauen: mittelhelle Hautfarbe, mittlere Hautfarbe;catchen|Catcherin|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏼‍🫯‍👩🏾;ringende Frauen: mittelhelle Hautfarbe, mitteldunkle Hautfarbe;catchen|Catcherin|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏼‍🫯‍👩🏿;ringende Frauen: mittelhelle Hautfarbe, dunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏽‍🫯‍👩🏻;ringende Frauen: mittlere Hautfarbe, helle Hautfarbe;catchen|Catcherin|helle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏽‍🫯‍👩🏼;ringende Frauen: mittlere Hautfarbe, mittelhelle Hautfarbe;catchen|Catcherin|mittelhelle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏽‍🫯‍👩🏾;ringende Frauen: mittlere Hautfarbe, mitteldunkle Hautfarbe;catchen|Catcherin|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏽‍🫯‍👩🏿;ringende Frauen: mittlere Hautfarbe, dunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏾‍🫯‍👩🏻;ringende Frauen: mitteldunkle Hautfarbe, helle Hautfarbe;catchen|Catcherin|helle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏾‍🫯‍👩🏼;ringende Frauen: mitteldunkle Hautfarbe, mittelhelle Hautfarbe;catchen|Catcherin|mitteldunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏾‍🫯‍👩🏽;ringende Frauen: mitteldunkle Hautfarbe, mittlere Hautfarbe;catchen|Catcherin|mitteldunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏾‍🫯‍👩🏿;ringende Frauen: mitteldunkle Hautfarbe, dunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏿‍🫯‍👩🏻;ringende Frauen: dunkle Hautfarbe, helle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|helle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏿‍🫯‍👩🏼;ringende Frauen: dunkle Hautfarbe, mittelhelle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mittelhelle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏿‍🫯‍👩🏽;ringende Frauen: dunkle Hautfarbe, mittlere Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mittlere Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
-	👩🏿‍🫯‍👩🏾;ringende Frauen: dunkle Hautfarbe, mitteldunkle Hautfarbe;catchen|Catcherin|dunkle Hautfarbe|mitteldunkle Hautfarbe|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
+	@namedToneRoles;,
+	@role;🤼‍♀️;ringende Frauen;catchen|Catcherin|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
+	@role;🧑‍🫯‍🧑;Ringer(in);Catchen|Catcher|{dark}|{light}|{medium-dark}|{medium-light}|{medium}|Person|ringen|Ringer|Ringer(in)|Ringkampf|Sport|Sportler|Wrestler|Wrestling
+	@role;👨‍🫯‍👨;ringende Männer;Catchen|Catcher|{dark}|{light}|Männer|{medium-dark}|{medium-light}|{medium}|ringen|Ringer|Ringkampf|Sport|Wrestler|Wrestling
+	@role;👩‍🫯‍👩;ringende Frauen;catchen|Catcherin|{dark}|{light}|{medium-dark}|{medium-light}|{medium}|Person|ringen|ringende Frauen|Ringer|Ringerin|Ringkampf|Sport|Wrestlerin|Wrestling
 🤽;Wasserballspieler(in);
 	@namedToneVariants;Person|Schwimmsport|Sport|Sportler|Sportlerin|Wasser|Wasserball|Wasserballspieler|Wasserballspieler(in)|Wasserballspielerin|Wassersport
 🤽‍♂️;Wasserballspieler;

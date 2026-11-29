@@ -52,6 +52,7 @@ tones or all 25 ordered pairs when a tone’s position among the words varies.
 `@role;untoned glyph;name;ordered keywords` rows with the same five slots.
 The stems follow English's order: five single tones, then three runs of 20
 unequal pairs. Each role keeps its own name, words, and keyword order.
+Use a word such as `et` or a comma (`,`) to join the two tone names.
 French generated names keep the narrow nonbreaking space before the colon.
 The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,
