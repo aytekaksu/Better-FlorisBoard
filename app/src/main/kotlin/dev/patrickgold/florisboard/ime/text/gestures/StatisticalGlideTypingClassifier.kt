@@ -519,37 +519,27 @@ class StatisticalGlideTypingClassifier(context: Context) {
             internal fun generateIdealGestures(word: String, keyIndex: KeyIndex): List<Gesture> =
                 keyIndex.tokenize(word).flatMap { wordKeys ->
                     val idealGesture = Gesture()
-                    val idealGestureWithLoops = Gesture()
+                    var loopedGesture: Gesture? = null
                     var previousKey: GlideTypingKey? = null
-                    var hasLoops = false
 
                     wordKeys.forEach { key ->
-                        // Add a little loop on a repeated physical key so that words such as
-                        // "pool" and "poll" can still be distinguished.
+                        val x = key.centerX
+                        val y = key.centerY
                         if (previousKey == key) {
-                            idealGestureWithLoops.addPoint(
-                                key.centerX + key.width / 4.0f,
-                                key.centerY + key.height / 4.0f,
-                            )
-                            idealGestureWithLoops.addPoint(
-                                key.centerX + key.width / 4.0f,
-                                key.centerY - key.height / 4.0f,
-                            )
-                            idealGestureWithLoops.addPoint(
-                                key.centerX - key.width / 4.0f,
-                                key.centerY - key.height / 4.0f,
-                            )
-                            idealGestureWithLoops.addPoint(
-                                key.centerX - key.width / 4.0f,
-                                key.centerY + key.height / 4.0f,
-                            )
-                            hasLoops = true
+                            // Start the alternate from the shared prefix on the first repeated key.
+                            val loop = loopedGesture ?: idealGesture.clone().also { loopedGesture = it }
+                            val dx = key.width / 4.0f
+                            val dy = key.height / 4.0f
+                            loop.addPoint(x + dx, y + dy)
+                            loop.addPoint(x + dx, y - dy)
+                            loop.addPoint(x - dx, y - dy)
+                            loop.addPoint(x - dx, y + dy)
                         }
-                        idealGesture.addPoint(key.centerX, key.centerY)
-                        idealGestureWithLoops.addPoint(key.centerX, key.centerY)
+                        idealGesture.addPoint(x, y)
+                        loopedGesture?.addPoint(x, y)
                         previousKey = key
                     }
-                    if (hasLoops) listOf(idealGesture, idealGestureWithLoops) else listOf(idealGesture)
+                    loopedGesture?.let { listOf(idealGesture, it) } ?: listOf(idealGesture)
                 }
 
             fun distance(x1: Float, y1: Float, x2: Float, y2: Float): Float = sqrt((x1 - x2).pow(2) + (y1 - y2).pow(2))
