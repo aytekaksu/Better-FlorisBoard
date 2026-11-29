@@ -6,7 +6,11 @@
 
 package org.florisboard.lib.snygg
 
+import org.florisboard.lib.snygg.SnyggSpecDecl.Declaration
+import org.florisboard.lib.snygg.SnyggSpecDecl.Property
+import org.florisboard.lib.snygg.SnyggSpecDecl.PropertySet
 import org.florisboard.lib.snygg.value.SnyggCircleShapeValue
+import org.florisboard.lib.snygg.value.SnyggContentScaleValue
 import org.florisboard.lib.snygg.value.SnyggCustomFontFamilyValue
 import org.florisboard.lib.snygg.value.SnyggCutCornerDpShapeValue
 import org.florisboard.lib.snygg.value.SnyggCutCornerPercentShapeValue
@@ -19,7 +23,6 @@ import org.florisboard.lib.snygg.value.SnyggFontWeightValue
 import org.florisboard.lib.snygg.value.SnyggGenericFontFamilyValue
 import org.florisboard.lib.snygg.value.SnyggInheritValue
 import org.florisboard.lib.snygg.value.SnyggNoValue
-import org.florisboard.lib.snygg.value.SnyggContentScaleValue
 import org.florisboard.lib.snygg.value.SnyggPaddingValue
 import org.florisboard.lib.snygg.value.SnyggRectangleShapeValue
 import org.florisboard.lib.snygg.value.SnyggRoundedCornerDpShapeValue
@@ -31,6 +34,7 @@ import org.florisboard.lib.snygg.value.SnyggTextDecorationLineValue
 import org.florisboard.lib.snygg.value.SnyggTextMaxLinesValue
 import org.florisboard.lib.snygg.value.SnyggTextOverflowValue
 import org.florisboard.lib.snygg.value.SnyggUriValue
+import org.florisboard.lib.snygg.value.SnyggValueEncoder
 import org.florisboard.lib.snygg.value.SnyggVarValue
 import org.florisboard.lib.snygg.value.SnyggYesValue
 
@@ -74,136 +78,98 @@ object Snygg {
     const val TextOverflow = "text-overflow"
 }
 
-object SnyggSpec : SnyggSpecDecl({
-    meta.title = "Snygg Stylesheet Specification"
-    meta.description = "This document describes the Snygg stylesheet specification."
+object SnyggSpec : SnyggSpecDecl(builtInDeclaration())
 
-    annotation(SnyggAnnotationRule.Defines).singleSet {
-        pattern(SnyggVarValue.VariableNameRegex) {
-            any()
-        }
+private val emptySchemaMeta = JsonSchemaMeta(title = "", description = "")
+
+private fun property(
+    vararg encoders: SnyggValueEncoder,
+    inherits: Boolean = false,
+    required: Boolean = false,
+) = Property(
+    encoders = encoders.toSet(),
+    inheritBehavior = if (inherits) InheritBehavior.IMPLICITLY_OR_EXPLICITLY else InheritBehavior.EXPLICITLY_ONLY,
+    required = required,
+    meta = emptySchemaMeta,
+)
+
+private fun colorProperty(inherits: Boolean = false) =
+    property(SnyggStaticColorValue, SnyggDynamicLightColorValue, SnyggDynamicDarkColorValue, inherits = inherits)
+
+private fun builtInDeclaration(): Declaration {
+    val fontProperties = mapOf(
+        Snygg.Src to property(SnyggUriValue, required = true),
+        Snygg.FontStyle to property(SnyggFontStyleValue),
+        Snygg.FontWeight to property(SnyggFontWeightValue),
+    )
+    val elementProperties = mapOf(
+        Snygg.Background to colorProperty(),
+        Snygg.Foreground to colorProperty(inherits = true),
+        Snygg.BackgroundImage to property(SnyggUriValue),
+        Snygg.ContentScale to property(SnyggContentScaleValue),
+        Snygg.BorderColor to colorProperty(),
+        Snygg.BorderStyle to property(), // Only accepts inherit and variables.
+        Snygg.BorderWidth to property(SnyggDpSizeValue),
+        Snygg.FontFamily to property(SnyggGenericFontFamilyValue, SnyggCustomFontFamilyValue, inherits = true),
+        Snygg.FontSize to property(SnyggSpSizeValue, inherits = true),
+        Snygg.FontStyle to property(SnyggFontStyleValue, inherits = true),
+        Snygg.FontWeight to property(SnyggFontWeightValue, inherits = true),
+        Snygg.LetterSpacing to property(SnyggSpSizeValue, inherits = true),
+        Snygg.LineHeight to property(SnyggSpSizeValue, inherits = true),
+        Snygg.Margin to property(SnyggPaddingValue),
+        Snygg.Padding to property(SnyggPaddingValue),
+        Snygg.ShadowColor to colorProperty(),
+        Snygg.ShadowElevation to property(SnyggDpSizeValue),
+        Snygg.Shape to property(
+            SnyggRectangleShapeValue,
+            SnyggCircleShapeValue,
+            SnyggRoundedCornerDpShapeValue,
+            SnyggRoundedCornerPercentShapeValue,
+            SnyggCutCornerDpShapeValue,
+            SnyggCutCornerPercentShapeValue,
+        ),
+        Snygg.Clip to property(SnyggYesValue, SnyggNoValue),
+        Snygg.TextAlign to property(SnyggTextAlignValue, inherits = true),
+        Snygg.TextDecorationLine to property(SnyggTextDecorationLineValue, inherits = true),
+        Snygg.TextMaxLines to property(SnyggTextMaxLinesValue, inherits = true),
+        Snygg.TextOverflow to property(SnyggTextOverflowValue, inherits = true),
+    )
+
+    // Decoders try encoders in order. @defines keeps the full list in declaration order;
+    // element rules try inherit and variables before the encoders specific to that property.
+    val implicitEncoders = setOf<SnyggValueEncoder>(SnyggInheritValue, SnyggDefinedVarValue)
+    val allEncoders = buildSet {
+        fontProperties.values.forEach { addAll(it.encoders) }
+        elementProperties.values.forEach { addAll(it.encoders) }
+        addAll(implicitEncoders)
     }
-
-    annotation(SnyggAnnotationRule.Font).multipleSets {
-        Snygg.Src {
-            required()
-            add(SnyggUriValue)
-        }
-        Snygg.FontStyle {
-            add(SnyggFontStyleValue)
-        }
-        Snygg.FontWeight {
-            add(SnyggFontWeightValue)
-        }
-    }
-
-    elements {
-        implicit {
-            add(SnyggInheritValue)
-            add(SnyggDefinedVarValue)
-        }
-
-        Snygg.Background {
-            add(SnyggStaticColorValue)
-            add(SnyggDynamicLightColorValue)
-            add(SnyggDynamicDarkColorValue)
-        }
-        Snygg.Foreground {
-            inheritsImplicitly()
-            add(SnyggStaticColorValue)
-            add(SnyggDynamicLightColorValue)
-            add(SnyggDynamicDarkColorValue)
-        }
-
-        Snygg.BackgroundImage {
-            add(SnyggUriValue)
-        }
-        Snygg.ContentScale {
-            add(SnyggContentScaleValue)
-        }
-
-        Snygg.BorderColor {
-            add(SnyggStaticColorValue)
-            add(SnyggDynamicLightColorValue)
-            add(SnyggDynamicDarkColorValue)
-        }
-        Snygg.BorderStyle {
-            // unsupported
-        }
-        Snygg.BorderWidth {
-            add(SnyggDpSizeValue)
-        }
-
-        Snygg.FontFamily {
-            inheritsImplicitly()
-            add(SnyggGenericFontFamilyValue)
-            add(SnyggCustomFontFamilyValue)
-        }
-        Snygg.FontSize {
-            inheritsImplicitly()
-            add(SnyggSpSizeValue)
-        }
-        Snygg.FontStyle {
-            inheritsImplicitly()
-            add(SnyggFontStyleValue)
-        }
-        Snygg.FontWeight {
-            inheritsImplicitly()
-            add(SnyggFontWeightValue)
-        }
-        Snygg.LetterSpacing {
-            inheritsImplicitly()
-            add(SnyggSpSizeValue)
-        }
-        Snygg.LineHeight {
-            inheritsImplicitly()
-            add(SnyggSpSizeValue)
-        }
-
-        Snygg.Margin {
-            add(SnyggPaddingValue)
-        }
-        Snygg.Padding {
-            add(SnyggPaddingValue)
-        }
-
-        Snygg.ShadowColor {
-            add(SnyggStaticColorValue)
-            add(SnyggDynamicLightColorValue)
-            add(SnyggDynamicDarkColorValue)
-        }
-        Snygg.ShadowElevation {
-            add(SnyggDpSizeValue)
-        }
-
-        Snygg.Shape {
-            add(SnyggRectangleShapeValue)
-            add(SnyggCircleShapeValue)
-            add(SnyggRoundedCornerDpShapeValue)
-            add(SnyggRoundedCornerPercentShapeValue)
-            add(SnyggCutCornerDpShapeValue)
-            add(SnyggCutCornerPercentShapeValue)
-        }
-        Snygg.Clip {
-            add(SnyggYesValue)
-            add(SnyggNoValue)
-        }
-
-        Snygg.TextAlign {
-            inheritsImplicitly()
-            add(SnyggTextAlignValue)
-        }
-        Snygg.TextDecorationLine {
-            inheritsImplicitly()
-            add(SnyggTextDecorationLineValue)
-        }
-        Snygg.TextMaxLines {
-            inheritsImplicitly()
-            add(SnyggTextMaxLinesValue)
-        }
-        Snygg.TextOverflow {
-            inheritsImplicitly()
-            add(SnyggTextOverflowValue)
-        }
-    }
-})
+    return Declaration(
+        annotationSpecs = mapOf(
+            SnyggAnnotationRule.Defines to PropertySet(
+                type = PropertySet.Type.SINGLE_SET,
+                patternProperties = mapOf(SnyggVarValue.VariableNameRegex to property().copy(encoders = allEncoders)),
+                properties = emptyMap(),
+                meta = emptySchemaMeta,
+            ),
+            SnyggAnnotationRule.Font to PropertySet(
+                type = PropertySet.Type.MULTIPLE_SETS,
+                patternProperties = emptyMap(),
+                properties = fontProperties,
+                meta = emptySchemaMeta,
+            ),
+        ),
+        elementsSpec = PropertySet(
+            type = PropertySet.Type.SINGLE_SET,
+            patternProperties = emptyMap(),
+            properties = elementProperties.mapValues { (_, property) ->
+                property.copy(encoders = implicitEncoders + property.encoders)
+            },
+            meta = emptySchemaMeta,
+        ),
+        meta = JsonSchemaMeta(
+            title = "Snygg Stylesheet Specification",
+            description = "This document describes the Snygg stylesheet specification.",
+        ),
+        allEncoders = allEncoders,
+    )
+}
