@@ -261,6 +261,22 @@ private fun <I> AppPluginDocumentItem(
 
 @Composable
 private fun AppPluginValueDialog(item: AutocorrectPluginUiItem, onDismiss: () -> Unit, onSetValue: (String) -> Unit) {
+    val isChoice = item.kind == AutocorrectPluginUiItemKind.CHOICE
+    val dialog: @Composable (draft: () -> String, editor: @Composable () -> Unit) -> Unit = { draft, editor ->
+        JetPrefAlertDialog(
+            title = item.title,
+            confirmLabel = stringRes(R.string.action__apply),
+            dismissLabel = stringRes(R.string.action__cancel),
+            onConfirm = { onSetValue(draft()) },
+            onDismiss = onDismiss,
+        ) {
+            Column {
+                val summaryModifier = if (isChoice) Modifier.padding(horizontal = 16.dp) else Modifier
+                item.summary?.let { Text(it, modifier = summaryModifier) }
+                editor()
+            }
+        }
+    }
     when (item.kind) {
         AutocorrectPluginUiItemKind.SLIDER -> {
             val minimum = item.minimum.toFloat()
@@ -273,76 +289,36 @@ private fun AppPluginValueDialog(item: AutocorrectPluginUiItem, onDismiss: () ->
                         ?: minimum,
                 )
             }
-            JetPrefAlertDialog(
-                title = item.title,
-                confirmLabel = stringRes(R.string.action__apply),
-                dismissLabel = stringRes(R.string.action__cancel),
-                onConfirm = { onSetValue(item.formattedSliderValue(value)) },
-                onDismiss = onDismiss,
-            ) {
-                Column {
-                    item.summary?.let { Text(it) }
-                    Slider(
-                        value = value,
-                        valueRange = minimum..maximum,
-                        steps = item.sliderSteps(),
-                        onValueChange = { value = item.normalizedSliderValue(it) },
-                    )
-                    Text(
-                        item.formattedSliderValue(value),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+            dialog({ item.formattedSliderValue(value) }) {
+                Slider(
+                    value = value,
+                    valueRange = minimum..maximum,
+                    steps = item.sliderSteps(),
+                    onValueChange = { value = item.normalizedSliderValue(it) },
+                )
+                Text(item.formattedSliderValue(value), style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        AutocorrectPluginUiItemKind.CHOICE -> {
+        AutocorrectPluginUiItemKind.CHOICE, AutocorrectPluginUiItemKind.TEXT -> key(item.kind) {
+            // Sharing this branch must not carry the draft or focus to a different editor kind.
             var value by remember(item.id, item.value) { mutableStateOf(item.value.orEmpty()) }
-            JetPrefAlertDialog(
-                title = item.title,
-                confirmLabel = stringRes(R.string.action__apply),
-                dismissLabel = stringRes(R.string.action__cancel),
-                onConfirm = { onSetValue(value) },
-                onDismiss = onDismiss,
-            ) {
-                Column {
-                    item.summary?.let {
-                        Text(it, modifier = Modifier.padding(horizontal = 16.dp))
-                    }
+            dialog({ value }) {
+                if (isChoice) {
                     item.options.forEach { option ->
+                        val selected = option.value == value
                         JetPrefListItem(
                             text = option.label,
-                            icon = {
-                                RadioButton(
-                                    selected = option.value == value,
-                                    onClick = null,
-                                )
-                            },
-                            colors = ListItemDefaults.colors(
-                                containerColor = AlertDialogDefaults.containerColor,
-                            ),
+                            icon = { RadioButton(selected = selected, onClick = null) },
+                            colors = ListItemDefaults.colors(containerColor = AlertDialogDefaults.containerColor),
                             modifier = Modifier.selectable(
-                                selected = option.value == value,
+                                selected = selected,
                                 role = Role.RadioButton,
                                 onClick = { value = option.value },
                             ),
                         )
                     }
-                }
-            }
-        }
-
-        AutocorrectPluginUiItemKind.TEXT -> {
-            var value by remember(item.id, item.value) { mutableStateOf(item.value.orEmpty()) }
-            JetPrefAlertDialog(
-                title = item.title,
-                confirmLabel = stringRes(R.string.action__apply),
-                dismissLabel = stringRes(R.string.action__cancel),
-                onConfirm = { onSetValue(value) },
-                onDismiss = onDismiss,
-            ) {
-                Column {
-                    item.summary?.let { Text(it) }
+                } else {
                     OutlinedTextField(
                         value = value,
                         onValueChange = { value = it },
