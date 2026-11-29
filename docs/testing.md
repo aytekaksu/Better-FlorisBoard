@@ -6,6 +6,7 @@ not stronger evidence for a pure state rule.
 | Layer | Use for | Default command |
 | --- | --- | --- |
 | Pure JVM | Reducers, policies, Unicode/range logic, lifecycle invariants, deterministic editor behavior | `./gradlew test` or a module `test` task |
+| App JVM | App policies and Robolectric tests | `./gradlew :app:testDebugUnitTest` |
 | Robolectric | Bundle codecs and small Android service helpers | `./gradlew :lib:autocorrect-api:testDebugUnitTest` |
 | Instrumented | Real Binder process boundaries, `MotionEvent`, IME/service lifecycle | Focused `connectedDebugAndroidTest` class |
 | Packaging | Shrinker rules, manifest/privacy invariants, benchmark source compilation | `./gradlew ciPackage` |
@@ -49,6 +50,10 @@ for lines and 65% for branches. These are regression floors, not a reason to
 write tests which merely execute code without proving behavior.
 
 ## Test design
+
+JUnit and Kotest use the same Gradle class filters; repeat `--tests` to select
+several classes. Check named test results, not just a successful task. Nested
+or method-level Kotest selectors still need their own verified command.
 
 - Name one behavior per test and make failures local.
 - Assert public behavior and invariants, not private implementation steps.
