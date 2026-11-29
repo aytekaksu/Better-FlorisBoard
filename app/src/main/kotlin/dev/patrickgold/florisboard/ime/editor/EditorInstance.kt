@@ -8,6 +8,7 @@ package dev.patrickgold.florisboard.ime.editor
 
 import android.content.ClipDescription
 import android.content.Context
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import androidx.core.view.inputmethod.InputConnectionCompat
@@ -189,40 +190,20 @@ class EditorInstance(
         activeState.isActionsOverflowVisible = false
         activeState.isActionsEditorVisible = false
         super.handleStartInputView(editorInfo, isRestart)
-        val keyboardMode = when (editorInfo.inputAttributes.type) {
-            InputAttributes.Type.NUMBER -> {
-                activeState.keyVariation = KeyVariation.NORMAL
-                KeyboardMode.NUMERIC
-            }
-            InputAttributes.Type.PHONE -> {
-                activeState.keyVariation = KeyVariation.NORMAL
-                KeyboardMode.PHONE
-            }
-            InputAttributes.Type.TEXT -> {
-                activeState.keyVariation = when (editorInfo.inputAttributes.variation) {
-                    InputAttributes.Variation.EMAIL_ADDRESS,
-                    InputAttributes.Variation.WEB_EMAIL_ADDRESS,
-                    -> {
-                        KeyVariation.EMAIL_ADDRESS
-                    }
-                    InputAttributes.Variation.PASSWORD,
-                    InputAttributes.Variation.VISIBLE_PASSWORD,
-                    InputAttributes.Variation.WEB_PASSWORD,
-                    -> {
-                        KeyVariation.PASSWORD
-                    }
-                    InputAttributes.Variation.URI -> {
-                        KeyVariation.URI
-                    }
-                    else -> {
-                        KeyVariation.NORMAL
-                    }
-                }
-                KeyboardMode.CHARACTERS
-            }
-            else -> {
-                activeState.keyVariation = KeyVariation.NORMAL
-                KeyboardMode.CHARACTERS
+        val input = editorInfo.inputAttributes
+        val keyboardMode = when (input.inputClass) {
+            InputType.TYPE_CLASS_NUMBER -> KeyboardMode.NUMERIC
+            InputType.TYPE_CLASS_PHONE -> KeyboardMode.PHONE
+            else -> KeyboardMode.CHARACTERS
+        }
+        activeState.keyVariation = when {
+            input.inputClass != InputType.TYPE_CLASS_TEXT -> KeyVariation.NORMAL
+            input.isPassword -> KeyVariation.PASSWORD
+            else -> when (input.variationBits) {
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> KeyVariation.EMAIL_ADDRESS
+                InputType.TYPE_TEXT_VARIATION_URI -> KeyVariation.URI
+                else -> KeyVariation.NORMAL
             }
         }
         activeState.keyboardMode = keyboardMode

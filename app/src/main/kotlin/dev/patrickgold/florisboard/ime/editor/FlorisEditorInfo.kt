@@ -15,7 +15,7 @@ class FlorisEditorInfo private constructor(val base: EditorInfo) {
     val imeOptions = ImeOptions.wrap(base.imeOptions)
 
     val isRichInputEditor: Boolean
-        get() = inputAttributes.type != InputAttributes.Type.NULL
+        get() = inputAttributes.hasRichInputClass
 
     val isRawInputEditor: Boolean
         get() = !isRichInputEditor

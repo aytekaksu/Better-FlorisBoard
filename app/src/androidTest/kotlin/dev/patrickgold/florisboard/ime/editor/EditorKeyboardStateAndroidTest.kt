@@ -181,6 +181,21 @@ class EditorKeyboardStateAndroidTest {
             editor.handleSelectionUpdate(EditorRange.Unspecified, EditorRange.Unspecified)
             assertEquals(5, shiftPressedReads)
             assertEquals(InputShiftState.CAPS_LOCK, state.inputShiftState)
+
+            startInput(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+            assertEquals(KeyboardMode.NUMERIC, state.keyboardMode)
+            assertEquals(KeyVariation.NORMAL, state.keyVariation)
+            assertFalse(state.isComposingEnabled)
+
+            for ((variation, expected) in listOf(
+                InputType.TYPE_TEXT_VARIATION_URI to KeyVariation.URI,
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS to KeyVariation.EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS to KeyVariation.EMAIL_ADDRESS,
+            )) {
+                startInput(InputType.TYPE_CLASS_TEXT or variation)
+                assertEquals(KeyboardMode.CHARACTERS, state.keyboardMode)
+                assertEquals(expected, state.keyVariation)
+            }
         }
     }
 
