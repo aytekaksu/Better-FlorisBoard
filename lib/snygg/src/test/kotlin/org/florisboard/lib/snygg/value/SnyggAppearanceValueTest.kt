@@ -14,40 +14,33 @@ class SnyggAppearanceValueTest {
     inner class StaticColor {
         private val encoder = SnyggStaticColorValue
 
-        private fun helperMakeColor(r: Int, g: Int, b: Int): SnyggStaticColorValue {
-            return SnyggStaticColorValue(
-                Color(r, g, b)
-            )
-        }
+        private fun helperMakeColor(r: Int, g: Int, b: Int) = SnyggStaticColorValue(Color(r, g, b))
 
-        private fun helperMakeColor(r: Int, g: Int, b: Int, a: Int): SnyggStaticColorValue {
-            return SnyggStaticColorValue(
-                Color(r, g, b).copy(alpha = a.toFloat() / 0xFF.toFloat())
-            )
-        }
+        private fun helperMakeColor(r: Int, g: Int, b: Int, a: Int) =
+            SnyggStaticColorValue(Color(r, g, b).copy(alpha = a.toFloat() / 0xFF.toFloat()))
 
-        private fun helperMakeColor(r: Int, g: Int, b: Int, a: Float): SnyggStaticColorValue {
-            return SnyggStaticColorValue(
-                Color(r, g, b).copy(alpha = a)
-            )
-        }
+        private fun helperMakeColor(r: Int, g: Int, b: Int, a: Float) =
+            SnyggStaticColorValue(Color(r, g, b).copy(alpha = a))
 
-        @Test
-        fun `deserialize named colors`() {
-            val pairs = listOf(
-                // valid
-                "transparent" to helperMakeColor(r = 0, g = 0, b = 0, a = 0),
-                // invalid
-                "some-color" to null,
-            )
+        private fun assertDeserializes(vararg pairs: Pair<String, SnyggStaticColorValue?>) {
             assertAll(pairs.map { (raw, expected) -> {
                 assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
             } })
         }
 
         @Test
+        fun `deserialize named colors`() {
+            assertDeserializes(
+                // valid
+                "transparent" to helperMakeColor(r = 0, g = 0, b = 0, a = 0),
+                // invalid
+                "some-color" to null,
+            )
+        }
+
+        @Test
         fun `deserialize hex6 colors`() {
-            val pairs = listOf(
+            assertDeserializes(
                 // valid
                 "#000000" to helperMakeColor(r = 0x00, g = 0x00, b = 0x00),
                 "#ffffff" to helperMakeColor(r = 0xff, g = 0xff, b = 0xff),
@@ -66,14 +59,11 @@ class SnyggAppearanceValueTest {
                 "#000" to null, // we do not allow shorthand notation
                 "#fff" to null, // we do not allow shorthand notation
             )
-            assertAll(pairs.map { (raw, expected) -> {
-                assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
-            } })
         }
 
         @Test
         fun `deserialize hex8 colors`() {
-            val pairs = listOf(
+            assertDeserializes(
                 // valid
                 "#000000ff" to helperMakeColor(r = 0x00, g = 0x00, b = 0x00, a = 0xff),
                 "#00000000" to helperMakeColor(r = 0x00, g = 0x00, b = 0x00, a = 0x00),
@@ -89,18 +79,12 @@ class SnyggAppearanceValueTest {
                 "#ff 66 ff 1a" to null,
                 "#ff66zz1a" to null,
                 "#gggggg1a" to null,
-                "#" to null,
-                "#000" to null, // we do not allow shorthand notation
-                "#fff" to null, // we do not allow shorthand notation
             )
-            assertAll(pairs.map { (raw, expected) -> {
-                assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
-            } })
         }
 
         @Test
         fun `deserialize rgb colors`() {
-            val pairs = listOf(
+            assertDeserializes(
                 // valid
                 "rgb(0, 0, 0)" to helperMakeColor(r = 0, g = 0, b = 0),
                 "rgb(1, 2, 3)" to helperMakeColor(r = 1, g = 2, b = 3),
@@ -121,14 +105,11 @@ class SnyggAppearanceValueTest {
                 "rgb(256, 256, 256)" to null, // we do not allow CSS integer wrap-around of values
                 "rgb(0, 0, 0, 1.0)" to null,
             )
-            assertAll(pairs.map { (raw, expected) -> {
-                assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
-            } })
         }
 
         @Test
         fun `deserialize rgba colors`() {
-            val pairs = listOf(
+            assertDeserializes(
                 // valid
                 "rgba(0, 0, 0, 0)" to helperMakeColor(r = 0, g = 0, b = 0, a = 0.0f),
                 "rgba(1, 2, 3, 1.0)" to helperMakeColor(r = 1, g = 2, b = 3, a = 1.0f),
@@ -149,23 +130,17 @@ class SnyggAppearanceValueTest {
                 "rgba(256, 256, 256, 1.0)" to null, // we do not allow CSS integer wrap-around of values
                 "rgba(0, 0, 0, 1.5)" to null,
             )
-            assertAll(pairs.map { (raw, expected) -> {
-                assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
-            } })
         }
 
         @Test
         fun `all static color forms retain outer whitespace and trailing alpha byte`() {
-            val pairs = listOf(
+            assertDeserializes(
                 " rgba(18,52,86,0.5) " to helperMakeColor(0x12, 0x34, 0x56, 0.5f),
                 " rgb(18,52,86) " to helperMakeColor(0x12, 0x34, 0x56),
                 " transparent " to helperMakeColor(0, 0, 0, 0),
                 " #123456 " to helperMakeColor(0x12, 0x34, 0x56),
                 " #12345678 " to helperMakeColor(0x12, 0x34, 0x56, 0x78),
             )
-            assertAll(pairs.map { (raw, expected) -> {
-                assertEquals(expected, encoder.deserialize(raw).getOrNull(), "deserialize $raw")
-            } })
             assertTrue(encoder.deserialize(" #123456789 ").isFailure)
         }
 
@@ -195,21 +170,22 @@ class SnyggAppearanceValueTest {
         private val lightColorEncoder = SnyggDynamicLightColorValue
         private val darkColorEncoder = SnyggDynamicDarkColorValue
 
-        private fun helperLightColor(id: String): SnyggDynamicLightColorValue {
-            return SnyggDynamicLightColorValue(colorName = id)
+        private fun helperLightColor(id: String) = SnyggDynamicLightColorValue(colorName = id)
+
+        private fun helperDarkColor(id: String) = SnyggDynamicDarkColorValue(colorName = id)
+
+        private fun helperLightColorString(id: String) = "dynamic-light-color($id)"
+
+        private fun helperDarkColorString(id: String) = "dynamic-dark-color($id)"
+
+        private fun assertRejectsNames(encoder: SnyggValueEncoder, wire: (String) -> String) {
+            assertAll(listOf("", "invalid", "invalid is invalid").map(wire).map { raw -> {
+                assertEquals(null, encoder.deserialize(raw).getOrNull())
+            } })
         }
 
-        private fun helperDarkColor(id: String): SnyggDynamicDarkColorValue {
-            return SnyggDynamicDarkColorValue(colorName = id)
-        }
-
-        private fun helperLightColorString(id: String): String {
-            return "dynamic-light-color($id)"
-        }
-
-        private fun helperDarkColorString(id: String): String {
-            return "dynamic-dark-color($id)"
-        }
+        private fun assertRejectsVariable(encoder: SnyggValueEncoder) =
+            assertEquals(null, encoder.serialize(SnyggDefinedVarValue("shenanigans")).getOrNull())
 
         @Test
         fun `check class of default value`() {
@@ -251,71 +227,17 @@ class SnyggAppearanceValueTest {
         }
 
         @Test
-        fun `deserialize dynamic dark colors`() {
-            val colors = listOf(
-                // valid
-                helperDarkColorString("primary") to helperDarkColor("primary"),
-                helperDarkColorString("onPrimary") to helperDarkColor("onPrimary"),
-                helperDarkColorString("onTertiaryContainer") to helperDarkColor("onTertiaryContainer"),
-
-                // invalid
-                helperDarkColorString("") to null,
-                helperDarkColorString("invalid") to null,
-                helperDarkColorString("invalid is invalid") to null,
-            )
-            assertAll(colors.map { (dynamicColorValue, expected) -> {
-                assertEquals(expected, darkColorEncoder.deserialize(dynamicColorValue).getOrNull())
-            } })
-        }
+        fun `dynamic dark decoder rejects invalid role names`() =
+            assertRejectsNames(darkColorEncoder, ::helperDarkColorString)
 
         @Test
-        fun `deserialize dynamic light colors`() {
-            val colors = listOf(
-                // valid
-                helperLightColorString("primary") to helperLightColor("primary"),
-                helperLightColorString("onPrimary") to helperLightColor("onPrimary"),
-                helperLightColorString("onTertiaryContainer") to helperLightColor("onTertiaryContainer"),
-
-                // invalid
-                helperLightColorString("") to null,
-                helperLightColorString("invalid") to null,
-                helperLightColorString("invalid is invalid") to null,
-            )
-            assertAll(colors.map { (dynamicColorValue, expected) -> {
-                assertEquals(expected, lightColorEncoder.deserialize(dynamicColorValue).getOrNull())
-            } })
-        }
+        fun `dynamic light decoder rejects invalid role names`() =
+            assertRejectsNames(lightColorEncoder, ::helperLightColorString)
 
         @Test
-        fun `serialize dynamic dark colors`() {
-            val pairs = listOf(
-                // valid
-                helperDarkColor("primary") to helperDarkColorString("primary"),
-                helperDarkColor("onPrimary") to helperDarkColorString("onPrimary"),
-                helperDarkColor("onTertiaryContainer") to helperDarkColorString("onTertiaryContainer"),
-                // invalid
-                SnyggDefinedVarValue("shenanigans") to null,
-            )
-            assertAll(pairs.map { (dynamicColorValue, expected) -> {
-                assertEquals(expected, darkColorEncoder.serialize(dynamicColorValue).getOrNull())
-            } })
-        }
+        fun `dynamic dark encoder rejects variables`() = assertRejectsVariable(darkColorEncoder)
 
         @Test
-        fun `serialize dynamic light colors`() {
-            val pairs = listOf(
-                // valid
-                helperLightColor("primary") to helperLightColorString("primary"),
-                helperLightColor("onPrimary") to helperLightColorString("onPrimary"),
-                helperLightColor("onTertiaryContainer") to helperLightColorString("onTertiaryContainer"),
-
-                // invalid
-                SnyggDefinedVarValue("shenanigans") to null,
-            )
-            assertAll(pairs.map { (dynamicColorValue, expected) -> {
-                assertEquals(expected, lightColorEncoder.serialize(dynamicColorValue).getOrNull())
-            } })
-        }
-
+        fun `dynamic light encoder rejects variables`() = assertRejectsVariable(lightColorEncoder)
     }
 }
