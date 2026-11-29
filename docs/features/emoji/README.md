@@ -44,6 +44,7 @@ ordered single tones, a tab-indented `@namedToneVariants;word|word` can supply
 shared variation keywords and retain each literal `base name: tone` annotation.
 Use `@namedToneVariantsInOrder;word|{tone}|word` when the existing keyword
 order matters. The marker puts the tone keyword in that slot without sorting.
+French generated names keep the narrow nonbreaking space before the colon.
 The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,
 ordered keywords, categories, groups and tone lists before and after generation.

@@ -1361,6 +1361,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                     expand(
                         inheritEnglishStructure(text, englishSource, structure),
                         glyphs,
+                        namedToneSeparator = if (name == "fr.txt") "\u202f: " else ": ",
                     )
                 }
             }
@@ -1524,6 +1525,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             text: String,
             glyphs: Map<Pair<String, String>, List<String>>,
             isEnglish: Boolean = false,
+            namedToneSeparator: String = ": ",
         ): String {
             var tones: List<String>? = null
             var category: String? = null
@@ -1606,7 +1608,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                     check(indices.singleOrNull() == toneRange.first + index) {
                                         "Named tone variants need five ordered single tones"
                                     }
-                                    "${fields[1]}: ${toneWords.single()}"
+                                    "${fields[1]}$namedToneSeparator${toneWords.single()}"
                                 } else {
                                     ""
                                 }
@@ -2542,10 +2544,12 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         }
         val orderedVariants = "\t@namedToneVariantsInOrder;Zulu|{tone}|alpha"
         val ordered = exercise { root ->
-            root.writeFixture("sources/de.txt.in", template.replace(namedVariants, orderedVariants))
-        }.resolve("de.txt").readText()
+            val orderedTemplate = template.replace(namedVariants, orderedVariants)
+            root.writeFixture("sources/de.txt.in", orderedTemplate)
+            root.writeFixture("sources/fr.txt.in", orderedTemplate)
+        }
         check(
-            ordered.endsWith(
+            ordered.resolve("de.txt").readText().endsWith(
                 "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
                     "✋;Hand;base\n\t✋🏻;Hand: Light;Zulu|Light|alpha\n" +
                     "\t✋🏼;Hand: Medium-light;Zulu|Medium-light|alpha\n\t✋🏽;Hand: Medium;Zulu|Medium|alpha\n" +
@@ -2553,6 +2557,14 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
                     "#;Localized ignored;opaque;exception\n",
             ),
         )
+        check(
+            ordered.resolve("fr.txt").readText().contains(
+                "✋;Hand;base\n\t✋🏻;Hand\u202f: Light;Zulu|Light|alpha\n" +
+                    "\t✋🏼;Hand\u202f: Medium-light;Zulu|Medium-light|alpha\n" +
+                    "\t✋🏽;Hand\u202f: Medium;Zulu|Medium|alpha\n" +
+                    "\t✋🏾;Hand\u202f: Medium-dark;Zulu|Medium-dark|alpha\n\t✋🏿;Hand\u202f: Dark;Zulu|Dark|alpha\n",
+            ),
+        ) { "French ordered tone names must keep the narrow nonbreaking space" }
         for ((replacement, failure) in listOf(
             orderedVariants.replace(";Zulu", "Zulu") to "Malformed localized named tone variant marker",
             orderedVariants.replace("|{tone}", "") to "exactly one {tone} slot",

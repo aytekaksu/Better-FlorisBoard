@@ -172,11 +172,7 @@
 💭;bulle de pensée;bande dessinée|BD|bulle|bulle de pensée|idée|imaginer|inventer|invention|pensée|penser|rêve|rêver
 💤;endormi;bande dessinée|BD|bonne nuit|dormir|endormi|fatigué|ronfler|zzz
 👋;signe de la main;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|salut|signe|signe de la main
-	👋🏻;signe de la main : peau claire;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|peau claire|salut|signe|signe de la main
-	👋🏼;signe de la main : peau moyennement claire;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|peau moyennement claire|salut|signe|signe de la main
-	👋🏽;signe de la main : peau légèrement mate;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|peau légèrement mate|salut|signe|signe de la main
-	👋🏾;signe de la main : peau mate;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|peau mate|salut|signe|signe de la main
-	👋🏿;signe de la main : peau foncée;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|peau foncée|salut|signe|signe de la main
+	@namedToneVariantsInOrder;à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|{tone}|salut|signe|signe de la main
 🤚;dos de main levée;dos de main levée|levée|main
 🖐️;main levée doigts écartés;doigts|main|main levée doigts écartés|paume|stop
 ✋;main levée;feuille|main|main levée|paume de la main|stop|tope là
@@ -190,11 +186,7 @@
 👌;ok;compris|d’accord|geste|main|nickel|ok|OK|parfait|super|tout va bien
 🤌;bout des doigts joints;agacement|argumentation|bout des doigts joints|doigts|geste|interrogation|main|parler avec les mains|patience|silence !
 🤏;pouce et index rapprochés;à deux doigts|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
-	🤏🏻;pouce et index rapprochés : peau claire;à deux doigts|peau claire|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
-	🤏🏼;pouce et index rapprochés : peau moyennement claire;à deux doigts|peau moyennement claire|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
-	🤏🏽;pouce et index rapprochés : peau légèrement mate;à deux doigts|peau légèrement mate|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
-	🤏🏾;pouce et index rapprochés : peau mate;à deux doigts|peau mate|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
-	🤏🏿;pouce et index rapprochés : peau foncée;à deux doigts|peau foncée|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
+	@namedToneVariantsInOrder;à deux doigts|{tone}|petit|petite|petite quantité|petite somme|peu|pouce et index rapprochés|un peu
 ✌️;V de la victoire;ciseaux|doigts|main|paix et amour|peace and love|V de la victoire|victoire
 🤞;doigts croisés;bonne chance|chance|croisés|doigts|main
 🫰;main avec index et pouce croisés;amour|argent|cher|claquer des doigts|cœur|main avec index et pouce croisés
@@ -215,33 +207,17 @@
 🤛;poing à gauche;fistbump|gauche|main|poing|poing à gauche
 🤜;poing à droite;droite|main|poing|poing à droite
 👏;applaudissements;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|super
-	👏🏻;applaudissements : peau claire;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|peau claire|super
-	👏🏼;applaudissements : peau moyennement claire;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|peau moyennement claire|super
-	👏🏽;applaudissements : peau légèrement mate;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|peau légèrement mate|super
-	👏🏾;applaudissements : peau mate;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|peau mate|super
-	👏🏿;applaudissements : peau foncée;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|peau foncée|super
+	@namedToneVariantsInOrder;applaudissements|bien joué|bon travail|bravo|félicitations|formidable|geste|mains|mains qui applaudissent|{tone}|super
 🙌;mains levées;air|geste|hourra|mains|mains en l’air|mains levées|youpi
 🫶;mains qui forment un cœur;amour|cœur|mains qui forment un cœur
 👐;mains ouvertes;main|mains écartées|mains ouvertes|ouvert
-	👐🏻;mains ouvertes : peau claire;main|mains écartées|mains ouvertes|ouvert|peau claire
-	👐🏼;mains ouvertes : peau moyennement claire;main|mains écartées|mains ouvertes|ouvert|peau moyennement claire
-	👐🏽;mains ouvertes : peau légèrement mate;main|mains écartées|mains ouvertes|ouvert|peau légèrement mate
-	👐🏾;mains ouvertes : peau mate;main|mains écartées|mains ouvertes|ouvert|peau mate
-	👐🏿;mains ouvertes : peau foncée;main|mains écartées|mains ouvertes|ouvert|peau foncée
+	@namedToneVariantsInOrder;main|mains écartées|mains ouvertes|ouvert|{tone}
 🤲;paume contre paume doigts vers le haut;espérer|mains|paume contre paume doigts vers le haut|paumes des mains ensemble|prier|prière
 🤝;poignée de main;d’accord|main|mains|marché conclu|poignée|poignée de main|présentation|rencontre|serrer la main
 🙏;mains en prière;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
-	🙏🏻;mains en prière : peau claire;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|peau claire|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
-	🙏🏼;mains en prière : peau moyennement claire;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|peau moyennement claire|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
-	🙏🏽;mains en prière : peau légèrement mate;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|peau légèrement mate|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
-	🙏🏾;mains en prière : peau mate;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|peau mate|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
-	🙏🏿;mains en prière : peau foncée;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|peau foncée|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
+	@namedToneVariantsInOrder;demander|félicitations|mains|mains en prière|mains l’une contre l’autre|merci|{tone}|prier|prière|s’il te plaît|s’il vous plaît|salut|se taper dans la main|tope là
 ✍️;main qui écrit;écrire|main|main qui écrit
-	✍🏻;main qui écrit : peau claire;écrire|main|main qui écrit|peau claire
-	✍🏼;main qui écrit : peau moyennement claire;écrire|main|main qui écrit|peau moyennement claire
-	✍🏽;main qui écrit : peau légèrement mate;écrire|main|main qui écrit|peau légèrement mate
-	✍🏾;main qui écrit : peau mate;écrire|main|main qui écrit|peau mate
-	✍🏿;main qui écrit : peau foncée;écrire|main|main qui écrit|peau foncée
+	@namedToneVariantsInOrder;écrire|main|main qui écrit|{tone}
 💅;vernis à ongles;cosmétiques|manucure|maquillage|peu importe|s’ennuyer|vernis à ongles
 🤳;selfie;appareil photo|photo|selfie|téléphone
 💪;biceps contracté;bande dessinée|BD|biceps|bodybuilding|contracté|corps|culturisme|entraînement|exercice|force|haltérophilie|muscle|muscles|soulever
@@ -250,11 +226,7 @@
 🦵;jambe;coup de pied|cuisse|genou|genou fléchi|genoux|jambe|membre|pied
 🦶;pied;cheville|coup de pied|pas lourd|pied
 👂;oreille;corps|écouter|entendre|oreille|ouïe|son
-	👂🏻;oreille : peau claire;corps|écouter|entendre|oreille|ouïe|peau claire|son
-	👂🏼;oreille : peau moyennement claire;corps|écouter|entendre|oreille|ouïe|peau moyennement claire|son
-	👂🏽;oreille : peau légèrement mate;corps|écouter|entendre|oreille|ouïe|peau légèrement mate|son
-	👂🏾;oreille : peau mate;corps|écouter|entendre|oreille|ouïe|peau mate|son
-	👂🏿;oreille : peau foncée;corps|écouter|entendre|oreille|ouïe|peau foncée|son
+	@namedToneVariantsInOrder;corps|écouter|entendre|oreille|ouïe|{tone}|son
 🦻;oreille appareillée;accessibilité|handicap|malentendant|oreille appareillée|prothèse auditive|sonotone|sourd|surdité
 👃;nez;corps|narines|nez|odeur|sentir
 🧠;cerveau;cerveau|intelligent|intelligente
@@ -268,24 +240,12 @@
 👄;bouche;baiser|beauté|bise|bisou|bouche|corps|embrasser|lèvres|rouge à lèvres
 🫦;lèvres qui se mordent;anxieux|flirt|inquiet|lèvre mordue|lèvres qui se mordent|mal à l’aise|nerveux
 👶;bébé;bébé|émoticône|enceinte|enfant|nouveau-né|petit
-	👶🏻;bébé : peau claire;bébé|émoticône|enceinte|enfant|nouveau-né|peau claire|petit
-	👶🏼;bébé : peau moyennement claire;bébé|émoticône|enceinte|enfant|nouveau-né|peau moyennement claire|petit
-	👶🏽;bébé : peau légèrement mate;bébé|émoticône|enceinte|enfant|nouveau-né|peau légèrement mate|petit
-	👶🏾;bébé : peau mate;bébé|émoticône|enceinte|enfant|nouveau-né|peau mate|petit
-	👶🏿;bébé : peau foncée;bébé|émoticône|enceinte|enfant|nouveau-né|peau foncée|petit
+	@namedToneVariantsInOrder;bébé|émoticône|enceinte|enfant|nouveau-né|{tone}|petit
 🧒;enfant;enfant|genre neutre|jeune|non-genré
 👦;garçon;émoticône|enfant|garçon|jeune|personne
-	👦🏻;garçon : peau claire;émoticône|enfant|garçon|jeune|peau claire|personne
-	👦🏼;garçon : peau moyennement claire;émoticône|enfant|garçon|jeune|peau moyennement claire|personne
-	👦🏽;garçon : peau légèrement mate;émoticône|enfant|garçon|jeune|peau légèrement mate|personne
-	👦🏾;garçon : peau mate;émoticône|enfant|garçon|jeune|peau mate|personne
-	👦🏿;garçon : peau foncée;émoticône|enfant|garçon|jeune|peau foncée|personne
+	@namedToneVariantsInOrder;émoticône|enfant|garçon|jeune|{tone}|personne
 👧;fille;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|personne|petite fille|tresses|vierge|visage|zodiaque
-	👧🏻;fille : peau claire;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|peau claire|personne|petite fille|tresses|vierge|visage|zodiaque
-	👧🏼;fille : peau moyennement claire;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|peau moyennement claire|personne|petite fille|tresses|vierge|visage|zodiaque
-	👧🏽;fille : peau légèrement mate;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|peau légèrement mate|personne|petite fille|tresses|vierge|visage|zodiaque
-	👧🏾;fille : peau mate;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|peau mate|personne|petite fille|tresses|vierge|visage|zodiaque
-	👧🏿;fille : peau foncée;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|peau foncée|personne|petite fille|tresses|vierge|visage|zodiaque
+	@namedToneVariantsInOrder;couettes|émoticône|enfant|fille|grands yeux|jeune|nattes|{tone}|personne|petite fille|tresses|vierge|visage|zodiaque
 🧑;adulte;adulte|genre neutre|non-genré
 👱;personne blonde;blond|cheveux|garçon|homme|humain|personne blonde|tête|visage
 👨;homme;ami|garçon|homme|personne|petit ami|pote
@@ -308,48 +268,24 @@
 👱‍♀️;femme blonde;blonde|cheveux|femme|personne
 👱‍♂️;homme blond;blond|cheveux|homme blond
 🧓;personne âgée;adulte|âgé|genre neutre|non-genré|personne âgée
-	🧓🏻;personne âgée : peau claire;adulte|âgé|genre neutre|non-genré|peau claire|personne âgée
-	🧓🏼;personne âgée : peau moyennement claire;adulte|âgé|genre neutre|non-genré|peau moyennement claire|personne âgée
-	🧓🏽;personne âgée : peau légèrement mate;adulte|âgé|genre neutre|non-genré|peau légèrement mate|personne âgée
-	🧓🏾;personne âgée : peau mate;adulte|âgé|genre neutre|non-genré|peau mate|personne âgée
-	🧓🏿;personne âgée : peau foncée;adulte|âgé|genre neutre|non-genré|peau foncée|personne âgée
+	@namedToneVariantsInOrder;adulte|âgé|genre neutre|non-genré|{tone}|personne âgée
 👴;homme âgé;âgé|chauve|émoticône|grand-père|homme|papi|personne|personne âgée|sage|vieux monsieur
-	👴🏻;homme âgé : peau claire;âgé|chauve|émoticône|grand-père|homme|papi|peau claire|personne|personne âgée|sage|vieux monsieur
-	👴🏼;homme âgé : peau moyennement claire;âgé|chauve|émoticône|grand-père|homme|papi|peau moyennement claire|personne|personne âgée|sage|vieux monsieur
-	👴🏽;homme âgé : peau légèrement mate;âgé|chauve|émoticône|grand-père|homme|papi|peau légèrement mate|personne|personne âgée|sage|vieux monsieur
-	👴🏾;homme âgé : peau mate;âgé|chauve|émoticône|grand-père|homme|papi|peau mate|personne|personne âgée|sage|vieux monsieur
-	👴🏿;homme âgé : peau foncée;âgé|chauve|émoticône|grand-père|homme|papi|peau foncée|personne|personne âgée|sage|vieux monsieur
+	@namedToneVariantsInOrder;âgé|chauve|émoticône|grand-père|homme|papi|{tone}|personne|personne âgée|sage|vieux monsieur
 👵;femme âgée;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|personne|sage
-	👵🏻;femme âgée : peau claire;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|peau claire|personne|sage
-	👵🏼;femme âgée : peau moyennement claire;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|peau moyennement claire|personne|sage
-	👵🏽;femme âgée : peau légèrement mate;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|peau légèrement mate|personne|sage
-	👵🏾;femme âgée : peau mate;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|peau mate|personne|sage
-	👵🏿;femme âgée : peau foncée;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|peau foncée|personne|sage
+	@namedToneVariantsInOrder;âgée|blonde|dame|émoticône|femme|grand-mère|mamie|{tone}|personne|sage
 🙍;personne fronçant les sourcils;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|personne|personne fronçant les sourcils|sourcils|triste
-	🙍🏻;personne fronçant les sourcils : peau claire;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|peau claire|personne|personne fronçant les sourcils|sourcils|triste
-	🙍🏼;personne fronçant les sourcils : peau moyennement claire;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|peau moyennement claire|personne|personne fronçant les sourcils|sourcils|triste
-	🙍🏽;personne fronçant les sourcils : peau légèrement mate;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|peau légèrement mate|personne|personne fronçant les sourcils|sourcils|triste
-	🙍🏾;personne fronçant les sourcils : peau mate;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|peau mate|personne|personne fronçant les sourcils|sourcils|triste
-	🙍🏿;personne fronçant les sourcils : peau foncée;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|peau foncée|personne|personne fronçant les sourcils|sourcils|triste
+	@namedToneVariantsInOrder;contrariée|déçue|embêtée|femme|froncer|gênée|geste|mécontente|pas contente|{tone}|personne|personne fronçant les sourcils|sourcils|triste
 🙍‍♂️;homme fronçant les sourcils;froncement|geste|homme|homme fronçant les sourcils|homme mécontent|homme renfrogné
 🙍‍♀️;femme fronçant les sourcils;femme|femme fronçant les sourcils|froncement|geste
 🙎;personne qui boude;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|personne|personne qui boude
-	🙎🏻;personne qui boude : peau claire;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|peau claire|personne|personne qui boude
-	🙎🏼;personne qui boude : peau moyennement claire;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|peau moyennement claire|personne|personne qui boude
-	🙎🏽;personne qui boude : peau légèrement mate;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|peau légèrement mate|personne|personne qui boude
-	🙎🏾;personne qui boude : peau mate;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|peau mate|personne|personne qui boude
-	🙎🏿;personne qui boude : peau foncée;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|peau foncée|personne|personne qui boude
+	@namedToneVariantsInOrder;bouder|déçue|énervée|expression|fâchée|faire la tête|femme|froncer les sourcils|geste|inquiète|moue|{tone}|personne|personne qui boude
 🙎‍♂️;homme qui boude;boude|bouder|faire la moue|geste|homme|homme qui boude|moue
 🙎‍♀️;femme qui boude;boude|femme|femme qui boude|geste
 🙅;personne faisant un geste d’interdiction;aucune chance|bloquer|femme|geste|impossible|interdit|main|niet|non|pas possible|personne faisant un geste d’interdiction|stop
 🙅‍♂️;homme faisant un geste d’interdiction;geste|homme|homme faisant un geste d’interdiction|interdit|main|non
 🙅‍♀️;femme faisant un geste d’interdiction;femme|femme faisant un geste d’interdiction|geste|interdit|main
 🙆;personne faisant un geste d’acceptation;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|personne|personne faisant un geste d’acceptation
-	🙆🏻;personne faisant un geste d’acceptation : peau claire;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|peau claire|personne|personne faisant un geste d’acceptation
-	🙆🏼;personne faisant un geste d’acceptation : peau moyennement claire;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|peau moyennement claire|personne|personne faisant un geste d’acceptation
-	🙆🏽;personne faisant un geste d’acceptation : peau légèrement mate;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|peau légèrement mate|personne|personne faisant un geste d’acceptation
-	🙆🏾;personne faisant un geste d’acceptation : peau mate;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|peau mate|personne|personne faisant un geste d’acceptation
-	🙆🏿;personne faisant un geste d’acceptation : peau foncée;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|peau foncée|personne|personne faisant un geste d’acceptation
+	@namedToneVariantsInOrder;d’accord|danser|exercice|femme|geste|grandir|lever les bras|main|OK|{tone}|personne|personne faisant un geste d’acceptation
 🙆‍♂️;homme faisant un geste d’acceptation;d’accord|geste|homme|homme faisant un geste d’acceptation|homme faisant un geste d’accord|main|ok
 🙆‍♀️;femme faisant un geste d’acceptation;femme|femme faisant un geste d’acceptation|geste d’accord|main|ok
 💁;personne paume vers le haut;aide|diva|femme|information|insouciante|main|personne|personne paume vers le haut|peu importe|potins|prétentieuse|sarcastique|sophistiqué
@@ -364,29 +300,13 @@
 🙇;personne qui s’incline;confus|désolé|excuses|geste|gronder|incliné|j’ai compris|OK|pardon|personne inclinée|personne qui s’incline
 🙇‍♂️;homme qui s’incline;désolé|geste|homme|homme qui s’incline|incliné
 🙇‍♀️;femme qui s’incline;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer
-	🙇🏻‍♀️;femme qui s’incline : peau claire;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|peau claire
-	🙇🏼‍♀️;femme qui s’incline : peau moyennement claire;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|peau moyennement claire
-	🙇🏽‍♀️;femme qui s’incline : peau légèrement mate;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|peau légèrement mate
-	🙇🏾‍♀️;femme qui s’incline : peau mate;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|peau mate
-	🙇🏿‍♀️;femme qui s’incline : peau foncée;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|peau foncée
+	@namedToneVariantsInOrder;désolée|excuses|femme|femme qui s’incline|femme qui se prosterne|geste|inclinée|méditation|méditer|{tone}
 🤦;personne avec la paume sur le visage;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|personne|personne avec la paume sur le visage|visage
-	🤦🏻;personne avec la paume sur le visage : peau claire;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|peau claire|personne|personne avec la paume sur le visage|visage
-	🤦🏼;personne avec la paume sur le visage : peau moyennement claire;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|peau moyennement claire|personne|personne avec la paume sur le visage|visage
-	🤦🏽;personne avec la paume sur le visage : peau légèrement mate;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|peau légèrement mate|personne|personne avec la paume sur le visage|visage
-	🤦🏾;personne avec la paume sur le visage : peau mate;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|peau mate|personne|personne avec la paume sur le visage|visage
-	🤦🏿;personne avec la paume sur le visage : peau foncée;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|peau foncée|personne|personne avec la paume sur le visage|visage
+	@namedToneVariantsInOrder;drame|exaspération|femme avec paume sur visage|geste|incrédulité|incroyable|j’en peux plus|main|pas possible|paume de main|{tone}|personne|personne avec la paume sur le visage|visage
 🤦‍♂️;homme avec la paume sur le visage;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|personne
-	🤦🏻‍♂️;homme avec la paume sur le visage : peau claire;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|peau claire|personne
-	🤦🏼‍♂️;homme avec la paume sur le visage : peau moyennement claire;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|peau moyennement claire|personne
-	🤦🏽‍♂️;homme avec la paume sur le visage : peau légèrement mate;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|peau légèrement mate|personne
-	🤦🏾‍♂️;homme avec la paume sur le visage : peau mate;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|peau mate|personne
-	🤦🏿‍♂️;homme avec la paume sur le visage : peau foncée;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|peau foncée|personne
+	@namedToneVariantsInOrder;encore|exaspération|homme|homme avec la paume sur le visage|incrédulité|incroyable|main sur le visage|oh non|oubli|paume|{tone}|personne
 🤦‍♀️;femme avec la paume sur le visage;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|personne
-	🤦🏻‍♀️;femme avec la paume sur le visage : peau claire;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|peau claire|personne
-	🤦🏼‍♀️;femme avec la paume sur le visage : peau moyennement claire;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|peau moyennement claire|personne
-	🤦🏽‍♀️;femme avec la paume sur le visage : peau légèrement mate;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|peau légèrement mate|personne
-	🤦🏾‍♀️;femme avec la paume sur le visage : peau mate;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|peau mate|personne
-	🤦🏿‍♀️;femme avec la paume sur le visage : peau foncée;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|peau foncée|personne
+	@namedToneVariantsInOrder;encore|exaspération|femme|femme avec la paume sur le visage|incrédulité|incroyable|j’y crois pas|main sur le visage|oh non|oubli|paume|{tone}|personne
 🤷;personne qui hausse les épaules;aucune idée|c’est comme ça|doute|femme qui hausse les épaules|haussement d’épaules|ignorance|indifférence|je ne sais pas|personne|personne qui hausse les épaules|peut-être|que faire|qui sait
 🤷‍♂️;homme qui hausse les épaules;aucune idée|doute|haussement|haussement d’épaules|homme|homme qui hausse les épaules|ignorance|indifférence|pas moi|personne|rien vu|sais pas
 🤷‍♀️;femme qui hausse les épaules;aucune idée|doute|femme|femme qui hausse les épaules|haussement|haussement d’épaules|ignorance|indifférence|je sais pas|pas moi|personne|rien vu
@@ -394,23 +314,11 @@
 👨‍⚕️;professionnel de la santé;docteur|homme|homme profession médicale|infirmier|médecin|métier|profession médicale|professionnel de la santé|santé
 👩‍⚕️;professionnelle de la santé;docteur|docteure|femme|femme profession médicale|infirmière|médecin|métier|profession médicale|professionnelle de la santé|santé
 🧑‍🎓;étudiant (tous genres);diplôme|étudiant|étudiant (tous genres)|étudiante
-	🧑🏻‍🎓;étudiant (tous genres) : peau claire;diplôme|étudiant|étudiant (tous genres)|étudiante|peau claire
-	🧑🏼‍🎓;étudiant (tous genres) : peau moyennement claire;diplôme|étudiant|étudiant (tous genres)|étudiante|peau moyennement claire
-	🧑🏽‍🎓;étudiant (tous genres) : peau légèrement mate;diplôme|étudiant|étudiant (tous genres)|étudiante|peau légèrement mate
-	🧑🏾‍🎓;étudiant (tous genres) : peau mate;diplôme|étudiant|étudiant (tous genres)|étudiante|peau mate
-	🧑🏿‍🎓;étudiant (tous genres) : peau foncée;diplôme|étudiant|étudiant (tous genres)|étudiante|peau foncée
+	@namedToneVariantsInOrder;diplôme|étudiant|étudiant (tous genres)|étudiante|{tone}
 👨‍🎓;étudiant;diplômé|étudiant|homme
-	👨🏻‍🎓;étudiant : peau claire;diplômé|étudiant|homme|peau claire
-	👨🏼‍🎓;étudiant : peau moyennement claire;diplômé|étudiant|homme|peau moyennement claire
-	👨🏽‍🎓;étudiant : peau légèrement mate;diplômé|étudiant|homme|peau légèrement mate
-	👨🏾‍🎓;étudiant : peau mate;diplômé|étudiant|homme|peau mate
-	👨🏿‍🎓;étudiant : peau foncée;diplômé|étudiant|homme|peau foncée
+	@namedToneVariantsInOrder;diplômé|étudiant|homme|{tone}
 👩‍🎓;étudiante;diplômée|étudiante|femme
-	👩🏻‍🎓;étudiante : peau claire;diplômée|étudiante|femme|peau claire
-	👩🏼‍🎓;étudiante : peau moyennement claire;diplômée|étudiante|femme|peau moyennement claire
-	👩🏽‍🎓;étudiante : peau légèrement mate;diplômée|étudiante|femme|peau légèrement mate
-	👩🏾‍🎓;étudiante : peau mate;diplômée|étudiante|femme|peau mate
-	👩🏿‍🎓;étudiante : peau foncée;diplômée|étudiante|femme|peau foncée
+	@namedToneVariantsInOrder;diplômée|étudiante|femme|{tone}
 🧑‍🏫;personnel enseignant;enseignant|enseignante|formateur|formatrice|personnel enseignant|professeur
 👨‍🏫;enseignant;enseignant|homme|instituteur|instructeur|métier|professeur
 👩‍🏫;enseignante;enseignante|femme|institutrice|instructrice|professeure
@@ -424,36 +332,16 @@
 👨‍🍳;cuisinier;chef|cuisinier|homme|métier
 👩‍🍳;cuisinière;chef|cuisinière|femme|métier
 🧑‍🔧;mécanicien (tous genres);artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|plombier
-	🧑🏻‍🔧;mécanicien (tous genres) : peau claire;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|peau claire|plombier
-	🧑🏼‍🔧;mécanicien (tous genres) : peau moyennement claire;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|peau moyennement claire|plombier
-	🧑🏽‍🔧;mécanicien (tous genres) : peau légèrement mate;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|peau légèrement mate|plombier
-	🧑🏾‍🔧;mécanicien (tous genres) : peau mate;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|peau mate|plombier
-	🧑🏿‍🔧;mécanicien (tous genres) : peau foncée;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|peau foncée|plombier
+	@namedToneVariantsInOrder;artisan|électricien|électricienne|mécanicien|mécanicien (tous genres)|mécanicienne|{tone}|plombier
 👨‍🔧;mécanicien;électricien|homme|mécanicien|mécanique|métier|ouvrier|plombier
-	👨🏻‍🔧;mécanicien : peau claire;électricien|homme|mécanicien|mécanique|métier|ouvrier|peau claire|plombier
-	👨🏼‍🔧;mécanicien : peau moyennement claire;électricien|homme|mécanicien|mécanique|métier|ouvrier|peau moyennement claire|plombier
-	👨🏽‍🔧;mécanicien : peau légèrement mate;électricien|homme|mécanicien|mécanique|métier|ouvrier|peau légèrement mate|plombier
-	👨🏾‍🔧;mécanicien : peau mate;électricien|homme|mécanicien|mécanique|métier|ouvrier|peau mate|plombier
-	👨🏿‍🔧;mécanicien : peau foncée;électricien|homme|mécanicien|mécanique|métier|ouvrier|peau foncée|plombier
+	@namedToneVariantsInOrder;électricien|homme|mécanicien|mécanique|métier|ouvrier|{tone}|plombier
 👩‍🔧;mécanicienne;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|plombier
-	👩🏻‍🔧;mécanicienne : peau claire;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|peau claire|plombier
-	👩🏼‍🔧;mécanicienne : peau moyennement claire;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|peau moyennement claire|plombier
-	👩🏽‍🔧;mécanicienne : peau légèrement mate;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|peau légèrement mate|plombier
-	👩🏾‍🔧;mécanicienne : peau mate;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|peau mate|plombier
-	👩🏿‍🔧;mécanicienne : peau foncée;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|peau foncée|plombier
+	@namedToneVariantsInOrder;électricienne|femme|mécanicienne|mécanique|métier|ouvrière|{tone}|plombier
 🧑‍🏭;ouvrier (tous genres);assemblage|industrie|ouvrier|ouvrier (tous genres)|ouvrière|usine
 👨‍🏭;ouvrier;assemblage|homme|industrie|métier|montage|ouvrier|usine
-	👨🏻‍🏭;ouvrier : peau claire;assemblage|homme|industrie|métier|montage|ouvrier|peau claire|usine
-	👨🏼‍🏭;ouvrier : peau moyennement claire;assemblage|homme|industrie|métier|montage|ouvrier|peau moyennement claire|usine
-	👨🏽‍🏭;ouvrier : peau légèrement mate;assemblage|homme|industrie|métier|montage|ouvrier|peau légèrement mate|usine
-	👨🏾‍🏭;ouvrier : peau mate;assemblage|homme|industrie|métier|montage|ouvrier|peau mate|usine
-	👨🏿‍🏭;ouvrier : peau foncée;assemblage|homme|industrie|métier|montage|ouvrier|peau foncée|usine
+	@namedToneVariantsInOrder;assemblage|homme|industrie|métier|montage|ouvrier|{tone}|usine
 👩‍🏭;ouvrière;assemblage|femme|industrie|métier|montage|ouvrière|usine
-	👩🏻‍🏭;ouvrière : peau claire;assemblage|femme|industrie|métier|montage|ouvrière|peau claire|usine
-	👩🏼‍🏭;ouvrière : peau moyennement claire;assemblage|femme|industrie|métier|montage|ouvrière|peau moyennement claire|usine
-	👩🏽‍🏭;ouvrière : peau légèrement mate;assemblage|femme|industrie|métier|montage|ouvrière|peau légèrement mate|usine
-	👩🏾‍🏭;ouvrière : peau mate;assemblage|femme|industrie|métier|montage|ouvrière|peau mate|usine
-	👩🏿‍🏭;ouvrière : peau foncée;assemblage|femme|industrie|métier|montage|ouvrière|peau foncée|usine
+	@namedToneVariantsInOrder;assemblage|femme|industrie|métier|montage|ouvrière|{tone}|usine
 🧑‍💼;employé de bureau (tous genres);affaires|architecte|bureau|employé de bureau|employé de bureau (tous genres)|employée de bureau
 👨‍💼;employé de bureau;affaires|architecte|bureau|cadre|directeur|employé de bureau|homme|métier
 👩‍💼;employée de bureau;affaires|architecte|bureau|cadre|directrice|employée de bureau|femme|métier
@@ -489,11 +377,7 @@
 💂‍♀️;garde femme;Buckingham Palace|casque|femme|garde|Londres|métier
 🥷;ninja;assassin|combat|furtif|guerrier|masqué|ninja|personne|sabre|secret|soldat
 👷;personnel du bâtiment;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|personne|personnel du bâtiment|réparer
-	👷🏻;personnel du bâtiment : peau claire;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|peau claire|personne|personnel du bâtiment|réparer
-	👷🏼;personnel du bâtiment : peau moyennement claire;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|peau moyennement claire|personne|personnel du bâtiment|réparer
-	👷🏽;personnel du bâtiment : peau légèrement mate;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|peau légèrement mate|personne|personnel du bâtiment|réparer
-	👷🏾;personnel du bâtiment : peau mate;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|peau mate|personne|personnel du bâtiment|réparer
-	👷🏿;personnel du bâtiment : peau foncée;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|peau foncée|personne|personnel du bâtiment|réparer
+	@namedToneVariantsInOrder;bâtiment|BTP|casque|chantier|construction|homme|métier|ouvrier|{tone}|personne|personnel du bâtiment|réparer
 👷‍♂️;ouvrier du bâtiment;bâtiment|homme|ouvrier|ouvrier du bâtiment
 👷‍♀️;ouvrière du bâtiment;bâtiment|casque|casque de chantier|chantier|femme|métier|ouvrier du bâtiment femme|ouvrière|ouvrière du bâtiment
 🫅;personne avec une couronne;monarque|noble|personne avec une couronne|royal|royauté
@@ -505,11 +389,7 @@
 👲;homme avec casquette chinoise;casquette mao|chapeau|homme|homme avec casquette chinoise
 🧕;femme avec foulard;bandana|femme avec foulard|femme avec un voile|foulard|hijab|mantilla|tichel|voile
 🤵;personne en smoking;élégant|homme|marié|personne en smoking|personne mariée|smoking
-	🤵🏻;personne en smoking : peau claire;élégant|homme|marié|peau claire|personne en smoking|personne mariée|smoking
-	🤵🏼;personne en smoking : peau moyennement claire;élégant|homme|marié|peau moyennement claire|personne en smoking|personne mariée|smoking
-	🤵🏽;personne en smoking : peau légèrement mate;élégant|homme|marié|peau légèrement mate|personne en smoking|personne mariée|smoking
-	🤵🏾;personne en smoking : peau mate;élégant|homme|marié|peau mate|personne en smoking|personne mariée|smoking
-	🤵🏿;personne en smoking : peau foncée;élégant|homme|marié|peau foncée|personne en smoking|personne mariée|smoking
+	@namedToneVariantsInOrder;élégant|homme|marié|{tone}|personne en smoking|personne mariée|smoking
 🤵‍♂️;homme en smoking;homme|homme en smoking|smoking
 🤵‍♀️;femme en smoking;femme|femme en smoking|smoking
 👰;personne mariée avec voile;mariage|mariée|mariée avec voile|personne mariée avec voile|voile
@@ -520,61 +400,25 @@
 🫄;personne enceinte;enceinte|grossesse|personne enceinte|trop mangé|ventre
 🤱;allaitement;allaitement|bébé|maman|nourrice|nourrir le bébé|sein|soins
 👩‍🍼;femme allaitant un bébé;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|personne
-	👩🏻‍🍼;femme allaitant un bébé : peau claire;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|peau claire|personne
-	👩🏼‍🍼;femme allaitant un bébé : peau moyennement claire;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|peau moyennement claire|personne
-	👩🏽‍🍼;femme allaitant un bébé : peau légèrement mate;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|peau légèrement mate|personne
-	👩🏾‍🍼;femme allaitant un bébé : peau mate;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|peau mate|personne
-	👩🏿‍🍼;femme allaitant un bébé : peau foncée;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|peau foncée|personne
+	@namedToneVariantsInOrder;allaitement|bébé|biberon|femme|femme allaitant un bébé|maman|mère|nounou|nouveau-né|{tone}|personne
 👨‍🍼;homme allaitant un bébé;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|père|personne
-	👨🏻‍🍼;homme allaitant un bébé : peau claire;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|peau claire|père|personne
-	👨🏼‍🍼;homme allaitant un bébé : peau moyennement claire;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|peau moyennement claire|père|personne
-	👨🏽‍🍼;homme allaitant un bébé : peau légèrement mate;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|peau légèrement mate|père|personne
-	👨🏾‍🍼;homme allaitant un bébé : peau mate;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|peau mate|père|personne
-	👨🏿‍🍼;homme allaitant un bébé : peau foncée;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|peau foncée|père|personne
+	@namedToneVariantsInOrder;allaitement|bébé|biberon|homme|homme allaitant un bébé|nouveau-né|papa|{tone}|père|personne
 🧑‍🍼;personne allaitant un bébé;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|père|personne|personne allaitant un bébé
-	🧑🏻‍🍼;personne allaitant un bébé : peau claire;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|peau claire|père|personne|personne allaitant un bébé
-	🧑🏼‍🍼;personne allaitant un bébé : peau moyennement claire;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|peau moyennement claire|père|personne|personne allaitant un bébé
-	🧑🏽‍🍼;personne allaitant un bébé : peau légèrement mate;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|peau légèrement mate|père|personne|personne allaitant un bébé
-	🧑🏾‍🍼;personne allaitant un bébé : peau mate;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|peau mate|père|personne|personne allaitant un bébé
-	🧑🏿‍🍼;personne allaitant un bébé : peau foncée;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|peau foncée|père|personne|personne allaitant un bébé
+	@namedToneVariantsInOrder;allaitement|bébé|biberon|homme|maman|mère|nounou|nouveau-né|papa|{tone}|père|personne|personne allaitant un bébé
 👼;bébé ange;ailes|ange|auréole|bébé|église|émoticône|fantastique|visage
-	👼🏻;bébé ange : peau claire;ailes|ange|auréole|bébé|église|émoticône|fantastique|peau claire|visage
-	👼🏼;bébé ange : peau moyennement claire;ailes|ange|auréole|bébé|église|émoticône|fantastique|peau moyennement claire|visage
-	👼🏽;bébé ange : peau légèrement mate;ailes|ange|auréole|bébé|église|émoticône|fantastique|peau légèrement mate|visage
-	👼🏾;bébé ange : peau mate;ailes|ange|auréole|bébé|église|émoticône|fantastique|peau mate|visage
-	👼🏿;bébé ange : peau foncée;ailes|ange|auréole|bébé|église|émoticône|fantastique|peau foncée|visage
+	@namedToneVariantsInOrder;ailes|ange|auréole|bébé|église|émoticône|fantastique|{tone}|visage
 🎅;père Noël;bonnet|fêtes|magie|noël|Noël|père|Santa Claus|tradition
 🤶;mère Noël;bonnet|fêtes|mère|Noël|Santa
 🧑‍🎄;santa;joyeux Noël|noël|Noël|Papa Noël|Père Noël|personne|Saint-Nicolas|Santa
-	🧑🏻‍🎄;santa : peau claire;joyeux Noël|noël|Noël|Papa Noël|peau claire|Père Noël|personne|Saint-Nicolas|Santa
-	🧑🏼‍🎄;santa : peau moyennement claire;joyeux Noël|noël|Noël|Papa Noël|peau moyennement claire|Père Noël|personne|Saint-Nicolas|Santa
-	🧑🏽‍🎄;santa : peau légèrement mate;joyeux Noël|noël|Noël|Papa Noël|peau légèrement mate|Père Noël|personne|Saint-Nicolas|Santa
-	🧑🏾‍🎄;santa : peau mate;joyeux Noël|noël|Noël|Papa Noël|peau mate|Père Noël|personne|Saint-Nicolas|Santa
-	🧑🏿‍🎄;santa : peau foncée;joyeux Noël|noël|Noël|Papa Noël|peau foncée|Père Noël|personne|Saint-Nicolas|Santa
+	@namedToneVariantsInOrder;joyeux Noël|noël|Noël|Papa Noël|{tone}|Père Noël|personne|Saint-Nicolas|Santa
 🦸;super-héros;bien|cape|force|heroïne|héroïne|héros|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
-	🦸🏻;super-héros : peau claire;bien|cape|force|heroïne|héroïne|héros|peau claire|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
-	🦸🏼;super-héros : peau moyennement claire;bien|cape|force|heroïne|héroïne|héros|peau moyennement claire|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
-	🦸🏽;super-héros : peau légèrement mate;bien|cape|force|heroïne|héroïne|héros|peau légèrement mate|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
-	🦸🏾;super-héros : peau mate;bien|cape|force|heroïne|héroïne|héros|peau mate|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
-	🦸🏿;super-héros : peau foncée;bien|cape|force|heroïne|héroïne|héros|peau foncée|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
+	@namedToneVariantsInOrder;bien|cape|force|heroïne|héroïne|héros|{tone}|personnage|sauver le monde|super pouvoir|super-héros|super-pouvoir|superhéros|superman|vengeur|voler
 🦸‍♂️;super-héros homme;bien|héros|homme|super-héros homme|super-pouvoir
-	🦸🏻‍♂️;super-héros homme : peau claire;bien|héros|homme|peau claire|super-héros homme|super-pouvoir
-	🦸🏼‍♂️;super-héros homme : peau moyennement claire;bien|héros|homme|peau moyennement claire|super-héros homme|super-pouvoir
-	🦸🏽‍♂️;super-héros homme : peau légèrement mate;bien|héros|homme|peau légèrement mate|super-héros homme|super-pouvoir
-	🦸🏾‍♂️;super-héros homme : peau mate;bien|héros|homme|peau mate|super-héros homme|super-pouvoir
-	🦸🏿‍♂️;super-héros homme : peau foncée;bien|héros|homme|peau foncée|super-héros homme|super-pouvoir
+	@namedToneVariantsInOrder;bien|héros|homme|{tone}|super-héros homme|super-pouvoir
 🦸‍♀️;super-héroïne;bien|femme|héroïne|héros|super-héroïne|super-pouvoir
-	🦸🏻‍♀️;super-héroïne : peau claire;bien|femme|héroïne|héros|peau claire|super-héroïne|super-pouvoir
-	🦸🏼‍♀️;super-héroïne : peau moyennement claire;bien|femme|héroïne|héros|peau moyennement claire|super-héroïne|super-pouvoir
-	🦸🏽‍♀️;super-héroïne : peau légèrement mate;bien|femme|héroïne|héros|peau légèrement mate|super-héroïne|super-pouvoir
-	🦸🏾‍♀️;super-héroïne : peau mate;bien|femme|héroïne|héros|peau mate|super-héroïne|super-pouvoir
-	🦸🏿‍♀️;super-héroïne : peau foncée;bien|femme|héroïne|héros|peau foncée|super-héroïne|super-pouvoir
+	@namedToneVariantsInOrder;bien|femme|héroïne|héros|{tone}|super-héroïne|super-pouvoir
 🦹;super-vilain;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
-	🦹🏻;super-vilain : peau claire;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|peau claire|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
-	🦹🏼;super-vilain : peau moyennement claire;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|peau moyennement claire|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
-	🦹🏽;super-vilain : peau légèrement mate;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|peau légèrement mate|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
-	🦹🏾;super-vilain : peau mate;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|peau mate|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
-	🦹🏿;super-vilain : peau foncée;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|peau foncée|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
+	@namedToneVariantsInOrder;cape|criminel|déguisement|diabolique|mal|mauvais|méchant|{tone}|personnage|super pouvoir|super vilain|super-pouvoir|super-vilain
 🦹‍♂️;super-vilain homme;criminel|homme|mal|méchant|super-pouvoir|super-vilain homme
 🦹‍♀️;super-vilain femme;criminelle|femme|mal|méchante|super-pouvoir|super-vilain femme
 🧙;mage;chapeau|enchantement|ensorceleur|envoûtement|jeu de rôle|mage|magicien|personnage|sorcier|sorcière|sortilège
@@ -584,11 +428,7 @@
 🧚‍♂️;féetaud;féetaud|Obéron|Puck
 🧚‍♀️;fée;fée|Titania
 🧛;vampire;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|personnage|sang|vampire
-	🧛🏻;vampire : peau claire;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|peau claire|personnage|sang|vampire
-	🧛🏼;vampire : peau moyennement claire;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|peau moyennement claire|personnage|sang|vampire
-	🧛🏽;vampire : peau légèrement mate;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|peau légèrement mate|personnage|sang|vampire
-	🧛🏾;vampire : peau mate;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|peau mate|personnage|sang|vampire
-	🧛🏿;vampire : peau foncée;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|peau foncée|personnage|sang|vampire
+	@namedToneVariantsInOrder;canines|cape|conte|déguisement|dents|dracula|Dracula|halloween|mort-vivant|{tone}|personnage|sang|vampire
 🧛‍♂️;vampire homme;Dracula|mort-vivant|vampire homme
 🧛‍♀️;vampire femme;morte-vivante|vampire femme
 🧜;créature aquatique;ariel|créature aquatique|folklore|mer|océan|personnage|petite sirène|queue de poisson|sirène|trident|triton
@@ -606,11 +446,7 @@
 🧌;troll;conte de fées|légende|monstre|mythe|troll|troller
 🫈;créature velue;bigfoot|cryptide|forêt|géant|homme sauvage|poilu|sasquatch|yéti
 💆;personne qui se fait masser;détente|femme qui se fait masser|fermer les yeux|massage|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
-	💆🏻;personne qui se fait masser : peau claire;détente|femme qui se fait masser|fermer les yeux|massage|peau claire|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
-	💆🏼;personne qui se fait masser : peau moyennement claire;détente|femme qui se fait masser|fermer les yeux|massage|peau moyennement claire|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
-	💆🏽;personne qui se fait masser : peau légèrement mate;détente|femme qui se fait masser|fermer les yeux|massage|peau légèrement mate|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
-	💆🏾;personne qui se fait masser : peau mate;détente|femme qui se fait masser|fermer les yeux|massage|peau mate|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
-	💆🏿;personne qui se fait masser : peau foncée;détente|femme qui se fait masser|fermer les yeux|massage|peau foncée|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
+	@namedToneVariantsInOrder;détente|femme qui se fait masser|fermer les yeux|massage|{tone}|personne qui se fait masser|relaxation|repos|salon|tête|thérapie|visage|zen
 💆‍♂️;homme qui se fait masser;apaiser|homme|homme qui se fait masser|homme qui se fait masser le visage|mal de tête|massage|migraine|relaxation|salon|tension|visage
 💆‍♀️;femme qui se fait masser;femme|femme qui se fait masser|massage|visage
 💇;personne qui se fait couper les cheveux;barbier|beauté|cheveux|ciseaux|coiffure|coupe de cheveux|couper|femme qui se fait couper les cheveux|personne|personne qui se fait couper les cheveux|salon|style
@@ -626,23 +462,11 @@
 🧍‍♂️;homme debout;debout|homme
 🧍‍♀️;femme debout;debout|femme
 🧎;personne à genoux;à genoux|personne à genoux|prière|religion
-	🧎🏻;personne à genoux : peau claire;à genoux|peau claire|personne à genoux|prière|religion
-	🧎🏼;personne à genoux : peau moyennement claire;à genoux|peau moyennement claire|personne à genoux|prière|religion
-	🧎🏽;personne à genoux : peau légèrement mate;à genoux|peau légèrement mate|personne à genoux|prière|religion
-	🧎🏾;personne à genoux : peau mate;à genoux|peau mate|personne à genoux|prière|religion
-	🧎🏿;personne à genoux : peau foncée;à genoux|peau foncée|personne à genoux|prière|religion
+	@namedToneVariantsInOrder;à genoux|{tone}|personne à genoux|prière|religion
 🧎‍♂️;homme à genoux;à genoux|homme|homme à genoux
-	🧎🏻‍♂️;homme à genoux : peau claire;à genoux|homme|homme à genoux|peau claire
-	🧎🏼‍♂️;homme à genoux : peau moyennement claire;à genoux|homme|homme à genoux|peau moyennement claire
-	🧎🏽‍♂️;homme à genoux : peau légèrement mate;à genoux|homme|homme à genoux|peau légèrement mate
-	🧎🏾‍♂️;homme à genoux : peau mate;à genoux|homme|homme à genoux|peau mate
-	🧎🏿‍♂️;homme à genoux : peau foncée;à genoux|homme|homme à genoux|peau foncée
+	@namedToneVariantsInOrder;à genoux|homme|homme à genoux|{tone}
 🧎‍♀️;femme à genoux;à genoux|femme|femme à genoux
-	🧎🏻‍♀️;femme à genoux : peau claire;à genoux|femme|femme à genoux|peau claire
-	🧎🏼‍♀️;femme à genoux : peau moyennement claire;à genoux|femme|femme à genoux|peau moyennement claire
-	🧎🏽‍♀️;femme à genoux : peau légèrement mate;à genoux|femme|femme à genoux|peau légèrement mate
-	🧎🏾‍♀️;femme à genoux : peau mate;à genoux|femme|femme à genoux|peau mate
-	🧎🏿‍♀️;femme à genoux : peau foncée;à genoux|femme|femme à genoux|peau foncée
+	@namedToneVariantsInOrder;à genoux|femme|femme à genoux|{tone}
 🧎‍➡️;personne à genoux : vers la droite;à genoux|droite|la|personne à genoux|prière|religion|vers
 	🧎🏻‍➡️;personne à genoux : peau claire et vers la droite;à genoux|droite|la|peau claire|personne à genoux|prière|religion|vers
 	🧎🏼‍➡️;personne à genoux : peau moyennement claire et vers la droite;à genoux|droite|la|peau moyennement claire|personne à genoux|prière|religion|vers
@@ -697,24 +521,12 @@
 🏃‍♂️‍➡️;homme qui court : vers la droite;course à pied|droite|homme|homme qui court|jogging|la|marathon|vers
 🧑‍🩰;danseuse de ballet;ballerine|ballet|danse classique|danseuse
 💃;danseuse;danse|danseuse|femme|femme qui danse|fête|flamenco|rythme|salsa|sortir danser|tango
-	💃🏻;danseuse : peau claire;danse|danseuse|femme|femme qui danse|fête|flamenco|peau claire|rythme|salsa|sortir danser|tango
-	💃🏼;danseuse : peau moyennement claire;danse|danseuse|femme|femme qui danse|fête|flamenco|peau moyennement claire|rythme|salsa|sortir danser|tango
-	💃🏽;danseuse : peau légèrement mate;danse|danseuse|femme|femme qui danse|fête|flamenco|peau légèrement mate|rythme|salsa|sortir danser|tango
-	💃🏾;danseuse : peau mate;danse|danseuse|femme|femme qui danse|fête|flamenco|peau mate|rythme|salsa|sortir danser|tango
-	💃🏿;danseuse : peau foncée;danse|danseuse|femme|femme qui danse|fête|flamenco|peau foncée|rythme|salsa|sortir danser|tango
+	@namedToneVariantsInOrder;danse|danseuse|femme|femme qui danse|fête|flamenco|{tone}|rythme|salsa|sortir danser|tango
 🕺;danseur;danse|danseur|femme|fête|flamenco|homme|homme qui danse|rythme|salsa
-	🕺🏻;danseur : peau claire;danse|danseur|femme|fête|flamenco|homme|homme qui danse|peau claire|rythme|salsa
-	🕺🏼;danseur : peau moyennement claire;danse|danseur|femme|fête|flamenco|homme|homme qui danse|peau moyennement claire|rythme|salsa
-	🕺🏽;danseur : peau légèrement mate;danse|danseur|femme|fête|flamenco|homme|homme qui danse|peau légèrement mate|rythme|salsa
-	🕺🏾;danseur : peau mate;danse|danseur|femme|fête|flamenco|homme|homme qui danse|peau mate|rythme|salsa
-	🕺🏿;danseur : peau foncée;danse|danseur|femme|fête|flamenco|homme|homme qui danse|peau foncée|rythme|salsa
+	@namedToneVariantsInOrder;danse|danseur|femme|fête|flamenco|homme|homme qui danse|{tone}|rythme|salsa
 🕴️;homme d’affaires en lévitation;affaires|costume|homme|homme d’affaires en lévitation
 👯;personnes avec des oreilles de lapin;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|personnes avec des oreilles de lapin|synchro
-	👯🏻;personnes avec des oreilles de lapin : peau claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau claire|personnes avec des oreilles de lapin|synchro
-	👯🏼;personnes avec des oreilles de lapin : peau moyennement claire;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau moyennement claire|personnes avec des oreilles de lapin|synchro
-	👯🏽;personnes avec des oreilles de lapin : peau légèrement mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau légèrement mate|personnes avec des oreilles de lapin|synchro
-	👯🏾;personnes avec des oreilles de lapin : peau mate;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau mate|personnes avec des oreilles de lapin|synchro
-	👯🏿;personnes avec des oreilles de lapin : peau foncée;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|peau foncée|personnes avec des oreilles de lapin|synchro
+	@namedToneVariantsInOrder;amies|bunny|danseuse|déguisement|double|femme|femmes|fête|fille|filles|jumelles|oreilles de lapin|{tone}|personnes avec des oreilles de lapin|synchro
 👯‍♂️;hommes avec des oreilles de lapin;amis|danseur|faire la fête|fête|homme|hommes avec des oreilles de lapin|oreilles de lapin
 👯‍♀️;femmes avec des oreilles de lapin;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin
 	👯🏻‍♀️;femmes avec des oreilles de lapin : peau claire;danseuse|femme|femmes avec des oreilles de lapin|fête|oreilles de lapin|peau claire
@@ -799,18 +611,10 @@
 🏄‍♂️;surfeur;homme|surf|surfeur
 🏄‍♀️;surfeuse;femme|mer|océan|plage|sport|surf|surfeuse|vagues
 🚣;personne ramant dans une barque;barque|bateau|lac|naviguer|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
-	🚣🏻;personne ramant dans une barque : peau claire;barque|bateau|lac|naviguer|peau claire|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
-	🚣🏼;personne ramant dans une barque : peau moyennement claire;barque|bateau|lac|naviguer|peau moyennement claire|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
-	🚣🏽;personne ramant dans une barque : peau légèrement mate;barque|bateau|lac|naviguer|peau légèrement mate|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
-	🚣🏾;personne ramant dans une barque : peau mate;barque|bateau|lac|naviguer|peau mate|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
-	🚣🏿;personne ramant dans une barque : peau foncée;barque|bateau|lac|naviguer|peau foncée|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
+	@namedToneVariantsInOrder;barque|bateau|lac|naviguer|{tone}|pêche|personne|personne ramant dans une barque|ramer|rameur|rivière|sport
 🚣‍♂️;rameur dans une barque;barque|bateau|homme|rameur dans une barque
 🚣‍♀️;rameuse dans une barque;barque|bateau|femme|lac|navigation|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
-	🚣🏻‍♀️;rameuse dans une barque : peau claire;barque|bateau|femme|lac|navigation|peau claire|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
-	🚣🏼‍♀️;rameuse dans une barque : peau moyennement claire;barque|bateau|femme|lac|navigation|peau moyennement claire|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
-	🚣🏽‍♀️;rameuse dans une barque : peau légèrement mate;barque|bateau|femme|lac|navigation|peau légèrement mate|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
-	🚣🏾‍♀️;rameuse dans une barque : peau mate;barque|bateau|femme|lac|navigation|peau mate|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
-	🚣🏿‍♀️;rameuse dans une barque : peau foncée;barque|bateau|femme|lac|navigation|peau foncée|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
+	@namedToneVariantsInOrder;barque|bateau|femme|lac|navigation|{tone}|pêche|plaisance|ramer|rameuse dans une barque|rivière|sport
 🏊;personne nageant;crawl|eau|exercice|homme|nage|nageur|natation|personne|personne nageant|piscine|sport
 🏊‍♂️;nageur;homme|nage|nageur
 🏊‍♀️;nageuse;femme|nage|nageuse|natation|sport
@@ -821,31 +625,15 @@
 🏋️‍♂️;homme haltérophile;haltérophile|homme
 🏋️‍♀️;femme haltérophile;entraînement|exercice|femme|haltérophile|sport
 🚴;cycliste;course|cycliste|guidon|homme|pédaler|personne|rouler|sport|tour de france|vélo
-	🚴🏻;cycliste : peau claire;course|cycliste|guidon|homme|peau claire|pédaler|personne|rouler|sport|tour de france|vélo
-	🚴🏼;cycliste : peau moyennement claire;course|cycliste|guidon|homme|peau moyennement claire|pédaler|personne|rouler|sport|tour de france|vélo
-	🚴🏽;cycliste : peau légèrement mate;course|cycliste|guidon|homme|peau légèrement mate|pédaler|personne|rouler|sport|tour de france|vélo
-	🚴🏾;cycliste : peau mate;course|cycliste|guidon|homme|peau mate|pédaler|personne|rouler|sport|tour de france|vélo
-	🚴🏿;cycliste : peau foncée;course|cycliste|guidon|homme|peau foncée|pédaler|personne|rouler|sport|tour de france|vélo
+	@namedToneVariantsInOrder;course|cycliste|guidon|homme|{tone}|pédaler|personne|rouler|sport|tour de france|vélo
 🚴‍♂️;cycliste homme;cyclisme|cycliste|homme|vélo
 🚴‍♀️;cycliste femme;cyclisme|cycliste|femme|sport|vélo
 🚵;personne en VTT;coureur|cyclisme|grimper|homme en VTT|montagne|personne|personne en VTT|sport|tour de France|vélo|VTT
-	🚵🏻;personne en VTT : peau claire;coureur|cyclisme|grimper|homme en VTT|montagne|peau claire|personne|personne en VTT|sport|tour de France|vélo|VTT
-	🚵🏼;personne en VTT : peau moyennement claire;coureur|cyclisme|grimper|homme en VTT|montagne|peau moyennement claire|personne|personne en VTT|sport|tour de France|vélo|VTT
-	🚵🏽;personne en VTT : peau légèrement mate;coureur|cyclisme|grimper|homme en VTT|montagne|peau légèrement mate|personne|personne en VTT|sport|tour de France|vélo|VTT
-	🚵🏾;personne en VTT : peau mate;coureur|cyclisme|grimper|homme en VTT|montagne|peau mate|personne|personne en VTT|sport|tour de France|vélo|VTT
-	🚵🏿;personne en VTT : peau foncée;coureur|cyclisme|grimper|homme en VTT|montagne|peau foncée|personne|personne en VTT|sport|tour de France|vélo|VTT
+	@namedToneVariantsInOrder;coureur|cyclisme|grimper|homme en VTT|montagne|{tone}|personne|personne en VTT|sport|tour de France|vélo|VTT
 🚵‍♂️;homme en VTT;cycliste|homme|homme en VTT|vélo|VTT
-	🚵🏻‍♂️;homme en VTT : peau claire;cycliste|homme|homme en VTT|peau claire|vélo|VTT
-	🚵🏼‍♂️;homme en VTT : peau moyennement claire;cycliste|homme|homme en VTT|peau moyennement claire|vélo|VTT
-	🚵🏽‍♂️;homme en VTT : peau légèrement mate;cycliste|homme|homme en VTT|peau légèrement mate|vélo|VTT
-	🚵🏾‍♂️;homme en VTT : peau mate;cycliste|homme|homme en VTT|peau mate|vélo|VTT
-	🚵🏿‍♂️;homme en VTT : peau foncée;cycliste|homme|homme en VTT|peau foncée|vélo|VTT
+	@namedToneVariantsInOrder;cycliste|homme|homme en VTT|{tone}|vélo|VTT
 🚵‍♀️;femme en VTT;cycliste|femme|femme en VTT|montagne|sport|vélo|VTT|VTTiste
-	🚵🏻‍♀️;femme en VTT : peau claire;cycliste|femme|femme en VTT|montagne|peau claire|sport|vélo|VTT|VTTiste
-	🚵🏼‍♀️;femme en VTT : peau moyennement claire;cycliste|femme|femme en VTT|montagne|peau moyennement claire|sport|vélo|VTT|VTTiste
-	🚵🏽‍♀️;femme en VTT : peau légèrement mate;cycliste|femme|femme en VTT|montagne|peau légèrement mate|sport|vélo|VTT|VTTiste
-	🚵🏾‍♀️;femme en VTT : peau mate;cycliste|femme|femme en VTT|montagne|peau mate|sport|vélo|VTT|VTTiste
-	🚵🏿‍♀️;femme en VTT : peau foncée;cycliste|femme|femme en VTT|montagne|peau foncée|sport|vélo|VTT|VTTiste
+	@namedToneVariantsInOrder;cycliste|femme|femme en VTT|montagne|{tone}|sport|vélo|VTT|VTTiste
 🤸;personne faisant la roue;agilité|athlète|faire la roue|femme faisant la roue|gymnaste|gymnastique|personne|personne faisant la roue|roue|sport
 🤸‍♂️;homme faisant la roue;acrobatie|content|faire la roue|garçon|gymnastique|homme|homme faisant la roue|personne|roue|souple|sport
 🤸‍♀️;femme faisant la roue;acrobatie|exercice|faire la roue|femme|femme faisant la roue|gymnaste|gymnastique|personne|roue|sport
