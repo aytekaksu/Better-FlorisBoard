@@ -267,28 +267,17 @@ internal object BackupArchiveStager {
         if (counter.total != declaredComponentBytes) {
             failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         }
-        val referencedMedia = when (
-            val result = referencedClipboardMediaEntries(
-                stagedRoot = tree.root,
-                selectedComponents = selectedComponents,
-                mediaCandidates = mediaCandidates,
-                sourcePackageName = sourcePackageName,
-                operationContext = operationContext,
-            )
-        ) {
-            is ReferencedMediaResult.Invalid -> {
-                failStage(BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID, result.failure)
-            }
-
-            is ReferencedMediaResult.Valid -> result.entries
-        }
+        val referencedMedia = referencedClipboardMediaEntries(
+            stagedRoot = tree.root,
+            selectedComponents = selectedComponents,
+            mediaCandidates = mediaCandidates,
+            sourcePackageName = sourcePackageName,
+            operationContext = operationContext,
+        )
         val declaredMediaBytes = declaredSize(referencedMedia)
             ?: failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         if (declaredMediaBytes > ClipboardRestorePayloadLimits.Default.maxTotalMediaBytes) {
-            failStage(
-                BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID,
-                ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
-            )
+            failClipboardPayload(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
         }
         val declaredStageBytes = checkedAdd(declaredComponentBytes, declaredMediaBytes)
             ?: failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
@@ -550,12 +539,12 @@ internal object BackupArchiveStager {
         mediaCandidates: List<ValidatedArchiveEntry>,
         sourcePackageName: String,
         operationContext: CoroutineContext,
-    ): ReferencedMediaResult {
+    ): List<ValidatedArchiveEntry> {
         val selectedTypes = selectedComponents
             .mapNotNullTo(linkedSetOf()) { it.component.clipboardMediaItemType() }
-        if (selectedTypes.isEmpty()) return ReferencedMediaResult.Valid(emptyList())
+        if (selectedTypes.isEmpty()) return emptyList()
 
-        return when (
+        val references = when (
             val inspection = ClipboardRestorePayload.inspectMediaReferences(
                 stagedRoot = stagedRoot,
                 sourcePackageName = sourcePackageName,
@@ -563,28 +552,22 @@ internal object BackupArchiveStager {
                 checkActive = operationContext::ensureActive,
             )
         ) {
-            is ClipboardMediaReferenceInspectionResult.Invalid -> {
-                ReferencedMediaResult.Invalid(inspection.failure)
-            }
-
-            is ClipboardMediaReferenceInspectionResult.Valid -> {
-                val sourceIds = inspection.references.mapTo(linkedSetOf()) { it.sourceId }
-                if (sourceIds.size != inspection.references.size) {
-                    return ReferencedMediaResult.Invalid(
-                        ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
-                    )
-                }
-                val entries = mediaCandidates.filter { candidate ->
-                    candidate.clipboardMediaId() in sourceIds
-                }
-                if (entries.size != sourceIds.size) {
-                    ReferencedMediaResult.Invalid(ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE)
-                } else {
-                    ReferencedMediaResult.Valid(entries)
-                }
-            }
+            is ClipboardMediaReferenceInspectionResult.Invalid -> failClipboardPayload(inspection.failure)
+            is ClipboardMediaReferenceInspectionResult.Valid -> inspection.references
         }
+        val sourceIds = references.mapTo(linkedSetOf()) { it.sourceId }
+        if (sourceIds.size != references.size) {
+            failClipboardPayload(ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE)
+        }
+        val entries = mediaCandidates.filter { candidate ->
+            candidate.clipboardMediaId() in sourceIds
+        }
+        if (entries.size != sourceIds.size) failClipboardPayload(ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE)
+        return entries
     }
+
+    private fun failClipboardPayload(failure: ClipboardRestorePayloadFailure): Nothing =
+        failStage(BackupArchiveStagingFailure.CLIPBOARD_PAYLOAD_INVALID, failure)
 
     private fun BackupComponent.clipboardMediaItemType(): ItemType? = when (this) {
         BackupComponent.CLIPBOARD_IMAGES -> ItemType.IMAGE
@@ -801,12 +784,6 @@ private sealed interface BlockingStageResult {
         val failure: BackupArchiveStagingFailure,
         val payloadFailure: ClipboardRestorePayloadFailure? = null,
     ) : BlockingStageResult
-}
-
-private sealed interface ReferencedMediaResult {
-    data class Valid(val entries: List<ValidatedArchiveEntry>) : ReferencedMediaResult
-
-    data class Invalid(val failure: ClipboardRestorePayloadFailure) : ReferencedMediaResult
 }
 
 private class StageFailureException(
