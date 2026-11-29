@@ -7,6 +7,8 @@
 # https://github.com/fcitx/fcitx5-table-extra/tree/master/tables
 # The tables are in public domain per their README.
 # Outputs: han.sqlite3 and extension-draft.json. Complete the draft before import.
+# Generation failures leave both previous outputs alone. Close the database and
+# avoid concurrent runs: the two regular output files are replaced separately.
 
 import os
 import sys
@@ -15,6 +17,9 @@ import json
 import glob
 import sqlite3
 import collections
+import stat
+from contextlib import closing
+from tempfile import TemporaryDirectory
 
 
 def put_table(database, schema, table):
@@ -22,16 +27,16 @@ def put_table(database, schema, table):
     assert re.fullmatch('[a-zA-Z0-9_]+', schema) is not None
     columns = len(rows[0])
     assert all(len(row) == columns for row in rows)
-    with sqlite3.connect(database) as con:
+    with closing(sqlite3.connect(database)) as con, con, closing(con.cursor()) as cur:
         fields = f'code VARCHAR({length}), text TEXT, weight INT'
         if columns == 4:
             stem_length = max(len(row[3]) for row in rows if row[3] is not None)
             fields += f', stem VARCHAR({stem_length})'
         elif columns != 3:
             raise ValueError(f'Number of columns ({columns}) not supported')
-        con.execute(f'create table {schema}({fields})')
+        cur.execute(f'create table {schema}({fields})')
         placeholders = ', '.join(['?'] * columns)
-        con.executemany(f'insert into {schema} values({placeholders})', rows)
+        cur.executemany(f'insert into {schema} values({placeholders})', rows)
 
 
 fcitx_fields_translate = {
@@ -114,6 +119,49 @@ def clean_fcitx_table(table):
     return out
 
 
+def existing_output(path):
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise OSError(f'Refusing to replace a linked or nonregular output: {path}')
+    return info
+
+
+def write_outputs(tables):
+    draft_name, database_name = 'extension-draft.json', 'han.sqlite3'
+    items = [dict(id=table['FlorisLocale'], hanShapeBasedKeyCode=table['KeyCode']) for table in tables.values()]
+    manifest = {'$': 'ime.extension.languagepack', 'items': sorted(items, key=lambda item: item['id'])}
+    with TemporaryDirectory(prefix='.fcitx-', dir='.') as staging:
+        draft = os.path.join(staging, draft_name)
+        database = os.path.join(staging, database_name)
+        with open(draft, 'wt') as destination:
+            json.dump(manifest, destination, indent=2)
+        for schema, table in tables.items():
+            put_table(database, schema, table)
+        print({schema: table['KeyCode'] for schema, table in tables.items()})
+
+        # This also creates the historical empty database if no tables matched.
+        with closing(sqlite3.connect(database)) as con, closing(con.cursor()) as cur:
+            for schema in ['zhengmapinyin', 'zhengmalarge', 'wubilarge', 'wubi98', 'cangjie5', 'stroke5']:
+                if schema in tables:
+                    cur.execute(f'select * from {schema} order by length(code) desc')
+                    print(cur.fetchmany(10))
+
+        existing_output(database_name)
+        previous_draft = existing_output(draft_name)
+        if any(os.path.lexists(database_name + suffix) for suffix in ('-journal', '-wal', '-shm')):
+            raise OSError(f'Refusing to replace a database with SQLite sidecar files: {database_name}')
+        if previous_draft is not None:
+            if not os.access(draft_name, os.W_OK):
+                raise PermissionError(f'Cannot write the existing draft: {draft_name}')
+            os.chmod(draft, stat.S_IMODE(previous_draft.st_mode))
+
+        os.replace(database, database_name)
+        os.replace(draft, draft_name)
+
+
 # Loading
 tables = dict()
 file_list = sys.argv[1:] if len(sys.argv) > 1 else glob.glob('[a-z]*.txt')
@@ -149,21 +197,4 @@ for schema, table in tables.items():
         print('Claimed not used: ' + ''.join(sorted(keycode - keycode_real)))
         print('Exists unclaimed: ' + ''.join(sorted(keycode_real - keycode)))
 
-# Writing
-language_pack = [dict(id=table['FlorisLocale'], hanShapeBasedKeyCode=table['KeyCode']) for table in tables.values()]
-with open('./extension-draft.json', 'wt') as f:
-    json.dump({'$': 'ime.extension.languagepack', 'items': sorted(language_pack, key=lambda x: x['id'])}, f, indent=2)
-database = './han.sqlite3'
-if os.path.exists(database):
-    os.remove(database)
-for schema, table in tables.items():
-    put_table(database, schema, table)
-print({schema: table['KeyCode'] for schema, table in tables.items()})
-
-# Final display
-with sqlite3.connect(database) as con:
-    cur = con.cursor()
-    for schema in ['zhengmapinyin', 'zhengmalarge', 'wubilarge', 'wubi98', 'cangjie5', 'stroke5']:
-        if schema in tables:
-            cur.execute(f'select * from {schema} order by length(code) desc')
-            print(cur.fetchmany(10))
+write_outputs(tables)
