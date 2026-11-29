@@ -74,7 +74,7 @@ class HanShapeBasedLanguageProvider(
                 )
         },
         disconnect = { pack ->
-            pack.unloadForHanProvider(appContext)
+            pack.unloadForHanProvider()
                 .onFailure {
                     flogError { "Failed to unload Han language pack" }
                 }

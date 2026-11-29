@@ -213,8 +213,7 @@ class LayoutCacheRefreshAndroidTest {
             )
 
             writeStage(secondStage, manifest, layoutCode = '2'.code, popupCode = 'b'.code)
-            extension.workingDir = secondStage
-            manager.import(extension)
+            manager.import(extension, secondStage)
             val oldExtension = installed.extensions.first { it.meta.id == id }
             val replaced = withTimeout(20_000) {
                 manager.keyboardExtensions.refreshed.first { state ->

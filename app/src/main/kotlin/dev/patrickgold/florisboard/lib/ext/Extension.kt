@@ -6,38 +6,19 @@
 
 package dev.patrickgold.florisboard.lib.ext
 
-import android.content.Context
 import android.net.Uri
 import dev.patrickgold.florisboard.BuildConfig
-import dev.patrickgold.florisboard.lib.io.BoundedExtensionArchive
 import dev.patrickgold.florisboard.lib.io.FlorisRef
-import dev.patrickgold.florisboard.lib.io.ZipUtils
 import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import kotlinx.coroutines.CancellationException
-import org.florisboard.lib.android.conservativeUsableSpace
-import org.florisboard.lib.kotlin.io.FsDir
-import org.florisboard.lib.kotlin.io.subDir
-import java.util.UUID
 
-/**
- * An extension container holding a parsed config, a working directory file
- * object as well as a reference to the original flex file.
- *
- * @property meta The parsed config of this extension.
- * @property workingDir The working directory, used as a cache and as a staging
- *  area for modifications to extension files.
- * @property sourceRef Optional, defines where the original flex file is stored.
- */
+/** A parsed extension and, when known, its original package. */
 @Polymorphic
 @Serializable
 abstract class Extension {
-    @Transient var workingDir: FsDir? = null
     @Transient var sourceRef: FlorisRef? = null
     @Transient internal var sourceArchiveFingerprint: InstalledExtensionArchiveFingerprint? = null
-    @Transient private var ownedRuntimeDir: FsDir? = null
-    @Transient private val lifecycleGuard = Any()
 
     abstract val meta: ExtensionMeta
     abstract val dependencies: List<String>?
@@ -46,98 +27,8 @@ abstract class Extension {
 
     abstract fun components(): List<ExtensionComponent>
 
-    fun isLoaded() = workingDir != null
-
-    open fun onAfterLoad(context: Context, cacheDir: FsDir) {
-        /* Empty */
-    }
-
-    fun load(context: Context, force: Boolean = false): Result<Unit> = synchronized(lifecycleGuard) {
-        if (!force && workingDir?.isDirectory == true) {
-            return@synchronized Result.success(Unit)
-        }
-        if (workingDir != null || ownedRuntimeDir != null) {
-            unloadLocked(context)
-        }
-        val sourceRef = sourceRef ?: return@synchronized Result.success(Unit)
-        val runtimeRoot = try {
-            prepareRuntimeRoot(context)
-        } catch (error: Exception) {
-            return@synchronized Result.failure(error)
-        }
-        val cacheDir = runtimeRoot.subDir(UUID.randomUUID().toString())
-        try {
-            check(
-                runtimeRoot.conservativeUsableSpace() >=
-                    BoundedExtensionArchive.DefaultLimits.maxExpandedBytes + MinFreeSpaceBytes,
-            ) {
-                "Not enough space to load extension data."
-            }
-            check(cacheDir.mkdirs()) { "Unable to create extension runtime directory." }
-            ZipUtils.unzip(context, sourceRef, cacheDir).getOrThrow()
-            workingDir = cacheDir
-            ownedRuntimeDir = cacheDir
-            onAfterLoad(context, cacheDir)
-            Result.success(Unit)
-        } catch (error: Throwable) {
-            runCatching { onBeforeUnload(context, cacheDir) }
-            cacheDir.deleteRecursively()
-            workingDir = null
-            ownedRuntimeDir = null
-            when (error) {
-                is InterruptedException -> throw error
-                is CancellationException -> throw error
-                is Exception -> Result.failure(error)
-                else -> throw error
-            }
-        }
-    }
-
-    open fun onBeforeUnload(context: Context, cacheDir: FsDir) {
-        /* Empty */
-    }
-
-    fun unload(context: Context) = synchronized(lifecycleGuard) {
-        unloadLocked(context)
-    }
-
-    private fun unloadLocked(context: Context) {
-        val cacheDir = ownedRuntimeDir
-        if (cacheDir == null) {
-            workingDir = null
-            return
-        }
-        try {
-            onBeforeUnload(context, cacheDir)
-        } finally {
-            cacheDir.deleteRecursively()
-            if (workingDir == cacheDir) {
-                workingDir = null
-            }
-            ownedRuntimeDir = null
-        }
-    }
-
     // Serialization generates Extension.serializer() here, so this companion must stay visible.
-    companion object {
-        private const val RuntimeRootDirName = "extension-runtime"
-        private const val MinFreeSpaceBytes = 128L * 1_024 * 1_024
-        private val RuntimeRootGuard = Any()
-        private val PreparedRuntimeRoots = mutableSetOf<String>()
-
-        private fun prepareRuntimeRoot(context: Context): FsDir = synchronized(RuntimeRootGuard) {
-            val root = FsDir(context.cacheDir, RuntimeRootDirName)
-            if (PreparedRuntimeRoots.add(root.absolutePath)) {
-                check(!root.exists() || root.deleteRecursively()) {
-                    "Unable to clean stale extension runtime data."
-                }
-            }
-            check(root.isDirectory || root.mkdirs()) {
-                "Unable to create extension runtime directory."
-            }
-            root
-        }
-    }
+    companion object
 }
 
 /**

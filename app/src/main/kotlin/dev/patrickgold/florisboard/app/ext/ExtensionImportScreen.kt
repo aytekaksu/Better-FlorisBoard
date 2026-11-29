@@ -97,7 +97,7 @@ fun ExtensionImportScreen(
     }
 
     fun getSkipReason(fileInfo: CacheManager.FileInfo): Int? {
-        val ext = fileInfo.ext ?: return R.string.ext__import__file_skip_ext_corrupted
+        val ext = fileInfo.stagedExtension?.extension ?: return R.string.ext__import__file_skip_ext_corrupted
         val installed = extensionManager.getExtensionById(ext.meta.id)
         return when {
             installed?.sourceRef?.isAssets == true -> R.string.ext__import__file_skip_ext_core
@@ -117,7 +117,7 @@ fun ExtensionImportScreen(
                 val skipReason = getSkipReason(fileInfo)
                 fileInfo.skipReason = if (
                     skipReason == null &&
-                    fileInfo.ext?.meta?.id?.let(acceptedIds::add) == false
+                    fileInfo.stagedExtension?.extension?.meta?.id?.let(acceptedIds::add) == false
                 ) {
                     R.string.ext__import__file_skip_unsupported
                 } else {
@@ -201,7 +201,9 @@ fun ExtensionImportScreen(
                         runCatching {
                             for (fileInfo in workspace.inputFileInfos) {
                                 if (fileInfo.skipReason == null) {
-                                    fileInfo.ext?.let { extensionManager.import(it) }
+                                    fileInfo.stagedExtension?.let {
+                                        extensionManager.import(it.extension, it.directory)
+                                    }
                                 }
                             }
                         }.onFailure { error ->
@@ -288,7 +290,7 @@ private fun FileInfoView(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             val grayColor = LocalContentColor.current.copy(alpha = 0.56f)
-            val ext = fileInfo.ext
+            val ext = fileInfo.stagedExtension?.extension
             Row {
                 Text(
                     text = Formatter.formatShortFileSize(LocalContext.current, fileInfo.size),
