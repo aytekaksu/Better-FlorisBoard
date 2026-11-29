@@ -33,6 +33,8 @@ class RestoreTransactionTest :
             val keyboardSource = fixture.source("keyboard").apply {
                 write("replaced.flex", "new replacement")
                 write("added.flex", "new addition")
+                write("file-to-dir/new.flex", "new nested file")
+                write("dir-to-file", "new plain file")
             }
             val themeSource = fixture.source("theme").apply {
                 write("incoming.flex", "new theme")
@@ -40,6 +42,8 @@ class RestoreTransactionTest :
             val liveKeyboard = fixture.live("keyboard").apply {
                 write("kept.flex", "old kept")
                 write("replaced.flex", "old replacement")
+                write("file-to-dir", "old plain file")
+                write("dir-to-file/old.flex", "old nested file")
             }
             val liveTheme = fixture.live("theme").apply {
                 write("old.flex", "old theme")
@@ -60,6 +64,8 @@ class RestoreTransactionTest :
                         "added.flex" to "new addition",
                         "kept.flex" to "old kept",
                         "replaced.flex" to "new replacement",
+                        "file-to-dir/new.flex" to "new nested file",
+                        "dir-to-file" to "new plain file",
                     )
                     liveTheme.contents() shouldBe mapOf(
                         "incoming.flex" to "new theme",
@@ -73,6 +79,8 @@ class RestoreTransactionTest :
             liveKeyboard.contents() shouldBe mapOf(
                 "kept.flex" to "old kept",
                 "replaced.flex" to "old replacement",
+                "file-to-dir" to "old plain file",
+                "dir-to-file/old.flex" to "old nested file",
             )
             liveTheme.contents() shouldBe mapOf("old.flex" to "old theme")
             fixture.hasScratchData() shouldBe false
