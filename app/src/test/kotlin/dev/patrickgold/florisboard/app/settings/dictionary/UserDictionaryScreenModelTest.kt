@@ -28,14 +28,11 @@ import kotlinx.coroutines.test.setMain
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserDictionaryScreenModelTest : FunSpec({
     test("database lookup, DAO calls, and locale sorting use the I/O dispatcher") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply {
-                entries += entry(1, "bonjour", "fr")
-                entries += entry(2, "hello", "en")
-                entries += entry(3, "universal")
-            }
-            val model = model(io, dao)
+        withDictionaryFixture(seed = {
+            entries += entry(1, "bonjour", "fr")
+            entries += entry(2, "hello", "en")
+            entries += entry(3, "universal")
+        }) { io, dao, model ->
 
             drain(io)
             model.state.loading shouldBe false
@@ -53,13 +50,10 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("legacy and canonical locale strings show one language choice") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply {
-                entries += entry(1, "canonical", "en_US")
-                entries += entry(2, "legacy", "en-US")
-            }
-            val model = model(io, dao)
+        withDictionaryFixture(seed = {
+            entries += entry(1, "canonical", "en_US")
+            entries += entry(2, "legacy", "en-US")
+        }) { io, _, model ->
             drain(io)
 
             model.state.languages shouldBe listOf(standard("en-US"))
@@ -70,21 +64,18 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("extended and malformed Floris tags stay distinct selectable raw choices") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val script = "sr-Latn-RS"
-            val extension = "sr-Latn-RS-u-ca-gregory"
-            val malformed = "sr-Latn-RS-"
-            val legacyAlias = "iw"
-            val dao = FakeDao(io).apply {
-                entries += entry(1, "same", script)
-                entries += entry(2, "same", extension)
-                entries += entry(3, "same", malformed)
-                entries += entry(4, "simple", "en-US")
-                entries += entry(5, "simple", "en_US")
-                entries += entry(6, "alias", legacyAlias)
-            }
-            val model = model(io, dao)
+        val script = "sr-Latn-RS"
+        val extension = "sr-Latn-RS-u-ca-gregory"
+        val malformed = "sr-Latn-RS-"
+        val legacyAlias = "iw"
+        withDictionaryFixture(seed = {
+            entries += entry(1, "same", script)
+            entries += entry(2, "same", extension)
+            entries += entry(3, "same", malformed)
+            entries += entry(4, "simple", "en-US")
+            entries += entry(5, "simple", "en_US")
+            entries += entry(6, "alias", legacyAlias)
+        }) { io, dao, model ->
             drain(io)
 
             model.state.languages shouldBe listOf(
@@ -111,19 +102,16 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("platform-dependent language codes group only their own simple spellings") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val extended = "iw-IL-u-ca-gregory"
-            val mixed = "iw_IL-POSIX"
-            val dao = FakeDao(io).apply {
-                entries += entry(1, "same", "iw_IL")
-                entries += entry(2, "same", "iw-IL")
-                entries += entry(3, "same", "he_IL")
-                entries += entry(4, "same", "he-IL")
-                entries += entry(5, "same", extended)
-                entries += entry(6, "same", mixed)
-            }
-            val model = model(io, dao)
+        val extended = "iw-IL-u-ca-gregory"
+        val mixed = "iw_IL-POSIX"
+        withDictionaryFixture(seed = {
+            entries += entry(1, "same", "iw_IL")
+            entries += entry(2, "same", "iw-IL")
+            entries += entry(3, "same", "he_IL")
+            entries += entry(4, "same", "he-IL")
+            entries += entry(5, "same", extended)
+            entries += entry(6, "same", mixed)
+        }) { io, dao, model ->
             drain(io)
 
             model.state.languages.toSet() shouldBe setOf(
@@ -151,10 +139,10 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("system dictionary keeps its parsed language choices") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply { entries += entry(1, "system", "sr-Latn-RS") }
-            val model = model(io, dao, UserDictionaryType.SYSTEM)
+        withDictionaryFixture(
+            type = UserDictionaryType.SYSTEM,
+            seed = { entries += entry(1, "system", "sr-Latn-RS") },
+        ) { io, dao, model ->
             drain(io)
 
             model.state.languages shouldBe listOf(standard("sr-Latn-RS"))
@@ -166,13 +154,10 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("reserved-looking raw tags never overlap the all-languages choice") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val tags = listOf("all", "ALL", "null", "NULL")
-            val dao = FakeDao(io).apply {
-                tags.forEachIndexed { index, tag -> entries += entry(index + 1L, "same", tag) }
-            }
-            val model = model(io, dao)
+        val tags = listOf("all", "ALL", "null", "NULL")
+        withDictionaryFixture(seed = {
+            tags.forEachIndexed { index, tag -> entries += entry(index + 1L, "same", tag) }
+        }) { io, dao, model ->
             drain(io)
 
             model.state.languages shouldBe tags.sorted().map { UserDictionaryLocaleChoice.Exact(it) }
@@ -200,13 +185,10 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("a completed old read cannot replace a newer locale selection") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply {
-                entries += entry(1, "hello", "en")
-                entries += entry(2, "bonjour", "fr")
-            }
-            val model = model(io, dao)
+        withDictionaryFixture(seed = {
+            entries += entry(1, "hello", "en")
+            entries += entry(2, "bonjour", "fr")
+        }) { io, _, model ->
             drain(io)
 
             model.selectLocale(standard("en"))
@@ -221,10 +203,7 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("a second write is rejected synchronously, then the list refreshes") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io)
-            val model = model(io, dao)
+        withDictionaryFixture { io, dao, model ->
             drain(io)
 
             model.save(entry(0, "first"), isAdd = true) shouldBe true
@@ -239,10 +218,7 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("locale selection during a write waits for the completed write") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io)
-            val model = model(io, dao)
+        withDictionaryFixture { io, _, model ->
             drain(io)
 
             model.save(entry(0, "bonjour", "fr"), isAdd = true) shouldBe true
@@ -259,10 +235,7 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("a failed write reports a dismissible notice and releases busy state") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply { insertFailure = IllegalStateException("write failed") }
-            val model = model(io, dao)
+        withDictionaryFixture(seed = { insertFailure = IllegalStateException("write failed") }) { io, _, model ->
             drain(io)
 
             model.save(entry(0, "word"), isAdd = true) shouldBe true
@@ -277,10 +250,7 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("a failed read ends loading and reports the error") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io).apply { queryFailure = IllegalStateException("read failed") }
-            val model = model(io, dao)
+        withDictionaryFixture(seed = { queryFailure = IllegalStateException("read failed") }) { io, _, model ->
             drain(io)
 
             model.state.loading shouldBe false
@@ -289,11 +259,8 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("deleting the last word returns to the language list") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val word = entry(1, "hello", "en")
-            val dao = FakeDao(io).apply { entries += word }
-            val model = model(io, dao)
+        val word = entry(1, "hello", "en")
+        withDictionaryFixture(seed = { entries += word }) { io, _, model ->
             drain(io)
             model.selectLocale(standard("en"))
             drain(io)
@@ -306,10 +273,7 @@ class UserDictionaryScreenModelTest : FunSpec({
     }
 
     test("an accepted write completes after the route ViewModel is cleared") {
-        withMainTestDispatcher {
-            val io = QueuedIoDispatcher()
-            val dao = FakeDao(io)
-            val model = model(io, dao)
+        withDictionaryFixture { io, dao, model ->
             val store = ViewModelStore().apply { put("dictionary", model) }
             drain(io)
 
@@ -324,10 +288,16 @@ class UserDictionaryScreenModelTest : FunSpec({
 })
 
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun withMainTestDispatcher(block: suspend TestScope.() -> Unit) = runTest {
+private fun withDictionaryFixture(
+    type: UserDictionaryType = UserDictionaryType.FLORIS,
+    seed: FakeDao.() -> Unit = {},
+    block: suspend TestScope.(QueuedIoDispatcher, FakeDao, UserDictionaryScreenModel) -> Unit,
+) = runTest {
     Dispatchers.setMain(StandardTestDispatcher(testScheduler))
     try {
-        block()
+        val io = QueuedIoDispatcher()
+        val dao = FakeDao(io).apply(seed)
+        block(io, dao, model(io, dao, type))
     } finally {
         Dispatchers.resetMain()
     }
