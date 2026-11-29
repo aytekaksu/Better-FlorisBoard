@@ -51,9 +51,7 @@ import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.lib.cache.CacheManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.devtools.flogError
-import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
-import dev.patrickgold.jetpref.datastore.runtime.AndroidAppDataStorage
 import dev.patrickgold.jetpref.datastore.runtime.FileBasedStorage
 import dev.patrickgold.jetpref.datastore.runtime.ImportStrategy
 import dev.patrickgold.jetpref.datastore.runtime.LoadStrategy
@@ -81,7 +79,6 @@ import org.florisboard.lib.compose.FlorisOutlinedBox
 import org.florisboard.lib.compose.FlorisOutlinedButton
 import org.florisboard.lib.compose.defaultFlorisOutlinedBox
 import org.florisboard.lib.compose.stringRes
-import org.florisboard.lib.kotlin.io.subDir
 import org.florisboard.lib.kotlin.io.subFile
 
 object Restore {
@@ -331,10 +328,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
             }
         }
 
-        val preferenceSource = stagedRoot
-            .subDir(AndroidAppDataStorage.JETPREF_DIR_NAME)
-            .subFile("${FlorisPreferenceModel.NAME}.${AndroidAppDataStorage.JETPREF_FILE_EXT}")
-            .toPath()
+        val preferenceSource = stagedRoot.toPath().resolve(BackupComponent.PREFERENCES.archivePath)
         val preferenceTransaction = if (BackupComponent.PREFERENCES in selection) {
             RestorePreferenceTransaction(
                 stagedSource = preferenceSource,
@@ -369,25 +363,13 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
         } else {
             null
         }
-        val stagedFilesRoot = stagedRoot.toPath().resolve("files")
         val liveFilesRoot = context.filesDir.toPath()
-        val directoryTransactions = buildList {
-            if (BackupComponent.KEYBOARD_EXTENSIONS in selection) {
-                add(
-                    RestoreDirectoryTransaction(
-                        stagedSource = stagedFilesRoot.resolve(ExtensionManager.IME_KEYBOARD_PATH),
-                        liveTarget = liveFilesRoot.resolve(ExtensionManager.IME_KEYBOARD_PATH),
-                    ),
-                )
-            }
-            if (BackupComponent.THEME_EXTENSIONS in selection) {
-                add(
-                    RestoreDirectoryTransaction(
-                        stagedSource = stagedFilesRoot.resolve(ExtensionManager.IME_THEME_PATH),
-                        liveTarget = liveFilesRoot.resolve(ExtensionManager.IME_THEME_PATH),
-                    ),
-                )
-            }
+        val directoryTransactions = BackupComponent.extensionDirectories.mapNotNull { (component, livePath) ->
+            if (component !in selection) return@mapNotNull null
+            RestoreDirectoryTransaction(
+                stagedSource = stagedRoot.toPath().resolve(component.archivePath),
+                liveTarget = liveFilesRoot.resolve(livePath),
+            )
         }
 
         withContext(Dispatchers.IO) {

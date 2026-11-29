@@ -112,12 +112,10 @@ internal object ClipboardBackupPayload {
             )
         }
 
-        for (type in RESTORE_TYPES) {
+        for (type in BackupComponent.clipboardTypes) {
             if (type !in selectedTypes) continue
             writeIndex(
-                destination = clipboardDirectory
-                    .subFile(type.indexFileName())
-                    .toPath(),
+                destination = stagedRoot.subFile(BackupComponent.forClipboardType(type).archivePath).toPath(),
                 items = canonicalItems.filter { it.type == type },
                 checkActive = checkActive,
             )
@@ -247,12 +245,6 @@ internal object ClipboardBackupPayload {
         }
     }
 
-    private fun ItemType.indexFileName(): String = when (this) {
-        ItemType.TEXT -> BackupArchive.CLIPBOARD_TEXT_ITEMS_JSON_NAME
-        ItemType.IMAGE -> BackupArchive.CLIPBOARD_IMAGES_JSON_NAME
-        ItemType.VIDEO -> BackupArchive.CLIPBOARD_VIDEO_JSON_NAME
-    }
-
     private fun ClipboardItem.serialized(
         uri: String? = this.uri?.toString(),
         mimeTypes: List<String> = this.mimeTypes,
@@ -273,7 +265,6 @@ internal object ClipboardBackupPayload {
     private fun fail(failure: ClipboardBackupPayloadFailure): Nothing =
         throw ClipboardBackupPayloadException(failure)
 
-    private val RESTORE_TYPES = listOf(ItemType.TEXT, ItemType.IMAGE, ItemType.VIDEO)
     private val JSON = Json {
         encodeDefaults = true
     }

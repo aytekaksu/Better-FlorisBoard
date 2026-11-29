@@ -7,7 +7,7 @@ changing live data.
 
 ## Archive layout
 
-Archives from version code 64 onward use these paths.
+Archives from version code 64 onward use these paths, independent of live storage names.
 
 | Path | Component |
 | --- | --- |
@@ -29,9 +29,10 @@ directory entries are optional and extension subtrees stay opaque. Safe unknown
 entries, including retired `files/ime/spelling/**`, count toward limits and are
 ignored during restore.
 
-New backups write a version 1 manifest and explicit roots for selected extension
-types. An older archive may omit the manifest. When present it must decode,
-declare a supported version, and match the known components found in the ZIP.
+New backups list keyboard, theme, clipboard, then preferences in the version 1
+manifest and write explicit roots for selected extension types. An older archive
+may omit the manifest. When present, it must decode, declare a supported
+version, and match the known components found in the ZIP.
 Well-formed unknown component IDs are ignored. A bad manifest rejects the
 archive even if its paths would have passed legacy validation.
 

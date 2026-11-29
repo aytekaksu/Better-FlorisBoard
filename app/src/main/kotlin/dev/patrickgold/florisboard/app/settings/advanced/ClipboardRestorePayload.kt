@@ -469,7 +469,7 @@ internal object ClipboardRestorePayload {
             return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
         }
 
-        val orderedTypes = RESTORE_TYPES.filter(selectedTypes::contains)
+        val orderedTypes = BackupComponent.clipboardTypes.filter(selectedTypes::contains)
         if (orderedTypes.size != selectedTypes.size) {
             return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.EMPTY_SELECTION)
         }
@@ -479,8 +479,9 @@ internal object ClipboardRestorePayload {
         val sourceAuthority = clipboardMediaAuthority(sourcePackageName)
         for (type in orderedTypes) {
             checkActive()
+            val path = normalizedRoot.resolve(BackupComponent.forClipboardType(type).archivePath)
             val index = when (
-                val result = inspectIndex(normalizedRoot.resolve(type.indexPath()), limits.maxIndexBytes)
+                val result = inspectIndex(path, limits.maxIndexBytes)
             ) {
                 is IndexInspection.Valid -> result
                 is IndexInspection.Invalid -> return SelectedIndexInspectionResult.Invalid(result.failure)
@@ -991,12 +992,6 @@ internal object ClipboardRestorePayload {
         false
     }
 
-    private fun ItemType.indexPath(): String = when (this) {
-        ItemType.TEXT -> BackupArchive.CLIPBOARD_TEXT_PATH
-        ItemType.IMAGE -> BackupArchive.CLIPBOARD_IMAGES_PATH
-        ItemType.VIDEO -> BackupArchive.CLIPBOARD_VIDEO_PATH
-    }
-
     private fun checkedAdd(current: Long, increment: Long, limit: Long): Long? {
         if (increment < 0L || current > limit || increment > limit - current) return null
         return current + increment
@@ -1010,7 +1005,6 @@ internal object ClipboardRestorePayload {
     private const val MAX_JSON_PRIMITIVE_CHARS = 128
     private const val DISPLAY_NAME_FIELD = "displayName"
     private val JSON_STRUCTURAL_CHARS = charArrayOf('{', '}', '[', ']', ',', ':')
-    private val RESTORE_TYPES = listOf(ItemType.TEXT, ItemType.IMAGE, ItemType.VIDEO)
     private val JSON = Json {
         ignoreUnknownKeys = false
         isLenient = false
