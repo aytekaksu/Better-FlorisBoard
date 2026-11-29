@@ -46,7 +46,9 @@ pending edits. The [Smartbar controller](../smartbar-candidates/README.md) owns
 candidate publication and shared actions. `KeyboardManager` takes a lazy
 suggestion-session port and a live auto-commit reader without starting either owner.
 
-NLP creates and preloads the app's shared lazy Latin and Han providers.
+The built-in catalog serializes lookup and preload for the shared Latin and Han
+providers. Lookup waits without creating a provider. Preload creates each
+configured key once, retrying if creation fails.
 The editor and NLP use a separate composing policy that reads those instances,
 the active subtype, and suggestion preferences on each call. Selecting an
 external provider keeps the default word boundary and never forces suggestions
