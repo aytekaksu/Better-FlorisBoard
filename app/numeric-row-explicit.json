@@ -1,0 +1,51 @@
+{
+  "cjk": [
+    {"key": "一", "main": "1", "alternatives": "壱壹弌１"},
+    {"key": "二", "main": "2", "alternatives": "弐貳貮２"},
+    {"key": "三", "main": "3", "alternatives": "参參弎３"},
+    {"key": "四", "main": "4", "alternatives": "肆䦉亖４"},
+    {"key": "五", "main": "5", "alternatives": "伍５"},
+    {"key": "六", "main": "6", "alternatives": "陸６"},
+    {"key": "七", "main": "7", "alternatives": "漆柒７"},
+    {"key": "八", "main": "8", "alternatives": "捌８"},
+    {"key": "九", "main": "9", "alternatives": "玖９"},
+    {"key": "零", "main": "0", "alternatives": "〇０"},
+    {"key": "十", "main": "拾", "alternatives": "什"},
+    {"key": "百", "main": "佰", "alternatives": "陌"},
+    {"key": "千", "main": "仟", "alternatives": "阡"}
+  ],
+  "czech": [
+    {"key": "+", "main": "1", "shifted": null},
+    {"key": "ě", "main": "2", "shifted": "Ě"},
+    {"key": "š", "main": "3", "shifted": "Š"},
+    {"key": "č", "main": "4", "shifted": "Č"},
+    {"key": "ř", "main": "5", "shifted": "Ř"},
+    {"key": "ž", "main": "6", "shifted": "Ž"},
+    {"key": "ý", "main": "7", "shifted": "Ý"},
+    {"key": "á", "main": "8", "shifted": "Á"},
+    {"key": "í", "main": "9", "shifted": "Í"},
+    {"key": "é", "main": "0", "shifted": "É"}
+  ],
+  "neo2": [
+    {"key": "1", "alternatives": "°¹"},
+    {"key": "2", "alternatives": "§²"},
+    {"key": "3", "alternatives": "ℓ³"},
+    {"key": "4", "alternatives": "»›"},
+    {"key": "5", "alternatives": "«‹"},
+    {"key": "6", "alternatives": "$¢"},
+    { "literal": { "code": 55, "label": "7", "type": "numeric", "popup": {
+      "main": {"code": -801, "label": "currency_slot_1"},
+      "relevant": [
+        {"code": -802, "label": "currency_slot_2"},
+        {"code": -803, "label": "currency_slot_3"},
+        {"code": -804, "label": "currency_slot_4"},
+        {"code": -805, "label": "currency_slot_5"},
+        {"code": -806, "label": "currency_slot_6"}
+      ]
+    } } },
+    {"key": "8", "alternatives": "„‚"},
+    {"key": "9", "alternatives": "“‘"},
+    {"key": "0", "alternatives": "”’"},
+    {"key": "-", "alternatives": "—"}
+  ]
+}
