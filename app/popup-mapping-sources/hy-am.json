@@ -1,14 +1,8 @@
 {
     "all": {
-      "ե": {
-        "main": { "$": "auto_text_key", "code": 1415, "label": "և" }
-      },
-      "յ": {
-        "main": { "$": "auto_text_key", "code": 1416, "label": "ֈ" }
-      },
-      "ա": {
-        "main": { "$": "auto_text_key", "code": 1376, "label": "ՠ" }
-      },
+      "ե": { "auto": ["և"] },
+      "յ": { "auto": ["ֈ"] },
+      "ա": { "auto": ["ՠ"] },
       "~right": {
         "main": { "code":   44, "label": "," },
         "relevant": [
@@ -43,4 +37,3 @@
       }
     }
   }
-  

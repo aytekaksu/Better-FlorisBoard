@@ -1,38 +1,18 @@
 {
   "all": {
-    "a": {
-      "main": { "$": "auto_text_key", "code": 224, "label": "à" },
-      "relevant": { "auto": ["å", "ą", "æ", "ā", "ª", "á", "ä", "â", "ã"] }
-    },
-    "c": {
-      "main": { "$": "auto_text_key", "code":  231, "label": "ç" },
-      "relevant": { "auto": ["č", "ć"] }
-    },
-    "e": {
-      "main": { "$": "auto_text_key", "code":  233, "label": "é" },
-      "relevant": { "auto": ["ē", "ę", "ė", "ë", "è", "ê"] }
-    },
-    "i": {
-      "main": { "$": "auto_text_key", "code":  237, "label": "í" },
-      "relevant": { "auto": ["ī", "î", "į", "ì", "ï"] }
-    },
+    "a": { "auto": ["à", "å", "ą", "æ", "ā", "ª", "á", "ä", "â", "ã"] },
+    "c": { "auto": ["ç", "č", "ć"] },
+    "e": { "auto": ["é", "ē", "ę", "ė", "ë", "è", "ê"] },
+    "i": { "auto": ["í", "ī", "î", "į", "ì", "ï"] },
     "l": {
       "relevant": { "auto": ["ŀ", "·"] }
     },
-    "o": {
-      "main": { "$": "auto_text_key", "code":  242, "label": "ò" },
-      "relevant": { "auto": ["º", "ō", "ø", "œ", "õ", "ô", "ö", "ó"] }
-    },
+    "o": { "auto": ["ò", "º", "ō", "ø", "œ", "õ", "ô", "ö", "ó"] },
     "s": {
       "relevant": { "auto": ["ß"] }
     },
-    "u": {
-      "main": { "$": "auto_text_key", "code":  250, "label": "ú" },
-      "relevant": { "auto": ["ū", "ù", "ü", "û"] }
-    },
-    "n": {
-      "main": { "$": "auto_text_key", "code":  241, "label": "ñ" }
-    },
+    "u": { "auto": ["ú", "ū", "ù", "ü", "û"] },
+    "n": { "auto": ["ñ"] },
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".org", ".cat", ".es", ".net"]

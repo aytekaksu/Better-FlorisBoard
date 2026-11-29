@@ -27,19 +27,7 @@
     "ম": { "main": { "code": 2486, "label": "শ" }},
     "ূ": { "main": { "code": 2442, "label": "ঊ" }},
     "ী": { "main": { "code": 2440, "label": "ঈ" }},
-    "ঁ": { "main": { "code": 2492, "label": "়" }, "relevant": [
-        { "code": 2544, "label": "ৰ" },
-        { "code": 2554, "label": "৺" },
-        { "code": 2519, "label": "ৗ" },
-        { "code": 2528, "label": "ৠ" },
-        { "code": 2444, "label": "ঌ" },
-        { "code": 2529, "label": "ৡ" },
-        { "code": 2545, "label": "ৱ" },
-        { "code": 2493, "label": "ঽ" },
-        { "code": 2500, "label": "ৄ" },
-        { "code": 2530, "label": "ৢ" },
-        { "code": 2531, "label": "ৣ" }
-      ]},
+    "ঁ": { "text": ["়", "ৰ", "৺", "ৗ", "ৠ", "ঌ", "ৡ", "ৱ", "ঽ", "ৄ", "ৢ", "ৣ"] },
     "ৌ": { "main": { "code": 2452, "label": "ঔ" }},
     "ৈ": { "main": { "code": 2448, "label": "ঐ" }},
     "~right": { "main": { "code": 44, "label": "," }, "relevant": [
