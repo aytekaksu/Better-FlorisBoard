@@ -207,10 +207,13 @@ private fun HostReduction.alignBinding(providerId: ProviderId) {
     // An existing binding and any active session already belong to the selected provider.
     when (val current = state.binding) {
         BindingState.Unbound -> beginBinding(providerId)
+
         is BindingState.Connecting -> Unit
-        is BindingState.Connected -> state.session
-            ?.takeIf { it.phase == SessionPhase.AWAITING_BINDING }
-            ?.let { startSession(it, current.lease) }
+
+        is BindingState.Connected ->
+            state.session
+                ?.takeIf { it.phase == SessionPhase.AWAITING_BINDING }
+                ?.let { startSession(it, current.lease) }
     }
 }
 
