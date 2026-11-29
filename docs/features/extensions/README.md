@@ -93,6 +93,11 @@ In `app/symbol-layout-sources`, a line like `@key("hyphen")` includes one
 complete key from `fragments/hyphen.json`. Keep layout-specific keys in the
 template. The marker takes the same trailing comma as the key it replaces.
 
+The IPA templates list the displayed glyph once with `glyph` or `autoGlyph`.
+The optional `main` and `relevant` entries keep popup choices in order.
+An entry such as `{"dotted": "◌̩"}` displays the circle but inserts only
+the following code point. Other special labels and keys stay literal.
+
 Numeric rows are grouped by their popup family and each script's zero digit.
 The Bengali family shares one popup table; Thai and Western Arabic share another.
 Each popup lists its main glyph and alternatives in order. Western Arabic's

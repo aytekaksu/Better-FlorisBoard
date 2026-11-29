@@ -1,77 +1,38 @@
 [
   [
-    { "code":   809, "label": "◌̩", "popup": {
-      "main": { "code": 781, "label": "◌̍" }
-    } },
-    { "code":   815, "label": "◌̯", "popup": {
-      "main": { "code": 785, "label": "◌̑" }
-    } },
-    { "code":   794, "label": "◌̚" },
-    { "code":   805, "label": "◌̥", "popup": {
-      "main": { "code": 778, "label": "◌̊" }
-    } },
-    { "code":   828, "label": "◌̼" },
-    { "code":   827, "label": "◌̻" },
-    { "code":   804, "label": "◌̤" },
-    { "code":   797, "label": "◌̝", "popup": {
-      "main": { "code":   724, "label": "◌˔" },
-      "relevant": [
-        { "code":   798, "label": "◌̞" },
-        { "code":  725, "label": "◌˕" },
-        { "code":  792, "label": "◌̘" },
-        { "code":  793, "label": "◌̙" }
-      ]
-    } },
-    { "code":   812, "label": "◌̬" },
-    { "code":   829, "label": "◌̽" },
-    { "code":   826, "label": "◌̺" }
+    {"glyph": {"dotted": "◌̩"}, "main": {"dotted": "◌̍"}},
+    {"glyph": {"dotted": "◌̯"}, "main": {"dotted": "◌̑"}},
+    {"glyph": {"dotted": "◌̚"}},
+    {"glyph": {"dotted": "◌̥"}, "main": {"dotted": "◌̊"}},
+    {"glyph": {"dotted": "◌̼"}},
+    {"glyph": {"dotted": "◌̻"}},
+    {"glyph": {"dotted": "◌̤"}},
+    {"glyph": {"dotted": "◌̝"}, "main": {"dotted": "◌˔"},
+      "relevant": [{"dotted": "◌̞"}, {"dotted": "◌˕"}, {"dotted": "◌̘"}, {"dotted": "◌̙"}]},
+    {"glyph": {"dotted": "◌̬"}},
+    {"glyph": {"dotted": "◌̽"}},
+    {"glyph": {"dotted": "◌̺"}}
   ],
   [
-    { "code":   816, "label": "◌̰" },
-    { "code":   810, "label": "◌̪", "popup": {
-      "main": { "code":   838, "label": "◌͆" }
-    } },
-    { "code":   826, "label": "◌̺" },
-    { "code":   799, "label": "◌̟", "popup": {
-      "main": { "code":  726, "label": "◌˖" }
-    } },
-    { "code":   64, "label": "@" },
-    { "code":   35, "label": "#", "popup": {
-      "main": { "code": 8470, "label": "№" }
-    } },
+    {"glyph": {"dotted": "◌̰"}},
+    {"glyph": {"dotted": "◌̪"}, "main": {"dotted": "◌͆"}},
+    {"glyph": {"dotted": "◌̺"}},
+    {"glyph": {"dotted": "◌̟"}, "main": {"dotted": "◌˖"}},
+    {"glyph": "@"},
+    {"glyph": "#", "main": "№"},
     @key("currency_slot_1"),
     @key("percent"),
-    { "code":   38, "label": "&" },
+    {"glyph": "&"},
     @key("hyphen"),
-    { "code":   43, "label": "+", "popup": {
-      "main": { "code":  177, "label": "±" }
-    } }
+    {"glyph": "+", "main": "±"}
   ],
   [
-    { "code":   42, "label": "*", "popup": {
-      "main": { "code": 664, "label": "ʘ" },
-      "relevant": [
-        { "code": 450, "label": "ǂ" }
-      ]
-    } },
+    {"glyph": "*", "main": "ʘ", "relevant": ["ǂ"]},
     @key("double_quote"),
-    { "code":   39, "label": "'", "popup": {
-      "main": { "code": 700, "label": "ʼ" },
-      "relevant": [
-        { "code": 8218, "label": "‚" },
-        { "code": 8216, "label": "‘" },
-        { "code": 8217, "label": "’" },
-        { "code": 8249, "label": "‹" },
-        { "code": 8250, "label": "›" }
-      ]
-    } },
-    { "code":   58, "label": ":", "popup": {
-      "main": { "code":  8942, "label": "⋮" }
-    } },
-    { "code":   59, "label": ";" },
-    { "code":   33, "label": "!", "popup": {
-      "main": { "code":  161, "label": "¡" }
-    } },
+    {"glyph": "'", "main": "ʼ", "relevant": ["‚", "‘", "’", "‹", "›"]},
+    {"glyph": ":", "main": "⋮"},
+    {"glyph": ";"},
+    {"glyph": "!", "main": "¡"},
     @key("question_mark")
   ]
 ]

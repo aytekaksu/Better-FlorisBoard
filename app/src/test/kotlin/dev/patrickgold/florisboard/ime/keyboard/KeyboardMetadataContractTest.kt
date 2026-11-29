@@ -163,6 +163,15 @@ class KeyboardMetadataContractTest :
             arrangementFiles.forEach { (_, file) ->
                 DefaultJsonConfig.decodeFromString<LayoutArrangement>(file.readText())
             }
+            val ipaLayouts = arrangementFiles.filter { (path, _) -> path.endsWith("/ipa.json") }
+                .sortedBy { (path, _) -> path }
+                .associate { (path, file) ->
+                    val layoutTypeId = path.substringBeforeLast('/').substringAfterLast('/')
+                    layoutTypeId to DefaultJsonConfig.parseToJsonElement(file.readText())
+                }
+            // Ordered logical JSON of all three original IPA pages.
+            (JsonObject(ipaLayouts).toString() + "\n").encodeToByteArray().sha256() shouldBe
+                "46f9bfffeab70af5e4307667f0e1c52ff4df447622675eae3d6110ad7320f686"
         }
 
         test("bundled localization metadata exposes its presets and mappings") {

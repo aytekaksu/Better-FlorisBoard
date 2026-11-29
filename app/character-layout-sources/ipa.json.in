@@ -1,0 +1,35 @@
+[
+  [
+    {"autoGlyph": "q"},
+    {"autoGlyph": "w", "relevant": [{"dotted": "◌ʷ"}, "ʍ"]},
+    {"autoGlyph": "e", "relevant": ["ɘ", "ɜ", "ə", "ɚ", {"dotted": "◌ᵊ"}, "ɛ"]},
+    {"autoGlyph": "r", "relevant": ["ɽ", "ɹ", "ɾ", "ɻ", "ʁ", {"dotted": "◌˞"}, "ʀ"]},
+    {"autoGlyph": "t", "relevant": ["ʈ", {"dotted": "◌ᶿ"}, "θ"]},
+    {"autoGlyph": "y", "relevant": ["ɤ", "ʏ"]},
+    {"autoGlyph": "u", "relevant": ["ᵿ", "ʉ", "ʊ"]},
+    {"autoGlyph": "i", "relevant": ["ᵻ", "ɨ", "ɪ"]},
+    {"autoGlyph": "o", "relevant": ["ʘ", "ø", "ɞ", "œ", "ɵ", "ɶ", "ɔ"]},
+    {"autoGlyph": "p"}
+  ],
+  [
+    {"autoGlyph": "a", "relevant": ["æ", "ɒ", "ɐ", "ɑ"]},
+    {"autoGlyph": "s", "relevant": ["ʂ", "ɕ", "ʃ"]},
+    {"autoGlyph": "d", "relevant": ["ɖ", "ɗ", "ð"]},
+    {"autoGlyph": "f", "relevant": ["ɸ"]},
+    {"autoGlyph": "ɡ", "main": "g", "relevant": ["ɠ", "ɢ", "ʛ", "ʛ", {"dotted": "◌ˠ"}, "ɣ"]},
+    {"autoGlyph": "h", "relevant": ["ɦ", "ɧ", "ħ", "ɥ", {"dotted": "◌ʰ"}, "ʜ"]},
+    {"autoGlyph": "j", "relevant": ["ʝ", "ɟ", {"dotted": "◌ʲ"}, "ʄ"]},
+    {"autoGlyph": "k"},
+    {"autoGlyph": "l", "relevant": ["ɬ", "ɺ", "ʟ", "ʎ", {"dotted": "◌ˡ"}, "ɮ"]},
+    {"autoGlyph": "ʔ", "relevant": ["ʕ", "ʢ", {"dotted": "◌ˤ"}, "ʡ"]}
+  ],
+  [
+    {"autoGlyph": "z", "relevant": ["ʐ", "ʑ", "ʒ"]},
+    {"autoGlyph": "x", "relevant": [{"dotted": "◌ˣ"}, "χ"]},
+    {"autoGlyph": "c", "relevant": ["ç"]},
+    {"autoGlyph": "v", "relevant": ["ʋ", "ʌ"]},
+    {"autoGlyph": "b", "relevant": ["ɓ", "ʙ", "β"]},
+    {"autoGlyph": "n", "relevant": ["ɲ", "ɳ", "ɴ", {"dotted": "◌ⁿ"}, {"dotted": "◌̃"}, "ŋ"]},
+    {"autoGlyph": "m", "relevant": ["ɱ", "ɰ", "ɯ"]}
+  ]
+]
