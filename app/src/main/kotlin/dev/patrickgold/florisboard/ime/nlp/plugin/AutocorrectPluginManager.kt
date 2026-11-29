@@ -32,9 +32,6 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.dictionaryManager
 import dev.patrickgold.florisboard.ime.core.Subtype
-import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
-import dev.patrickgold.florisboard.ime.dictionary.storedUserDictionaryLocale
-import dev.patrickgold.florisboard.ime.dictionary.strictUserDictionaryLocale
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.editor.FlorisEditorInfo
@@ -88,7 +85,6 @@ import org.florisboard.autocorrect.api.AutocorrectSuggestionResult
 import org.florisboard.autocorrect.api.AutocorrectTouchPoint
 import org.florisboard.autocorrect.api.AutocorrectTextEvent
 import org.florisboard.autocorrect.api.AutocorrectTextEventKind
-import org.florisboard.autocorrect.api.AutocorrectUserDictionaryEntry
 import org.florisboard.autocorrect.api.AutocorrectUserDictionaryOperation
 import org.florisboard.autocorrect.api.AutocorrectUserDictionaryPage
 import org.florisboard.autocorrect.api.AutocorrectUserDictionaryRequest
@@ -345,7 +341,6 @@ class AutocorrectPluginManager internal constructor(
     private val pluginUiOperations = PluginUiOperationLedger()
     private val hostSettingMutationGuard = Mutex()
     private val userDictionaryRequestGuard = Mutex()
-    private val hostUserDictionary get() = dictionaryManager.systemUserDictionary
     private val _providers = MutableStateFlow<List<AutocorrectPluginDescriptor>>(emptyList())
     private val _pluginUi = MutableStateFlow<AutocorrectPluginUi?>(null)
     private val _pluginUiLoading = MutableStateFlow(false)
@@ -1884,7 +1879,7 @@ class AutocorrectPluginManager internal constructor(
                     AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.DENIED)
                 } else {
                     runCatching {
-                        performUserDictionaryRequest(request, access)
+                        performUserDictionaryRequest(request, access) { dictionaryManager.systemUserDictionary }
                     }.getOrElse {
                         AutocorrectUserDictionaryPage(
                             AutocorrectUserDictionaryStatus.UNAVAILABLE,
@@ -2003,108 +1998,6 @@ class AutocorrectPluginManager internal constructor(
                 _pluginUiError.value = true
             }
         }
-    }
-
-    private fun performUserDictionaryRequest(
-        request: AutocorrectUserDictionaryRequest,
-        allowedLanguageTags: List<String>,
-    ): AutocorrectUserDictionaryPage = when (request.operation) {
-        AutocorrectUserDictionaryOperation.QUERY -> {
-            val allowedLocales = allowedLanguageTags.mapNotNull(::strictUserDictionaryLocale)
-            if (allowedLocales.size != allowedLanguageTags.size) {
-                return AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
-            }
-            val page = hostUserDictionary.queryPage(
-                afterId = request.afterId,
-                limit = request.limit,
-                allowedLocales = allowedLocales,
-            ) ?: return AutocorrectUserDictionaryPage(
-                AutocorrectUserDictionaryStatus.UNAVAILABLE,
-            )
-            AutocorrectUserDictionaryPage(
-                status = AutocorrectUserDictionaryStatus.OK,
-                entries = page.entries.mapNotNull { it.toPluginEntry() },
-                nextAfterId = page.nextAfterId,
-            )
-        }
-        AutocorrectUserDictionaryOperation.UPSERT -> {
-            val incoming = request.entry
-                ?: return AutocorrectUserDictionaryPage(
-                    AutocorrectUserDictionaryStatus.INVALID,
-                )
-            val locale = incoming.languageTag?.let { tag ->
-                val parsed = strictUserDictionaryLocale(tag)
-                    ?: return AutocorrectUserDictionaryPage(
-                        AutocorrectUserDictionaryStatus.INVALID,
-                    )
-                parsed.toString().takeIf { storage ->
-                    storage.isNotEmpty() &&
-                        storedUserDictionaryLocale(storage)?.toLanguageTag() ==
-                        parsed.toLanguageTag()
-                } ?: return AutocorrectUserDictionaryPage(
-                    AutocorrectUserDictionaryStatus.INVALID,
-                )
-            }
-            val entry = UserDictionaryEntry(
-                id = incoming.id,
-                word = incoming.word,
-                freq = incoming.frequency,
-                locale = locale,
-                shortcut = incoming.shortcut,
-            )
-            val persisted = if (entry.id == 0L) {
-                val insertedId = hostUserDictionary.insertReturningId(entry)
-                    ?: return AutocorrectUserDictionaryPage(
-                        AutocorrectUserDictionaryStatus.UNAVAILABLE,
-                    )
-                entry.copy(id = insertedId)
-            } else {
-                when (hostUserDictionary.updateById(entry)) {
-                    1 -> Unit
-                    0 -> return AutocorrectUserDictionaryPage(
-                        AutocorrectUserDictionaryStatus.INVALID,
-                    )
-                    else -> return AutocorrectUserDictionaryPage(
-                        AutocorrectUserDictionaryStatus.UNAVAILABLE,
-                    )
-                }
-                entry
-            }
-            val persistedPluginEntry = persisted.toPluginEntry()
-                ?: return AutocorrectUserDictionaryPage(
-                    AutocorrectUserDictionaryStatus.UNAVAILABLE,
-                )
-            AutocorrectUserDictionaryPage(
-                AutocorrectUserDictionaryStatus.OK,
-                entries = listOf(persistedPluginEntry),
-            )
-        }
-        AutocorrectUserDictionaryOperation.DELETE -> {
-            val id = request.entryId.takeIf { it > 0L }
-                ?: return AutocorrectUserDictionaryPage(
-                    AutocorrectUserDictionaryStatus.INVALID,
-                )
-            when (hostUserDictionary.deleteById(id)) {
-                1 -> AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.OK)
-                0 -> AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
-                else -> AutocorrectUserDictionaryPage(
-                    AutocorrectUserDictionaryStatus.UNAVAILABLE,
-                )
-            }
-        }
-    }
-
-    private fun UserDictionaryEntry.toPluginEntry(): AutocorrectUserDictionaryEntry? {
-        val languageTag = locale?.let {
-            storedUserDictionaryLocale(it)?.toLanguageTag() ?: return null
-        }
-        return AutocorrectUserDictionaryEntry(
-            id = id,
-            word = word,
-            frequency = freq,
-            languageTag = languageTag,
-            shortcut = shortcut,
-        )
     }
 
     private suspend fun discoverProviders(): List<AutocorrectPluginDescriptor> =
