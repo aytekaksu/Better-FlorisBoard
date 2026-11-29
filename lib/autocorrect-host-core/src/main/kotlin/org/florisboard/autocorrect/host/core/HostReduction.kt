@@ -34,9 +34,13 @@ internal class HostReduction(initialState: HostState, val circuitPolicy: Circuit
         return id
     }
 
-    fun retire(lease: RequestLease, reason: RetiredRequestReason): List<RetiredRequest> =
-        (state.retiredRequests + RetiredRequest(lease, reason))
-            .takeLast(AutocorrectHostReducer.RETIRED_REQUEST_LIMIT)
+    fun retirePendingRequest(lease: RequestLease, reason: RetiredRequestReason) {
+        state = state.copy(
+            pendingRequest = null,
+            retiredRequests = (state.retiredRequests + RetiredRequest(lease, reason))
+                .takeLast(AutocorrectHostReducer.RETIRED_REQUEST_LIMIT),
+        )
+    }
 
     fun updateHealth(providerId: ProviderId, value: ProviderHealth) {
         state = state.copy(health = state.health + (providerId to value))
@@ -44,10 +48,7 @@ internal class HostReduction(initialState: HostState, val circuitPolicy: Circuit
 
     fun cancelPendingRequest(reason: RequestCancellationReason, retiredReason: RetiredRequestReason) {
         val pending = state.pendingRequest ?: return
-        state = state.copy(
-            pendingRequest = null,
-            retiredRequests = retire(pending.lease, retiredReason),
-        )
+        retirePendingRequest(pending.lease, retiredReason)
         effects += HostEffect.CancelSuggestions(pending.lease, reason)
     }
 

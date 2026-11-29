@@ -84,27 +84,14 @@ internal fun HostReduction.requestReply(event: HostEvent.RequestReply) {
         effects += HostEffect.RejectReply(event.lease, replyRejectionReason(event.lease))
         return
     }
-    val retiredReason = when (event.outcome) {
-        RequestOutcome.Success -> RetiredRequestReason.COMPLETED
-        is RequestOutcome.Failure -> RetiredRequestReason.FAILED
-    }
-    state = state.copy(
-        pendingRequest = null,
-        retiredRequests = retire(event.lease, retiredReason),
-    )
     when (val outcome = event.outcome) {
         RequestOutcome.Success -> {
+            retirePendingRequest(event.lease, RetiredRequestReason.COMPLETED)
             effects += HostEffect.AcceptReply(event.lease)
             recordSuccess(event.lease.providerId)
         }
 
-        is RequestOutcome.Failure -> {
-            recordFailure(event.lease.providerId, outcome.kind, event.at)
-            effects += HostEffect.FallbackRequired(
-                providerId = event.lease.providerId,
-                reason = FallbackReason.REQUEST_FAILED,
-            )
-        }
+        is RequestOutcome.Failure -> failRequest(event.lease, outcome.kind, event.at)
     }
 }
 
@@ -113,15 +100,13 @@ internal fun HostReduction.requestSendFailed(event: HostEvent.RequestSendFailed)
         ignore(event, IgnoredReason.UNKNOWN_REQUEST)
         return
     }
-    state = state.copy(
-        pendingRequest = null,
-        retiredRequests = retire(event.lease, RetiredRequestReason.FAILED),
-    )
-    recordFailure(event.lease.providerId, event.kind, event.at)
-    effects += HostEffect.FallbackRequired(
-        providerId = event.lease.providerId,
-        reason = FallbackReason.REQUEST_FAILED,
-    )
+    failRequest(event.lease, event.kind, event.at)
+}
+
+private fun HostReduction.failRequest(lease: RequestLease, kind: ProviderFailureKind, at: MonotonicMillis) {
+    retirePendingRequest(lease, RetiredRequestReason.FAILED)
+    recordFailure(lease.providerId, kind, at)
+    effects += HostEffect.FallbackRequired(lease.providerId, FallbackReason.REQUEST_FAILED)
 }
 
 internal fun HostReduction.cancelRequest(event: HostEvent.CancelRequest) {
@@ -134,17 +119,10 @@ internal fun HostReduction.cancelRequest(event: HostEvent.CancelRequest) {
 }
 
 internal fun HostReduction.circuitCooldownElapsed(event: HostEvent.CircuitCooldownElapsed) {
-    val health = state.healthOf(event.providerId)
-    val open = health.circuit as? CircuitState.Open
-    if (open == null || event.at.value < open.retryAt.value) {
+    if (!advanceCircuitIfReady(event.providerId, event.at)) {
         ignore(event, IgnoredReason.STALE_CIRCUIT_TIMER)
         return
     }
-    updateHealth(
-        event.providerId,
-        health.copy(circuit = CircuitState.HalfOpen(probeInFlight = false)),
-    )
-    effects += HostEffect.CircuitHalfOpened(event.providerId)
     if (desiredBindingProvider() == event.providerId) {
         ensureBinding(event.providerId, event.at)
     }
@@ -177,15 +155,16 @@ private fun HostReduction.recordSuccess(providerId: ProviderId) {
     effects += HostEffect.ProviderRecovered(providerId)
 }
 
-internal fun HostReduction.advanceCircuitIfReady(providerId: ProviderId, at: MonotonicMillis) {
+internal fun HostReduction.advanceCircuitIfReady(providerId: ProviderId, at: MonotonicMillis): Boolean {
     val health = state.healthOf(providerId)
-    val open = health.circuit as? CircuitState.Open ?: return
-    if (at.value < open.retryAt.value) return
+    val open = health.circuit as? CircuitState.Open ?: return false
+    if (at.value < open.retryAt.value) return false
     updateHealth(
         providerId,
         health.copy(circuit = CircuitState.HalfOpen(probeInFlight = false)),
     )
     effects += HostEffect.CircuitHalfOpened(providerId)
+    return true
 }
 
 private fun HostReduction.replyRejectionReason(lease: RequestLease): ReplyRejectionReason {
