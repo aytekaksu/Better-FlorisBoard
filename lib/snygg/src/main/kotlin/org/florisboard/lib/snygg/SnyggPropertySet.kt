@@ -154,34 +154,29 @@ data class SnyggSinglePropertySet internal constructor(
             jsonElement: JsonElement,
         ): SnyggSinglePropertySet {
             val jsonObject = config.json.decodeFromJsonElement<JsonObject>(jsonElement)
-            val editor = SnyggSinglePropertySetEditor()
-            propLoop@ for ((property, valueElem) in jsonObject) {
-                val encoders = SnyggSpec.encodersOf(rule, property)
-                if (encoders == null) {
-                    if (config.ignoreInvalidProperties) {
-                        continue@propLoop
+            val properties = buildMap {
+                for ((property, valueElem) in jsonObject) {
+                    val encoders = SnyggSpec.encodersOf(rule, property)
+                    if (encoders == null) {
+                        if (config.ignoreInvalidProperties) continue
+                        throw SnyggInvalidPropertyException(rule, property)
                     }
-                    throw SnyggInvalidPropertyException(rule, property)
-                }
-                val valueStr = config.json.decodeFromJsonElement<String>(valueElem)
-                for (encoder in encoders) {
-                    val value = encoder.deserialize(valueStr).getOrNull()
-                    if (value != null) {
-                        editor.properties[property] = value
-                        continue@propLoop
+
+                    val valueStr = config.json.decodeFromJsonElement<String>(valueElem)
+                    val value = encoders.firstNotNullOfOrNull { it.deserialize(valueStr).getOrNull() }
+                    if (value == null) {
+                        if (config.ignoreInvalidValues) continue
+                        throw SnyggInvalidValueException(rule, property, valueStr)
                     }
+                    put(property, value)
                 }
-                if (config.ignoreInvalidValues) {
-                    continue@propLoop
-                }
-                throw SnyggInvalidValueException(rule, property, valueStr)
-            }
-            SnyggSpec.propertySetSpecOf(rule)!!.properties.forEach { (propKey, propSpec) ->
-                if (propSpec.required && !editor.properties.contains(propKey)) {
-                    throw SnyggMissingRequiredPropertyException(rule, propKey)
+                for ((property, spec) in SnyggSpec.propertySetSpecOf(rule)!!.properties) {
+                    if (spec.required && !containsKey(property)) {
+                        throw SnyggMissingRequiredPropertyException(rule, property)
+                    }
                 }
             }
-            return editor.build()
+            return SnyggSinglePropertySet(properties)
         }
     }
 
@@ -257,9 +252,7 @@ data class SnyggMultiplePropertySets internal constructor(
             jsonElement: JsonElement,
         ): SnyggMultiplePropertySets {
             val jsonArray = config.json.decodeFromJsonElement<JsonArray>(jsonElement)
-            val sets = jsonArray.map { jsonElement ->
-                SnyggSinglePropertySet.fromJsonElementSpecialized(rule, config, jsonElement)
-            }
+            val sets = jsonArray.map { SnyggSinglePropertySet.fromJsonElementSpecialized(rule, config, it) }
             return SnyggMultiplePropertySets(sets)
         }
     }
