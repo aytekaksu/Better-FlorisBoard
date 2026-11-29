@@ -2,18 +2,12 @@
 
 ## Purpose and boundaries
 
-The host discovers a user-selected Android service, sends bounded typing
-snapshots, validates its replies, renders its declarative settings, and applies
-accepted edits. It also exposes controlled document-picker and Android personal
-dictionary operations.
-
-The provider owns its models, dictionaries, ranking, and persisted provider
-settings. It does not own keyboard UI, editor operations, Android intents, or
-FlorisBoard preferences. This feature is not the `.flex` extension system and
-does not make a provider part of the keyboard process.
-
-The wire format and provider responsibilities are documented in the
-[external autocorrect provider guide](../../../AUTOCORRECT_PLUGIN_API.md).
+The host discovers a user-selected Android service, sends bounded snapshots and
+validates replies. It owns the UI, editor changes, Android intents, FlorisBoard
+preferences, document pickers, and personal-dictionary access. The provider runs
+in its own process, separate from `.flex` extensions, and owns its models,
+dictionaries, ranking, and saved settings. The [provider guide](../../../AUTOCORRECT_PLUGIN_API.md)
+defines the wire format and provider responsibilities.
 
 ## Source map
 
@@ -34,10 +28,6 @@ The wire format and provider responsibilities are documented in the
 | Tap trace capture | [`TextKeyboardLayout.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardLayout.kt) |
 | Gesture trace and fallback | [`GlideTypingManager.kt`](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingManager.kt) |
 
-The [host core](../../architecture/autocorrect-host-core.md) owns lifecycle and
-reply decisions. The Android manager remains the facade: it runs request effects
-synchronously and queues lifecycle effects without redoing those decisions.
-
 ## Data and lifecycle
 
 Typing needs enabled suggestions, a selected provider, and an
@@ -51,11 +41,10 @@ constructing `KeyboardManager`. New hints must honor current incognito state,
 and request caps must reflect current shift. The host uses live editor-info and
 content readers and captures final content when the session closes.
 
-NLP reads live editor content, including pending edits, and owns provider
-requests and lifecycle. The [Smartbar controller](../smartbar-candidates/README.md)
-assembles and publishes candidates and owns shared-action expansion and
-animation suppression. `KeyboardManager` starts neither owner: it gets a lazy
-suggestion-session port and a live auto-commit reader.
+NLP owns requests and their lifecycle and reads live editor content, including
+pending edits. The [Smartbar controller](../smartbar-candidates/README.md) owns
+candidate publication and shared actions. `KeyboardManager` takes a lazy
+suggestion-session port and a live auto-commit reader without starting either owner.
 
 NLP creates and preloads the app's shared lazy Latin and Han providers.
 The editor and NLP use a separate composing policy that reads those instances,
@@ -65,54 +54,42 @@ on, even if it is unavailable; NLP still handles requests and fallback. The Han
 provider refreshes its bindings when the subtype list or lazy language-pack flow
 changes.
 
-The host binds but never starts a provider service. Session starts, admitted
-callbacks, and finish work stay in wire order. Binding demand ends only after
-typing, UI/document leases, and pending finish acknowledgements have ended.
-Each retired bind attempt releases Android's connection tracking, even when
-binding returns false or throws a permission error.
+The host binds but never starts a provider service. See [callback order](../../../AUTOCORRECT_PLUGIN_API.md#suggestions-and-learning)
+and [binding leases](../../architecture/autocorrect-host-core.md#current-boundary).
+The adapter attempts to unbind each retired Android connection, even after a
+false bind result or permission error.
 
-Each host binding uses one reply endpoint with a weak reference to the manager.
-Late replies still pass through sender and binding checks.
-The SDK detaches retired message endpoints from their service binding owner.
-Late messages keep their existing rejection replies and document cleanup;
-admitted callbacks keep their cancellation and ordered cleanup.
+Each binding has one reply endpoint with a weak reference to the host manager.
+Late replies still pass sender and binding checks. The SDK detaches retired
+endpoints: late messages still get rejection and document cleanup, and
+admitted callbacks keep cancellation and ordered cleanup.
 
 ## State and concurrency rules
 
-- Each bind has an epoch and an expected package UID. Replies from another
-  package, an old epoch, unknown request, or superseded request are ignored.
-- Request and session IDs are opaque and monotonic within the host process.
-- The editor generation changes when the editing context or provider changes.
-  A result must match it before publication or commit.
-- The reducer owns binding epochs, session admission, pending finishes, and
-  request state. The manager derives session wire data from reducer state and
-  effects, and keeps physical Android handles and bounded runtime payloads;
-  provider UI, dictionary work, and host setting mutations use their own guards.
-- Provider UI reads, mutations, and documents share one pending-request ledger;
-  matching a reply retires its request and any dictionary grant. Pickers and
-  resolver jobs retain the binding separately from sent document requests.
-- The reducer-issued request lease follows the reply into each visible
-  candidate. Both publication and commit require the latest request ID, active
-  session, admitted session, provider, and editor generation.
-- Provider work runs asynchronously. Never wait for a provider result on the
-  main thread or while holding the manager lock. Binder sends serialize lease
-  and privacy checks; editor, disk, and resolver work must not block that lock.
-- Superseding input cancels obsolete suggestions. Every cancellation names the
-  exact request it retires; a late cancellation for an older request must be a
-  no-op after newer work starts. Cancellation must remain distinguishable from
-  provider failure.
+The adapter checks the expected sender UID. The [core invariants](../../architecture/autocorrect-host-core.md#invariants)
+govern epochs, editor generations, and stale replies. Request and session IDs
+are opaque and increase within each stream for the life of the host process.
+
+- Each provider candidate carries its request lease. Publication and commit
+  recheck the latest request, active and admitted session, provider, and editor generation.
+- UI, dictionary work, and host setting mutations are guarded outside the reducer.
+  UI reads, mutations, and documents share one ledger; a matched reply retires the
+  request and any dictionary grant. Pickers and resolver jobs keep separate binding leases.
+- Provider work is asynchronous. Never wait for a reply on Main or under the
+  manager lock. Editor, disk, and resolver work must not block that lock; see
+  [effect execution](../../architecture/autocorrect-host-core.md#effect-execution).
+- New input cancels the exact old request, never newer work. Cancellation
+  stays distinct from provider failure.
 
 ## Privacy and trust boundary
 
-- The request text is capped at 512 UTF-16 code units and candidates at 16.
-  Candidate fields, traces, language tags, dictionary pages, UI structures,
-  and URLs have independent limits in `AutocorrectPluginContract`.
-- Tap and gesture coordinates are normalized to the keyboard layout. Physical
-  screen coordinates and target application identity are not part of the
-  protocol.
-- Incognito, password, and raw editors do not open a typing session.
-- `NO_PERSONALIZED_LEARNING` suppresses persistent-learning text events and is
-  also reported to the provider.
+- Incognito, password, and raw editors do not open a typing session. The
+  [privacy contract](../../../AUTOCORRECT_PLUGIN_API.md#privacy-and-battery-contract)
+  caps text at 512 UTF-16 code units and replies at 16 candidates. Tap and gesture
+  positions are layout-normalized; no screen coordinates or target-app identity
+  cross the protocol. `AutocorrectPluginContract` bounds candidate fields, traces,
+  language tags, dictionary pages, UI, and URLs. `NO_PERSONALIZED_LEARNING`
+  suppresses persistent-learning text events and is reported to the provider.
 - The keyboard validates replacement ranges and performs the edit. Provider
   UI is data, not executable Android UI; external links are HTTPS-only and
   document access uses a short-lived host-opened descriptor.
@@ -129,11 +106,9 @@ does not wait forever. A stale same-binding reply without an ID can therefore
 fail newer work. Replies with a recoverable stale or unknown ID leave newer work
 alone. A handled empty result is authoritative and must stay empty.
 
-The SDK answers suggestions for an inactive session with `Unhandled`. A silent
-active provider stays pending until newer input or lifecycle cleanup cancels
-the request. There is no wall-clock timeout. A future deadline needs measured
-latency, a policy for valid late replies, and a separately tested watchdog for
-stuck bindings and session finishes.
+The SDK returns `Unhandled` for suggestions in inactive sessions. A silent active
+provider has no timeout: newer input or lifecycle cleanup cancels the request.
+A deadline needs measured latency, a late-reply policy, and a separately tested binding/finish watchdog.
 
 Glide uses the built-in classifier when the external provider does not handle a
 gesture or its current result cannot be committed. UI mutations keep the last
@@ -192,13 +167,13 @@ changes:
 
 ## Debugging and fault injection
 
-Use the [debugging guide](../../debugging.md) and the linked host/Binder tests.
+Use the [debugging checklist](../../debugging.md#external-autocorrect-checklist)
+and the linked host/Binder tests.
 Include handled-empty versus `Unhandled`, oversized replies, and replies with
 missing or stale IDs.
 Inspect `diagnosticsSnapshot()` and, for a lingering bind, typing, UI/picker,
 document, and finish-acknowledgement demand.
-The ring records physical binding, rejected replies and matching malformed
-request failures, not successful operations, session history or latency metrics.
+The ring does not record successful operations, session history, or latency metrics.
 
 ## Known limits
 
@@ -206,6 +181,5 @@ request failures, not successful operations, session history or latency metrics.
   capability negotiation or supported-version range.
 - Cross-process provider failure coverage is still smaller than codec/unit
   coverage.
-- A provider which never acknowledges an ordinary session finish can retain
-  that binding. Explicit provider selection releases it immediately; any
-  watchdog for idle finishes still needs a compatibility decision.
+- An idle-finish watchdog still needs a compatibility decision; see
+  [binding leases](../../architecture/autocorrect-host-core.md#current-boundary).
