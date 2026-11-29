@@ -55,10 +55,10 @@ The host binds but never starts the service. The adapter attempts to unbind ever
 Android connection, even after a false bind result or permission error. See
 [callback order](../../../AUTOCORRECT_PLUGIN_API.md#suggestions-and-learning) and [binding leases](../../architecture/autocorrect-host-core.md#current-boundary).
 
-Each binding has one reply endpoint with a weak reference to the host manager.
-Late replies still pass sender and binding checks. The SDK detaches retired
-endpoints: late messages still get rejection and document cleanup, and
-admitted callbacks keep cancellation and ordered cleanup.
+Each physical binding keeps both messengers together. The reply endpoint holds
+a weak reference to the host; late replies still pass sender and binding checks.
+The SDK detaches retired endpoints: late messages still get rejection and
+document cleanup, and admitted callbacks keep cancellation and ordered cleanup.
 
 ## State and concurrency rules
 
