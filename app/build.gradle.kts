@@ -1461,6 +1461,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private const val NAMED_VARIANTS = "\t@namedToneVariants"
         private const val ORDERED_NAMED_VARIANTS = "\t@namedToneVariantsInOrder"
         private const val KEYWORD_ORDER_NAMED_VARIANTS = "\t@namedToneVariantsByKeywordOrder"
+        private const val NAMED_TONE_ROLES = "@namedToneRoles"
+        private const val TONE_ROLE = "@role"
         private const val TONE_SLOT = "{tone}"
         private const val ENGLISH_TONES = "+tones"
         private const val EMOJI_PRESENTATION = "\uFE0F"
@@ -1497,10 +1499,11 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 if (name == "en.txt") {
                     english
                 } else {
+                    val separator = if (name == "fr.txt") "\u202f: " else ": "
                     expand(
-                        inheritEnglishStructure(text, englishSource, structure),
+                        inheritEnglishStructure(text, englishSource, structure, separator),
                         glyphs,
-                        namedToneSeparator = if (name == "fr.txt") "\u202f: " else ": ",
+                        namedToneSeparator = separator,
                     )
                 }
             }
@@ -1572,6 +1575,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             text: String,
             english: String,
             structure: Map<String, List<String>>,
+            separator: String,
         ): String {
             val rows = text.removeSuffix("\n").split('\n')
             check(rows.first().startsWith("@toneKeywords")) { "Emoji locale source needs a tone keyword header" }
@@ -1595,7 +1599,15 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 }
             }
             check(groups.keys == structure.keys) { "Localized emoji source must provide every English key" }
+            val toneKeywords by lazy { parseToneKeywords(rows.first()) }
             for ((key, records) in groups) {
+                if (records.getOrNull(1)?.startsWith("\t$NAMED_TONE_ROLES") == true) {
+                    check(records.first().count { it == ';' } == 2) { "Named tone roles need a three-field base row" }
+                    val markerRows = records.subList(1, records.size)
+                    val variants = expandToneRoles(markerRows, structure.getValue(key), toneKeywords, separator)
+                    markerRows.clear()
+                    records.addAll(variants)
+                }
                 if (records.any { it.startsWith(NAMED_VARIANTS) }) {
                     check(records.size == 2) { "Named tone variants must replace the whole group" }
                     continue
@@ -1662,6 +1674,84 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
 
         private fun toneCodes(glyph: String) = glyph.codePoints().toArray().filter { it in toneRange }
 
+        private fun toneStem(glyph: String) = buildString {
+            glyph.codePoints().toArray().forEach { if (it !in toneRange) appendCodePoint(it) }
+        }
+
+        private fun parseToneKeywords(line: String): List<String> {
+            val header = TONE_HEADER.matchEntire(line) ?: error("Malformed tone keyword header")
+            val values = JsonSlurper().parseText(header.groupValues[1]) as? List<*>
+                ?: error("Tone keywords must be an array")
+            check(values.size == 5 && values.all(::isPlainToken) && values.toSet().size == 5) {
+                "Tone keywords must be five distinct plain tokens"
+            }
+            return values.map { it as String }
+        }
+
+        private fun checkKeywordToneSlots(words: List<String>, tones: List<String>) {
+            val slots = words.filter { it.startsWith('{') && it.endsWith('}') }.toSet()
+            check(slots == keywordToneSlots.toSet() && tones.none(words::contains)) {
+                "Keyword-order variants need all five tone slots instead of literal tones"
+            }
+        }
+
+        private fun checkNamedKeywords(words: List<String>) {
+            check(words.all(::isPlainToken) && words.distinct().size == words.size) {
+                "Named tone variant keywords must be distinct plain tokens"
+            }
+        }
+
+        private fun keywordToneWords(keywords: List<String>, tones: List<String>, active: List<String>) =
+            keywords.mapNotNull { word ->
+                val slot = keywordToneSlots.indexOf(word)
+                if (slot < 0) word else tones[slot].takeIf(active::contains)
+            }
+
+        private fun expandToneRoles(
+            rows: List<String>,
+            glyphs: List<String>,
+            tones: List<String>,
+            namedToneSeparator: String,
+        ): List<String> {
+            val prefix = "\t$NAMED_TONE_ROLES;"
+            val connector = rows.first().removePrefix(prefix)
+            check(rows.first().startsWith(prefix) && isPlainToken(connector)) {
+                "Named tone roles need a pair connector"
+            }
+            check(rows.size == 5) { "Named tone roles need exactly four role rows" }
+            check(glyphs.size == 65) { "Named tone roles need five single tones and three runs of 20 pairs" }
+            val runs = listOf(glyphs.take(5)) + glyphs.drop(5).chunked(20)
+            val stems = mutableSetOf<String>()
+            return rows.drop(1).zip(runs).flatMapIndexed { index, (row, run) ->
+                val fields = row.split(';')
+                check(
+                    fields.size == 4 && fields[0] == "\t$TONE_ROLE" &&
+                        isPlainToken(fields[1]) && isPlainToken(fields[2]),
+                ) { "A tone role needs a stem, name, and keywords" }
+                val (_, stem, name, vocabulary) = fields
+                check(stems.add(stem) && run.all { toneStem(it) == stem }) {
+                    "Tone roles must follow the English glyph stem order"
+                }
+                val codes = run.map(::toneCodes)
+                if (index == 0) {
+                    check(codes == toneRange.map { listOf(it) }) { "First tone role needs five ordered single tones" }
+                } else {
+                    check(codes.all { it.size == 2 && it.first() != it.last() } && codes.toSet().size == 20) {
+                        "Each paired tone role needs all 20 distinct unequal tone pairs"
+                    }
+                }
+                val keywords = vocabulary.split('|')
+                checkKeywordToneSlots(keywords, tones)
+                checkNamedKeywords(keywords)
+                run.zip(codes).map { (glyph, points) ->
+                    val active = points.map { tones[it - toneRange.first] }
+                    val toneName = active.joinToString(" $connector ")
+                    val words = keywordToneWords(keywords, tones, active).joinToString("|")
+                    "\t$glyph;$name$namedToneSeparator$toneName;$words"
+                }
+            }
+        }
+
         private fun checkKeywordToneGroup(variations: List<String>) {
             val codes = variations.map(::toneCodes)
             val singles = codes == toneRange.map { listOf(it) }
@@ -1686,13 +1776,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                     when {
                         line.startsWith("@toneKeywords") -> {
                             check(tones == null && category == null && base == null) { "Misplaced tone keyword header" }
-                            val header = TONE_HEADER.matchEntire(line) ?: error("Malformed tone keyword header")
-                            val values = JsonSlurper().parseText(header.groupValues[1]) as? List<*>
-                                ?: error("Tone keywords must be an array")
-                            check(
-                                values.size == 5 && values.all(::isPlainToken) && values.toSet().size == 5,
-                            ) { "Tone keywords must be five distinct plain tokens" }
-                            tones = values.map { it as String }
+                            tones = parseToneKeywords(line)
                         }
 
                         line == "\t@toneVariants" || line.startsWith("\t@toneVariants(") ||
@@ -1723,15 +1807,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                             "Ordered named tone variants must use {tone} for tone keywords"
                                         }
                                     }
-                                    if (byKeywordOrder) {
-                                        val slots = words.filter { it.startsWith('{') && it.endsWith('}') }.toSet()
-                                        check(slots == keywordToneSlots.toSet() && tokens.none(words::contains)) {
-                                            "Keyword-order variants need all five tone slots instead of literal tones"
-                                        }
-                                    }
-                                    check(words.all(::isPlainToken) && words.distinct().size == words.size) {
-                                        "Named tone variant keywords must be distinct plain tokens"
-                                    }
+                                    if (byKeywordOrder) checkKeywordToneSlots(words, tokens)
+                                    checkNamedKeywords(words)
                                 }
                             } else {
                                 fields[2].split('|').map { it.trim() }
@@ -1781,13 +1858,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                     else -> ""
                                 }
                                 val words = when {
-                                    byKeywordOrder -> keywords.mapNotNull { word ->
-                                        val slot = keywordToneSlots.indexOf(word)
-                                        if (slot < 0) word else tokens[slot].takeIf(toneWords::contains)
-                                    }
-
+                                    byKeywordOrder -> keywordToneWords(keywords, tokens, toneWords)
                                     inOrder -> keywords.map { if (it == TONE_SLOT) toneWords.single() else it }
-
                                     else -> (keywords + toneWords).distinct().sortedBy { it.lowercase(Locale.ROOT) }
                                 }
                                 add("\t$glyph;$name;${words.joinToString("|")}")
@@ -1797,6 +1869,9 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                         }
 
                         "@tone" in line -> error("Malformed tone variant marker")
+
+                        line.substringBefore(';').trim().let { it == NAMED_TONE_ROLES || it == TONE_ROLE } ->
+                            error("Misplaced named tone role marker")
 
                         line.startsWith("#") || line.isBlank() -> add(line)
 
@@ -2772,6 +2847,30 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             ),
         ) { "Pair names follow glyph order while keywords follow the listed slots" }
         exercisePairOrder(pairs.dropLast(1) + pairs.first(), "all 25 tone pairs")
+
+        val distinctPairs = pairs.filterIndexed { index, _ -> index / 5 != index % 5 }
+        val roleGlyphs = pairTones.map { "✋$it" } + distinctPairs +
+            distinctPairs.map { "$it\u200d♂️" } + distinctPairs.map { "$it\u200d♀️" }
+        val roleVariants = roleGlyphs.joinToString("\",\"", "\t@toneVariants([\"", "\"])")
+        val roleKeywords = "{dark}|sample|{light}|{medium-light}|{medium}|{medium-dark}"
+        val roleMarker = "\t@namedToneRoles;and"
+        val roleRows = listOf("✋", "🫱‍🫲", "🫱‍🫲‍♂️", "🫱‍🫲‍♀️")
+            .mapIndexed { index, stem -> "\t@role;$stem;Role $index;$roleKeywords" }
+        val roleBase = "🤝;Handshake;pair|alpha"
+        for ((base, rows, failure) in listOf(
+            Triple("🤝;Handshake", roleRows, "need a three-field base row"),
+            Triple(roleBase, listOf(roleRows[0], roleRows[2], roleRows[1], roleRows[3]), "English glyph stem order"),
+        )) {
+            exercise(failure) { root ->
+                root.writeFixture("sources/en.txt.in", english.replace(englishVariants, roleVariants))
+                val roles = (listOf(roleMarker) + rows).joinToString("\n", postfix = "\n")
+                root.writeFixture("sources/de.txt.in", template.replace("$roleBase\n", "$base\n$roles"))
+                root.writeFixture("output/ime/media/emoji/stale.txt", "stale")
+            }
+        }
+        for (marker in listOf(roleMarker, roleRows.first().trimStart())) {
+            rejectSource("en", "Misplaced named tone role marker") { english.replace(englishVariants, marker) }
+        }
 
         val compactBase = "🕵️‍♀️"
         val compact = exercise { root ->
