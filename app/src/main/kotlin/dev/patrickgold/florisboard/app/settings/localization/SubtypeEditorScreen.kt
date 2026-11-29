@@ -51,7 +51,6 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
-import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.core.SubtypeJsonConfig
 import dev.patrickgold.florisboard.ime.core.SubtypeLayoutMap
@@ -144,7 +143,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
     val keyboardExtensionRepository by context.keyboardExtensionRepository()
     val subtypeManager by context.subtypeManager()
 
-    val displayLanguageNamesIn by prefs.localization.displayLanguageNamesIn.collectAsState()
+    val nameMode by prefs.localization.displayLanguageNamesIn.collectAsState()
     val keyboardExtensions by keyboardExtensionRepository.snapshot.collectAsState()
     val composers = keyboardExtensions.composers
     val currencySets = keyboardExtensions.currencySets
@@ -276,10 +275,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                                     modifier = Modifier.clickable {
                                         draft = suggestedPreset.toSubtype()
                                     },
-                                    text = when (displayLanguageNamesIn) {
-                                        DisplayLanguageNamesIn.SYSTEM_LOCALE -> suggestedPreset.locale.displayName()
-                                        DisplayLanguageNamesIn.NATIVE_LOCALE -> suggestedPreset.locale.displayName(suggestedPreset.locale)
-                                    },
+                                    text = nameMode.displayNameOf(suggestedPreset.locale),
                                     secondaryText = suggestedPreset.preferred.characters.componentId,
                                     colors = ListItemDefaults.colors(containerColor = CardDefaults.cardColors().containerColor),
                                 )
@@ -307,10 +303,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
             SubtypeProperty(stringRes(R.string.settings__localization__subtype_locale)) {
                 val primaryLocale = draft.primaryLocale
                 FlorisDropdownLikeButton(
-                    item = if (primaryLocale == SelectLocale) selectValue else when (displayLanguageNamesIn) {
-                        DisplayLanguageNamesIn.SYSTEM_LOCALE -> primaryLocale.displayName()
-                        DisplayLanguageNamesIn.NATIVE_LOCALE -> primaryLocale.displayName(primaryLocale)
-                    },
+                    item = if (primaryLocale == SelectLocale) selectValue else nameMode.displayNameOf(primaryLocale),
                     isError = showSelectAsError && primaryLocale == SelectLocale,
                     onClick = {
                         navController.navigate(Routes.Settings.SelectLocale)
@@ -414,10 +407,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                                     draft = subtypePreset.toSubtype()
                                     showSubtypePresetsDialog = false
                                 },
-                                text = when (displayLanguageNamesIn) {
-                                    DisplayLanguageNamesIn.SYSTEM_LOCALE -> subtypePreset.locale.displayName()
-                                    DisplayLanguageNamesIn.NATIVE_LOCALE -> subtypePreset.locale.displayName(subtypePreset.locale)
-                                },
+                                text = nameMode.displayNameOf(subtypePreset.locale),
                                 secondaryText = subtypePreset.preferred.characters.componentId,
                                 colors = ListItemDefaults.colors(containerColor = AlertDialogDefaults.containerColor),
                             )

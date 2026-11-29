@@ -38,7 +38,6 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.extensionManager
-import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.mergeAvailableLocales
@@ -66,10 +65,7 @@ fun SelectLocaleScreen() = FlorisScreen {
     val availableLocales = remember(displayLanguageNamesIn, systemLocale, installedLanguagePacks) {
         val packLocales = installedLanguagePacks.flatMap { pack -> pack.items.map { it.locale } }
         mergeAvailableLocales(FlorisLocale.installedSystemLocales(), packLocales).sortedBy { locale ->
-            when (displayLanguageNamesIn) {
-                DisplayLanguageNamesIn.SYSTEM_LOCALE -> locale.displayName()
-                DisplayLanguageNamesIn.NATIVE_LOCALE -> locale.displayName(locale)
-            }.lowercase()
+            displayLanguageNamesIn.displayNameOf(locale).lowercase()
         }
     }
 
@@ -129,10 +125,7 @@ fun SelectLocaleScreen() = FlorisScreen {
                                 ?.set(SelectLocaleScreenResultLanguageTag, locale.languageTag())
                             navController.popBackStack()
                         },
-                        text = when (displayLanguageNamesIn) {
-                            DisplayLanguageNamesIn.SYSTEM_LOCALE -> locale.displayName()
-                            DisplayLanguageNamesIn.NATIVE_LOCALE -> locale.displayName(locale)
-                        },
+                        text = displayLanguageNamesIn.displayNameOf(locale),
                     )
                 }
             }

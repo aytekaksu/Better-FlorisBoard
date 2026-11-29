@@ -126,10 +126,7 @@ fun LocalizationScreen() = FlorisScreen {
                         "currency_set_name" to (currMeta?.label ?: "null"),
                     )
                     Preference(
-                        title = when (displayLanguageNamesIn) {
-                            DisplayLanguageNamesIn.SYSTEM_LOCALE -> subtype.primaryLocale.displayName()
-                            DisplayLanguageNamesIn.NATIVE_LOCALE -> subtype.primaryLocale.displayName(subtype.primaryLocale)
-                        },
+                        title = displayLanguageNamesIn.displayNameOf(subtype.primaryLocale),
                         summary = summary,
                         modifier = Modifier.combinedClickable(
                             onClick = {
