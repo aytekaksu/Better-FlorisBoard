@@ -105,6 +105,13 @@ follows nested links while deleting.
 Bundled popup sources can list URI suffixes as an ordered array. The first
 suffix is the main popup, and the remaining suffixes are alternatives.
 
+The [bundled Telex manifest](../../../app/composer-extension.json.in) lists
+accent changes by stem, vowel position, and tone keys. `@tone 0 sj ac at` applies
+the acute and dot-below tones to the first vowel of each stem. Shape entries name
+both stems and the shape key. Exceptional replacements stay literal. The build
+writes the same ordered rules to the existing composer extension path; exported
+manifests only differ in formatting.
+
 ## Runtime owners
 
 [KeyboardExtensionRepository](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/KeyboardExtensionRepository.kt) publishes metadata/sources together, including archive-only

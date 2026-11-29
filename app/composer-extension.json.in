@@ -1,0 +1,309 @@
+{
+  "$": "ime.extension.keyboard",
+  "meta": {
+    "id": "org.florisboard.composers",
+    "version": "0.1.1",
+    "title": "Default composers",
+    "description": "Default composers which are always available.",
+    "maintainers": [ "patrickgold <patrick@patrickgold.dev>", "thanhhocse96 <thanh.hoquang@pm.me>" ],
+    "license": "apache-2.0"
+  },
+  "composers": [
+    { "$": "appender" },
+    { "$": "hangul-unicode" },
+    { "$": "kana-unicode" },
+    { "$": "with-rules",
+      "id": "telex",
+      "label": "Telex",
+      "rules": {
+        # Single vowels and initial modifiers.
+        "aw": "ă", "aa": "â", "dd": "đ", "ee": "ê", "oo": "ô", "ow": "ơ", "uw": "ư", "w": "ư",
+        "uow": "ươ",
+        @tone 0 frxsj a ă â e ê i o ô ơ u ư y
+        "ăw": "aw", "âa": "aa", "đd": "dd", "êe": "ee", "ôo": "oo", "ơw": "ow", "ưw": "w", "iêe": "iee",
+        "ươw": "uow",
+        @repeat 0 frxsj a ă â e ê i o ô ơ u ư y
+        @strip 0 frxsj a ă â e ê i o ô ơ u ư y
+        @change-tone 0 sfrxj a â ă e ê i o ô ơ u ư y
+
+        # Accents that move from an initial vowel to the next vowel.
+        @tone-then-shape a 1 2 sfrxj gi/gia
+        @move 1 2 sfrxj giă
+        "gíâ": "giấ", "gìâ": "giầ", "gỉâ": "giẩ", "gĩẫ": "giẫ", "gịâ": "giậ",
+        @shape e 1 2 sfrxj gi/gie
+        @move 1 2 sfrxj giê
+        @shape o 1 2 sfrxj gi/gio
+        @move 1 2 sfrxj giô giơ
+        @tone 2 sfrxj giu
+        @move 1 2 sfrxj giu giư
+        @move 2 3 sfrxj ghiê
+
+        # Literal shape-key additions and reversals.
+        "acw": "ăc", "amw": "ăm", "anw": "ăn", "apw": "ăp", "atw": "ăt", "angw": "ăng",
+        "aca": "âc", "ama": "âm", "ana": "ân", "apa": "âp", "ata": "ât", "aua": "âu", "aya": "ây", "anga": "âng",
+        "eme": "êm", "ene": "ên", "epe": "êp", "ete": "êt", "enhe": "ênh",
+        "oio": "ôi", "omo": "ôm", "ono": "ôn", "opo": "ôp", "oto": "ôt", "ongo": "ông",
+        "oiw": "ơi", "omw": "ơm", "onw": "ơn", "opw": "ơp", "otw": "ơt",
+        "uaw": "ưa", "ucw": "ưc", "uiw": "ưi", "umw": "ưm", "unw": "ưn", "utw": "ưt", "uuw": "ưu", "ungw": "ưng",
+        "ieme": "iêm", "iene": "iên", "iepe": "iêp", "iete": "iêt", "ieue": "iêu", "ienge": "iêng",
+        "uocw": "ươc", "uoiw": "ươi", "uomw": "ươm", "uonw": "ươn", "uotw": "ươt", "uongw": "ương",
+        "uoco": "uôc", "uoio": "uôi", "uomo": "uôm", "uono": "uôn", "uoto": "uôt", "uongo": "uông",
+        "uyene": "uyên", "uyete": "uyêt",
+        "yeme": "yêm", "yene": "yên", "yete": "yêt", "yeue": "yêu", "yenge": "yêng",
+        "ăca": "âc", "ăma": "âm", "ăna": "ân", "ăpa": "âp", "ăta": "ât", "ănga": "âng",
+        "âcw": "ăc", "âmw": "ăm", "ânw": "ăn", "âpw": "ăp", "âtw": "ăt", "ângw": "ăng",
+        "ôiw": "ơi", "ômw": "ơm", "ônw": "ơn", "ôpw": "ơp", "ôtw": "ơt",
+        "ơio": "ôi", "ơmo": "ôm", "ơno": "ôn", "ơpo": "ôp", "ơto": "ôt",
+        "ăcw": "acw", "ămw": "amw", "ănw": "anw", "ăpw": "apw", "ătw": "atw", "ăngw": "angw",
+        "âca": "aca", "âma": "ama", "âna": "ana", "âpa": "apa", "âta": "ata", "âua": "aua", "âya": "aya", "ânga": "anga",
+        "ême": "eme", "êne": "ene", "êpe": "epe", "ête": "ete",
+        "ôio": "oio", "ômo": "omo", "ôno": "ono", "ôpo": "opo", "ôto": "oto", "ôngo": "ongo",
+        "ơmw": "omw", "ơnw": "onw", "ơpw": "opw", "ơtw": "otw",
+        "ưaw": "uaw", "ưcw": "ucw", "ưiw": "uiw", "ưmw": "umw", "ưnw": "unw", "ưtw": "utw", "ưuw": "uuw", "ưngw": "ungw",
+        "iême": "ieme", "iêne": "iene", "iêpe": "iepe", "iête": "iete", "iêue": "ieue", "iênge": "ienge",
+        "ươcw": "uocw", "ươiw": "uoiw", "ươmw": "uomw", "ươnw": "uonw", "ươtw": "uotw", "ươngw": "uongw",
+        "uyêne": "uyene", "uyêt": "uyete",
+        "yême": "yeme", "yêne": "yene", "yête": "yete", "yêue": "yeue", "yênge": "yenge",
+
+        # Plain vowel families.
+        @tone 0 sj ac ach
+        @tone 0 sfrxj ai am an ao
+        @tone 0 sj ap at
+        @tone 0 sfrxj au ay ang anh
+        @repeat 0 sj ac ach
+        @repeat 0 sfrxj ai am an ao
+        @repeat 0 sj ap at
+        @repeat 0 sfrxj au ay ang anh
+        @tone 0 sj ec
+        @tone 0 sfrxj em en
+        @tone 0 sj ep et
+        @tone 0 sfrxj eng enh
+        @repeat 0 sj ec
+        @repeat 0 sfrxj em en
+        @repeat 0 sj ep et
+        @repeat 0 sfrxj eng
+        "énhs": "enhs", "ènhf": "enhf", "ẻnhr": "enhr", "ẽnh": "enhx", "ẹnh": "enhj",
+        @tone 0 sfrxj ia
+        @tone 0 sj ic
+        @tone 0 sfrxj im in
+        @tone 0 sj ip it
+        @tone 0 sfrxj iu
+        @tone 0 sj ich
+        @tone 0 sfrxj inh
+        @repeat 0 sfrxj ia
+        @repeat 1 sfrxj ia
+        @repeat 0 sj ic
+        @repeat 0 sfrxj im in
+        @repeat 0 sj ip it
+        @repeat 0 sfrxj iu
+        @repeat 0 sj ich
+        @repeat 0 sfrxj inh
+        @tone 0 sfrxj oa
+        @tone 0 sj oc
+        @tone 0 sfrxj oi om on
+        @tone 0 sj op ot
+        @tone 0 sfrxj ong
+        @repeat 0 sfrxj oa
+        @repeat 0 sj oc
+        @repeat 0 sfrxj oi om on
+        @repeat 0 sj op ot
+        @repeat 0 sfrxj ong
+        @tone 0 sfrxj ua
+        @tone 0 sj uc
+        @tone 0 sfrxj ui um un
+        @tone 0 sj up ut
+        @tone 0 sfrxj uu uy ung
+        @repeat 0 sfrxj ua
+        @repeat 0 sj uc
+        @repeat 0 sfrxj ui um un
+        @repeat 0 sj up ut
+        @repeat 0 sfrxj uu
+        "úu ": "uus", "ùu ": "uuf", "ủu ": "uur", "ũu ": "uux", "ụu ": "uuj",
+        @repeat 0 sfrxj uy ung
+
+        # Breve (ă).
+        @tone-then-shape w 0 0 sj ac/ăc
+        @tone-then-shape w 0 0 sfrxj am/ăm an/ăn
+        @tone-then-shape w 0 0 sj ap/ăp at/ăt
+        @tone-then-shape w 0 0 sfrxj ang/ăng
+        "ắcw": "ácw", "ắcs": "ăcs", "ăcsw": "acsw", "ácws": "acws",
+        "ặcw": "ạcw", "ặcj": "ăcj", "ăcjw": "acjw", "ạcwj": "acwj",
+        @undo-shape w 0 0 sfrxj am/ăm an/ăn
+        @undo-shape w 0 0 sj ap/ăp
+        "ắts": "ăts", "ắtw": "átw", "ătsw": "atws", "átws": "atws",
+        @undo-shape w 0 0 j at/ăt
+        @undo-shape w 0 0 sfrxj ang/ăng
+        @tone-then-shape a 0 0 sj ac/âc
+
+        # Circumflex (â).
+        @tone-then-shape a 0 0 sfrxj am/âm an/ân
+        @tone-then-shape a 0 0 sj ap/âp at/ât
+        @tone-then-shape a 0 0 sfrxj au/âu ay/ây ang/âng
+        @undo-shape a 0 0 sj ac/âc
+        @undo-shape a 0 0 sfrxj am/âm an/ân
+        @undo-shape a 0 0 sj ap/âp
+        "ấts": "âts", "ấta": "áta", "âtsa": "atas", "átas": "atas",
+        @undo-shape a 0 0 j at/ât
+        @undo-shape a 0 0 sfrxj au/âu ay/ây ang/âng
+        @tone-then-shape e 0 0 sj ec/êc
+
+        # Circumflex (ê).
+        @tone-then-shape e 0 0 sfrxj em/êm en/ên
+        @tone-then-shape e 0 0 sj ep/êp et/êt
+        @tone 0 sj êch ech
+        @shape e 0 0 sj ech/êch
+        @tone-then-shape e 0 0 sfrxj enh/ênh
+        @undo-shape e 0 0 sfrxj em/êm en/ên
+        @undo-shape e 0 0 sj ep/êp
+        "ếts": "êts", "ếte": "éte", "êtse": "etes", "étes": "etes",
+        @undo-shape e 0 0 j et/êt
+        "ếchs": "êchs", "ếche": "éche", "êchse": "eches", "éches": "eches",
+        @undo-shape e 0 0 j ech/êch
+        @undo-shape e 0 0 sfrxj enh/ênh
+        @tone-then-shape o 0 0 sj oc/ôc
+        @tone-then-shape o 0 0 sfrxj oi/ôi om/ôm on/ôn
+
+        # Circumflex (ô).
+        @tone-then-shape o 0 0 sj op/ôp ot/ôt
+        @tone-then-shape o 0 0 sfrxj ong/ông
+        @undo-shape o 0 0 sj oc/ôc
+        @undo-shape o 0 0 sfrxj oi/ôi om/ôm on/ôn
+        @undo-shape o 0 0 sj op/ôp ot/ôt
+        @undo-shape o 0 0 sfrxj ong/ông
+
+        # Horn (ơ).
+        @tone-then-shape w 0 0 sfrxj oi/ơi om/ơm on/ơn
+        @tone-then-shape w 0 0 sj op/ơp ot/ơt
+        @undo-shape w 0 0 sfrxj oi/ơi om/ơm on/ơn
+        @undo-shape w 0 0 sj op/ơp ot/ơt
+
+        # Horn (ư).
+        @tone-then-shape w 0 0 sfrxj ua/ưa
+        @tone-then-shape w 0 0 sj uc/ưc
+        @tone-then-shape w 0 0 sfrxj ui/ưi um/ưm un/ưn
+        @tone-then-shape w 0 0 sj ut/ưt
+        @tone-then-shape w 0 0 sfrxj uu/ưu ung/ưng
+        @undo-shape w 0 0 sfrxj ua/ưa
+        @undo-shape w 0 0 sj uc/ưc
+        @undo-shape w 0 0 sfrxj ui/ưi um/ưm un/ưn
+        @undo-shape w 0 0 sj ut/ưt
+        @undo-shape w 0 0 sfrxj uu/ưu ung/ưng
+
+        # Two-vowel nuclei (iê and uyê), and remaining uy/ui rules.
+        @tone 1 sfrxj iem
+        @shape-then-tone e 1 1 sfrxj iem/iêm
+        @tone 1 sfrxj ien
+        @shape-then-tone e 1 1 sfrxj ien/iên
+        @tone 1 sj iep
+        @shape-then-tone e 1 1 sj iep/iêp
+        @tone 1 sj iet
+        @shape-then-tone e 1 1 sj iet/iêt
+        @tone 1 sfrxj ieu
+        @shape-then-tone e 1 1 sfrxj ieu/iêu
+        @tone 1 sfrxj ieng
+        @shape-then-tone e 1 1 sfrxj ieng/iêng
+        @undo-shape e 1 1 sfrxj ie/iê iem/iêm ien/iên
+        @undo-shape e 1 1 sj iep/iêp iet/iêt
+        @undo-shape e 1 1 sfrxj ieu/iêu ieng/iêng
+        @tone 2 sfrxj uyen
+        @shape-then-tone e 2 2 sfrxj uyen/uyên
+        @tone 2 sfrxj uyet
+        @shape-then-tone e 2 2 sfrxj uyet/uyêt
+        @undo-shape e 2 2 sfrxj uyen/uyên uyet/uyêt
+        @tone 1 sj uyt
+        @tone 1 sfrxj uynh
+        @repeat 1 sj uyt
+        "uýnhs": "uynhs", "uỳnhf": "uynhf", "uỷnhr": "uynhr", "uỹnh": "uynhx", "uỵnhj": "uynhj",
+        @tone 1 sj uit
+        @repeat 1 sj uit
+        @tone 0 sfrxj uo
+        @move 0 1 sj uoc
+        @tone 1 sj uoc
+        @shape-then-tone w 1 1 sj uoc/ươc
+
+        # Accents and horn/circumflex changes for uo.
+        @move 0 1 sfrxj uoi
+        @tone 1 sfrxj uoi
+        @shape-then-tone w 1 1 sfrxj uoi/ươi
+        @move 0 1 sfrxj uom
+        @tone 1 sfrxj uom
+        @shape-then-tone w 1 1 sfrxj uom/ươm
+        @move 0 1 sfrxj uon
+        @tone 1 sfrxj uon
+        @shape-then-tone w 1 1 sfrxj uon/ươn
+        @move 0 1 sj uop
+        @tone 1 sj uop
+        @shape-then-tone w 1 1 sj uop/ươp
+        @move 0 1 sj uot
+        @tone 1 sj uot
+        @shape-then-tone w 1 1 sj uot/ươt
+        @move 0 1 sfrxj uou
+        @tone 1 sfrxj uou
+        @shape-then-tone w 1 1 sfrxj uou/ươu
+        @move 0 1 sfrxj uong
+        @tone 1 sfrxj uong
+        @shape-then-tone w 1 1 sfrxj uong/ương
+        "úos": "uos", "ùof": "uof", "ủor": "uor", "ũo": "uox", "ụoj": "uoj",
+        @repeat 1 sj uoc
+        @undo-shape w 1 1 sj uoc/ươc
+        @repeat 1 sfrxj uoi
+        @undo-shape w 1 1 sfrx uoi/ươi
+        "ượij": "ươij", "ượiw": "uóiw", "ươijw": "uoijw", "uọiwj": "uoiwj",
+        @repeat 1 sfrxj uom
+        @undo-shape w 1 1 sfrx uom/ươm
+        "ượmj": "ươmj", "ượmw": "uómw", "ươmjw": "uomjw", "uọmwj": "uomwj",
+        @repeat 1 sfrxj uon
+        @undo-shape w 1 1 sfrx uon/ươn
+        "ượnj": "ươnj", "ượnw": "uónw", "ươnjw": "uonjw", "uọnwj": "uonwj",
+        @repeat 1 sj uop
+        @undo-shape w 1 1 sj uop/ươp
+        @repeat 1 sj uot
+        @undo-shape w 1 1 sj uot/ươt
+        @repeat 1 sfrxj uou
+        @undo-shape w 1 1 sfrx uou/ươu
+        "ượuj": "ươuj", "ượuw": "uóuw", "ươujw": "uoujw", "uọuwj": "uouwj",
+        @repeat 1 sfrxj uong
+        @undo-shape w 1 1 sfrx uong/ương
+        "ượngj": "ươngj", "ượngw": "uóngw", "ươngjw": "uongjw", "uọngwj": "uongwj",
+        @shape-then-tone o 1 1 sj uoc/uôc
+        @shape-then-tone o 1 1 sfrxj uoi/uôi uom/uôm uon/uôn
+        @shape-then-tone o 1 1 sj uop/uôp uot/uôt
+        @shape-then-tone o 1 1 sfrxj uou/uôu uong/uông
+        @undo-shape o 1 1 sj uoc/uôc
+        @undo-shape o 1 1 sfrx uoi/uôi
+        "uộij": "uôij", "uộio": "uóio", "uôijo": "uoijo", "uọioj": "uoioj",
+        @undo-shape o 1 1 sfrx uom/uôm
+        "uộmj": "uômj", "uộmo": "uómo", "uômjo": "uomjo", "uọmoj": "uomoj",
+        @undo-shape o 1 1 sfrx uon/uôn
+        "uộnj": "uônj", "uộno": "uóno", "uônjo": "uonjo", "uọnoj": "uonoj",
+        @undo-shape o 1 1 sj uop/uôp uot/uôt
+        @undo-shape o 1 1 sfrx uou/uôu
+        "uộuj": "uôuj", "uộuo": "uóuo", "uôujo": "uoujo", "uọuoj": "uouoj",
+        @undo-shape o 1 1 sfrx uong/uông
+        "uộngj": "uôngj", "uộngo": "uóngo", "uôngjo": "uongjo", "uọngoj": "uongoj",
+
+        # Accents and circumflex changes for ye.
+        @tone 0 sfrxj ye
+        @move 0 1 sfrxj yem
+        @tone 1 sfrxj yem
+        @tone-then-shape e 1 1 sfrxj yem/yêm
+        @move 0 1 sfrxj yen
+        @tone 1 sfrxj yen
+        @tone-then-shape e 1 1 sfrxj yen/yên
+        @move 0 1 sj yet
+        @tone 1 sj yet
+        @tone-then-shape e 1 1 sj yet/yêt
+        @move 0 1 sfrxj yeu
+        @tone 1 sfrxj yeu
+        @tone-then-shape e 1 1 sfrxj yeu/yêu
+        @move 0 1 sfrxj yeng
+        @tone 1 sfrxj yeng
+        @tone-then-shape e 1 1 sfrxj yeng/yêng
+        @repeat 0 sfrxj ye
+        @undo-shape e 1 1 sfrxj yem/yêm yen/yên
+        @undo-shape e 1 1 sj yet/yêt
+        @undo-shape e 1 1 sfrxj yeu/yêu yeng/yêng
+      }
+    }
+  ]
+}
