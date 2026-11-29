@@ -8648,8 +8648,6 @@ HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->get(Landro
 HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->getCached(Landroid/content/Context;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->loadEmojiDataMap(Landroid/content/Context;Ljava/lang/String;)Ldev/patrickgold/florisboard/ime/media/emoji/EmojiData;
 HPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->loadEmojiDataMap$commitEmojiEditorList(Lkotlin/jvm/internal/Ref$ObjectRef;Ljava/util/EnumMap;Lkotlin/jvm/internal/Ref$ObjectRef;)V
-HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->newByCategory()Ljava/util/EnumMap;
-HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->newBySkinTone()Ljava/util/EnumMap;
 HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->resolveEmojiAssetPath(Landroid/content/Context;Ldev/patrickgold/florisboard/lib/FlorisLocale;)Ljava/lang/String;
 HSPLdev/patrickgold/florisboard/ime/media/emoji/EmojiData$Companion;->resolveEmojiAssetPath$lambda$0(Ljava/lang/String;)Ljava/lang/String;
 Ldev/patrickgold/florisboard/ime/media/emoji/EmojiData;

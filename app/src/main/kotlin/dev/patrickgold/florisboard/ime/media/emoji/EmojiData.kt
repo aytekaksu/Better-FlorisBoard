@@ -12,10 +12,8 @@ import io.github.reactivecircus.cache4k.Cache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
-import java.util.*
+import java.util.EnumMap
 
-private typealias EmojiDataByCategoryImpl = EnumMap<EmojiCategory, MutableList<EmojiSet>>
-private typealias EmojiDataBySkinToneImpl = EnumMap<EmojiSkinTone, MutableList<Emoji>>
 private const val ROOT_EMOJI_ASSET = "ime/media/emoji/root.txt"
 private const val ENGLISH_EMOJI_ASSET = "ime/media/emoji/en.txt"
 typealias EmojiDataByCategory = Map<EmojiCategory, List<EmojiSet>>
@@ -34,25 +32,13 @@ data class EmojiData(
         private val cache = Cache.Builder<String, EmojiData>().build()
         val Fallback = empty()
 
-        private fun newByCategory(): EmojiDataByCategoryImpl {
-            return EmojiDataByCategoryImpl(EmojiCategory::class.java).also { map ->
-                for (category in EmojiCategory.entries) {
-                    map[category] = mutableListOf()
-                }
-            }
-        }
+        private inline fun <reified K : Enum<K>, V> newBuckets(keys: List<K>): EnumMap<K, MutableList<V>> =
+            keys.associateWithTo(EnumMap(K::class.java)) { mutableListOf() }
 
-        private fun newBySkinTone(): EmojiDataBySkinToneImpl {
-            return EmojiDataBySkinToneImpl(EmojiSkinTone::class.java).also { map ->
-                for (skinTone in EmojiSkinTone.entries) {
-                    map[skinTone] = mutableListOf()
-                }
-            }
-        }
-
-        fun empty(): EmojiData {
-            return EmojiData(newByCategory(), newBySkinTone())
-        }
+        fun empty(): EmojiData = EmojiData(
+            byCategory = newBuckets(EmojiCategory.entries),
+            bySkinTone = newBuckets(EmojiSkinTone.entries),
+        )
 
         suspend fun get(context: Context, path: String): EmojiData = withContext(Dispatchers.IO) {
             getCached(context, path)
@@ -70,8 +56,8 @@ data class EmojiData(
         private fun loadEmojiDataMap(context: Context, path: String): EmojiData {
             val isRoot = path == ROOT_EMOJI_ASSET
             val sourcePath = if (isRoot) ENGLISH_EMOJI_ASSET else path
-            val byCategory = newByCategory()
-            val bySkinTone = newBySkinTone()
+            val byCategory = newBuckets<EmojiCategory, EmojiSet>(EmojiCategory.entries)
+            val bySkinTone = newBuckets<EmojiSkinTone, Emoji>(EmojiSkinTone.entries)
 
             var ec: EmojiCategory? = null
             var emojiEditorList: MutableList<Emoji>? = null
@@ -84,50 +70,40 @@ data class EmojiData(
             context.assets.open(sourcePath).bufferedReader(Charsets.UTF_8).useLines { lines ->
                 for (rawLine in lines) {
                     val line = if (isRoot) rootEmojiAssetLine(rawLine) else rawLine
-                    if (line.startsWith("#")) {
-                        // Comment line
-                    } else if (line.startsWith("[")) {
+                    if (line.startsWith("#")) continue
+                    if (line.startsWith("[")) {
                         commitEmojiEditorList()
                         ec = EmojiCategory.entries.find { it.id == line.slice(1 until (line.length - 1)) }
-                    } else if (line.trim().isEmpty() || ec == null) {
-                        // Empty line
                         continue
-                    } else {
-                        if (!line.startsWith("\t")) {
-                            commitEmojiEditorList()
-                        }
-                        // Assume it is a data line
-                        val data = line.split(";")
-                        if (data.size == 3) {
-                            val base = emojiEditorList?.first()
-                            val emoji = Emoji(
-                                value = data[0].trim(),
-                                name = base?.name ?: data[1].trim(),
-                                keywords = data[2].split("|").map { it.trim() },
-                            )
-                            if (emojiEditorList != null) {
-                                emojiEditorList!!.add(emoji)
-                            } else {
-                                emojiEditorList = mutableListOf(emoji)
-                            }
-                        }
                     }
+                    if (line.trim().isEmpty() || ec == null) continue
+
+                    // An unindented row ends the previous group even if this row is invalid.
+                    if (!line.startsWith("\t")) commitEmojiEditorList()
+                    val data = line.split(";")
+                    if (data.size != 3) continue
+
+                    val group = emojiEditorList ?: mutableListOf<Emoji>().also { emojiEditorList = it }
+                    group += Emoji(
+                        value = data[0].trim(),
+                        name = group.firstOrNull()?.name ?: data[1].trim(),
+                        keywords = data[2].split("|").map { it.trim() },
+                    )
                 }
                 commitEmojiEditorList()
             }
 
-            for (category in byCategory.keys) {
-                for (emojiSet in byCategory[category]!!) {
-                    if (emojiSet.emojis.size == 1) {
-                        // No variations provided, we fallback to using the base for all skin tones
-                        val base = emojiSet.emojis.first()
+            for (sets in byCategory.values) {
+                for (emojiSet in sets) {
+                    val base = emojiSet.emojis.singleOrNull()
+                    if (base != null) {
                         for (skinTone in EmojiSkinTone.entries) {
                             bySkinTone[skinTone]!!.add(base)
                         }
-                        continue
-                    }
-                    for (emoji in emojiSet.emojis) {
-                        bySkinTone[emoji.skinTone]!!.add(emoji)
+                    } else {
+                        for (emoji in emojiSet.emojis) {
+                            bySkinTone[emoji.skinTone]!!.add(emoji)
+                        }
                     }
                 }
             }
