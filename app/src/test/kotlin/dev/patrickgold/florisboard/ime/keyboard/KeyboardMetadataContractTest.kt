@@ -112,7 +112,7 @@ class KeyboardMetadataContractTest :
                 .map { File(it, "ime/keyboard/org.florisboard.layouts") }.first { it.isDirectory }
             val generatedRoot = File(
                 requireNotNull(System.getProperty("florisboard.characterLayoutAssetRoot")) {
-                    "Character layout unit tests need the generated asset root"
+                    "Bundled layout unit tests need the generated asset root"
                 },
             )
             generatedRoot.isDirectory shouldBe true
@@ -158,17 +158,17 @@ class KeyboardMetadataContractTest :
                 "devanagari", "eastern_arabic", "gujarati", "gurmukhi", "kannada", "malayalam",
                 "oriya", "persian", "tamil", "telugu", "warang_citi",
             ).mapTo(mutableSetOf()) { "layouts/numericRow/$it.json" }
-            val generatedCharacters = generatedRoot.resolve("layouts/characters").walkTopDown()
+            val generatedLayouts = generatedRoot.resolve("layouts").walkTopDown()
                 .filter(File::isFile)
                 .map { it.relativeTo(generatedRoot).invariantSeparatorsPath }
                 .toList()
-            val allFiles = packagedFiles + generatedCharacters + generatedNumericRows
+            val allFiles = packagedFiles + generatedLayouts + generatedNumericRows
             allFiles.size shouldBe allFiles.toSet().size
             allFiles.toSet() shouldBe declaredFiles.toSet()
             packagedFiles.forEach { path ->
                 DefaultJsonConfig.decodeFromString<LayoutArrangement>(assetRoot.resolve(path).readText())
             }
-            generatedCharacters.forEach { path ->
+            generatedLayouts.forEach { path ->
                 DefaultJsonConfig.decodeFromString<LayoutArrangement>(generatedRoot.resolve(path).readText())
             }
         }

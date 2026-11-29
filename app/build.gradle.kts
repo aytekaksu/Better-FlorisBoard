@@ -492,6 +492,10 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
 
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val symbolSources: DirectoryProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val staticDirectory: DirectoryProperty
 
     @get:InputFile
@@ -499,81 +503,156 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
     abstract val extensionFile: RegularFileProperty
 
     @TaskAction
-    fun generate() = render(
-        sourceDirectory.get().asFile,
-        staticDirectory.get().asFile,
-        extensionFile.get().asFile,
-        outputDirectory.get().asFile,
-    )
+    fun generate() {
+        val static = staticDirectory.get().asFile
+        val extension = extensionFile.get().asFile
+        val output = outputDirectory.get().asFile
+        requireDirectory(static)
+        render(sourceDirectory.get().asFile, static.resolve("characters"), extension, output)
+        renderSymbols(symbolSources.get().asFile, static, extension, output)
+    }
 
     companion object {
-        private const val ASSET_PATH = "ime/keyboard/org.florisboard.layouts/layouts/characters"
+        private const val ASSET_PATH = "ime/keyboard/org.florisboard.layouts/layouts"
         private val MARKER = Regex("""^    @autoKeys\("([^"]+)"(?:, width=([4-7]))?\)(,?)$""")
         private const val CASE_ROW = """("(?:[^"\\]|\\["\\])+")"""
         private val CASE_MARKER = Regex("""^    @caseKeys\($CASE_ROW, $CASE_ROW(?:, width=([4-7]))?\)(,?)$""")
         private val KANA_MARKER =
             Regex("""^    @kanaKeys\($CASE_ROW, $CASE_ROW, $CASE_ROW(?:, width=([4-7]))?\)(,?)$""")
+        private val SYMBOL_MARKER = Regex("""^    @key\("([a-z0-9_]+)"\)(,?)$""", RegexOption.MULTILINE)
+        private const val FRAGMENT_PLACEHOLDER = "__florisboard_symbol_key"
         private val FILE_NAME = Regex("[a-z0-9_]+\\.json")
         private val SOURCE_NAME = Regex("[a-z0-9_]+")
 
         fun render(sources: File, staticFiles: File, extensionFile: File, output: File) {
-            val target = GeneratedAssetSafety.clearTarget(output, ASSET_PATH, "character layout")
-            val expected = expectedFiles(extensionFile)
+            val target = GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/characters", "character layout")
+            val layouts = prepareLayouts("characters", sources, staticFiles, extensionFile, ::expand)
+            GeneratedAssetSafety.writeWithCleanup(target) { writeLayouts(target, layouts) }
+        }
+
+        fun renderSymbols(sources: File, staticFiles: File, extensionFile: File, output: File) {
+            val targets = listOf("symbols", "symbols2").associateWith { type ->
+                GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/$type", "$type layout")
+            }
+            requireDirectory(sources)
+            val fragments = listFiles(sources.resolve("fragments"), ".json").associate { file ->
+                val text = readSource(file)
+                check(text.startsWith("    {") && text.endsWith("}\n") && '\r' !in text) {
+                    "${file.name} must contain one LF-terminated key object"
+                }
+                check("@key" !in text && FRAGMENT_PLACEHOLDER !in text) { "${file.name} contains a layout marker" }
+                val fragment = text.removeSuffix("\n")
+                // The sentinel proves the parser consumed the whole fragment, not just its first object.
+                val objects = JsonSlurper().parseText("""[$fragment,"$FRAGMENT_PLACEHOLDER"]""") as? List<*>
+                check(
+                    objects != null && objects.size == 2 &&
+                        objects[0] is Map<*, *> && objects[1] == FRAGMENT_PLACEHOLDER,
+                ) {
+                    "${file.name} must contain one key object"
+                }
+                file.name.removeSuffix(".json") to fragment
+            }
+            val layouts = targets.keys.associateWith { type ->
+                val templates = sources.resolve(type)
+                prepareLayouts(type, templates, staticFiles.resolve(type), extensionFile) { template, name ->
+                    expandSymbolKeys(template, name, fragments)
+                }
+            }
+            GeneratedAssetSafety.writeWithCleanup(targets.getValue("symbols")) {
+                GeneratedAssetSafety.writeWithCleanup(targets.getValue("symbols2")) {
+                    targets.forEach { (type, target) -> writeLayouts(target, layouts.getValue(type)) }
+                }
+            }
+        }
+
+        private fun expandSymbolKeys(template: String, name: String, fragments: Map<String, String>): String {
+            check(template.endsWith('\n') && '\r' !in template) { "$name must use LF-terminated lines" }
+            check(FRAGMENT_PLACEHOLDER !in template) { "$name contains a reserved layout marker" }
+            var count = 0
+            val skeleton = SYMBOL_MARKER.replace(template) { marker ->
+                count++
+                """{"$FRAGMENT_PLACEHOLDER":true}${marker.groupValues[2]}"""
+            }
+            check("@key" !in skeleton) { "$name contains a malformed @key marker" }
+            val placeholder = mapOf(FRAGMENT_PLACEHOLDER to true)
+            val keysInRows = validateLayout(skeleton, name).sumOf { row ->
+                (row as List<*>).count { it == placeholder }
+            }
+            check(count > 0 && keysInRows == count) { "$name must use @key markers as complete keys in layout rows" }
+            return SYMBOL_MARKER.replace(template) { marker ->
+                val (key, comma) = marker.destructured
+                (fragments[key] ?: error("$name contains an unknown @key fragment: $key")) + comma
+            }.also { validateLayout(it, name) }
+        }
+
+        private fun prepareLayouts(
+            type: String,
+            sources: File,
+            staticFiles: File,
+            extensionFile: File,
+            expandTemplate: (String, String) -> String,
+        ): Map<String, String> {
+            val label = if (type == "characters") "character layout" else "$type layout"
+            val expected = expectedFiles(extensionFile, type, label)
             val static = listFiles(staticFiles, ".json").mapTo(mutableSetOf()) { file ->
                 validateLayout(readSource(file), file.name)
                 file.name
             }
             val generated = listFiles(sources, ".json.in").associate { file ->
                 val name = file.name.removeSuffix(".in")
-                name to expand(readSource(file), file.name)
+                name to expandTemplate(readSource(file), file.name)
             }
-            check(static.intersect(generated.keys).isEmpty()) { "Static and generated character layouts collide" }
+            check(static.intersect(generated.keys).isEmpty()) { "Static and generated $label files collide" }
             check(static + generated.keys == expected) {
-                "Character layout files differ from extension metadata: " +
+                "$label files differ from extension metadata: " +
                     "missing=${expected - static - generated.keys}, " +
                     "extra=${(static + generated.keys) - expected}"
             }
-            GeneratedAssetSafety.writeWithCleanup(target) {
-                check(target.mkdirs()) { "Unable to create generated character layout directory" }
-                for ((name, text) in generated.toSortedMap()) target.resolve(name).writeText(text, Charsets.UTF_8)
+            return generated
+        }
+
+        private fun writeLayouts(target: File, layouts: Map<String, String>) {
+            check(target.mkdirs()) { "Unable to create generated layout directory: ${target.name}" }
+            for ((name, text) in layouts.toSortedMap()) target.resolve(name).writeText(text, Charsets.UTF_8)
+        }
+
+        private fun requireDirectory(directory: File) {
+            check(Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                "Keyboard layout directory is missing or linked: ${directory.name}"
             }
         }
 
         private fun listFiles(directory: File, suffix: String): List<File> {
-            check(Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                "Character layout directory is missing or linked: ${directory.name}"
-            }
-            return (directory.listFiles() ?: error("Cannot list character layouts in ${directory.name}"))
+            requireDirectory(directory)
+            return (directory.listFiles() ?: error("Cannot list keyboard layouts in ${directory.name}"))
                 .sortedBy(File::getName).onEach { file ->
                     check(file.name.endsWith(suffix) && file.name.removeSuffix(suffix).matches(SOURCE_NAME)) {
-                        "Unexpected character layout source: ${file.name}"
+                        "Unexpected keyboard layout source: ${file.name}"
                     }
                     check(Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                        "Character layout source is missing or linked: ${file.name}"
+                        "Keyboard layout source is missing or linked: ${file.name}"
                     }
                 }
         }
 
-        private fun readSource(file: File) = GeneratedAssetSafety.readSource(file, "Character layout")
+        private fun readSource(file: File) = GeneratedAssetSafety.readSource(file, "Keyboard layout")
 
-        private fun expectedFiles(extensionFile: File): Set<String> {
+        private fun expectedFiles(extensionFile: File, type: String, label: String): Set<String> {
             val extension = jsonObject(readSource(extensionFile), extensionFile.name)
             val layouts = extension["layouts"] as? Map<*, *> ?: error("Extension layouts are missing")
-            val characters = layouts["characters"] as? List<*> ?: error("Character layouts are missing")
+            val entries = layouts[type] as? List<*> ?: error("$label metadata is missing")
             val ids = mutableSetOf<String>()
-            return characters.map { value ->
-                val component = value as? Map<*, *> ?: error("Invalid character layout metadata")
-                val id = component["id"] as? String ?: error("Character layout needs an ID")
-                check(id.matches(Regex("[a-z0-9_]+"))) { "Invalid character layout ID: $id" }
-                check(ids.add(id)) { "Duplicate character layout ID: $id" }
-                val path = component["arrangementFile"] ?: "layouts/characters/$id.json"
-                check(
-                    path is String && path.startsWith("layouts/characters/") &&
-                        path.removePrefix("layouts/characters/").matches(FILE_NAME),
-                ) {
-                    "Unexpected character layout path for $id"
+            val prefix = "layouts/$type/"
+            return entries.map { value ->
+                val component = value as? Map<*, *> ?: error("Invalid $label metadata")
+                val id = component["id"] as? String ?: error("$label needs an ID")
+                check(id.matches(SOURCE_NAME)) { "Invalid $label ID: $id" }
+                check(ids.add(id)) { "Duplicate $label ID: $id" }
+                val path = component["arrangementFile"] ?: "$prefix$id.json"
+                check(path is String && path.startsWith(prefix) && path.removePrefix(prefix).matches(FILE_NAME)) {
+                    "Unexpected $label path for $id"
                 }
-                path.removePrefix("layouts/characters/")
+                path.removePrefix(prefix)
             }.toSet()
         }
 
@@ -657,7 +736,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             }
         }
 
-        private fun validateLayout(text: String, name: String) {
+        private fun validateLayout(text: String, name: String): List<*> {
             val rows = try {
                 JsonSlurper().parseText(text) as? List<*>
             } catch (cause: Exception) {
@@ -670,6 +749,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             ) {
                 "$name must contain nonempty key rows"
             }
+            return rows
         }
 
         private fun jsonObject(text: String, name: String): Map<*, *> = try {
@@ -1431,7 +1511,7 @@ val testLocalizationAssetGenerator by tasks.registering {
 
 val testCharacterLayoutAssetGenerator by tasks.registering {
     group = "verification"
-    description = "Exercises character layout expansion and invalid-source rejection."
+    description = "Exercises keyboard layout expansion and invalid-source rejection."
 
     doLast {
         val assetPath = "ime/keyboard/org.florisboard.layouts/layouts/characters"
@@ -1707,6 +1787,57 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             val parent = root.resolve("elsewhere").apply { mkdirs() }
             Files.createSymbolicLink(root.resolve("output").toPath(), parent.toPath())
         }
+
+        val symbolRoot = temporaryDir.resolve("shared-symbol-keys")
+        GeneratedAssetSafety.removeTreeNoFollow(symbolRoot.toPath())
+        val symbolSources = symbolRoot.resolve("sources")
+        val symbolStatic = symbolRoot.resolve("static")
+        val symbolOutput = symbolRoot.resolve("output")
+        val template = "[\n  [\n    @key(\"probe\"),\n    {\"code\":2},\n    @key(\"probe\")\n  ]\n]\n"
+        val types = listOf("symbols", "symbols2")
+        for (type in types) {
+            symbolSources.resolve(type).mkdirs()
+            symbolStatic.resolve(type).mkdirs()
+            symbolSources.resolve("$type/demo.json.in").writeText(template)
+        }
+        val fragment = symbolSources.resolve("fragments/probe.json").apply {
+            parentFile.mkdirs()
+            writeText("    {\"code\":1}\n")
+        }
+        val extension = symbolRoot.resolve("extension.json").apply {
+            writeText("""{"layouts":{"symbols":[{"id":"demo"}],"symbols2":[{"id":"demo"}]}}""")
+        }
+        fun renderSymbols() =
+            GenerateCharacterLayoutAssets.renderSymbols(symbolSources, symbolStatic, extension, symbolOutput)
+
+        renderSymbols()
+        val expected = "[\n  [\n    {\"code\":1},\n    {\"code\":2},\n    {\"code\":1}\n  ]\n]\n"
+        for (type in types) {
+            val path = "ime/keyboard/org.florisboard.layouts/layouts/$type/demo.json"
+            check(symbolOutput.resolve(path).readText() == expected)
+        }
+        val secondarySymbolTemplate = symbolSources.resolve("symbols2/demo.json.in")
+        fun verifyNoSymbolOutput() = types.forEach { type ->
+            check(!symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$type").exists())
+        }
+        for ((badTemplate, reason) in listOf(
+            template.replace("probe", "missing") to "unknown @key fragment",
+            template.replace("@key(", "@key (") to "malformed @key marker",
+            "[[{\"nested\":\n    @key(\"probe\")\n}]]\n" to "complete keys in layout rows",
+        )) {
+            secondarySymbolTemplate.writeText(badTemplate)
+            val error = runCatching { renderSymbols() }.exceptionOrNull()
+            check(error?.message?.contains(reason) == true) { "Expected shared symbol key rejection: $reason" }
+            verifyNoSymbolOutput()
+        }
+        secondarySymbolTemplate.writeText(template)
+        renderSymbols()
+        fragment.writeText("    {\"code\":1},\n    {\"code\":2}\n")
+        val error = runCatching { renderSymbols() }.exceptionOrNull()
+        check(error?.message?.contains("must contain one key object") == true) {
+            "Accepted multiple keys in one fragment"
+        }
+        verifyNoSymbolOutput()
 
         for ((path, taskName) in listOf(
             "ime/theme" to "builtInThemeAssets",
@@ -2010,9 +2141,10 @@ val generateLocalizationAssets by tasks.registering(GenerateLocalizationAssets::
 }
 val generateCharacterLayoutAssets by tasks.registering(GenerateCharacterLayoutAssets::class) {
     sourceDirectory.set(layout.projectDirectory.dir("character-layout-sources"))
+    symbolSources.set(layout.projectDirectory.dir("symbol-layout-sources"))
     staticDirectory.set(
         layout.projectDirectory.dir(
-            "src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters",
+            "src/main/assets/ime/keyboard/org.florisboard.layouts/layouts",
         ),
     )
     extensionFile.set(
