@@ -197,11 +197,7 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
         store.incrementOpenCount(generation);
         String path = uri.getPath();
         if ("/healthy".equals(path) || "/zip".equals(path)) {
-            store.recordHealthyCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
+            store.recordHealthyCaller(generation, Binder.getCallingPid(), Binder.getCallingUid());
             return HEALTHY_BYTES;
         }
         if ("/empty".equals(path)) {
@@ -221,22 +217,12 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
             return HEALTHY_BYTES;
         }
         if ("/blocking".equals(path)) {
-            store.recordBlockingCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
-            store.markBlockingEntered(generation);
+            enterBlockingCall(store, generation);
             awaitReleaseIgnoringInterrupts(store, generation);
             return SVG_BYTES;
         }
         if ("/delayed".equals(path)) {
-            store.recordBlockingCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
-            store.markBlockingEntered(generation);
+            enterBlockingCall(store, generation);
             try {
                 awaitReleaseOrDelay(
                     store,
@@ -249,20 +235,9 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
             return SVG_BYTES;
         }
         if ("/cancellation-aware".equals(path)) {
-            store.recordBlockingCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
-            store.markBlockingEntered(generation);
-            while (signal == null || !signal.isCanceled()) {
-                if (store.shouldRelease(generation)) {
-                    return HEALTHY_BYTES;
-                }
-                pauseIgnoringInterrupts();
-            }
-            store.markCancellationObserved(generation);
-            throw new OperationCanceledException();
+            enterBlockingCall(store, generation);
+            awaitCancellationOrRelease(store, generation, signal);
+            return HEALTHY_BYTES;
         }
         throw new IllegalArgumentException("Unknown test source.");
     }
@@ -271,11 +246,7 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
         ClipboardExternalMediaTestStateStore store = stateStore();
         long generation = requireGeneration(uri);
         store.incrementOpenCount(generation);
-        store.recordBlockingCaller(
-            generation,
-            Binder.getCallingPid(),
-            Binder.getCallingUid()
-        );
+        recordBlockingCaller(store, generation);
         final ParcelFileDescriptor[] pipe;
         try {
             pipe = ParcelFileDescriptor.createPipe();
@@ -322,6 +293,15 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
         } catch (IOException ignored) {
             // The fixture is already unavailable.
         }
+    }
+
+    private static void recordBlockingCaller(ClipboardExternalMediaTestStateStore store, long generation) {
+        store.recordBlockingCaller(generation, Binder.getCallingPid(), Binder.getCallingUid());
+    }
+
+    private static void enterBlockingCall(ClipboardExternalMediaTestStateStore store, long generation) {
+        recordBlockingCaller(store, generation);
+        store.markBlockingEntered(generation);
     }
 
     private static void awaitReleaseIgnoringInterrupts(
@@ -418,20 +398,10 @@ public final class ClipboardExternalMediaTestProvider extends ContentProvider {
         store.incrementDisplayNameQueryCount(generation);
         String path = uri.getPath();
         if ("/blocking-display-name".equals(path)) {
-            store.recordBlockingCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
-            store.markBlockingEntered(generation);
+            enterBlockingCall(store, generation);
             awaitReleaseIgnoringInterrupts(store, generation);
         } else if ("/cancellation-aware-display-name".equals(path)) {
-            store.recordBlockingCaller(
-                generation,
-                Binder.getCallingPid(),
-                Binder.getCallingUid()
-            );
-            store.markBlockingEntered(generation);
+            enterBlockingCall(store, generation);
             awaitCancellationOrRelease(store, generation, signal);
         } else if (signal != null) {
             signal.throwIfCanceled();
