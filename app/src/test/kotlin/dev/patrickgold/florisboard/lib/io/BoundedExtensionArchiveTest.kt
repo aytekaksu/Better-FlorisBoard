@@ -32,9 +32,8 @@ class BoundedExtensionArchiveTest :
         }
 
         test("a valid archive is published only after every entry verifies") {
-            val source = root.resolve("valid.zip")
-            writeArchive(
-                source,
+            val source = writeArchive(
+                root.resolve("valid.zip"),
                 ArchiveEntry("theme/"),
                 ArchiveEntry("theme/extension.json", """{"id":"example"}""".encodeToByteArray()),
             )
@@ -47,44 +46,29 @@ class BoundedExtensionArchiveTest :
         }
 
         test("bounded reads validate the whole archive and decode strict UTF-8") {
-            val source = root.resolve("read.zip")
-            writeArchive(
-                source,
-                ArchiveEntry("extension.json", "safe".encodeToByteArray()),
-                ArchiveEntry("../outside.json", "ignored".encodeToByteArray()),
+            val source = writeArchive(
+                root.resolve("read.zip"),
+                ArchiveEntry("extension.json", "safe"),
+                ArchiveEntry("../outside.json", "ignored"),
             )
 
-            val failure = shouldThrow<IllegalStateException> {
-                BoundedExtensionArchive.readText(source, "extension.json")
-            }
-
-            failure.message shouldBe FAILURE_MESSAGE
-            failure.toString() shouldNotContain source.toString()
-            failure.toString() shouldNotContain "outside.json"
+            assertReadRejected(source, "extension.json", "outside.json")
         }
 
         test("bounded reads reject malformed UTF-8 without exposing archive content") {
-            val source = root.resolve("malformed-text.zip")
-            writeArchive(
-                source,
+            val source = writeArchive(
+                root.resolve("malformed-text.zip"),
                 ArchiveEntry(SENSITIVE_ENTRY_NAME, byteArrayOf(0xc3.toByte(), 0x28)),
             )
 
-            val failure = shouldThrow<IllegalStateException> {
-                BoundedExtensionArchive.readText(source, SENSITIVE_ENTRY_NAME)
-            }
-
-            failure.message shouldBe FAILURE_MESSAGE
-            failure.toString() shouldNotContain source.toString()
-            failure.toString() shouldNotContain SENSITIVE_ENTRY_NAME
+            assertReadRejected(source, SENSITIVE_ENTRY_NAME)
         }
 
         test("control-file inspection succeeds before one atomic extraction") {
-            val source = root.resolve("inspected.zip")
-            writeArchive(
-                source,
-                ArchiveEntry("extension.json", "accepted".encodeToByteArray()),
-                ArchiveEntry("asset", "published".encodeToByteArray()),
+            val source = writeArchive(
+                root.resolve("inspected.zip"),
+                ArchiveEntry("extension.json", "accepted"),
+                ArchiveEntry("asset", "published"),
             )
             val destination = root.resolve("inspected-output")
 
@@ -103,15 +87,13 @@ class BoundedExtensionArchiveTest :
         }
 
         test("rejected or malformed control text publishes no archive data") {
-            val rejected = root.resolve("inspection-rejected.zip")
-            writeArchive(
-                rejected,
-                ArchiveEntry("extension.json", "rejected".encodeToByteArray()),
-                ArchiveEntry("asset", "must-not-publish".encodeToByteArray()),
+            val rejected = writeArchive(
+                root.resolve("inspection-rejected.zip"),
+                ArchiveEntry("extension.json", "rejected"),
+                ArchiveEntry("asset", "must-not-publish"),
             )
-            val malformed = root.resolve("inspection-malformed.zip")
-            writeArchive(
-                malformed,
+            val malformed = writeArchive(
+                root.resolve("inspection-malformed.zip"),
                 ArchiveEntry("extension.json", byteArrayOf(0xc3.toByte(), 0x28)),
             )
 
@@ -133,17 +115,10 @@ class BoundedExtensionArchiveTest :
         }
 
         test("unsafe requested paths fail without exposing the path") {
-            val source = root.resolve("private-source.zip")
-            writeArchive(source, ArchiveEntry("extension.json", "safe".encodeToByteArray()))
+            val source = writeArchive(root.resolve("private-source.zip"), ArchiveEntry("extension.json", "safe"))
             val requestedPath = "../private-control-file"
 
-            val failure = shouldThrow<IllegalStateException> {
-                BoundedExtensionArchive.readText(source, requestedPath)
-            }
-
-            failure.message shouldBe FAILURE_MESSAGE
-            failure.toString() shouldNotContain source.toString()
-            failure.toString() shouldNotContain requestedPath
+            assertReadRejected(source, requestedPath)
         }
 
         test("archive path syntax and dimensions are bounded") {
@@ -159,14 +134,12 @@ class BoundedExtensionArchiveTest :
             unsafePaths.forEachIndexed { index, path ->
                 val source = root.resolve("unsafe-path-$index.zip")
                 val writerPath = path.replace('\\', '/')
-                writeArchive(source, ArchiveEntry(writerPath, "data".encodeToByteArray()))
+                writeArchive(source, ArchiveEntry(writerPath, "data"))
                 if (writerPath != path) {
                     patchEntryName(source, writerPath, path)
                 }
                 withClue("unsafe path case $index") {
-                    shouldThrow<IllegalStateException> {
-                        BoundedExtensionArchive.extract(source, root.resolve("unsafe-output-$index"))
-                    }
+                    expectExtractionFailure(source, root.resolve("unsafe-output-$index"))
                 }
             }
 
@@ -176,77 +149,51 @@ class BoundedExtensionArchiveTest :
                 Triple("a/b/c", testLimits(maxDepth = 2), "depth"),
             )
             dimensionCases.forEach { (path, limits, marker) ->
-                val source = root.resolve("$marker.zip")
-                writeArchive(source, ArchiveEntry(path, "data".encodeToByteArray()))
+                val source = writeArchive(root.resolve("$marker.zip"), ArchiveEntry(path, "data"))
                 withClue(marker) {
-                    shouldThrow<IllegalStateException> {
-                        BoundedExtensionArchive.extract(source, root.resolve("$marker-output"), limits)
-                    }
+                    expectExtractionFailure(source, root.resolve("$marker-output"), limits)
                 }
             }
             stagingDirectories(root) shouldBe emptyList()
         }
 
         test("duplicate and file-directory conflicts are rejected") {
-            val duplicate = root.resolve("duplicate.zip")
-            writeArchive(
-                duplicate,
-                ArchiveEntry("same.json", "first".encodeToByteArray()),
-                ArchiveEntry("same.json", "second".encodeToByteArray()),
+            val duplicate = writeArchive(
+                root.resolve("duplicate.zip"),
+                ArchiveEntry("same.json", "first"),
+                ArchiveEntry("same.json", "second"),
             )
-            val conflicting = root.resolve("conflicting.zip")
-            writeArchive(
-                conflicting,
-                ArchiveEntry("container/child.json", "child".encodeToByteArray()),
-                ArchiveEntry("container", "file".encodeToByteArray()),
+            val conflicting = writeArchive(
+                root.resolve("conflicting.zip"),
+                ArchiveEntry("container/child.json", "child"),
+                ArchiveEntry("container", "file"),
             )
 
             listOf(duplicate, conflicting).forEachIndexed { index, source ->
                 val destination = Files.createDirectory(root.resolve("collision-output-$index"))
-                shouldThrow<IllegalStateException> {
-                    BoundedExtensionArchive.extract(source, destination)
-                }
+                expectExtractionFailure(source, destination)
                 Files.list(destination).use { it.iterator().hasNext() } shouldBe false
             }
             stagingDirectories(root) shouldBe emptyList()
         }
 
         test("links, encryption, and unsupported compression are rejected") {
-            val symbolicLink = root.resolve("symbolic-link.zip")
-            writeArchive(
-                symbolicLink,
+            val symbolicLink = writeArchive(
+                root.resolve("symbolic-link.zip"),
                 ArchiveEntry(
                     path = "linked-file",
                     bytes = "target".encodeToByteArray(),
                     unixMode = UnixStat.LINK_FLAG or 0b111_101_101,
                 ),
             )
-            val unsupported = root.resolve("unsupported-method.zip")
-            writeArchive(
-                unsupported,
-                ArchiveEntry(
-                    path = "extension.json",
-                    bytes = "data".encodeToByteArray(),
-                    stored = true,
-                ),
-            )
+            val unsupported = writeArchive(root.resolve("unsupported-method.zip"), storedControlFile())
             patchCompressionMethod(unsupported, unsupportedMethod = 12)
-            val encrypted = root.resolve("encrypted.zip")
-            writeArchive(
-                encrypted,
-                ArchiveEntry(
-                    path = "extension.json",
-                    bytes = "data".encodeToByteArray(),
-                    stored = true,
-                ),
-            )
+            val encrypted = writeArchive(root.resolve("encrypted.zip"), storedControlFile())
             patchGeneralPurposeFlags(encrypted, addedFlags = 1)
 
             listOf(symbolicLink, unsupported, encrypted).forEachIndexed { index, source ->
                 val destination = root.resolve("unsupported-output-$index")
-                shouldThrow<IllegalStateException> {
-                    BoundedExtensionArchive.extract(source, destination)
-                }
+                expectExtractionFailure(source, destination)
                 Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
             stagingDirectories(root) shouldBe emptyList()
@@ -263,20 +210,17 @@ class BoundedExtensionArchiveTest :
 
             listOf(oversized, corrupt).forEachIndexed { index, source ->
                 val destination = Files.createDirectory(root.resolve("budget-output-$index"))
-                shouldThrow<IllegalStateException> {
-                    BoundedExtensionArchive.extract(source, destination, limits)
-                }
+                expectExtractionFailure(source, destination, limits)
                 Files.list(destination).use { it.iterator().hasNext() } shouldBe false
             }
             stagingDirectories(root) shouldBe emptyList()
         }
 
         test("archive and entry-count limits are enforced before staging") {
-            val source = root.resolve("container-limits.zip")
-            writeArchive(
-                source,
-                ArchiveEntry("first", "1".encodeToByteArray()),
-                ArchiveEntry("second", "2".encodeToByteArray()),
+            val source = writeArchive(
+                root.resolve("container-limits.zip"),
+                ArchiveEntry("first", "1"),
+                ArchiveEntry("second", "2"),
             )
             val archiveBytes = Files.size(source)
 
@@ -285,9 +229,7 @@ class BoundedExtensionArchiveTest :
                 testLimits(maxArchiveBytes = archiveBytes - 1),
             ).forEachIndexed { index, limits ->
                 val destination = root.resolve("container-limit-output-$index")
-                shouldThrow<IllegalStateException> {
-                    BoundedExtensionArchive.extract(source, destination, limits)
-                }
+                expectExtractionFailure(source, destination, limits)
                 Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
             }
             stagingDirectories(root) shouldBe emptyList()
@@ -295,11 +237,11 @@ class BoundedExtensionArchiveTest :
 
         test("trailing data and the authoritative latest end record are rejected") {
             val trailingData = root.resolve("trailing-data.zip")
-            writeArchive(trailingData, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
+            writeArchive(trailingData, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data"))
             Files.write(trailingData, Files.readAllBytes(trailingData) + byteArrayOf(0x7f))
 
             val forgedLatestRecord = root.resolve("forged-latest-record.zip")
-            writeArchive(forgedLatestRecord, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
+            writeArchive(forgedLatestRecord, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data"))
             val originalBytes = Files.readAllBytes(forgedLatestRecord)
             val fakeEndRecord = ByteArray(END_RECORD_BYTES).apply {
                 putU32(0, END_RECORD_SIGNATURE)
@@ -315,11 +257,10 @@ class BoundedExtensionArchiveTest :
         }
 
         test("forged low entry counts and central layouts cannot hide records") {
-            val underreported = root.resolve("underreported-count.zip")
-            writeArchive(
-                underreported,
-                ArchiveEntry("first", "1".encodeToByteArray()),
-                ArchiveEntry(SENSITIVE_ENTRY_NAME, "2".encodeToByteArray()),
+            val underreported = writeArchive(
+                root.resolve("underreported-count.zip"),
+                ArchiveEntry("first", "1"),
+                ArchiveEntry(SENSITIVE_ENTRY_NAME, "2"),
             )
             mutateArchive(underreported) { bytes ->
                 val endRecord = bytes.endRecordOffset()
@@ -327,11 +268,10 @@ class BoundedExtensionArchiveTest :
                 bytes.putU16(endRecord + END_TOTAL_ENTRIES_OFFSET, 1)
             }
 
-            val shortenedDirectory = root.resolve("shortened-central-directory.zip")
-            writeArchive(
-                shortenedDirectory,
-                ArchiveEntry("first", "1".encodeToByteArray()),
-                ArchiveEntry(SENSITIVE_ENTRY_NAME, "2".encodeToByteArray()),
+            val shortenedDirectory = writeArchive(
+                root.resolve("shortened-central-directory.zip"),
+                ArchiveEntry("first", "1"),
+                ArchiveEntry(SENSITIVE_ENTRY_NAME, "2"),
             )
             mutateArchive(shortenedDirectory) { bytes ->
                 val endRecord = bytes.endRecordOffset()
@@ -440,9 +380,8 @@ class BoundedExtensionArchiveTest :
         }
 
         test("entry extra and comment metadata is bounded and exactly framed") {
-            val boundary = root.resolve("metadata-boundary.zip")
-            writeArchive(
-                boundary,
+            val boundary = writeArchive(
+                root.resolve("metadata-boundary.zip"),
                 ArchiveEntry(
                     path = SENSITIVE_ENTRY_NAME,
                     bytes = "data".encodeToByteArray(),
@@ -513,11 +452,10 @@ class BoundedExtensionArchiveTest :
         }
 
         test("validated archive facts are charged to one workspace admission") {
-            val source = root.resolve("workspace-budget.zip")
-            writeArchive(
-                source,
-                ArchiveEntry("first", "12".encodeToByteArray()),
-                ArchiveEntry("second", "3".encodeToByteArray()),
+            val source = writeArchive(
+                root.resolve("workspace-budget.zip"),
+                ArchiveEntry("first", "12"),
+                ArchiveEntry("second", "3"),
             )
             val budget = ExtensionImportBudget(
                 ExtensionImportBudget.Limits(
@@ -547,8 +485,7 @@ class BoundedExtensionArchiveTest :
         }
 
         test("an aggregate archive rejection leaves no output or reservation") {
-            val source = root.resolve("workspace-budget-rejected.zip")
-            writeArchive(source, ArchiveEntry("entry", "1234".encodeToByteArray()))
+            val source = writeArchive(root.resolve("workspace-budget-rejected.zip"), ArchiveEntry("entry", "1234"))
             val budget = ExtensionImportBudget(
                 ExtensionImportBudget.Limits(
                     maxInputs = 1,
@@ -577,8 +514,7 @@ class BoundedExtensionArchiveTest :
         }
 
         test("entry reads enforce their separate control-file budget") {
-            val source = root.resolve("read-limit.zip")
-            writeArchive(source, ArchiveEntry("extension.json", "12345".encodeToByteArray()))
+            val source = writeArchive(root.resolve("read-limit.zip"), ArchiveEntry("extension.json", "12345"))
 
             shouldThrow<IllegalStateException> {
                 BoundedExtensionArchive.readText(
@@ -621,14 +557,11 @@ class BoundedExtensionArchiveTest :
         }
 
         test("an existing populated destination is preserved") {
-            val source = root.resolve("preserve.zip")
-            writeArchive(source, ArchiveEntry("replacement", "new".encodeToByteArray()))
+            val source = writeArchive(root.resolve("preserve.zip"), ArchiveEntry("replacement", "new"))
             val destination = Files.createDirectory(root.resolve("preserved-output"))
             val existing = writeText(destination.resolve("existing"), "keep")
 
-            shouldThrow<IllegalStateException> {
-                BoundedExtensionArchive.extract(source, destination)
-            }
+            expectExtractionFailure(source, destination)
 
             readText(existing) shouldBe "keep"
             Files.notExists(destination.resolve("replacement"), LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -643,13 +576,15 @@ private class ArchiveEntry(
     val stored: Boolean = false,
     val extra: ByteArray? = null,
     val comment: String? = null,
-)
+) {
+    constructor(path: String, text: String) : this(path, text.encodeToByteArray())
+}
 
 private fun writeText(path: Path, text: String): Path = Files.write(path, text.encodeToByteArray())
 
 private fun readText(path: Path): String = Files.readAllBytes(path).decodeToString()
 
-private fun writeArchive(destination: Path, vararg entries: ArchiveEntry) {
+private fun writeArchive(destination: Path, vararg entries: ArchiveEntry): Path {
     ZipArchiveOutputStream(destination.toFile()).use { output ->
         entries.forEach { source ->
             val entry = ZipArchiveEntry(source.path)
@@ -669,12 +604,32 @@ private fun writeArchive(destination: Path, vararg entries: ArchiveEntry) {
         }
         output.finish()
     }
+    return destination
+}
+
+private fun storedControlFile() = ArchiveEntry("extension.json", "data".encodeToByteArray(), stored = true)
+
+private fun assertReadRejected(source: Path, requestedPath: String, redacted: String = requestedPath) {
+    val failure = shouldThrow<IllegalStateException> { BoundedExtensionArchive.readText(source, requestedPath) }
+    failure.message shouldBe FAILURE_MESSAGE
+    failure.toString() shouldNotContain source.toString()
+    failure.toString() shouldNotContain redacted
+}
+
+private fun expectExtractionFailure(
+    source: Path,
+    destination: Path,
+    limits: BoundedExtensionArchive.Limits? = null,
+) = shouldThrow<IllegalStateException> {
+    if (limits == null) {
+        BoundedExtensionArchive.extract(source, destination)
+    } else {
+        BoundedExtensionArchive.extract(source, destination, limits)
+    }
 }
 
 private fun assertArchiveRejected(source: Path, destination: Path) {
-    val failure = shouldThrow<IllegalStateException> {
-        BoundedExtensionArchive.extract(source, destination)
-    }
+    val failure = expectExtractionFailure(source, destination)
 
     failure.message shouldBe FAILURE_MESSAGE
     failure.toString() shouldNotContain source.toString()
@@ -689,8 +644,7 @@ private fun assertMutatedArchivesRejected(
 ) {
     mutations.forEachIndexed { index, (marker, mutation) ->
         withClue(marker) {
-            val source = root.resolve("$prefix-$marker.zip")
-            writeArchive(source, ArchiveEntry(SENSITIVE_ENTRY_NAME, "data".encodeToByteArray()))
+            val source = writeArchive(root.resolve("$prefix-$marker.zip"), ArchiveEntry(SENSITIVE_ENTRY_NAME, "data"))
             mutateArchive(source, mutation)
             assertArchiveRejected(source, root.resolve("$prefix-output-$index"))
         }
