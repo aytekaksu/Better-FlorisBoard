@@ -133,7 +133,7 @@ private fun DevtoolsInputStateOverlay() {
         selectionIsValid = content.localSelection.isValid,
         composingIsValid = content.localComposing.isValid,
         currentWordIsValid = content.localCurrentWord.isValid,
-        lastCommitKnown = editorInstance.lastCommitPosition.pos >= 0,
+        lastCommitKnown = editorInstance.hasLastCommitPosition,
     )
 
     DevtoolsOverlayBox(title = "Input state overlay") {

@@ -146,9 +146,9 @@ abstract class AbstractEditorInstance(
         }
     private val expectedContentQueue = ExpectedContentQueue()
     private val contentRevision = EditorContentRevision()
-    private val _lastCommitPosition = LastCommitPosition()
-    val lastCommitPosition
-        get() = LastCommitPosition(_lastCommitPosition)
+    private var lastCommitPosition = -1
+    internal val hasLastCommitPosition: Boolean
+        get() = lastCommitPosition >= 0
 
     fun expectedContent(): EditorContent? {
         return expectedContentQueue.peekNewestOrNull()
@@ -216,7 +216,7 @@ abstract class AbstractEditorInstance(
         if (composing.isValid) {
             currentInputConnection()?.setComposingRegion(EditorRange.Unspecified)
         }
-        _lastCommitPosition.handleUpdateSelection(newSelection)
+        resetCommitPositionForSelection(newSelection)
     }
 
     abstract fun handleSelectionUpdate(
@@ -238,7 +238,7 @@ abstract class AbstractEditorInstance(
             return false
         }
 
-        _lastCommitPosition.handleUpdateSelection(newSelection)
+        resetCommitPositionForSelection(newSelection)
         val expected = expectedContentQueue.popUntilOrNull(newSelection, composing)
         if (expected != null) {
             activeCursorCapsMode = expected.cursorCapsMode()
@@ -288,7 +288,7 @@ abstract class AbstractEditorInstance(
         activeCursorCapsMode = InputAttributes.CapsMode.NONE
         activeContent = EditorContent.Unspecified
         expectedContentQueue.clear()
-        _lastCommitPosition.reset()
+        lastCommitPosition = -1
     }
 
     internal fun generateContent(
@@ -314,7 +314,7 @@ abstract class AbstractEditorInstance(
         val localCurrentWord =
             if (shouldDetermineComposingRegion(editorInfo) && localSelection.isCursorMode && textBeforeSelection.isNotEmpty()) {
                 editorComposingPolicy.determineLocalComposing(
-                    textBeforeSelection, breakIterators, _lastCommitPosition.pos - offset
+                    textBeforeSelection, breakIterators, lastCommitPosition - offset
                 )
             } else {
                 EditorRange.Unspecified
@@ -533,7 +533,7 @@ abstract class AbstractEditorInstance(
             .copy(localSelection = range.translatedBy(-content.offset))
             .generateCopy(selection = range)
         if (resetLastCommitPositionTo != null) {
-            _lastCommitPosition.resetTo(resetLastCommitPositionTo)
+            lastCommitPosition = resetLastCommitPositionTo
         }
         val newSelection = EditorRange.cursor(range.start + replacementText.length)
         val newContent = content.generateCopy(
@@ -568,7 +568,7 @@ abstract class AbstractEditorInstance(
         expectedContentQueue.push(newContent)
         ic.setComposingText(text, 1)
         ic.finishComposingText()
-        _lastCommitPosition.handleCommit(newContent.selection)
+        recordCommitPosition(newContent.selection)
         ic.endBatchEdit()
         return true
     }
@@ -624,7 +624,9 @@ abstract class AbstractEditorInstance(
             ic.endBatchEdit()
             true
         }).also {
-            deleteMoveLastCommitPosition()
+            val selection = activeContent.selection
+            val start = min(selection.start, selection.end)
+            if (start < lastCommitPosition) lastCommitPosition = start
         }
     }
 
@@ -759,44 +761,15 @@ abstract class AbstractEditorInstance(
         }
     }
 
-    fun updateLastCommitPosition() = _lastCommitPosition.handleCommit(activeContent.selection)
-    fun deleteMoveLastCommitPosition() = _lastCommitPosition.handleDelete(activeContent.selection)
+    fun updateLastCommitPosition() = recordCommitPosition(activeContent.selection)
 
-    /**
-     * Class for handling history of last commit position.
-     */
-    data class LastCommitPosition(var pos: Int = -1) {
+    private fun recordCommitPosition(selection: EditorRange) {
+        lastCommitPosition = if (selection.isValid) max(selection.start, selection.end) else -1
+    }
 
-        constructor(other: LastCommitPosition): this(other.pos)
-
-        fun reset() {
-            pos = -1
-        }
-
-        fun resetTo(position: Int) {
-            pos = position
-        }
-
-        fun handleCommit(selection: EditorRange) {
-            if (selection.isValid) {
-                pos = max(selection.start, selection.end)
-            } else {
-                reset()
-            }
-        }
-
-        fun handleUpdateSelection(selection: EditorRange) {
-            val start = min(selection.start, selection.end)
-            if (start < pos) {
-                reset()
-            }
-        }
-
-        fun handleDelete(selection: EditorRange) {
-            val start = min(selection.start, selection.end)
-            if (start < pos) {
-                pos = start
-            }
+    private fun resetCommitPositionForSelection(selection: EditorRange) {
+        if (min(selection.start, selection.end) < lastCommitPosition) {
+            lastCommitPosition = -1
         }
     }
 }
