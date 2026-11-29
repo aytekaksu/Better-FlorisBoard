@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1024 methods=6108 sha256=43ceb92259f439e8aa75ee794177c0cd3d83a9191dfe65348bac288851318316
+# wildcard-coverage-v1 classes=1024 methods=6106 sha256=ff0e2a3949248b2e1313be39c92942cf9c62890cbf48b09ff5fc47c5f0065c29
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
