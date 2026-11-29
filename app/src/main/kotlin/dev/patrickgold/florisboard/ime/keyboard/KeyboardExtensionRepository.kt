@@ -6,8 +6,6 @@
 
 package dev.patrickgold.florisboard.ime.keyboard
 
-import android.content.Context
-import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.core.SubtypePreset
 import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
 import dev.patrickgold.florisboard.ime.popup.PopupMappingComponent
@@ -16,8 +14,6 @@ import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.lib.ext.ExtensionIndexState
 import dev.patrickgold.florisboard.lib.io.FlorisRef
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,11 +35,6 @@ class KeyboardExtensionRepository internal constructor(
     keyboardExtensions: StateFlow<ExtensionIndexState<KeyboardExtension>>,
     scope: CoroutineScope,
 ) {
-    constructor(context: Context) : this(
-        context.extensionManager().value.keyboardExtensions.refreshed,
-        CoroutineScope(Dispatchers.Default + SupervisorJob()),
-    )
-
     private val indexedSnapshot = MutableStateFlow(indexKeyboardExtensions(emptyList(), 0))
     val snapshot: StateFlow<KeyboardExtensionSnapshot> = indexedSnapshot.asStateFlow()
 
