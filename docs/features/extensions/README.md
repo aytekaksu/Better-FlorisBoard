@@ -111,6 +111,10 @@ branch. Character templates can use the same form for both branches of a case
 or manual shift selector. Keep branches and popup choices in order; leave
 special keys and selectors with missing branches literal.
 
+Nine character modifier layouts share `charactersMod/default.json`. The build
+applies their shift and punctuation differences without changing layout paths
+or exported bytes. JIS, Kurdish, Neo2, and Persian2 remain explicit.
+
 The two Western Arabic number pads are the sources for the PC digit order,
 the Bengali advanced pad, and the basic phone pad. The build keeps their
 existing layout paths and bytes. These pads are separate from numeric rows.
