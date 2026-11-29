@@ -119,11 +119,7 @@ file is safe to unlink.
 
 Follow the [test ownership rules](AGENTS.md) when changing clipboard coverage.
 
-Run pure policies and payload contracts with:
-
-```shell
-./gradlew :app:testDebugUnitTest
-```
+Run pure policies and payload contracts in the [app JVM suite](../../testing.md).
 
 Run the Android storage, migration, URI, observation, paste, restore, and
 input-ordering coverage on each API used for release verification:

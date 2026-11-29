@@ -129,10 +129,7 @@ messages out of diagnostics.
 
 ## Verification
 
-```shell
-./gradlew :app:testDebugUnitTest
-./gradlew qualityGate
-```
+Run the [app JVM suite and local merge gate](../../testing.md).
 
 Run the focused Android checks for storage, clipboard, export, and cleanup.
 

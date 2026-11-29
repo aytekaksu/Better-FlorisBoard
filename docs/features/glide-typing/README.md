@@ -74,24 +74,19 @@ accuracy corpus or dedicated glide benchmark gate.
 
 ## Verification
 
-Run the [JVM gesture tests](../../../app/src/test/kotlin/dev/patrickgold/florisboard/ime/text/gestures/)
-for scoring, timing, cancellation, and candidate rebasing.
-
-```shell
-./gradlew :app:testDebugUnitTest
-```
+Run the [app JVM suite](../../testing.md) for
+[gesture scoring, timing, cancellation, and rebasing](../../../app/src/test/kotlin/dev/patrickgold/florisboard/ime/text/gestures/).
 
 Use the [detector suite](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGestureDetectorTest.kt)
-for Android event interpretation. Use the [touch suite](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardTouchE2eTest.kt)
-when changing gesture arbitration or editor commits.
+for Android event interpretation:
 
 ```shell
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.text.gestures.GlideTypingGestureDetectorTest
-
-./gradlew :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboardTouchE2eTest
 ```
+
+For gesture arbitration or editor commits, use the [touch command](../touch-input/README.md#verification)
+for [TextKeyboardTouchE2eTest](../../../app/src/androidTest/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardTouchE2eTest.kt).
 
 When debugging, use a slow undecided path, a fast threshold crossing, or
 ineligible keys. Check input queued during a provider request, handled-empty

@@ -25,12 +25,8 @@ window changes while a write is pending. Other saved form factors stay unchanged
 Reset restores the selected mode's default size. Floating resets keep a saved
 position that still fits onscreen. Other saved modes and form factors stay unchanged.
 
-The window-controller JVM tests cover resets, docking, move/resize paths, and
-queued saves across form-factor changes:
-
-```shell
-./gradlew :app:testDebugUnitTest
-```
+The [app JVM suite](../../testing.md) covers window-controller resets, docking,
+move/resize paths, and queued saves across form-factor changes.
 
 Run a device check when changing gesture dispatch or rendering, which these
 controller tests do not exercise.
