@@ -50,10 +50,9 @@ class ClipboardRestorePayloadTest :
             )
             root.writeMedia(42, byteArrayOf(1, 2, 3))
 
-            val result = ClipboardRestorePayload.prepare(
-                stagedRoot = root,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.TEXT, ItemType.IMAGE),
+            val result = root.prepare(
+                ItemType.TEXT,
+                ItemType.IMAGE,
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxTotalMediaBytes = 3),
             ) as ClipboardRestorePayloadResult.Valid
 
@@ -86,11 +85,7 @@ class ClipboardRestorePayloadTest :
                 videoItemJson(uri = "content://wrong.authority/clips/videos/42"),
             )
 
-            val result = ClipboardRestorePayload.prepare(
-                stagedRoot = root,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.TEXT),
-            ) as ClipboardRestorePayloadResult.Valid
+            val result = root.prepare(ItemType.TEXT) as ClipboardRestorePayloadResult.Valid
 
             result.payload.items.size shouldBe 1
             result.payload.media shouldBe emptyList()
@@ -101,10 +96,8 @@ class ClipboardRestorePayloadTest :
             val invalidUtf8Path = invalidUtf8Root.indexPath(ItemType.IMAGE)
             Files.createDirectories(invalidUtf8Path.parent)
             Files.write(invalidUtf8Path, byteArrayOf(0x5b, 0xc3.toByte(), 0x28, 0x5d))
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = invalidUtf8Root,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            invalidUtf8Root.inspectMediaReferences(
+                ItemType.IMAGE,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.INVALID_UTF8,
             )
@@ -114,10 +107,8 @@ class ClipboardRestorePayloadTest :
                 ItemType.IMAGE,
                 imageItemJson(uri = IMAGE_42, text = "a".repeat(1_000_001)),
             )
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = oversizedStringRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            oversizedStringRoot.inspectMediaReferences(
+                ItemType.IMAGE,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
@@ -125,10 +116,9 @@ class ClipboardRestorePayloadTest :
             val malformedSecondRoot = testRoot.workspace("reference-malformed-second")
             malformedSecondRoot.writeIndex(ItemType.IMAGE, imageItemJson(IMAGE_42))
             malformedSecondRoot.writeIndex(ItemType.VIDEO, "[{ definitely not JSON")
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = malformedSecondRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE, ItemType.VIDEO),
+            malformedSecondRoot.inspectMediaReferences(
+                ItemType.IMAGE,
+                ItemType.VIDEO,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.INVALID_JSON,
             )
@@ -137,10 +127,9 @@ class ClipboardRestorePayloadTest :
         test("media reference inspection rejects invalid sources authorities and types") {
             val validRoot = testRoot.workspace("reference-invalid-source")
             validRoot.writeIndex(ItemType.IMAGE, imageItemJson(IMAGE_42))
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = validRoot,
+            validRoot.inspectMediaReferences(
+                ItemType.IMAGE,
                 sourcePackageName = "keyboard",
-                selectedTypes = setOf(ItemType.IMAGE),
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.INVALID_SOURCE,
             )
@@ -150,20 +139,16 @@ class ClipboardRestorePayloadTest :
                 ItemType.IMAGE,
                 imageItemJson("content://wrong.provider.clipboard/clips/images/42"),
             )
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = wrongAuthorityRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            wrongAuthorityRoot.inspectMediaReferences(
+                ItemType.IMAGE,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.INVALID_MEDIA_REFERENCE,
             )
 
             val wrongTypeRoot = testRoot.workspace("reference-wrong-type")
             wrongTypeRoot.writeIndex(ItemType.IMAGE, videoItemJson(VIDEO_42))
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = wrongTypeRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            wrongTypeRoot.inspectMediaReferences(
+                ItemType.IMAGE,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.INVALID_ITEM,
             )
@@ -184,10 +169,9 @@ class ClipboardRestorePayloadTest :
                 ),
             )
 
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = root,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE, ItemType.VIDEO),
+            root.inspectMediaReferences(
+                ItemType.IMAGE,
+                ItemType.VIDEO,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
@@ -204,20 +188,13 @@ class ClipboardRestorePayloadTest :
                 maxTextChars = 4,
                 maxTotalTextChars = 7,
             )
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = textRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            textRoot.inspectMediaReferences(
+                ItemType.IMAGE,
                 limits = textLimits,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
-            ClipboardRestorePayload.prepare(
-                stagedRoot = textRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
-                limits = textLimits,
-            ) shouldBe ClipboardRestorePayloadResult.Invalid(
+            textRoot.prepare(ItemType.IMAGE, limits = textLimits) shouldBe ClipboardRestorePayloadResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
 
@@ -229,39 +206,25 @@ class ClipboardRestorePayloadTest :
             mimeRoot.writeMedia(42, byteArrayOf(1))
             val mimeCountLimits =
                 ClipboardRestorePayloadLimits.Default.copy(maxTotalMimeTypes = 1)
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = mimeRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            mimeRoot.inspectMediaReferences(
+                ItemType.IMAGE,
                 limits = mimeCountLimits,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
-            ClipboardRestorePayload.prepare(
-                stagedRoot = mimeRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
-                limits = mimeCountLimits,
-            ) shouldBe ClipboardRestorePayloadResult.Invalid(
+            mimeRoot.prepare(ItemType.IMAGE, limits = mimeCountLimits) shouldBe ClipboardRestorePayloadResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
 
             val mimeCharLimits =
                 ClipboardRestorePayloadLimits.Default.copy(maxTotalMimeTypeChars = 17)
-            ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = mimeRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
+            mimeRoot.inspectMediaReferences(
+                ItemType.IMAGE,
                 limits = mimeCharLimits,
             ) shouldBe ClipboardMediaReferenceInspectionResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
-            ClipboardRestorePayload.prepare(
-                stagedRoot = mimeRoot,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE),
-                limits = mimeCharLimits,
-            ) shouldBe ClipboardRestorePayloadResult.Invalid(
+            mimeRoot.prepare(ItemType.IMAGE, limits = mimeCharLimits) shouldBe ClipboardRestorePayloadResult.Invalid(
                 ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
             )
         }
@@ -274,10 +237,9 @@ class ClipboardRestorePayloadTest :
                 videoItemJson("content://$SOURCE_AUTHORITY/clips/videos/43"),
             )
 
-            val result = ClipboardRestorePayload.inspectMediaReferences(
-                stagedRoot = root,
-                sourcePackageName = SOURCE_PACKAGE,
-                selectedTypes = setOf(ItemType.IMAGE, ItemType.VIDEO),
+            val result = root.inspectMediaReferences(
+                ItemType.IMAGE,
+                ItemType.VIDEO,
             ) as ClipboardMediaReferenceInspectionResult.Valid
 
             result.references.map { it.type to it.sourceId }.toSet() shouldBe setOf(
@@ -302,22 +264,7 @@ class ClipboardRestorePayloadTest :
                 ItemType.TEXT,
                 textItemJson(text = "a".repeat(20_000)),
             )
-            val activeChecks = AtomicInteger()
-
-            shouldThrow<CancellationException> {
-                ClipboardRestorePayload.prepare(
-                    stagedRoot = root,
-                    sourcePackageName = SOURCE_PACKAGE,
-                    selectedTypes = setOf(ItemType.TEXT),
-                    checkActive = {
-                        if (activeChecks.incrementAndGet() == 4) {
-                            throw CancellationException("synthetic cancellation")
-                        }
-                    },
-                )
-            }
-
-            activeChecks.get() shouldBe 4
+            assertCancelledAfterChecks(4) { root.prepare(ItemType.TEXT, checkActive = it) }
         }
 
         test("cancellation interrupts bounded media reference inspection") {
@@ -326,22 +273,7 @@ class ClipboardRestorePayloadTest :
                 ItemType.IMAGE,
                 imageItemJson(uri = IMAGE_42, text = "a".repeat(20_000)),
             )
-            val activeChecks = AtomicInteger()
-
-            shouldThrow<CancellationException> {
-                ClipboardRestorePayload.inspectMediaReferences(
-                    stagedRoot = root,
-                    sourcePackageName = SOURCE_PACKAGE,
-                    selectedTypes = setOf(ItemType.IMAGE),
-                    checkActive = {
-                        if (activeChecks.incrementAndGet() == 4) {
-                            throw CancellationException("synthetic cancellation")
-                        }
-                    },
-                )
-            }
-
-            activeChecks.get() shouldBe 4
+            assertCancelledAfterChecks(4) { root.inspectMediaReferences(ItemType.IMAGE, checkActive = it) }
         }
 
         test("cancellation interrupts incremental item decoding") {
@@ -352,36 +284,18 @@ class ClipboardRestorePayloadTest :
                     itemJson(ItemType.TEXT, id = id.toLong(), text = "value")
                 },
             )
-            val activeChecks = AtomicInteger()
-
-            shouldThrow<CancellationException> {
-                ClipboardRestorePayload.prepare(
-                    stagedRoot = root,
-                    sourcePackageName = SOURCE_PACKAGE,
-                    selectedTypes = setOf(ItemType.TEXT),
-                    checkActive = {
-                        if (activeChecks.incrementAndGet() == 6) {
-                            throw CancellationException("synthetic cancellation")
-                        }
-                    },
-                )
-            }
-
-            activeChecks.get() shouldBe 6
+            assertCancelledAfterChecks(6) { root.prepare(ItemType.TEXT, checkActive = it) }
         }
 
         test("uses strict JSON while retaining legacy optional defaults") {
-            val malformedRoot = testRoot.workspace("malformed-json")
-            malformedRoot.writeIndex(ItemType.TEXT, "[")
-            malformedRoot.prepare(ItemType.TEXT) shouldBe
+            testRoot.prepareIndexFixture("malformed-json", ItemType.TEXT, "[") shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_JSON)
 
-            val unknownRoot = testRoot.workspace("unknown-json-field")
-            unknownRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "unknown-json-field",
                 ItemType.TEXT,
                 textItemJson(text = "value").replace("\"mimeTypes\"", "\"unknown\":1,\"mimeTypes\""),
-            )
-            unknownRoot.prepare(ItemType.TEXT) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_JSON)
 
             val legacyRoot = testRoot.workspace("legacy-defaults")
@@ -392,29 +306,26 @@ class ClipboardRestorePayloadTest :
         }
 
         test("normalizes bounded media display names and preserves legacy absence") {
-            val namedRoot = testRoot.workspace("display-name")
-            namedRoot.writeIndex(
+            val named = testRoot.prepareIndexFixture(
+                "display-name",
                 ItemType.IMAGE,
                 imageItemJson(
                     uri = IMAGE_42,
                     displayNameJson = "\" \\u0000vector.svg \"",
                 ),
-            )
-            namedRoot.writeMedia(42, byteArrayOf(1))
-
-            val named = namedRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid
             named.payload.media.single().displayName shouldBe "_vector.svg"
 
-            val blankRoot = testRoot.workspace("blank-display-name")
-            blankRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "blank-display-name",
                 ItemType.IMAGE,
                 imageItemJson(
                     uri = IMAGE_42,
                     displayNameJson = "\"   \"",
                 ),
-            )
-            blankRoot.writeMedia(42, byteArrayOf(1))
-            (blankRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().displayName shouldBe null
 
             val legacyRoot = testRoot.workspace("legacy-display-name")
@@ -425,54 +336,50 @@ class ClipboardRestorePayloadTest :
         }
 
         test("bounds display names before decoding and forbids them on text items") {
-            val oversizedRoot = testRoot.workspace("oversized-display-name")
-            oversizedRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "oversized-display-name",
                 ItemType.IMAGE,
                 imageItemJson(
                     uri = IMAGE_42,
                     displayNameJson =
                         "\"${"a".repeat(ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH + 1)}\"",
                 ),
-            )
-            oversizedRoot.writeMedia(42, byteArrayOf(1))
-            oversizedRoot.prepare(ItemType.IMAGE) shouldBe
+                media42 = byteArrayOf(1),
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
 
-            val textRoot = testRoot.workspace("text-display-name")
-            textRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "text-display-name",
                 ItemType.TEXT,
                 textItemJson(
                     text = "value",
                     displayNameJson = "\"notes.txt\"",
                 ),
-            )
-            textRoot.prepare(ItemType.TEXT) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
         }
 
         test("uses one consistent display name for shared media") {
-            val compatibleRoot = testRoot.workspace("shared-display-name")
-            compatibleRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "shared-display-name",
                 ItemType.IMAGE,
                 indexJson(
                     itemJson(ItemType.IMAGE, uri = IMAGE_42),
                     itemJson(ItemType.IMAGE, id = 2, uri = IMAGE_42, displayNameJson = "\"gallery.png\""),
                 ),
-            )
-            compatibleRoot.writeMedia(42, byteArrayOf(1))
-            (compatibleRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().displayName shouldBe "gallery.png"
 
-            val conflictingRoot = testRoot.workspace("conflicting-display-name")
-            conflictingRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "conflicting-display-name",
                 ItemType.IMAGE,
                 indexJson(
                     itemJson(ItemType.IMAGE, uri = IMAGE_42, displayNameJson = "\"first.png\""),
                     itemJson(ItemType.IMAGE, id = 2, uri = IMAGE_42, displayNameJson = "\"second.png\""),
                 ),
-            )
-            conflictingRoot.writeMedia(42, byteArrayOf(1))
-            conflictingRoot.prepare(ItemType.IMAGE) shouldBe
+                media42 = byteArrayOf(1),
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(
                     ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
                 )
@@ -486,9 +393,7 @@ class ClipboardRestorePayloadTest :
                 "text-wrong-mime" to textItemJson(text = "value", mimeTypes = """["text/html"]"""),
             )
             cases.forEach { (name, json) ->
-                val root = testRoot.workspace(name)
-                root.writeIndex(ItemType.TEXT, json)
-                root.prepare(ItemType.TEXT) shouldBe
+                testRoot.prepareIndexFixture(name, ItemType.TEXT, json) shouldBe
                     ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
             }
         }
@@ -573,17 +478,15 @@ class ClipboardRestorePayloadTest :
         }
 
         test("preserves bounded mixed media MIME metadata") {
-            val root = testRoot.workspace("mixed-media-mime")
-            root.writeIndex(
+            val result = testRoot.prepareIndexFixture(
+                "mixed-media-mime",
                 ItemType.IMAGE,
                 imageItemJson(
                     uri = IMAGE_42,
                     mimeTypes = """["image/png","application/octet-stream"]""",
                 ),
-            )
-            root.writeMedia(42, byteArrayOf(1))
-
-            val result = root.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid
 
             result.payload.items.single().mimeTypes shouldBe
                 listOf("image/png", "application/octet-stream")
@@ -594,24 +497,22 @@ class ClipboardRestorePayloadTest :
         test("reduces legacy MIME metadata to installer boundaries") {
             val sixteenMimeTypes = (0 until 16)
                 .joinToString(prefix = "[", postfix = "]") { index -> "\"image/type$index\"" }
-            val validCountRoot = testRoot.workspace("mime-count-16")
-            validCountRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "mime-count-16",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, sixteenMimeTypes),
-            )
-            validCountRoot.writeMedia(42, byteArrayOf(1))
-            (validCountRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().mimeTypes.size shouldBe 16
 
             val seventeenMimeTypes = (0 until 17)
                 .joinToString(prefix = "[", postfix = "]") { index -> "\"image/type$index\"" }
-            val reducedCountRoot = testRoot.workspace("mime-count-17")
-            reducedCountRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "mime-count-17",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, seventeenMimeTypes),
-            )
-            reducedCountRoot.writeMedia(42, byteArrayOf(1))
-            (reducedCountRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().mimeTypes shouldBe
                 (0 until 16).map { index -> "image/type$index" }
 
@@ -635,66 +536,60 @@ class ClipboardRestorePayloadTest :
                 repeat(16) { index -> add("\"image/type$index\"") }
                 add("\"video/mp4\"")
             }.joinToString(prefix = "[", postfix = "]")
-            val mixedFamilyRoot = testRoot.workspace("mime-mixed-family-after-boundary")
-            mixedFamilyRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "mime-mixed-family-after-boundary",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, mixedFamilyAfterBoundary),
-            )
-            mixedFamilyRoot.prepare(ItemType.IMAGE) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
             val mimeAtLimit = "image/" + "a".repeat(121)
-            val validLengthRoot = testRoot.workspace("mime-length-127")
-            validLengthRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "mime-length-127",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, """["$mimeAtLimit"]"""),
-            )
-            validLengthRoot.writeMedia(42, byteArrayOf(1))
-            (validLengthRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().mimeTypes shouldBe listOf(mimeAtLimit)
 
             val mimeOverLimit = "image/" + "a".repeat(122)
-            val invalidLengthRoot = testRoot.workspace("mime-length-128")
-            invalidLengthRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "mime-length-128",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, """["$mimeOverLimit"]"""),
-            )
-            invalidLengthRoot.prepare(ItemType.IMAGE) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
             val overlongAncillary = "application/" + "a".repeat(200)
-            val ancillaryRoot = testRoot.workspace("mime-overlong-ancillary")
-            ancillaryRoot.writeIndex(
+            (testRoot.prepareIndexFixture(
+                "mime-overlong-ancillary",
                 ItemType.IMAGE,
                 imageItemJson(
                     IMAGE_42,
                     """["$overlongAncillary","image/png"]""",
                 ),
-            )
-            ancillaryRoot.writeMedia(42, byteArrayOf(1))
-            (ancillaryRoot.prepare(ItemType.IMAGE) as ClipboardRestorePayloadResult.Valid)
+                media42 = byteArrayOf(1),
+            ) as ClipboardRestorePayloadResult.Valid)
                 .payload.media.single().mimeTypes shouldBe listOf("image/png")
         }
 
         test("bounds absurd legacy MIME metadata before validation") {
             val tooManyMimeTypes = List(MAX_ARCHIVE_MEDIA_MIME_CANDIDATES + 1) { "\"image/png\"" }
                 .joinToString(prefix = "[", postfix = "]")
-            val tooManyRoot = testRoot.workspace("mime-absurd-count")
-            tooManyRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "mime-absurd-count",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, tooManyMimeTypes),
-            )
-            tooManyRoot.prepare(ItemType.IMAGE) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
             val tooLongMimeType = "image/" +
                 "a".repeat(MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH)
-            val tooLongRoot = testRoot.workspace("mime-absurd-length")
-            tooLongRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "mime-absurd-length",
                 ItemType.IMAGE,
                 imageItemJson(IMAGE_42, """["$tooLongMimeType"]"""),
-            )
-            tooLongRoot.prepare(ItemType.IMAGE) shouldBe
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
         }
 
@@ -703,26 +598,22 @@ class ClipboardRestorePayloadTest :
                 .joinToString(prefix = "[", postfix = "]") { index -> "\"image/a$index\"" }
             val secondMimeTypes = (8 until 17)
                 .joinToString(prefix = "[", postfix = "]") { index -> "\"image/a$index\"" }
-            val root = testRoot.workspace("shared-mime-union")
-            root.writeIndex(
+            testRoot.prepareIndexFixture(
+                "shared-mime-union",
                 ItemType.IMAGE,
                 indexJson(
                     itemJson(ItemType.IMAGE, uri = IMAGE_42, mimeTypes = firstMimeTypes),
                     itemJson(ItemType.IMAGE, id = 2, uri = IMAGE_42, mimeTypes = secondMimeTypes),
                 ),
-            )
-            root.writeMedia(42, byteArrayOf(1))
-
-            root.prepare(ItemType.IMAGE) shouldBe
+                media42 = byteArrayOf(1),
+            ) shouldBe
                 ClipboardRestorePayloadResult.Invalid(
                     ClipboardRestorePayloadFailure.LIMIT_EXCEEDED,
                 )
         }
 
         test("requires a no-follow regular staged media file") {
-            val missingRoot = testRoot.workspace("missing-media")
-            missingRoot.writeIndex(ItemType.IMAGE, imageItemJson(IMAGE_42))
-            missingRoot.prepare(ItemType.IMAGE) shouldBe
+            testRoot.prepareIndexFixture("missing-media", ItemType.IMAGE, imageItemJson(IMAGE_42)) shouldBe
                 ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE)
 
             val emptyRoot = testRoot.workspace("empty-media")
@@ -755,75 +646,57 @@ class ClipboardRestorePayloadTest :
         }
 
         test("enforces index item text MIME URI and media budgets") {
-            fun limited(
-                name: String,
-                type: ItemType,
-                json: String,
-                limits: ClipboardRestorePayloadLimits,
-                withMedia: Boolean = false,
-            ): ClipboardRestorePayloadResult {
-                val root = testRoot.workspace(name)
-                root.writeIndex(type, json)
-                if (withMedia) root.writeMedia(42, byteArrayOf(1, 2))
-                return ClipboardRestorePayload.prepare(
-                    stagedRoot = root,
-                    sourcePackageName = SOURCE_PACKAGE,
-                    selectedTypes = setOf(type),
-                    limits = limits,
-                )
-            }
-
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "index-budget",
                 type = ItemType.TEXT,
                 json = textItemJson(text = "value"),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxIndexBytes = 1),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INDEX_TOO_LARGE)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "item-budget",
                 type = ItemType.TEXT,
                 json = textItemJson(text = "value"),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxItems = 0),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "text-budget",
                 type = ItemType.TEXT,
                 json = textItemJson(text = "value"),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxTextChars = 4),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "mime-count-budget",
                 type = ItemType.IMAGE,
                 json = imageItemJson(IMAGE_42, """["image/png","image/webp"]"""),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxMimeTypesPerItem = 1),
-                withMedia = true,
+                media42 = byteArrayOf(1, 2),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "mime-length-budget",
                 type = ItemType.IMAGE,
                 json = imageItemJson(IMAGE_42),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxMimeTypeChars = 4),
-                withMedia = true,
+                media42 = byteArrayOf(1, 2),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "uri-budget",
                 type = ItemType.IMAGE,
                 json = imageItemJson(IMAGE_42),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxUriChars = 8),
-                withMedia = true,
+                media42 = byteArrayOf(1, 2),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.INVALID_ITEM)
 
-            limited(
+            testRoot.prepareIndexFixture(
                 name = "media-budget",
                 type = ItemType.IMAGE,
                 json = imageItemJson(IMAGE_42),
                 limits = ClipboardRestorePayloadLimits.Default.copy(maxMediaBytes = 1),
-                withMedia = true,
+                media42 = byteArrayOf(1, 2),
             ) shouldBe ClipboardRestorePayloadResult.Invalid(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
         }
 
@@ -1005,12 +878,11 @@ class ClipboardRestorePayloadTest :
                 summary shouldNotContain uri
             }
 
-            val invalidRoot = testRoot.workspace("invalid-redaction")
-            invalidRoot.writeIndex(
+            testRoot.prepareIndexFixture(
+                "invalid-redaction",
                 ItemType.IMAGE,
                 imageItemJson("content://foreign/$textMarker/$idMarker"),
-            )
-            invalidRoot.prepare(ItemType.IMAGE).toString() shouldNotContain textMarker
+            ).toString() shouldNotContain textMarker
         }
     })
 
@@ -1022,12 +894,55 @@ private const val VIDEO_42 = "content://$SOURCE_AUTHORITY/clips/videos/42"
 private fun Path.workspace(name: String): Path =
     Files.createDirectories(resolve(name))
 
-private fun Path.prepare(vararg selectedTypes: ItemType): ClipboardRestorePayloadResult =
-    ClipboardRestorePayload.prepare(
-        stagedRoot = this,
-        sourcePackageName = SOURCE_PACKAGE,
-        selectedTypes = selectedTypes.toSet(),
-    )
+private fun Path.prepareIndexFixture(
+    name: String,
+    type: ItemType,
+    json: String,
+    limits: ClipboardRestorePayloadLimits = ClipboardRestorePayloadLimits.Default,
+    media42: ByteArray? = null,
+): ClipboardRestorePayloadResult {
+    val root = workspace(name)
+    root.writeIndex(type, json)
+    if (media42 != null) root.writeMedia(42, media42)
+    return root.prepare(type, limits = limits)
+}
+
+private fun Path.prepare(
+    vararg selectedTypes: ItemType,
+    limits: ClipboardRestorePayloadLimits = ClipboardRestorePayloadLimits.Default,
+    checkActive: () -> Unit = {},
+): ClipboardRestorePayloadResult = ClipboardRestorePayload.prepare(
+    stagedRoot = this,
+    sourcePackageName = SOURCE_PACKAGE,
+    selectedTypes = selectedTypes.toSet(),
+    limits = limits,
+    checkActive = checkActive,
+)
+
+private fun Path.inspectMediaReferences(
+    vararg selectedTypes: ItemType,
+    sourcePackageName: String = SOURCE_PACKAGE,
+    limits: ClipboardRestorePayloadLimits = ClipboardRestorePayloadLimits.Default,
+    checkActive: () -> Unit = {},
+): ClipboardMediaReferenceInspectionResult = ClipboardRestorePayload.inspectMediaReferences(
+    stagedRoot = this,
+    sourcePackageName = sourcePackageName,
+    selectedTypes = selectedTypes.toSet(),
+    limits = limits,
+    checkActive = checkActive,
+)
+
+private fun assertCancelledAfterChecks(expectedChecks: Int, attempt: (() -> Unit) -> Unit) {
+    val checks = AtomicInteger()
+    shouldThrow<CancellationException> {
+        attempt {
+            if (checks.incrementAndGet() == expectedChecks) {
+                throw CancellationException("synthetic cancellation")
+            }
+        }
+    }
+    checks.get() shouldBe expectedChecks
+}
 
 private fun Path.indexPath(type: ItemType): Path = resolve(
     when (type) {
