@@ -18,24 +18,18 @@ import kotlinx.serialization.Serializable
  * [KeyHintConfiguration] can change that order. Layout hints are added at runtime, not in popup JSON.
  */
 @Serializable
-open class PopupSet<T : AbstractKeyData>(open val main: T? = null, open val relevant: List<T> = listOf()) {
-    private val popupKeys: PopupKeys<T> by lazy {
-        PopupKeys(null, listOfNotNull(main), relevant)
-    }
+class PopupSet<T : AbstractKeyData>(val main: T? = null, val relevant: List<T> = listOf())
 
-    open fun getPopupKeys(keyHintConfiguration: KeyHintConfiguration): PopupKeys<T> = popupKeys
-}
-
-class MutablePopupSet : PopupSet<KeyData>() {
+class MutablePopupSet {
     private val mutableRelevant = arrayListOf<KeyData>()
     private val symbolPopups = arrayListOf<KeyData>()
     private val numberPopups = arrayListOf<KeyData>()
     private val configCache = mutableMapOf<KeyHintConfiguration, PopupKeys<KeyData>>()
 
-    override var main: KeyData? = null
+    var main: KeyData? = null
         private set
 
-    override val relevant: List<KeyData>
+    val relevant: List<KeyData>
         get() = mutableRelevant
 
     var symbolHint: KeyData? = null
@@ -60,7 +54,7 @@ class MutablePopupSet : PopupSet<KeyData>() {
         configCache.clear()
     }
 
-    override fun getPopupKeys(keyHintConfiguration: KeyHintConfiguration): PopupKeys<KeyData> =
+    fun getPopupKeys(keyHintConfiguration: KeyHintConfiguration): PopupKeys<KeyData> =
         configCache.getOrPut(keyHintConfiguration) {
             resolvePopupKeys(keyHintConfiguration)
         }

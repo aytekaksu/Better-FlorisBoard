@@ -36,6 +36,7 @@ provider transport is covered by
 `TextKey` and `TextKeyboard` directly own computed keys and layouts. Popups,
 sizing, and evaluators use those models; serialized layout entries remain
 separate through `AbstractKeyData` and `KeyData`.
+`PopupSet` holds the serialized choices; `MutablePopupSet` resolves and caches them per key.
 
 ```text
 MotionEvent → pointer registry → swipe/glide arbitration → key hit test

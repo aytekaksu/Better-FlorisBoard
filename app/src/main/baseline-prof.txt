@@ -9003,10 +9003,6 @@ HSPLdev/patrickgold/florisboard/ime/popup/PopupMappingComponent;->getAuthors()Lj
 HSPLdev/patrickgold/florisboard/ime/popup/PopupMappingComponent;->getId()Ljava/lang/String;
 HSPLdev/patrickgold/florisboard/ime/popup/PopupMappingComponent;->getLabel()Ljava/lang/String;
 HSPLdev/patrickgold/florisboard/ime/popup/PopupMappingComponent;->mappingFile()Ljava/lang/String;
-Ldev/patrickgold/florisboard/ime/popup/PopupSet$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/popup/PopupSet$$ExternalSyntheticLambda0;-><init>(Ldev/patrickgold/florisboard/ime/popup/PopupSet;)V
-Ldev/patrickgold/florisboard/ime/popup/PopupSet$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/popup/PopupSet$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/popup/PopupSet;)V
 Ldev/patrickgold/florisboard/ime/popup/PopupSet$$serializer;
 HSPLdev/patrickgold/florisboard/ime/popup/PopupSet$$serializer;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/popup/PopupSet$$serializer;-><init>(**)**
