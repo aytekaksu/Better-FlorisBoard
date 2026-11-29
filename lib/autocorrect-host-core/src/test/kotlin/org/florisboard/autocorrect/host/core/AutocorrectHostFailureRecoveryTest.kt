@@ -49,8 +49,7 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("a malformed suggestion degrades only the current request and asks for fallback") {
-            val host = HostTestHarness(CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
-            host.startActiveSession()
+            val host = hostWithActiveSession(policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
             val old = host.issue()
             val current = host.issue()
 
@@ -72,8 +71,7 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("a failed finish send releases the pending acknowledgement demand") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val binding = (host.state.binding as BindingState.Connected).lease
             val finish = host.dispatch(HostEvent.CloseSession)
                 .singleEffect<HostEffect.FinishSession>().lease
@@ -97,8 +95,7 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("a suggestion circuit does not make provider settings unavailable") {
-            val host = HostTestHarness(CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
-            host.startActiveSession()
+            val host = hostWithActiveSession(policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
             val request = host.issue()
             host.dispatch(HostEvent.RequestSendFailed(request, at = T0))
             val old = (host.state.binding as BindingState.Connected).lease
@@ -110,8 +107,7 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("UI demand can bind during an open circuit without starting typing") {
-            val host = HostTestHarness(CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
-            host.startActiveSession()
+            val host = hostWithActiveSession(policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
             val old = (host.state.binding as BindingState.Connected).lease
             host.dispatch(HostEvent.ConnectionLost(old, ConnectionLossKind.SERVICE_DISCONNECTED, T0))
 
@@ -159,10 +155,7 @@ class AutocorrectHostFailureRecoveryTest :
 
         test("repeated UI-only transport loss waits for circuit recovery instead of rebinding in a loop") {
             val host = HostTestHarness(CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L))
-            host.discover(setOf(ProviderA))
-            host.dispatch(HostEvent.SelectProvider(ProviderA))
-            val binding = host.dispatch(HostEvent.SetUiBindingDemand(true))
-                .singleEffect<HostEffect.Bind>().lease
+            val binding = host.requestUiBinding()
             host.dispatch(HostEvent.BindingConnected(binding))
 
             val loss = host.dispatch(
@@ -262,8 +255,7 @@ class AutocorrectHostFailureRecoveryTest :
 
         test("repeated request failures open the circuit and schedule recovery") {
             val policy = CircuitPolicy(failureThreshold = 3, recoveryDelayMillis = 500L)
-            val host = HostTestHarness(policy)
-            host.startActiveSession()
+            val host = hostWithActiveSession(policy = policy)
 
             repeat(2) { index ->
                 val request = host.issue(MonotonicMillis(T0.value + index))
@@ -288,10 +280,9 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("open circuit rejects work, allows one half-open probe, and closes on success") {
-            val host = HostTestHarness(
-                CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
+            val host = hostWithActiveSession(
+                policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
             )
-            host.startActiveSession()
             val first = host.issue(T0)
             host.replyFailure(first, ProviderFailureKind.TIMEOUT)
 
@@ -317,9 +308,7 @@ class AutocorrectHostFailureRecoveryTest :
             ).singleEffect<HostEffect.FallbackRequired>().reason shouldBe
                 FallbackReason.CIRCUIT_PROBE_IN_FLIGHT
 
-            val recovered = host.dispatch(
-                HostEvent.RequestReply(probe, RequestOutcome.Success, MonotonicMillis(1_101)),
-            )
+            val recovered = host.replySuccess(probe, MonotonicMillis(1_101))
             assertSoftly {
                 recovered.singleEffect<HostEffect.AcceptReply>().lease shouldBe probe
                 recovered.singleEffect<HostEffect.ProviderRecovered>().providerId shouldBe ProviderA
@@ -328,10 +317,9 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("a request arriving after cooldown advances the circuit without a timer callback") {
-            val host = HostTestHarness(
-                CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
+            val host = hostWithActiveSession(
+                policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
             )
-            host.startActiveSession()
             val failed = host.issue(T0)
             host.replyFailure(failed, ProviderFailureKind.TIMEOUT)
 
@@ -347,10 +335,9 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("failed half-open probe reopens the circuit from the new failure time") {
-            val host = HostTestHarness(
-                CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
+            val host = hostWithActiveSession(
+                policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
             )
-            host.startActiveSession()
             val first = host.issue(T0)
             host.replyFailure(first, ProviderFailureKind.TIMEOUT)
             host.dispatch(
@@ -365,10 +352,9 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("circuit cooldown can resume a session preserved after provider loss") {
-            val host = HostTestHarness(
-                CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
+            val host = hostWithActiveSession(
+                policy = CircuitPolicy(failureThreshold = 1, recoveryDelayMillis = 100L),
             )
-            host.startActiveSession()
             val binding = (host.state.binding as BindingState.Connected).lease
             val loss = host.dispatch(
                 HostEvent.ConnectionLost(binding, ConnectionLossKind.DEAD_REMOTE, T0),
@@ -387,8 +373,7 @@ class AutocorrectHostFailureRecoveryTest :
         }
 
         test("send failure counts against provider health and never accepts a later reply") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val request = host.issue()
 
             val effects = host.dispatch(
@@ -396,15 +381,12 @@ class AutocorrectHostFailureRecoveryTest :
             )
             effects.singleEffect<HostEffect.ProviderDegraded>().cause shouldBe
                 ProviderFailureKind.SEND_FAILED
-            host.dispatch(
-                HostEvent.RequestReply(request, RequestOutcome.Success, T0),
-            ).singleEffect<HostEffect.RejectReply>().reason shouldBe
+            host.replySuccess(request, T0).singleEffect<HostEffect.RejectReply>().reason shouldBe
                 ReplyRejectionReason.CANCELLED
         }
 
         test("late loss signal for an old binding cannot damage the replacement") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val old = (host.state.binding as BindingState.Connected).lease
             val replacement = host.dispatch(
                 HostEvent.ConnectionLost(old, ConnectionLossKind.SERVICE_DISCONNECTED, T0),

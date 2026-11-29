@@ -58,6 +58,12 @@ internal class HostTestHarness(policy: CircuitPolicy = CircuitPolicy()) {
         ).singleEffect<HostEffect.Bind>().lease
     }
 
+    fun requestUiBinding(providers: Set<ProviderId> = setOf(ProviderA)): BindingLease {
+        discover(providers)
+        dispatch(HostEvent.SelectProvider(ProviderA))
+        return dispatch(HostEvent.SetUiBindingDemand(true)).singleEffect<HostEffect.Bind>().lease
+    }
+
     fun queueSessionStart(binding: BindingLease): SessionLease = dispatch(HostEvent.BindingConnected(binding))
         .singleEffect<HostEffect.StartSession>()
         .lease
@@ -78,8 +84,16 @@ internal class HostTestHarness(policy: CircuitPolicy = CircuitPolicy()) {
         .singleEffect<HostEffect.RequestSuggestions>()
         .lease
 
+    fun replySuccess(lease: RequestLease, at: MonotonicMillis): List<HostEffect> =
+        dispatch(HostEvent.RequestReply(lease, RequestOutcome.Success, at))
+
     fun replyFailure(lease: RequestLease, kind: ProviderFailureKind, at: MonotonicMillis = T0): List<HostEffect> =
         dispatch(HostEvent.RequestReply(lease, RequestOutcome.Failure(kind), at))
 }
+
+internal fun hostWithActiveSession(
+    policy: CircuitPolicy = CircuitPolicy(),
+    providerId: ProviderId = ProviderA,
+): HostTestHarness = HostTestHarness(policy).apply { startActiveSession(providerId) }
 
 internal inline fun <reified T : HostEffect> List<HostEffect>.singleEffect(): T = filterIsInstance<T>().single()

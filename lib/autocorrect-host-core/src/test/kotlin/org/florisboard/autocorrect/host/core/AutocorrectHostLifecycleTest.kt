@@ -145,8 +145,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("changing the learning policy cannot silently reuse an admitted session") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val oldSessionId = host.state.session!!.sessionId
 
             val effects = host.openSession(
@@ -161,11 +160,7 @@ class AutocorrectHostLifecycleTest :
 
         test("UI demand binds without typing and releases only after its last lease ends") {
             val host = HostTestHarness()
-            host.discover(setOf(ProviderA))
-            host.dispatch(HostEvent.SelectProvider(ProviderA))
-
-            val binding = host.dispatch(HostEvent.SetUiBindingDemand(true))
-                .singleEffect<HostEffect.Bind>().lease
+            val binding = host.requestUiBinding()
             host.state.session shouldBe null
             host.dispatch(HostEvent.SetUiBindingDemand(true))
                 .singleEffect<HostEffect.EventIgnored>().reason shouldBe IgnoredReason.NO_CHANGE
@@ -179,10 +174,7 @@ class AutocorrectHostLifecycleTest :
 
         test("UI demand withdrawn before connection rejects the late callback") {
             val host = HostTestHarness()
-            host.discover(setOf(ProviderA))
-            host.dispatch(HostEvent.SelectProvider(ProviderA))
-            val binding = host.dispatch(HostEvent.SetUiBindingDemand(true))
-                .singleEffect<HostEffect.Bind>().lease
+            val binding = host.requestUiBinding()
 
             host.dispatch(HostEvent.SetUiBindingDemand(false))
                 .singleEffect<HostEffect.Unbind>().lease shouldBe binding
@@ -193,8 +185,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("closing typing leaves a UI-only binding until the finish is acknowledged and UI closes") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val generation = host.state.editorGeneration
             val binding = (host.state.binding as BindingState.Connected).lease
             host.dispatch(HostEvent.SetUiBindingDemand(true))
@@ -301,10 +292,7 @@ class AutocorrectHostLifecycleTest :
 
         test("a UI-only provider switch releases the old binding and uses a new epoch") {
             val host = HostTestHarness()
-            host.discover(setOf(ProviderA, ProviderB))
-            host.dispatch(HostEvent.SelectProvider(ProviderA))
-            val old = host.dispatch(HostEvent.SetUiBindingDemand(true))
-                .singleEffect<HostEffect.Bind>().lease
+            val old = host.requestUiBinding(setOf(ProviderA, ProviderB))
             host.dispatch(HostEvent.BindingConnected(old))
 
             val effects = host.dispatch(HostEvent.SelectProvider(ProviderB))
@@ -319,8 +307,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("provider switch drops an old pending finish and binds UI without its acknowledgement") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             val old = (host.state.binding as BindingState.Connected).lease
             val finish = host.dispatch(HostEvent.CloseSession)
                 .singleEffect<HostEffect.FinishSession>().lease
@@ -338,8 +325,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("same-provider reselection abandons pending finish and rejects old callbacks") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             val old = (host.state.binding as BindingState.Connected).lease
             val finish = host.dispatch(HostEvent.CloseSession)
                 .singleEffect<HostEffect.FinishSession>().lease
@@ -360,8 +346,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("same-provider reselection finishes an active session before unbinding") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             host.dispatch(HostEvent.SetUiBindingDemand(true))
 
             val effects = host.dispatch(HostEvent.SelectProvider(ProviderA, forceRebind = true))
@@ -377,8 +362,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("switching to no provider releases pending finish work without rebinding") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             val old = (host.state.binding as BindingState.Connected).lease
             val finish = host.dispatch(HostEvent.CloseSession)
                 .singleEffect<HostEffect.FinishSession>().lease
@@ -393,8 +377,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("provider switch sends best-effort finish before unbind and starts a fresh binding") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             val oldBinding = (host.state.binding as BindingState.Connected).lease
             val oldSession = host.state.session!!.sessionId
 
@@ -424,8 +407,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("editor invalidation drops a new waiting session after a forced switch") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             host.dispatch(HostEvent.SelectProvider(ProviderB))
             val newBinding = host.openSession().singleEffect<HostEffect.Bind>().lease
 
@@ -439,8 +421,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("editor invalidation cancels work, finishes the session, and releases after ack") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             val request = host.issue()
             val oldGeneration = host.state.editorGeneration
             val binding = (host.state.binding as BindingState.Connected).lease
@@ -473,8 +454,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("destroy emits best-effort cleanup then permanently closes lifecycle ownership") {
-            val host = HostTestHarness()
-            host.startActiveSession()
+            val host = hostWithActiveSession()
             host.issue()
 
             val effects = host.dispatch(HostEvent.Destroy)
@@ -493,8 +473,7 @@ class AutocorrectHostLifecycleTest :
         }
 
         test("a provider removed by discovery cannot retain an active session or binding") {
-            val host = HostTestHarness()
-            host.startActiveSession(ProviderA)
+            val host = hostWithActiveSession(providerId = ProviderA)
             val refresh = host.dispatch(HostEvent.RefreshProviders)
                 .singleEffect<HostEffect.DiscoverProviders>()
 
