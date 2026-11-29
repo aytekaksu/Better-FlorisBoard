@@ -155,81 +155,55 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
     }
 
     private suspend fun inspectChannel(channel: FileChannel): BackupArchiveSessionResult {
-        if (channelSize(channel) != snapshot.size) {
-            closeQuietly(channel)
-            return invalid(BackupArchiveSessionFailure.SnapshotSizeMismatch)
-        }
-
-        val gate = BackupArchiveZipGate.inspect(
-            channel = channel,
-            archiveSize = snapshot.size,
-            maxEntries = limits.maxEntries,
-            maxCentralDirectoryBytes = MAX_CENTRAL_DIRECTORY_BYTES,
-            maxNameBytes = limits.maxPathBytes,
-            maxExtraBytes = MAX_CENTRAL_EXTRA_BYTES,
-            maxCommentBytes = MAX_CENTRAL_COMMENT_BYTES,
-        )
-        return when (gate) {
-            is BackupArchiveZipGateResult.Invalid -> {
-                closeQuietly(channel)
-                invalid(BackupArchiveSessionFailure.ZipGateRejected(gate.failure))
+        var owned: Closeable? = channel
+        return Closeable { owned?.let(::closeQuietly) }.use {
+            if (channelSize(channel) != snapshot.size) {
+                return invalid(BackupArchiveSessionFailure.SnapshotSizeMismatch)
             }
 
-            is BackupArchiveZipGateResult.Valid -> inspectGatedChannel(channel, gate.layout)
-        }
-    }
+            val layout = when (
+                val gate = BackupArchiveZipGate.inspect(
+                    channel = channel,
+                    archiveSize = snapshot.size,
+                    maxEntries = limits.maxEntries,
+                    maxCentralDirectoryBytes = MAX_CENTRAL_DIRECTORY_BYTES,
+                    maxNameBytes = limits.maxPathBytes,
+                    maxExtraBytes = MAX_CENTRAL_EXTRA_BYTES,
+                    maxCommentBytes = MAX_CENTRAL_COMMENT_BYTES,
+                )
+            ) {
+                is BackupArchiveZipGateResult.Invalid ->
+                    return invalid(BackupArchiveSessionFailure.ZipGateRejected(gate.failure))
 
-    private suspend fun inspectGatedChannel(
-        channel: FileChannel,
-        layout: BackupArchiveZipLayout,
-    ): BackupArchiveSessionResult {
-        ensureActiveOrClose(channel)
-        val zipFile = runOrNullPreservingCancellation(channel) {
-            ZipFile.builder()
-                .setSeekableByteChannel(channel)
-                .setCharset(StandardCharsets.UTF_8)
-                .setUseUnicodeExtraFields(false)
-                .setIgnoreLocalFileHeader(true)
-                .get()
-        }
-        if (zipFile == null) {
-            closeQuietly(channel)
-            return invalid(BackupArchiveSessionFailure.ZipReaderFailure)
-        }
-        return completeSessionOpen(channel, zipFile, layout)
-    }
+                is BackupArchiveZipGateResult.Valid -> gate.layout
+            }
 
-    private suspend fun completeSessionOpen(
-        channel: FileChannel,
-        zipFile: ZipFile,
-        layout: BackupArchiveZipLayout,
-    ): BackupArchiveSessionResult = when (val inspected = inspectSafely(channel, zipFile, layout)) {
-        is SessionInspection.Valid -> BackupArchiveSessionResult.Valid(
-            BackupArchiveSession(
-                authority = BackupArchiveSessionAuthority,
-                zipFile = zipFile,
-                boundEntries = inspected.boundEntries,
-                archive = inspected.archive,
-            ),
-        )
+            coroutineContext.ensureActive()
+            val zipFile = runOrNullPreservingCancellation {
+                ZipFile.builder()
+                    .setSeekableByteChannel(channel)
+                    .setCharset(StandardCharsets.UTF_8)
+                    .setUseUnicodeExtraFields(false)
+                    .setIgnoreLocalFileHeader(true)
+                    .get()
+            } ?: return invalid(BackupArchiveSessionFailure.ZipReaderFailure)
+            owned = zipFile
 
-        is SessionInspection.Invalid -> {
-            closeQuietly(zipFile)
-            invalid(inspected.failure)
+            when (val inspected = runOrNullPreservingCancellation { inspect(channel, zipFile, layout) }) {
+                null -> invalid(BackupArchiveSessionFailure.ZipReaderFailure)
+
+                is SessionInspection.Invalid -> invalid(inspected.failure)
+
+                is SessionInspection.Valid -> BackupArchiveSessionResult.Valid(
+                    BackupArchiveSession(
+                        authority = BackupArchiveSessionAuthority,
+                        zipFile = zipFile,
+                        boundEntries = inspected.boundEntries,
+                        archive = inspected.archive,
+                    ),
+                ).also { owned = null }
+            }
         }
-    }
-
-    private suspend fun inspectSafely(
-        channel: FileChannel,
-        zipFile: ZipFile,
-        layout: BackupArchiveZipLayout,
-    ): SessionInspection = try {
-        inspect(channel, zipFile, layout)
-    } catch (error: CancellationException) {
-        closeQuietly(zipFile)
-        throw error
-    } catch (_: Exception) {
-        SessionInspection.Invalid(BackupArchiveSessionFailure.ZipReaderFailure)
     }
 
     private suspend fun inspect(
@@ -569,21 +543,10 @@ private fun closeQuietly(closeable: Closeable) {
     }
 }
 
-private inline fun <T> runOrNullPreservingCancellation(closeOnCancellation: Closeable? = null, block: () -> T): T? =
-    try {
-        block()
-    } catch (error: CancellationException) {
-        closeOnCancellation?.let(::closeQuietly)
-        throw error
-    } catch (_: Exception) {
-        null
-    }
-
-private suspend fun ensureActiveOrClose(closeable: Closeable) {
-    try {
-        coroutineContext.ensureActive()
-    } catch (error: CancellationException) {
-        closeQuietly(closeable)
-        throw error
-    }
+private inline fun <T> runOrNullPreservingCancellation(block: () -> T): T? = try {
+    block()
+} catch (error: CancellationException) {
+    throw error
+} catch (_: Exception) {
+    null
 }
