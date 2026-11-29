@@ -946,7 +946,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         }
 
         fun renderSymbols(sources: File, staticFiles: File, extensionFile: File, output: File) {
-            val targets = listOf("symbols", "symbols2").associateWith { type ->
+            val targets = listOf("symbols", "symbols2", "symbolsMod", "symbols2Mod").associateWith { type ->
                 GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/$type", "$type layout")
             }
             requireDirectory(sources)
@@ -973,10 +973,8 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
                     expandSymbolKeys(template, name, fragments)
                 }
             }
-            GeneratedAssetSafety.writeWithCleanup(targets.getValue("symbols")) {
-                GeneratedAssetSafety.writeWithCleanup(targets.getValue("symbols2")) {
-                    targets.forEach { (type, target) -> writeLayouts(target, layouts.getValue(type)) }
-                }
+            GeneratedAssetSafety.writeWithCleanup(targets.values) {
+                targets.forEach { (type, target) -> writeLayouts(target, layouts.getValue(type)) }
             }
         }
 
@@ -2642,7 +2640,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
         val symbolStatic = symbolRoot.resolve("static").apply { mkdirs() }
         val symbolOutput = symbolRoot.resolve("output")
         val template = "[\n  [\n    @key(\"probe\"),\n    {\"code\":2},\n    @key(\"probe\")\n  ]\n]\n"
-        val types = listOf("symbols", "symbols2")
+        val types = listOf("symbols", "symbols2", "symbolsMod", "symbols2Mod")
         for (type in types) {
             symbolSources.resolve(type).mkdirs()
             symbolSources.resolve("$type/demo.json.in").writeText(template)
@@ -2652,7 +2650,8 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             writeText("    {\"code\":1}\n")
         }
         val extension = symbolRoot.resolve("extension.json").apply {
-            writeText("""{"layouts":{"symbols":[{"id":"demo"}],"symbols2":[{"id":"demo"}]}}""")
+            val layouts = types.joinToString(",") { "\"$it\":[{\"id\":\"demo\"}]" }
+            writeText("{\"layouts\":{$layouts}}")
         }
         fun renderSymbols() =
             GenerateCharacterLayoutAssets.renderSymbols(symbolSources, symbolStatic, extension, symbolOutput)
@@ -2663,7 +2662,7 @@ val testCharacterLayoutAssetGenerator by tasks.registering {
             val path = "ime/keyboard/org.florisboard.layouts/layouts/$type/demo.json"
             check(symbolOutput.resolve(path).readText() == expected)
         }
-        val secondarySymbolTemplate = symbolSources.resolve("symbols2/demo.json.in")
+        val secondarySymbolTemplate = symbolSources.resolve("symbols2Mod/demo.json.in")
         val generatedSymbols = types.map { symbolOutput.resolve("ime/keyboard/org.florisboard.layouts/layouts/$it") }
         fun verifySymbolFailure(reason: String) = fixture.verify(reason, generatedSymbols, ::renderSymbols)
         check(secondarySymbolTemplate.delete())

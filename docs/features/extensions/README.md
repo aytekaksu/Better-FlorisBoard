@@ -104,12 +104,12 @@ The optional `main` and `relevant` entries keep popup choices in order.
 An entry such as `{"dotted": "◌̩"}` displays the circle but inserts only
 the following code point. Other special labels and keys stay literal.
 
-CJK symbol templates can give a `widthPair` explicit `full` and `half` labels
-and one shared `popup`. Use `{"otherWidth": true}` in `main` or `relevant` for
-the opposite-width label. For different popups, use a `glyph` key in each width
-branch. Character templates can use the same form for both branches of a case
-or manual shift selector. Keep branches and popup choices in order; leave
-special keys and selectors with missing branches literal.
+CJK symbol and modifier templates can use a `widthPair` with `full`, `half`,
+and one shared `popup`. In `main` or `relevant`, `{"otherWidth": true}` uses
+the opposite-width label. For different popups, put a `glyph` key in each branch.
+Character templates can use the same form for both branches of a case or
+manual shift selector. Keep branches and popup choices in order; leave special
+keys and selectors with missing branches literal.
 
 Nine character modifier layouts share `charactersMod/default.json`. The build
 applies their shift and punctuation differences without changing layout paths
