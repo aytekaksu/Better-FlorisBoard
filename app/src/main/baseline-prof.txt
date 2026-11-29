@@ -1,4 +1,4 @@
-# wildcard-coverage-v1 classes=1008 methods=5507 sha256=4a855922178ab96eab7b60c89a464cdf488d5a28a928f1e6685f06e02c617644
+# wildcard-coverage-v1 classes=1007 methods=5504 sha256=51932fe47bf0be6de933737af0f5187ae5b77215ba43afef38c5cb246b424e4e
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
@@ -8973,29 +8973,11 @@ HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$CapsMode;-><clinit>()
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$CapsMode;-><init>(Ljava/lang/String;II)V
 Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Companion;
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Companion;->**(**)**
-Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type$Companion;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type$Companion;->**(**)**
-Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;->$values()[Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;-><clinit>()V
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;-><init>(Ljava/lang/String;II)V
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;->access$getValue$p(Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type;)I
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;->getEntries()Lkotlin/enums/EnumEntries;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Type;->values()[Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type;
-Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;->$values()[Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;-><clinit>()V
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;-><init>(Ljava/lang/String;I)V
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;->values()[Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;
-Ldev/patrickgold/florisboard/ime/editor/InputAttributes$WhenMappings;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes$WhenMappings;-><clinit>()V
 Ldev/patrickgold/florisboard/ime/editor/InputAttributes;
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->access$constructor-impl(I)I
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->constructor-impl(I)I
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->getFlagTextMultiLine-impl(I)Z
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->getType-impl(I)Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Type;
-HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->getVariation-impl(I)Ldev/patrickgold/florisboard/ime/editor/InputAttributes$Variation;
 HSPLdev/patrickgold/florisboard/ime/editor/InputAttributes;->isPassword-impl(I)Z
 Ldev/patrickgold/florisboard/ime/editor/OperationUnit;
 HSPLdev/patrickgold/florisboard/ime/editor/OperationUnit;->$values()[Ldev/patrickgold/florisboard/ime/editor/OperationUnit;
