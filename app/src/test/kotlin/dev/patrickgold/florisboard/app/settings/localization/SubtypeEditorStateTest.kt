@@ -17,12 +17,12 @@ import io.kotest.matchers.shouldBe
 
 class SubtypeEditorStateTest : FunSpec({
     test("unfinished draft survives save and restore") {
-        val draft = SubtypeEditorState(null)
-        draft.primaryLocale.value = FlorisLocale.from("de", "DE")
+        val editor = SubtypeEditorState(null)
+        editor.draft.value = editor.draft.value.copy(primaryLocale = FlorisLocale.from("de", "DE"))
 
-        val restored = draft.roundTrip()
+        val restored = editor.roundTrip()
 
-        restored.primaryLocale.value shouldBe draft.primaryLocale.value
+        restored.draft.value shouldBe editor.draft.value
         restored.toSubtype().isFailure shouldBe true
     }
 

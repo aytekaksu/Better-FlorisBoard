@@ -31,10 +31,8 @@ import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -101,50 +99,30 @@ private val SuggestionProviders = mapOf(
 internal class SubtypeEditorState(init: Subtype?) {
     companion object {
         val Saver = Saver<SubtypeEditorState, String>(
-            save = { SubtypeJsonConfig.encodeToString(it.snapshot()) },
-            restore = { str ->
-                val subtype = SubtypeJsonConfig.decodeFromString<Subtype>(str)
-                SubtypeEditorState(subtype)
-            },
+            save = { SubtypeJsonConfig.encodeToString(it.draft.value) },
+            restore = { SubtypeEditorState(SubtypeJsonConfig.decodeFromString<Subtype>(it)) },
         )
     }
 
-    val id: MutableState<Long> = mutableLongStateOf(init?.id ?: -1)
-    val primaryLocale: MutableState<FlorisLocale> = mutableStateOf(init?.primaryLocale ?: SelectLocale)
-    val secondaryLocales: MutableState<List<FlorisLocale>> = mutableStateOf(init?.secondaryLocales ?: listOf())
-    val nlpProviders: MutableState<SubtypeNlpProviderMap> = mutableStateOf(init?.nlpProviders ?: Subtype.DEFAULT.nlpProviders)
-    val composer: MutableState<ExtensionComponentName> = mutableStateOf(init?.composer ?: SelectComponentName)
-    val currencySet: MutableState<ExtensionComponentName> = mutableStateOf(init?.currencySet ?: SelectComponentName)
-    val punctuationRule: MutableState<ExtensionComponentName> = mutableStateOf(init?.punctuationRule ?: Subtype.DEFAULT.punctuationRule)
-    val popupMapping: MutableState<ExtensionComponentName> = mutableStateOf(init?.popupMapping ?: SelectComponentName)
-    val layoutMap: MutableState<SubtypeLayoutMap> = mutableStateOf(init?.layoutMap ?: SelectLayoutMap)
-
-    private fun snapshot() = Subtype(
-        id.value, primaryLocale.value, secondaryLocales.value, nlpProviders.value, composer.value,
-        currencySet.value, punctuationRule.value, popupMapping.value, layoutMap.value,
+    val draft = mutableStateOf(
+        init ?: Subtype.DEFAULT.copy(
+            primaryLocale = SelectLocale,
+            composer = SelectComponentName,
+            currencySet = SelectComponentName,
+            popupMapping = SelectComponentName,
+            layoutMap = SelectLayoutMap,
+        ),
     )
 
-    fun applySubtype(subtype: Subtype) {
-        id.value = subtype.id
-        primaryLocale.value = subtype.primaryLocale
-        secondaryLocales.value = subtype.secondaryLocales
-        composer.value = subtype.composer
-        nlpProviders.value = subtype.nlpProviders
-        currencySet.value = subtype.currencySet
-        punctuationRule.value = subtype.punctuationRule
-        popupMapping.value = subtype.popupMapping
-        layoutMap.value = subtype.layoutMap
-    }
-
-    fun toSubtype() = runCatching {
-        check(primaryLocale.value != SelectLocale)
-        check(nlpProviders.value.suggestion != SelectNlpProviderId)
-        check(composer.value != SelectComponentName)
-        check(currencySet.value != SelectComponentName)
-        check(punctuationRule.value != SelectComponentName)
-        check(popupMapping.value != SelectComponentName)
-        check(LayoutType.entries.none { layoutMap.value[it] == SelectComponentName })
-        snapshot()
+    fun toSubtype() = draft.value.runCatching {
+        check(primaryLocale != SelectLocale)
+        check(nlpProviders.suggestion != SelectNlpProviderId)
+        check(composer != SelectComponentName)
+        check(currencySet != SelectComponentName)
+        check(punctuationRule != SelectComponentName)
+        check(popupMapping != SelectComponentName)
+        check(LayoutType.entries.none { layoutMap[it] == SelectComponentName })
+        this
     }
 }
 
@@ -178,13 +156,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
         val subtype = id?.let { subtypeManager.getSubtypeById(id) }
         SubtypeEditorState(subtype)
     }
-    var primaryLocale by subtypeEditor.primaryLocale
-    //var secondaryLocales by subtypeEditor.secondaryLocales
-    var composer by subtypeEditor.composer
-    var currencySet by subtypeEditor.currencySet
-    var popupMapping by subtypeEditor.popupMapping
-    var layoutMap by subtypeEditor.layoutMap
-    var nlpProviders by subtypeEditor.nlpProviders
+    var draft by subtypeEditor.draft
 
     var showSubtypePresetsDialog by rememberSaveable { mutableStateOf(id == null) }
     var showSelectAsError by rememberSaveable { mutableStateOf(false) }
@@ -196,11 +168,11 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
     DisposableEffect(selectLocaleScreenResult, lifecycleOwner) {
         val observer = Observer<String> { languageTag ->
             val locale = FlorisLocale.fromTag(languageTag)
-            primaryLocale = locale
+            draft = draft.copy(primaryLocale = locale)
             val presets = keyboardExtensionRepository.snapshot.value.subtypePresets
             val preset = presets.find { it.locale == locale }
                 ?: presets.find { it.locale.language == locale.language }
-            popupMapping = preset?.popupMapping ?: extCorePopupMapping("default")
+            draft = draft.copy(popupMapping = preset?.popupMapping ?: extCorePopupMapping("default"))
         }
         selectLocaleScreenResult?.observe(lifecycleOwner, observer)
         onDispose { selectLocaleScreenResult?.removeObserver(observer) }
@@ -218,9 +190,9 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                 labelOf = { it.label },
                 placeholderId = SelectComponentName,
                 placeholderLabel = selectValue,
-                selectedId = layoutMap[layoutType],
+                selectedId = draft.layoutMap[layoutType],
                 showSelectAsError = showSelectAsError,
-                onSelect = { layoutMap = layoutMap.copy(layoutType = layoutType, componentName = it)!! },
+                onSelect = { draft = draft.copy(layoutMap = draft.layoutMap.copy(layoutType, it)!!) },
             )
         }
     }
@@ -302,7 +274,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             for (suggestedPreset in suggestedPresets) {
                                 JetPrefListItem(
                                     modifier = Modifier.clickable {
-                                        subtypeEditor.applySubtype(suggestedPreset.toSubtype())
+                                        draft = suggestedPreset.toSubtype()
                                     },
                                     text = when (displayLanguageNamesIn) {
                                         DisplayLanguageNamesIn.SYSTEM_LOCALE -> suggestedPreset.locale.displayName()
@@ -333,6 +305,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
             }
 
             SubtypeProperty(stringRes(R.string.settings__localization__subtype_locale)) {
+                val primaryLocale = draft.primaryLocale
                 FlorisDropdownLikeButton(
                     item = if (primaryLocale == SelectLocale) selectValue else when (displayLanguageNamesIn) {
                         DisplayLanguageNamesIn.SYSTEM_LOCALE -> primaryLocale.displayName()
@@ -351,9 +324,9 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                     labelOf = { it.label },
                     placeholderId = SelectComponentName,
                     placeholderLabel = selectValue,
-                    selectedId = popupMapping,
+                    selectedId = draft.popupMapping,
                     showSelectAsError = showSelectAsError,
-                    onSelect = { popupMapping = it },
+                    onSelect = { draft = draft.copy(popupMapping = it) },
                 )
             }
             SubtypePropertyDropdown(stringRes(R.string.settings__localization__subtype_characters_layout), LayoutType.CHARACTERS)
@@ -366,9 +339,9 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                     labelOf = { it },
                     placeholderId = SelectNlpProviderId,
                     placeholderLabel = selectValue,
-                    selectedId = nlpProviders.suggestion,
+                    selectedId = draft.nlpProviders.suggestion,
                     showSelectAsError = showSelectAsError,
-                    onSelect = { nlpProviders = SubtypeNlpProviderMap(suggestion = it, spelling = it) },
+                    onSelect = { draft = draft.copy(nlpProviders = SubtypeNlpProviderMap(suggestion = it, spelling = it)) },
                 )
             }
 
@@ -383,10 +356,10 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                     labelOf = { it.label },
                     placeholderId = SelectComponentName,
                     placeholderLabel = selectValue,
-                    selectedId = composer,
+                    selectedId = draft.composer,
                     showSelectAsError = showSelectAsError,
                     errorOnMissingSelection = false,
-                    onSelect = { composer = it },
+                    onSelect = { draft = draft.copy(composer = it) },
                 )
             }
             SubtypeProperty(stringRes(R.string.settings__localization__subtype_currency_set)) {
@@ -395,10 +368,10 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                     labelOf = { it.label },
                     placeholderId = SelectComponentName,
                     placeholderLabel = selectValue,
-                    selectedId = currencySet,
+                    selectedId = draft.currencySet,
                     showSelectAsError = showSelectAsError,
                     errorOnMissingSelection = false,
-                    onSelect = { currencySet = it },
+                    onSelect = { draft = draft.copy(currencySet = it) },
                 )
             }
 
@@ -438,7 +411,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                         items(subtypePresets) { subtypePreset ->
                             JetPrefListItem(
                                 modifier = Modifier.clickable {
-                                    subtypeEditor.applySubtype(subtypePreset.toSubtype())
+                                    draft = subtypePreset.toSubtype()
                                     showSubtypePresetsDialog = false
                                 },
                                 text = when (displayLanguageNamesIn) {

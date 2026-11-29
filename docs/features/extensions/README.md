@@ -175,8 +175,8 @@ The [Han provider](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/
 packs, unloads removals/replacements, and never refreshes per keystroke. Language-pack
 lists/theme selectors keep each observed package title and components together.
 The locale chooser merges the pack list it observes with system locales, keeps
-system entries for matching tags, and sorts by display name. Subtype drafts and
-final Save share a snapshot; only final Save validates required choices.
+system entries for matching tags, and sorts by display name. The subtype editor
+stores one draft in the existing JSON format. Only final Save checks required choices.
 
 ## Editor ownership
 
