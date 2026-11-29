@@ -285,8 +285,7 @@ private object BundledNumericRows {
         return mapOf("main" to main, "relevant" to glyphCodes(entry[1]).map(::numericGlyph))
     }
 
-    private fun glyphCode(value: Any?): Int =
-        glyphCodes(value).singleOrNull() ?: error("Numeric key needs one glyph")
+    private fun glyphCode(value: Any?): Int = glyphCodes(value).singleOrNull() ?: error("Numeric key needs one glyph")
 
     private fun glyphCodes(value: Any?): IntArray {
         val glyphs = value as? String ?: error("Numeric glyphs must be a string")
