@@ -153,29 +153,8 @@ private class BackupArchiveZipGateInspector(
         )
     }
 
-    private fun inspectZip64(endRecord: ZipEndRecord, hasLocator: Boolean): BackupArchiveZipGateResult =
-        when (val locator = readZip64Locator(endRecord, hasLocator)) {
-            is GateValue.Invalid -> invalid(locator.failure)
-
-            is GateValue.Valid -> when (val record = readZip64EndRecord(locator.value)) {
-                is GateValue.Invalid -> invalid(record.failure)
-
-                is GateValue.Valid -> if (!endRecord.matches(record.value.record)) {
-                    invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
-                } else {
-                    validateDirectory(
-                        entryCount = record.value.record.totalEntries,
-                        centralDirectoryOffset = record.value.record.centralDirectoryOffset,
-                        centralDirectoryBytes = record.value.record.centralDirectoryBytes,
-                        centralDirectoryBoundary = record.value.recordOffset,
-                        usesZip64 = true,
-                    )
-                }
-            }
-        }
-
-    private fun readZip64Locator(endRecord: ZipEndRecord, hasLocator: Boolean): GateValue<LocatedZip64Locator> {
-        if (!hasLocator) return GateValue.Invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
+    private fun inspectZip64(endRecord: ZipEndRecord, hasLocator: Boolean): BackupArchiveZipGateResult {
+        if (!hasLocator) return invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
         val locatorOffset = endRecord.offset - ZIP64_LOCATOR_BYTES
         val locator = reader.readExact(
             locatorOffset,
@@ -183,35 +162,44 @@ private class BackupArchiveZipGateInspector(
             archiveSize,
         )?.let(Zip64Locator::parse)
         val recordOffset = locator?.recordOffset?.toLongOrNull()
-        return when {
-            locator == null || recordOffset == null -> {
-                GateValue.Invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
-            }
-
-            locator.recordDisk != SINGLE_DISK_NUMBER || locator.totalDisks != SINGLE_DISK_COUNT -> {
-                GateValue.Invalid(BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE)
-            }
-
-            else -> GateValue.Valid(LocatedZip64Locator(locatorOffset, recordOffset))
+        if (locator == null || recordOffset == null) {
+            return invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
         }
+        if (locator.recordDisk != SINGLE_DISK_NUMBER || locator.totalDisks != SINGLE_DISK_COUNT) {
+            return invalid(BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE)
+        }
+        return inspectZip64EndRecord(endRecord, locatorOffset, recordOffset)
     }
 
-    private fun readZip64EndRecord(locator: LocatedZip64Locator): GateValue<LocatedZip64EndRecord> {
-        val record = reader.readExact(locator.recordOffset, ZIP64_END_RECORD_MIN_BYTES.toInt(), archiveSize)
+    private fun inspectZip64EndRecord(
+        endRecord: ZipEndRecord,
+        locatorOffset: Long,
+        recordOffset: Long,
+    ): BackupArchiveZipGateResult {
+        val record = reader.readExact(recordOffset, ZIP64_END_RECORD_MIN_BYTES.toInt(), archiveSize)
             ?.let(Zip64EndRecord::parse)
-        val recordEnd = record?.recordBytes?.zipCheckedAdd(locator.recordOffset)
+            ?: return invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
+        val recordEnd = record.recordBytes.zipCheckedAdd(recordOffset)
         return when {
-            record == null || recordEnd == null || recordEnd != locator.locatorOffset -> {
-                GateValue.Invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
+            recordEnd != locatorOffset -> {
+                invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
             }
 
             record.diskNumber != SINGLE_DISK_NUMBER ||
                 record.centralDirectoryDisk != SINGLE_DISK_NUMBER ||
                 record.entriesOnDisk != record.totalEntries -> {
-                GateValue.Invalid(BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE)
+                invalid(BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE)
             }
 
-            else -> GateValue.Valid(LocatedZip64EndRecord(record, locator.recordOffset))
+            !endRecord.matches(record) -> invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
+
+            else -> validateDirectory(
+                entryCount = record.totalEntries,
+                centralDirectoryOffset = record.centralDirectoryOffset,
+                centralDirectoryBytes = record.centralDirectoryBytes,
+                centralDirectoryBoundary = recordOffset,
+                usesZip64 = true,
+            )
         }
     }
 
@@ -221,52 +209,25 @@ private class BackupArchiveZipGateInspector(
         centralDirectoryBytes: ULong,
         centralDirectoryBoundary: Long,
         usesZip64: Boolean,
-    ): BackupArchiveZipGateResult = when (
-        val bounded = boundDirectory(
-            entryCount,
-            centralDirectoryOffset,
-            centralDirectoryBytes,
-            centralDirectoryBoundary,
-            usesZip64,
-        )
-    ) {
-        is GateValue.Invalid -> invalid(bounded.failure)
-
-        is GateValue.Valid -> centralDirectoryFailure(
-            startOffset = bounded.value.layout.centralDirectoryOffset,
-            endOffset = bounded.value.endOffset,
-            expectedEntries = bounded.value.layout.entryCount,
-        )?.let(::invalid) ?: BackupArchiveZipGateResult.Valid(bounded.value.layout)
-    }
-
-    private fun boundDirectory(
-        entryCount: ULong,
-        centralDirectoryOffset: ULong,
-        centralDirectoryBytes: ULong,
-        centralDirectoryBoundary: Long,
-        usesZip64: Boolean,
-    ): GateValue<BoundedCentralDirectory> {
+    ): BackupArchiveZipGateResult {
         val budgetFailure = directoryBudgetFailure(entryCount, centralDirectoryBytes)
-        if (budgetFailure != null) return GateValue.Invalid(budgetFailure)
+        if (budgetFailure != null) return invalid(budgetFailure)
         val offset = centralDirectoryOffset.toLongOrNull()
-            ?: return GateValue.Invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
+            ?: return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         val size = centralDirectoryBytes.toLongOrNull()
-            ?: return GateValue.Invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
+            ?: return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         val count = entryCount.toLong()
         val end = size.zipCheckedAdd(offset)
         val boundsFailure = directoryBoundsFailure(end, centralDirectoryBoundary, count, size)
         return if (boundsFailure != null || end == null) {
-            GateValue.Invalid(boundsFailure ?: BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
+            invalid(boundsFailure ?: BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         } else {
-            GateValue.Valid(
-                BoundedCentralDirectory(
-                    layout = BackupArchiveZipLayout(
-                        entryCount = count,
-                        centralDirectoryOffset = offset,
-                        centralDirectoryBytes = size,
-                        usesZip64 = usesZip64,
-                    ),
-                    endOffset = end,
+            centralDirectoryFailure(offset, end, count)?.let(::invalid) ?: BackupArchiveZipGateResult.Valid(
+                BackupArchiveZipLayout(
+                    entryCount = count,
+                    centralDirectoryOffset = offset,
+                    centralDirectoryBytes = size,
+                    usesZip64 = usesZip64,
                 ),
             )
         }
@@ -452,18 +413,6 @@ private fun ZipEndRecord.matches(zip64: Zip64EndRecord): Boolean {
         centralDirectoryOffset.matchesZip64(UINT32_MAX, zip64.centralDirectoryOffset)
     return disksMatch && countsMatch && directoryMatches
 }
-
-private sealed interface GateValue<out T> {
-    data class Valid<T>(val value: T) : GateValue<T>
-
-    data class Invalid(val failure: BackupArchiveZipGateFailure) : GateValue<Nothing>
-}
-
-private data class LocatedZip64Locator(val locatorOffset: Long, val recordOffset: Long)
-
-private data class LocatedZip64EndRecord(val record: Zip64EndRecord, val recordOffset: Long)
-
-private data class BoundedCentralDirectory(val layout: BackupArchiveZipLayout, val endOffset: Long)
 
 private data class Zip64ExtraFieldInspection(
     val nextOffset: Int,
