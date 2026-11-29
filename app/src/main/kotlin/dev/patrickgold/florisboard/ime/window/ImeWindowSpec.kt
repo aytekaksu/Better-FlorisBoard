@@ -307,7 +307,7 @@ sealed class ImeWindowSpec {
                 keySpacingFactorV = 1f,
                 fontScale = 1f,
             ),
-            constraints = ImeWindowConstraints.Fixed.Normal(ImeInsets.Root.Zero),
+            constraints = ImeWindowConstraints.of(ImeInsets.Root.Zero, ImeWindowMode.Fixed.NORMAL),
         )
     }
 }
