@@ -242,7 +242,10 @@ def prove_guest(source, sdk, temp, env, receipt):
 
     def verify_guest():
         require(guest is not None and guest.poll() is None and devices() == [(SERIAL, "device")], "ONE_OWNED_TARGET")
-        require(adb_run("emu", "avd", "name", reason="GUEST_AVD") == f"{AVD}\nOK", "GUEST_AVD")
+        # The emulator publishes its name at boot, without a separate console protocol.
+        names = [shells("getprop", prop, reason="GUEST_AVD")
+                 for prop in ("ro.boot.qemu.avd_name", "ro.kernel.qemu.avd_name")]
+        require(AVD in names and all(name in ("", AVD) for name in names), "GUEST_AVD")
         for prop, value in (("sys.boot_completed", "1"), ("ro.build.version.sdk", "34"), ("ro.product.cpu.abi", "x86_64")):
             require(shells("getprop", prop, reason="GUEST_PROPERTIES") == value, "GUEST_PROPERTIES")
         require(shells("am", "get-current-user", reason="GUEST_USER") == "0", "GUEST_USER")
