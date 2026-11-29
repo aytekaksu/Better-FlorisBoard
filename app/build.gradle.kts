@@ -1324,6 +1324,10 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private const val NAMED_VARIANTS = "\t@namedToneVariants"
         private const val ORDERED_NAMED_VARIANTS = "\t@namedToneVariantsInOrder"
         private const val TONE_SLOT = "{tone}"
+        private const val ENGLISH_TONES = "+tones"
+        private const val EMOJI_PRESENTATION = "\uFE0F"
+        private val toneRange = 0x1F3FB..0x1F3FF
+        private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
 
@@ -1342,7 +1346,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 "Emoji locale sources must contain exactly the six bundled locales"
             }
             val texts = files.associate { it.name.removeSuffix(".in") to readSource(it) }
-            val englishSource = texts.getValue("en.txt")
+            val englishSource = expandEnglishToneRows(texts.getValue("en.txt"))
             check(!englishSource.removeSuffix("\n").substringAfterLast('\n').isBlank()) {
                 "English emoji source must not end with a blank row"
             }
@@ -1370,6 +1374,33 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             val text = GeneratedAssetSafety.readSource(file, "Emoji locale")
             check(text.endsWith('\n') && '\r' !in text) { "Emoji locale source must use LF-terminated lines" }
             return text
+        }
+
+        private fun expandEnglishToneRows(text: String): String = buildString {
+            for (row in text.removeSuffix("\n").lineSequence()) {
+                val key = row.substringBefore(';')
+                if (ENGLISH_TONES !in key || row.startsWith('@') || row.startsWith('#') || row.startsWith('[')) {
+                    appendLine(row)
+                    continue
+                }
+                val glyph = key.removeSuffix(ENGLISH_TONES)
+                val validMarker = key != glyph && ENGLISH_TONES !in glyph
+                check(validMarker && isPlainToken(glyph) && glyph.none(Char::isWhitespace)) {
+                    "English +tones must follow one base glyph"
+                }
+                val singleGlyph = glyph.split('\u200D').all { part ->
+                    val code = BundledGlyphKey.scalarCode(part.removeSuffix(EMOJI_PRESENTATION))
+                    code != null && code > 0x7f && code !in 0xFE0E..0xFE0F && code !in toneRange
+                }
+                check(singleGlyph) { "English +tones needs one untoned glyph sequence" }
+                val split = Character.charCount(glyph.codePointAt(0))
+                val prefix = glyph.take(split)
+                // The base keeps its text; a tone replaces only an immediately following VS16.
+                val suffix = glyph.drop(split).removePrefix(EMOJI_PRESENTATION)
+                val variants = toneRange.map { prefix + String(Character.toChars(it)) + suffix }
+                appendLine(glyph + row.substring(key.length))
+                appendLine("\t@toneVariants(${glyphJson.toJson(variants)})")
+            }
         }
 
         private fun englishStructure(
@@ -1568,11 +1599,11 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                 }
                             }
                             for ((index, glyph) in variations.withIndex()) {
-                                val indices = glyph.codePoints().toArray().filter { it in 0x1F3FB..0x1F3FF }
+                                val indices = glyph.codePoints().toArray().filter { it in toneRange }
                                 check(indices.isNotEmpty()) { "Generated variation has no skin tone" }
-                                val toneWords = indices.map { tokens[it - 0x1F3FB] }
+                                val toneWords = indices.map { tokens[it - toneRange.first] }
                                 val name = if (named) {
-                                    check(indices.singleOrNull() == 0x1F3FB + index) {
+                                    check(indices.singleOrNull() == toneRange.first + index) {
                                         "Named tone variants need five ordered single tones"
                                     }
                                     "${fields[1]}: ${toneWords.single()}"
@@ -2534,6 +2565,35 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             rejectSource("de", failure) { template.replace(namedVariants, replacement) }
         }
         rejectSource("en", "five ordered single tones") { english.replace("✋🏻", "✋🏻🏿") }
+
+        val compactBase = "🕵️‍♀️"
+        val compact = exercise { root ->
+            root.writeFixture(
+                "sources/en.txt.in",
+                english.replace("#;English ignored;", "$compactBase+tones;Unused;unused\n#;English ignored;"),
+            )
+            names.filter { it != "en" }.forEach { locale ->
+                root.writeFixture("sources/$locale.txt.in", "$template$compactBase;Unused;unused\n")
+            }
+        }.resolve("en.txt").readText()
+        check(
+            compact.endsWith(
+                "$compactBase;Unused;unused\n" +
+                    "\t🕵🏻‍♀️;;Light|unused\n\t🕵🏼‍♀️;;Medium-light|unused\n\t🕵🏽‍♀️;;Medium|unused\n" +
+                    "\t🕵🏾‍♀️;;Medium-dark|unused\n\t🕵🏿‍♀️;;Dark|unused\n#;English ignored;opaque\n\n",
+            ),
+        )
+        for (key in listOf("\t✋+tones", "✋ a+tones", "✋+tones+tones", "✋+tonesSuffix")) {
+            rejectSource("en", "must follow one base glyph") { english.replace("✋;", "$key;") }
+        }
+        for (key in listOf("✋🏻", "✋x", "✋\u200D")) {
+            rejectSource("en", "one untoned glyph sequence") { english.replace("✋;", "$key+tones;") }
+        }
+        rejectSource("en", "whole valid group") { english.replace("✋;", "✋+tones;") }
+        rejectSource("en", "whole valid group") {
+            english.replace("✋;Unused;unused\n$handVariants", "✋+tones")
+        }
+        rejectSource("de", "no English key") { template.replace("✋;", "✋+tones;") }
 
         for ((replacement, failure) in listOf(
             "@toneKeywords([\"Light\",\"Medium\",\"Dark\"])" to "five distinct plain tokens",

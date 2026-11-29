@@ -176,16 +176,11 @@
 💤;ZZZ;comic|good|goodnight|night|sleep|sleeping|sleepy|tired|zzz
 
 [people_body]
-👋;waving hand;bye|cya|g2g|greetings|gtg|hand|hello|hey|hi|later|outtie|ttfn|ttyl|wave|yo|you
-	@toneVariants(["👋🏻","👋🏼","👋🏽","👋🏾","👋🏿"])
-🤚;raised back of hand;back|backhand|hand|raised
-	@toneVariants(["🤚🏻","🤚🏼","🤚🏽","🤚🏾","🤚🏿"])
-🖐️;hand with fingers splayed;finger|fingers|hand|raised|splayed|stop
-	@toneVariants(["🖐🏻","🖐🏼","🖐🏽","🖐🏾","🖐🏿"])
-✋;raised hand;5|five|hand|high|raised|stop
-	@toneVariants(["✋🏻","✋🏼","✋🏽","✋🏾","✋🏿"])
-🖖;vulcan salute;finger|hand|hands|salute|Vulcan
-	@toneVariants(["🖖🏻","🖖🏼","🖖🏽","🖖🏾","🖖🏿"])
+👋+tones;waving hand;bye|cya|g2g|greetings|gtg|hand|hello|hey|hi|later|outtie|ttfn|ttyl|wave|yo|you
+🤚+tones;raised back of hand;back|backhand|hand|raised
+🖐️+tones;hand with fingers splayed;finger|fingers|hand|raised|splayed|stop
+✋+tones;raised hand;5|five|hand|high|raised|stop
+🖖+tones;vulcan salute;finger|hand|hands|salute|Vulcan
 🫱;rightwards hand;
 	🫱🏻;rightwards hand: light skin tone;hand|handshake|hold|light skin tone|reach|right|rightward|rightwards|shake
 	🫱🏼;rightwards hand: medium-light skin tone;hand|handshake|hold|medium-light skin tone|reach|right|rightward|rightwards|shake
@@ -222,96 +217,62 @@
 	🫸🏽;rightwards pushing hand: medium skin tone;block|five|halt|hand|high|hold|medium skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
 	🫸🏾;rightwards pushing hand: medium-dark skin tone;block|five|halt|hand|high|hold|medium-dark skin tone|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
 	🫸🏿;rightwards pushing hand: dark skin tone;block|dark skin tone|five|halt|hand|high|hold|pause|push|pushing|refuse|rightward|rightwards|slap|stop|wait
-👌;OK hand;awesome|bet|dope|fleek|fosho|got|gotcha|hand|legit|OK|okay|pinch|rad|sure|sweet|three
-	@toneVariants(["👌🏻","👌🏼","👌🏽","👌🏾","👌🏿"])
-🤌;pinched fingers;fingers|gesture|hand|hold|huh|interrogation|patience|pinched|relax|sarcastic|ugh|what|zip
-	@toneVariants(["🤌🏻","🤌🏼","🤌🏽","🤌🏾","🤌🏿"])
-🤏;pinching hand;amount|bit|fingers|hand|little|pinching|small|sort
-	@toneVariants(["🤏🏻","🤏🏼","🤏🏽","🤏🏾","🤏🏿"])
-✌️;victory hand;hand|peace|v|victory
-	@toneVariants(["✌🏻","✌🏼","✌🏽","✌🏾","✌🏿"])
-🤞;crossed fingers;cross|crossed|finger|fingers|hand|luck
-	@toneVariants(["🤞🏻","🤞🏼","🤞🏽","🤞🏾","🤞🏿"])
+👌+tones;OK hand;awesome|bet|dope|fleek|fosho|got|gotcha|hand|legit|OK|okay|pinch|rad|sure|sweet|three
+🤌+tones;pinched fingers;fingers|gesture|hand|hold|huh|interrogation|patience|pinched|relax|sarcastic|ugh|what|zip
+🤏+tones;pinching hand;amount|bit|fingers|hand|little|pinching|small|sort
+✌️+tones;victory hand;hand|peace|v|victory
+🤞+tones;crossed fingers;cross|crossed|finger|fingers|hand|luck
 🫰;hand with index finger and thumb crossed;
 	🫰🏻;hand with index finger and thumb crossed: light skin tone;&lt;3|crossed|expensive|finger|hand|heart|index|light skin tone|love|money|snap|thumb
 	🫰🏼;hand with index finger and thumb crossed: medium-light skin tone;&lt;3|crossed|expensive|finger|hand|heart|index|love|medium-light skin tone|money|snap|thumb
 	🫰🏽;hand with index finger and thumb crossed: medium skin tone;&lt;3|crossed|expensive|finger|hand|heart|index|love|medium skin tone|money|snap|thumb
 	🫰🏾;hand with index finger and thumb crossed: medium-dark skin tone;&lt;3|crossed|expensive|finger|hand|heart|index|love|medium-dark skin tone|money|snap|thumb
 	🫰🏿;hand with index finger and thumb crossed: dark skin tone;&lt;3|crossed|dark skin tone|expensive|finger|hand|heart|index|love|money|snap|thumb
-🤟;love-you gesture;fingers|gesture|hand|ILY|love|love-you|three|you
-	@toneVariants(["🤟🏻","🤟🏼","🤟🏽","🤟🏾","🤟🏿"])
-🤘;sign of the horns;finger|hand|horns|rock-on|sign
-	@toneVariants(["🤘🏻","🤘🏼","🤘🏽","🤘🏾","🤘🏿"])
-🤙;call me hand;call|hand|hang|loose|me|Shaka
-	@toneVariants(["🤙🏻","🤙🏼","🤙🏽","🤙🏾","🤙🏿"])
-👈;backhand index pointing left;backhand|finger|hand|index|left|point|pointing
-	@toneVariants(["👈🏻","👈🏼","👈🏽","👈🏾","👈🏿"])
-👉;backhand index pointing right;backhand|finger|hand|index|point|pointing|right
-	@toneVariants(["👉🏻","👉🏼","👉🏽","👉🏾","👉🏿"])
-👆;backhand index pointing up;backhand|finger|hand|index|point|pointing|up
-	@toneVariants(["👆🏻","👆🏼","👆🏽","👆🏾","👆🏿"])
-🖕;middle finger;finger|hand|middle
-	@toneVariants(["🖕🏻","🖕🏼","🖕🏽","🖕🏾","🖕🏿"])
-👇;backhand index pointing down;backhand|down|finger|hand|index|point|pointing
-	@toneVariants(["👇🏻","👇🏼","👇🏽","👇🏾","👇🏿"])
-☝️;index pointing up;finger|hand|index|point|pointing|this|up
-	@toneVariants(["☝🏻","☝🏼","☝🏽","☝🏾","☝🏿"])
+🤟+tones;love-you gesture;fingers|gesture|hand|ILY|love|love-you|three|you
+🤘+tones;sign of the horns;finger|hand|horns|rock-on|sign
+🤙+tones;call me hand;call|hand|hang|loose|me|Shaka
+👈+tones;backhand index pointing left;backhand|finger|hand|index|left|point|pointing
+👉+tones;backhand index pointing right;backhand|finger|hand|index|point|pointing|right
+👆+tones;backhand index pointing up;backhand|finger|hand|index|point|pointing|up
+🖕+tones;middle finger;finger|hand|middle
+👇+tones;backhand index pointing down;backhand|down|finger|hand|index|point|pointing
+☝️+tones;index pointing up;finger|hand|index|point|pointing|this|up
 🫵;index pointing at the viewer;
 	🫵🏻;index pointing at the viewer: light skin tone;at|finger|hand|index|light skin tone|pointing|poke|viewer|you
 	🫵🏼;index pointing at the viewer: medium-light skin tone;at|finger|hand|index|medium-light skin tone|pointing|poke|viewer|you
 	🫵🏽;index pointing at the viewer: medium skin tone;at|finger|hand|index|medium skin tone|pointing|poke|viewer|you
 	🫵🏾;index pointing at the viewer: medium-dark skin tone;at|finger|hand|index|medium-dark skin tone|pointing|poke|viewer|you
 	🫵🏿;index pointing at the viewer: dark skin tone;at|dark skin tone|finger|hand|index|pointing|poke|viewer|you
-👍;thumbs up;+1|good|hand|like|thumb|up|yes
-	@toneVariants(["👍🏻","👍🏼","👍🏽","👍🏾","👍🏿"])
-👎;thumbs down;-1|bad|dislike|down|good|hand|no|nope|thumb|thumbs
-	@toneVariants(["👎🏻","👎🏼","👎🏽","👎🏾","👎🏿"])
-✊;raised fist;clenched|fist|hand|punch|raised|solidarity
-	@toneVariants(["✊🏻","✊🏼","✊🏽","✊🏾","✊🏿"])
-👊;oncoming fist;absolutely|agree|boom|bro|bruh|bump|clenched|correct|fist|hand|knuckle|oncoming|pound|punch|rock|ttyl
-	@toneVariants(["👊🏻","👊🏼","👊🏽","👊🏾","👊🏿"])
-🤛;left-facing fist;fist|left-facing|leftwards
-	@toneVariants(["🤛🏻","🤛🏼","🤛🏽","🤛🏾","🤛🏿"])
-🤜;right-facing fist;fist|right-facing|rightwards
-	@toneVariants(["🤜🏻","🤜🏼","🤜🏽","🤜🏾","🤜🏿"])
-👏;clapping hands;applause|approval|awesome|clap|congrats|congratulations|excited|good|great|hand|homie|job|nice|prayed|well|yay
-	@toneVariants(["👏🏻","👏🏼","👏🏽","👏🏾","👏🏿"])
-🙌;raising hands;celebration|gesture|hand|hands|hooray|praise|raised|raising
-	@toneVariants(["🙌🏻","🙌🏼","🙌🏽","🙌🏾","🙌🏿"])
+👍+tones;thumbs up;+1|good|hand|like|thumb|up|yes
+👎+tones;thumbs down;-1|bad|dislike|down|good|hand|no|nope|thumb|thumbs
+✊+tones;raised fist;clenched|fist|hand|punch|raised|solidarity
+👊+tones;oncoming fist;absolutely|agree|boom|bro|bruh|bump|clenched|correct|fist|hand|knuckle|oncoming|pound|punch|rock|ttyl
+🤛+tones;left-facing fist;fist|left-facing|leftwards
+🤜+tones;right-facing fist;fist|right-facing|rightwards
+👏+tones;clapping hands;applause|approval|awesome|clap|congrats|congratulations|excited|good|great|hand|homie|job|nice|prayed|well|yay
+🙌+tones;raising hands;celebration|gesture|hand|hands|hooray|praise|raised|raising
 🫶;heart hands;
 	🫶🏻;heart hands: light skin tone;&lt;3|hands|heart|light skin tone|love|you
 	🫶🏼;heart hands: medium-light skin tone;&lt;3|hands|heart|love|medium-light skin tone|you
 	🫶🏽;heart hands: medium skin tone;&lt;3|hands|heart|love|medium skin tone|you
 	🫶🏾;heart hands: medium-dark skin tone;&lt;3|hands|heart|love|medium-dark skin tone|you
 	🫶🏿;heart hands: dark skin tone;&lt;3|dark skin tone|hands|heart|love|you
-👐;open hands;hand|hands|hug|jazz|open|swerve
-	@toneVariants(["👐🏻","👐🏼","👐🏽","👐🏾","👐🏿"])
-🤲;palms up together;cupped|dua|hands|palms|pray|prayer|together|up|wish
-	@toneVariants(["🤲🏻","🤲🏼","🤲🏽","🤲🏾","🤲🏿"])
+👐+tones;open hands;hand|hands|hug|jazz|open|swerve
+🤲+tones;palms up together;cupped|dua|hands|palms|pray|prayer|together|up|wish
 🤝;handshake;agreement|deal|hand|handshake|meeting|shake
 	@toneVariants(["🤝🏻","🤝🏼","🤝🏽","🤝🏾","🤝🏿","🫱🏻‍🫲🏼","🫱🏻‍🫲🏽","🫱🏻‍🫲🏾","🫱🏻‍🫲🏿","🫱🏼‍🫲🏻","🫱🏼‍🫲🏽","🫱🏼‍🫲🏾","🫱🏼‍🫲🏿","🫱🏽‍🫲🏻","🫱🏽‍🫲🏼","🫱🏽‍🫲🏾","🫱🏽‍🫲🏿","🫱🏾‍🫲🏻","🫱🏾‍🫲🏼","🫱🏾‍🫲🏽","🫱🏾‍🫲🏿","🫱🏿‍🫲🏻","🫱🏿‍🫲🏼","🫱🏿‍🫲🏽","🫱🏿‍🫲🏾"])
-🙏;folded hands;appreciate|ask|beg|blessed|bow|cmon|five|folded|gesture|hand|high|please|pray|thanks|thx
-	@toneVariants(["🙏🏻","🙏🏼","🙏🏽","🙏🏾","🙏🏿"])
-✍️;writing hand;hand|write|writing
-	@toneVariants(["✍🏻","✍🏼","✍🏽","✍🏾","✍🏿"])
-💅;nail polish;bored|care|cosmetics|done|makeup|manicure|nail|polish|whatever
-	@toneVariants(["💅🏻","💅🏼","💅🏽","💅🏾","💅🏿"])
-🤳;selfie;camera|phone|selfie
-	@toneVariants(["🤳🏻","🤳🏼","🤳🏽","🤳🏾","🤳🏿"])
-💪;flexed biceps;arm|beast|bench|biceps|bodybuilder|bro|curls|flex|gains|gym|jacked|muscle|press|ripped|strong|weightlift
-	@toneVariants(["💪🏻","💪🏼","💪🏽","💪🏾","💪🏿"])
+🙏+tones;folded hands;appreciate|ask|beg|blessed|bow|cmon|five|folded|gesture|hand|high|please|pray|thanks|thx
+✍️+tones;writing hand;hand|write|writing
+💅+tones;nail polish;bored|care|cosmetics|done|makeup|manicure|nail|polish|whatever
+🤳+tones;selfie;camera|phone|selfie
+💪+tones;flexed biceps;arm|beast|bench|biceps|bodybuilder|bro|curls|flex|gains|gym|jacked|muscle|press|ripped|strong|weightlift
 🦾;mechanical arm;accessibility|arm|mechanical|prosthetic
 🦿;mechanical leg;accessibility|leg|mechanical|prosthetic
-🦵;leg;bent|foot|kick|knee|leg|limb
-	@toneVariants(["🦵🏻","🦵🏼","🦵🏽","🦵🏾","🦵🏿"])
-🦶;foot;ankle|feet|foot|kick|stomp
-	@toneVariants(["🦶🏻","🦶🏼","🦶🏽","🦶🏾","🦶🏿"])
-👂;ear;body|ear|ears|hear|hearing|listen|listening|sound
-	@toneVariants(["👂🏻","👂🏼","👂🏽","👂🏾","👂🏿"])
-🦻;ear with hearing aid;accessibility|aid|ear|hard|hearing
-	@toneVariants(["🦻🏻","🦻🏼","🦻🏽","🦻🏾","🦻🏿"])
-👃;nose;body|nose|noses|nosey|odor|smell|smells
-	@toneVariants(["👃🏻","👃🏼","👃🏽","👃🏾","👃🏿"])
+🦵+tones;leg;bent|foot|kick|knee|leg|limb
+🦶+tones;foot;ankle|feet|foot|kick|stomp
+👂+tones;ear;body|ear|ears|hear|hearing|listen|listening|sound
+🦻+tones;ear with hearing aid;accessibility|aid|ear|hard|hearing
+👃+tones;nose;body|nose|noses|nosey|odor|smell|smells
 🧠;brain;brain|intelligent|smart
 🫀;anatomical heart;anatomical|beat|cardiology|heart|heartbeat|organ|pulse|real|red
 🫁;lungs;breath|breathe|exhalation|inhalation|lung|lungs|organ|respiration
@@ -322,270 +283,144 @@
 👅;tongue;body|lick|slurp|tongue
 👄;mouth;beauty|body|kiss|kissing|lips|lipstick|mouth
 🫦;biting lip;
-👶;baby;babies|baby|children|goo|infant|newborn|pregnant|young
-	@toneVariants(["👶🏻","👶🏼","👶🏽","👶🏾","👶🏿"])
-🧒;child;bright-eyed|child|grandchild|kid|young|younger
-	@toneVariants(["🧒🏻","🧒🏼","🧒🏽","🧒🏾","🧒🏿"])
-👦;boy;boy|bright-eyed|child|grandson|kid|son|young|younger
-	@toneVariants(["👦🏻","👦🏼","👦🏽","👦🏾","👦🏿"])
-👧;girl;bright-eyed|child|daughter|girl|granddaughter|kid|Virgo|young|younger|zodiac
-	@toneVariants(["👧🏻","👧🏼","👧🏽","👧🏾","👧🏿"])
-🧑;person;adult|person
-	@toneVariants(["🧑🏻","🧑🏼","🧑🏽","🧑🏾","🧑🏿"])
+👶+tones;baby;babies|baby|children|goo|infant|newborn|pregnant|young
+🧒+tones;child;bright-eyed|child|grandchild|kid|young|younger
+👦+tones;boy;boy|bright-eyed|child|grandson|kid|son|young|younger
+👧+tones;girl;bright-eyed|child|daughter|girl|granddaughter|kid|Virgo|young|younger|zodiac
+🧑+tones;person;adult|person
 👱;person: blond hair;blond|blond-haired|human|person
 	👱🏻;person: light skin tone, blond hair;blond|blond hair|blond-haired|human|light skin tone|person
 	👱🏼;person: medium-light skin tone, blond hair;blond|blond hair|blond-haired|human|medium-light skin tone|person
 	👱🏽;person: medium skin tone, blond hair;blond|blond hair|blond-haired|human|medium skin tone|person
 	👱🏾;person: medium-dark skin tone, blond hair;blond|blond hair|blond-haired|human|medium-dark skin tone|person
 	👱🏿;person: dark skin tone, blond hair;blond|blond hair|blond-haired|dark skin tone|human|person
-👨;man;adult|bro|man
-	@toneVariants(["👨🏻","👨🏼","👨🏽","👨🏾","👨🏿"])
-🧔;person: beard;beard|bearded|person|whiskers
-	@toneVariants(["🧔🏻","🧔🏼","🧔🏽","🧔🏾","🧔🏿"])
-🧔‍♂️;man: beard;beard|bearded|man|whiskers
-	@toneVariants(["🧔🏻‍♂️","🧔🏼‍♂️","🧔🏽‍♂️","🧔🏾‍♂️","🧔🏿‍♂️"])
-🧔‍♀️;woman: beard;beard|bearded|whiskers|woman
-	@toneVariants(["🧔🏻‍♀️","🧔🏼‍♀️","🧔🏽‍♀️","🧔🏾‍♀️","🧔🏿‍♀️"])
-👨‍🦰;man: red hair;adult|bro|man|red hair
-	@toneVariants(["👨🏻‍🦰","👨🏼‍🦰","👨🏽‍🦰","👨🏾‍🦰","👨🏿‍🦰"])
-👨‍🦱;man: curly hair;adult|bro|curly hair|man
-	@toneVariants(["👨🏻‍🦱","👨🏼‍🦱","👨🏽‍🦱","👨🏾‍🦱","👨🏿‍🦱"])
-👨‍🦳;man: white hair;adult|bro|man|white hair
-	@toneVariants(["👨🏻‍🦳","👨🏼‍🦳","👨🏽‍🦳","👨🏾‍🦳","👨🏿‍🦳"])
-👨‍🦲;man: bald;adult|bald|bro|man
-	@toneVariants(["👨🏻‍🦲","👨🏼‍🦲","👨🏽‍🦲","👨🏾‍🦲","👨🏿‍🦲"])
-👩;woman;adult|lady|woman
-	@toneVariants(["👩🏻","👩🏼","👩🏽","👩🏾","👩🏿"])
-👩‍🦰;woman: red hair;adult|lady|red hair|woman
-	@toneVariants(["👩🏻‍🦰","👩🏼‍🦰","👩🏽‍🦰","👩🏾‍🦰","👩🏿‍🦰"])
-🧑‍🦰;person: red hair;adult|person|red hair
-	@toneVariants(["🧑🏻‍🦰","🧑🏼‍🦰","🧑🏽‍🦰","🧑🏾‍🦰","🧑🏿‍🦰"])
-👩‍🦱;woman: curly hair;adult|curly hair|lady|woman
-	@toneVariants(["👩🏻‍🦱","👩🏼‍🦱","👩🏽‍🦱","👩🏾‍🦱","👩🏿‍🦱"])
-🧑‍🦱;person: curly hair;adult|curly hair|person
-	@toneVariants(["🧑🏻‍🦱","🧑🏼‍🦱","🧑🏽‍🦱","🧑🏾‍🦱","🧑🏿‍🦱"])
-👩‍🦳;woman: white hair;adult|lady|white hair|woman
-	@toneVariants(["👩🏻‍🦳","👩🏼‍🦳","👩🏽‍🦳","👩🏾‍🦳","👩🏿‍🦳"])
-🧑‍🦳;person: white hair;adult|person|white hair
-	@toneVariants(["🧑🏻‍🦳","🧑🏼‍🦳","🧑🏽‍🦳","🧑🏾‍🦳","🧑🏿‍🦳"])
-👩‍🦲;woman: bald;adult|bald|lady|woman
-	@toneVariants(["👩🏻‍🦲","👩🏼‍🦲","👩🏽‍🦲","👩🏾‍🦲","👩🏿‍🦲"])
-🧑‍🦲;person: bald;adult|bald|person
-	@toneVariants(["🧑🏻‍🦲","🧑🏼‍🦲","🧑🏽‍🦲","🧑🏾‍🦲","🧑🏿‍🦲"])
-👱‍♀️;woman: blond hair;blond|blond-haired|blonde|hair|woman
-	@toneVariants(["👱🏻‍♀️","👱🏼‍♀️","👱🏽‍♀️","👱🏾‍♀️","👱🏿‍♀️"])
-👱‍♂️;man: blond hair;blond|blond-haired|hair|man
-	@toneVariants(["👱🏻‍♂️","👱🏼‍♂️","👱🏽‍♂️","👱🏾‍♂️","👱🏿‍♂️"])
-🧓;older person;adult|elderly|grandparent|old|person|wise
-	@toneVariants(["🧓🏻","🧓🏼","🧓🏽","🧓🏾","🧓🏿"])
-👴;old man;adult|bald|elderly|gramps|grandfather|grandpa|man|old|wise
-	@toneVariants(["👴🏻","👴🏼","👴🏽","👴🏾","👴🏿"])
-👵;old woman;adult|elderly|grandma|grandmother|granny|lady|old|wise|woman
-	@toneVariants(["👵🏻","👵🏼","👵🏽","👵🏾","👵🏿"])
-🙍;person frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|person|upset
-	@toneVariants(["🙍🏻","🙍🏼","🙍🏽","🙍🏾","🙍🏿"])
-🙍‍♂️;man frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|man|upset
-	@toneVariants(["🙍🏻‍♂️","🙍🏼‍♂️","🙍🏽‍♂️","🙍🏾‍♂️","🙍🏿‍♂️"])
-🙍‍♀️;woman frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|upset|woman
-	@toneVariants(["🙍🏻‍♀️","🙍🏼‍♀️","🙍🏽‍♀️","🙍🏾‍♀️","🙍🏿‍♀️"])
-🙎;person pouting;disappointed|downtrodden|frown|grimace|person|pouting|scowl|sulk|upset|whine
-	@toneVariants(["🙎🏻","🙎🏼","🙎🏽","🙎🏾","🙎🏿"])
-🙎‍♂️;man pouting;disappointed|downtrodden|frown|grimace|man|pouting|scowl|sulk|upset|whine
-	@toneVariants(["🙎🏻‍♂️","🙎🏼‍♂️","🙎🏽‍♂️","🙎🏾‍♂️","🙎🏿‍♂️"])
-🙎‍♀️;woman pouting;disappointed|downtrodden|frown|grimace|pouting|scowl|sulk|upset|whine|woman
-	@toneVariants(["🙎🏻‍♀️","🙎🏼‍♀️","🙎🏽‍♀️","🙎🏾‍♀️","🙎🏿‍♀️"])
-🙅;person gesturing NO;forbidden|gesture|hand|NO|not|person|prohibit
-	@toneVariants(["🙅🏻","🙅🏼","🙅🏽","🙅🏾","🙅🏿"])
-🙅‍♂️;man gesturing NO;forbidden|gesture|hand|man|NO|not|prohibit
-	@toneVariants(["🙅🏻‍♂️","🙅🏼‍♂️","🙅🏽‍♂️","🙅🏾‍♂️","🙅🏿‍♂️"])
-🙅‍♀️;woman gesturing NO;forbidden|gesture|hand|NO|not|prohibit|woman
-	@toneVariants(["🙅🏻‍♀️","🙅🏼‍♀️","🙅🏽‍♀️","🙅🏾‍♀️","🙅🏿‍♀️"])
-🙆;person gesturing OK;exercise|gesture|gesturing|hand|OK|omg|person
-	@toneVariants(["🙆🏻","🙆🏼","🙆🏽","🙆🏾","🙆🏿"])
-🙆‍♂️;man gesturing OK;exercise|gesture|gesturing|hand|man|OK|omg
-	@toneVariants(["🙆🏻‍♂️","🙆🏼‍♂️","🙆🏽‍♂️","🙆🏾‍♂️","🙆🏿‍♂️"])
-🙆‍♀️;woman gesturing OK;exercise|gesture|gesturing|hand|OK|omg|woman
-	@toneVariants(["🙆🏻‍♀️","🙆🏼‍♀️","🙆🏽‍♀️","🙆🏾‍♀️","🙆🏿‍♀️"])
-💁;person tipping hand;fetch|flick|flip|gossip|hand|person|sarcasm|sarcastic|sassy|seriously|tipping|whatever
-	@toneVariants(["💁🏻","💁🏼","💁🏽","💁🏾","💁🏿"])
-💁‍♂️;man tipping hand;fetch|flick|flip|gossip|hand|man|sarcasm|sarcastic|sassy|seriously|tipping|whatever
-	@toneVariants(["💁🏻‍♂️","💁🏼‍♂️","💁🏽‍♂️","💁🏾‍♂️","💁🏿‍♂️"])
-💁‍♀️;woman tipping hand;fetch|flick|flip|gossip|hand|sarcasm|sarcastic|sassy|seriously|tipping|whatever|woman
-	@toneVariants(["💁🏻‍♀️","💁🏼‍♀️","💁🏽‍♀️","💁🏾‍♀️","💁🏿‍♀️"])
-🙋;person raising hand;gesture|hand|here|know|me|person|pick|question|raise|raising
-	@toneVariants(["🙋🏻","🙋🏼","🙋🏽","🙋🏾","🙋🏿"])
-🙋‍♂️;man raising hand;gesture|hand|here|know|man|me|pick|question|raise|raising
-	@toneVariants(["🙋🏻‍♂️","🙋🏼‍♂️","🙋🏽‍♂️","🙋🏾‍♂️","🙋🏿‍♂️"])
-🙋‍♀️;woman raising hand;gesture|hand|here|know|me|pick|question|raise|raising|woman
-	@toneVariants(["🙋🏻‍♀️","🙋🏼‍♀️","🙋🏽‍♀️","🙋🏾‍♀️","🙋🏿‍♀️"])
-🧏;deaf person;accessibility|deaf|ear|gesture|hear|person
-	@toneVariants(["🧏🏻","🧏🏼","🧏🏽","🧏🏾","🧏🏿"])
-🧏‍♂️;deaf man;accessibility|deaf|ear|gesture|hear|man
-	@toneVariants(["🧏🏻‍♂️","🧏🏼‍♂️","🧏🏽‍♂️","🧏🏾‍♂️","🧏🏿‍♂️"])
-🧏‍♀️;deaf woman;accessibility|deaf|ear|gesture|hear|woman
-	@toneVariants(["🧏🏻‍♀️","🧏🏼‍♀️","🧏🏽‍♀️","🧏🏾‍♀️","🧏🏿‍♀️"])
-🙇;person bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|meditate|meditation|person|pity|regret|sorry
-	@toneVariants(["🙇🏻","🙇🏼","🙇🏽","🙇🏾","🙇🏿"])
-🙇‍♂️;man bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|man|meditate|meditation|pity|regret|sorry
-	@toneVariants(["🙇🏻‍♂️","🙇🏼‍♂️","🙇🏽‍♂️","🙇🏾‍♂️","🙇🏿‍♂️"])
-🙇‍♀️;woman bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|meditate|meditation|pity|regret|sorry|woman
-	@toneVariants(["🙇🏻‍♀️","🙇🏼‍♀️","🙇🏽‍♀️","🙇🏾‍♀️","🙇🏿‍♀️"])
-🤦;person facepalming;again|bewilder|disbelief|exasperation|facepalm|no|not|oh|omg|person|shock|smh
-	@toneVariants(["🤦🏻","🤦🏼","🤦🏽","🤦🏾","🤦🏿"])
-🤦‍♂️;man facepalming;again|bewilder|disbelief|exasperation|facepalm|man|no|not|oh|omg|shock|smh
-	@toneVariants(["🤦🏻‍♂️","🤦🏼‍♂️","🤦🏽‍♂️","🤦🏾‍♂️","🤦🏿‍♂️"])
-🤦‍♀️;woman facepalming;again|bewilder|disbelief|exasperation|facepalm|no|not|oh|omg|shock|smh|woman
-	@toneVariants(["🤦🏻‍♀️","🤦🏼‍♀️","🤦🏽‍♀️","🤦🏾‍♀️","🤦🏿‍♀️"])
-🤷;person shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|maybe|person|shrug|shrugging|whatever|who
-	@toneVariants(["🤷🏻","🤷🏼","🤷🏽","🤷🏾","🤷🏿"])
-🤷‍♂️;man shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|man|maybe|shrug|shrugging|whatever|who
-	@toneVariants(["🤷🏻‍♂️","🤷🏼‍♂️","🤷🏽‍♂️","🤷🏾‍♂️","🤷🏿‍♂️"])
-🤷‍♀️;woman shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|maybe|shrug|shrugging|whatever|who|woman
-	@toneVariants(["🤷🏻‍♀️","🤷🏼‍♀️","🤷🏽‍♀️","🤷🏾‍♀️","🤷🏿‍♀️"])
-🧑‍⚕️;health worker;doctor|health|healthcare|nurse|therapist|worker
-	@toneVariants(["🧑🏻‍⚕️","🧑🏼‍⚕️","🧑🏽‍⚕️","🧑🏾‍⚕️","🧑🏿‍⚕️"])
-👨‍⚕️;man health worker;doctor|health|healthcare|man|nurse|therapist|worker
-	@toneVariants(["👨🏻‍⚕️","👨🏼‍⚕️","👨🏽‍⚕️","👨🏾‍⚕️","👨🏿‍⚕️"])
-👩‍⚕️;woman health worker;doctor|health|healthcare|nurse|therapist|woman|worker
-	@toneVariants(["👩🏻‍⚕️","👩🏼‍⚕️","👩🏽‍⚕️","👩🏾‍⚕️","👩🏿‍⚕️"])
-🧑‍🎓;student;graduate|student
-	@toneVariants(["🧑🏻‍🎓","🧑🏼‍🎓","🧑🏽‍🎓","🧑🏾‍🎓","🧑🏿‍🎓"])
-👨‍🎓;man student;graduate|man|student
-	@toneVariants(["👨🏻‍🎓","👨🏼‍🎓","👨🏽‍🎓","👨🏾‍🎓","👨🏿‍🎓"])
-👩‍🎓;woman student;graduate|student|woman
-	@toneVariants(["👩🏻‍🎓","👩🏼‍🎓","👩🏽‍🎓","👩🏾‍🎓","👩🏿‍🎓"])
-🧑‍🏫;teacher;instructor|lecturer|professor|teacher
-	@toneVariants(["🧑🏻‍🏫","🧑🏼‍🏫","🧑🏽‍🏫","🧑🏾‍🏫","🧑🏿‍🏫"])
-👨‍🏫;man teacher;instructor|lecturer|man|professor|teacher
-	@toneVariants(["👨🏻‍🏫","👨🏼‍🏫","👨🏽‍🏫","👨🏾‍🏫","👨🏿‍🏫"])
-👩‍🏫;woman teacher;instructor|lecturer|professor|teacher|woman
-	@toneVariants(["👩🏻‍🏫","👩🏼‍🏫","👩🏽‍🏫","👩🏾‍🏫","👩🏿‍🏫"])
-🧑‍⚖️;judge;judge|justice|law|scales
-	@toneVariants(["🧑🏻‍⚖️","🧑🏼‍⚖️","🧑🏽‍⚖️","🧑🏾‍⚖️","🧑🏿‍⚖️"])
-👨‍⚖️;man judge;judge|justice|law|man|scales
-	@toneVariants(["👨🏻‍⚖️","👨🏼‍⚖️","👨🏽‍⚖️","👨🏾‍⚖️","👨🏿‍⚖️"])
-👩‍⚖️;woman judge;judge|justice|law|scales|woman
-	@toneVariants(["👩🏻‍⚖️","👩🏼‍⚖️","👩🏽‍⚖️","👩🏾‍⚖️","👩🏿‍⚖️"])
-🧑‍🌾;farmer;farmer|gardener|rancher
-	@toneVariants(["🧑🏻‍🌾","🧑🏼‍🌾","🧑🏽‍🌾","🧑🏾‍🌾","🧑🏿‍🌾"])
-👨‍🌾;man farmer;farmer|gardener|man|rancher
-	@toneVariants(["👨🏻‍🌾","👨🏼‍🌾","👨🏽‍🌾","👨🏾‍🌾","👨🏿‍🌾"])
-👩‍🌾;woman farmer;farmer|gardener|rancher|woman
-	@toneVariants(["👩🏻‍🌾","👩🏼‍🌾","👩🏽‍🌾","👩🏾‍🌾","👩🏿‍🌾"])
-🧑‍🍳;cook;chef|cook
-	@toneVariants(["🧑🏻‍🍳","🧑🏼‍🍳","🧑🏽‍🍳","🧑🏾‍🍳","🧑🏿‍🍳"])
-👨‍🍳;man cook;chef|cook|man
-	@toneVariants(["👨🏻‍🍳","👨🏼‍🍳","👨🏽‍🍳","👨🏾‍🍳","👨🏿‍🍳"])
-👩‍🍳;woman cook;chef|cook|woman
-	@toneVariants(["👩🏻‍🍳","👩🏼‍🍳","👩🏽‍🍳","👩🏾‍🍳","👩🏿‍🍳"])
-🧑‍🔧;mechanic;electrician|mechanic|plumber|tradesperson
-	@toneVariants(["🧑🏻‍🔧","🧑🏼‍🔧","🧑🏽‍🔧","🧑🏾‍🔧","🧑🏿‍🔧"])
-👨‍🔧;man mechanic;electrician|man|mechanic|plumber|tradesperson
-	@toneVariants(["👨🏻‍🔧","👨🏼‍🔧","👨🏽‍🔧","👨🏾‍🔧","👨🏿‍🔧"])
-👩‍🔧;woman mechanic;electrician|mechanic|plumber|tradesperson|woman
-	@toneVariants(["👩🏻‍🔧","👩🏼‍🔧","👩🏽‍🔧","👩🏾‍🔧","👩🏿‍🔧"])
-🧑‍🏭;factory worker;assembly|factory|industrial|worker
-	@toneVariants(["🧑🏻‍🏭","🧑🏼‍🏭","🧑🏽‍🏭","🧑🏾‍🏭","🧑🏿‍🏭"])
-👨‍🏭;man factory worker;assembly|factory|industrial|man|worker
-	@toneVariants(["👨🏻‍🏭","👨🏼‍🏭","👨🏽‍🏭","👨🏾‍🏭","👨🏿‍🏭"])
-👩‍🏭;woman factory worker;assembly|factory|industrial|woman|worker
-	@toneVariants(["👩🏻‍🏭","👩🏼‍🏭","👩🏽‍🏭","👩🏾‍🏭","👩🏿‍🏭"])
-🧑‍💼;office worker;architect|business|manager|office|white-collar|worker
-	@toneVariants(["🧑🏻‍💼","🧑🏼‍💼","🧑🏽‍💼","🧑🏾‍💼","🧑🏿‍💼"])
-👨‍💼;man office worker;architect|business|man|manager|office|white-collar|worker
-	@toneVariants(["👨🏻‍💼","👨🏼‍💼","👨🏽‍💼","👨🏾‍💼","👨🏿‍💼"])
-👩‍💼;woman office worker;architect|business|manager|office|white-collar|woman|worker
-	@toneVariants(["👩🏻‍💼","👩🏼‍💼","👩🏽‍💼","👩🏾‍💼","👩🏿‍💼"])
-🧑‍🔬;scientist;biologist|chemist|engineer|mathematician|physicist|scientist
-	@toneVariants(["🧑🏻‍🔬","🧑🏼‍🔬","🧑🏽‍🔬","🧑🏾‍🔬","🧑🏿‍🔬"])
-👨‍🔬;man scientist;biologist|chemist|engineer|man|mathematician|physicist|scientist
-	@toneVariants(["👨🏻‍🔬","👨🏼‍🔬","👨🏽‍🔬","👨🏾‍🔬","👨🏿‍🔬"])
-👩‍🔬;woman scientist;biologist|chemist|engineer|mathematician|physicist|scientist|woman
-	@toneVariants(["👩🏻‍🔬","👩🏼‍🔬","👩🏽‍🔬","👩🏾‍🔬","👩🏿‍🔬"])
-🧑‍💻;technologist;coder|computer|developer|inventor|software|technologist
-	@toneVariants(["🧑🏻‍💻","🧑🏼‍💻","🧑🏽‍💻","🧑🏾‍💻","🧑🏿‍💻"])
-👨‍💻;man technologist;coder|computer|developer|inventor|man|software|technologist
-	@toneVariants(["👨🏻‍💻","👨🏼‍💻","👨🏽‍💻","👨🏾‍💻","👨🏿‍💻"])
-👩‍💻;woman technologist;coder|computer|developer|inventor|software|technologist|woman
-	@toneVariants(["👩🏻‍💻","👩🏼‍💻","👩🏽‍💻","👩🏾‍💻","👩🏿‍💻"])
-🧑‍🎤;singer;actor|entertainer|rock|rockstar|singer|star
-	@toneVariants(["🧑🏻‍🎤","🧑🏼‍🎤","🧑🏽‍🎤","🧑🏾‍🎤","🧑🏿‍🎤"])
-👨‍🎤;man singer;actor|entertainer|man|rock|rockstar|singer|star
-	@toneVariants(["👨🏻‍🎤","👨🏼‍🎤","👨🏽‍🎤","👨🏾‍🎤","👨🏿‍🎤"])
-👩‍🎤;woman singer;actor|entertainer|rock|rockstar|singer|star|woman
-	@toneVariants(["👩🏻‍🎤","👩🏼‍🎤","👩🏽‍🎤","👩🏾‍🎤","👩🏿‍🎤"])
-🧑‍🎨;artist;artist|palette
-	@toneVariants(["🧑🏻‍🎨","🧑🏼‍🎨","🧑🏽‍🎨","🧑🏾‍🎨","🧑🏿‍🎨"])
-👨‍🎨;man artist;artist|man|palette
-	@toneVariants(["👨🏻‍🎨","👨🏼‍🎨","👨🏽‍🎨","👨🏾‍🎨","👨🏿‍🎨"])
-👩‍🎨;woman artist;artist|palette|woman
-	@toneVariants(["👩🏻‍🎨","👩🏼‍🎨","👩🏽‍🎨","👩🏾‍🎨","👩🏿‍🎨"])
-🧑‍✈️;pilot;pilot|plane
-	@toneVariants(["🧑🏻‍✈️","🧑🏼‍✈️","🧑🏽‍✈️","🧑🏾‍✈️","🧑🏿‍✈️"])
-👨‍✈️;man pilot;man|pilot|plane
-	@toneVariants(["👨🏻‍✈️","👨🏼‍✈️","👨🏽‍✈️","👨🏾‍✈️","👨🏿‍✈️"])
-👩‍✈️;woman pilot;pilot|plane|woman
-	@toneVariants(["👩🏻‍✈️","👩🏼‍✈️","👩🏽‍✈️","👩🏾‍✈️","👩🏿‍✈️"])
-🧑‍🚀;astronaut;astronaut|rocket|space
-	@toneVariants(["🧑🏻‍🚀","🧑🏼‍🚀","🧑🏽‍🚀","🧑🏾‍🚀","🧑🏿‍🚀"])
-👨‍🚀;man astronaut;astronaut|man|rocket|space
-	@toneVariants(["👨🏻‍🚀","👨🏼‍🚀","👨🏽‍🚀","👨🏾‍🚀","👨🏿‍🚀"])
-👩‍🚀;woman astronaut;astronaut|rocket|space|woman
-	@toneVariants(["👩🏻‍🚀","👩🏼‍🚀","👩🏽‍🚀","👩🏾‍🚀","👩🏿‍🚀"])
-🧑‍🚒;firefighter;fire|firefighter|firetruck
-	@toneVariants(["🧑🏻‍🚒","🧑🏼‍🚒","🧑🏽‍🚒","🧑🏾‍🚒","🧑🏿‍🚒"])
-👨‍🚒;man firefighter;fire|firefighter|firetruck|man
-	@toneVariants(["👨🏻‍🚒","👨🏼‍🚒","👨🏽‍🚒","👨🏾‍🚒","👨🏿‍🚒"])
-👩‍🚒;woman firefighter;fire|firefighter|firetruck|woman
-	@toneVariants(["👩🏻‍🚒","👩🏼‍🚒","👩🏽‍🚒","👩🏾‍🚒","👩🏿‍🚒"])
-👮;police officer;apprehend|arrest|citation|cop|law|officer|over|police|pulled|undercover
-	@toneVariants(["👮🏻","👮🏼","👮🏽","👮🏾","👮🏿"])
-👮‍♂️;man police officer;apprehend|arrest|citation|cop|law|man|officer|over|police|pulled|undercover
-	@toneVariants(["👮🏻‍♂️","👮🏼‍♂️","👮🏽‍♂️","👮🏾‍♂️","👮🏿‍♂️"])
-👮‍♀️;woman police officer;apprehend|arrest|citation|cop|law|officer|over|police|pulled|undercover|woman
-	@toneVariants(["👮🏻‍♀️","👮🏼‍♀️","👮🏽‍♀️","👮🏾‍♀️","👮🏿‍♀️"])
-🕵️;detective;detective|sleuth|spy
-	@toneVariants(["🕵🏻","🕵🏼","🕵🏽","🕵🏾","🕵🏿"])
-🕵️‍♂️;man detective;detective|man|sleuth|spy
-	@toneVariants(["🕵🏻‍♂️","🕵🏼‍♂️","🕵🏽‍♂️","🕵🏾‍♂️","🕵🏿‍♂️"])
-🕵️‍♀️;woman detective;detective|sleuth|spy|woman
-	@toneVariants(["🕵🏻‍♀️","🕵🏼‍♀️","🕵🏽‍♀️","🕵🏾‍♀️","🕵🏿‍♀️"])
-💂;guard;buckingham|guard|helmet|london|palace
-	@toneVariants(["💂🏻","💂🏼","💂🏽","💂🏾","💂🏿"])
-💂‍♂️;man guard;buckingham|guard|helmet|london|man|palace
-	@toneVariants(["💂🏻‍♂️","💂🏼‍♂️","💂🏽‍♂️","💂🏾‍♂️","💂🏿‍♂️"])
-💂‍♀️;woman guard;buckingham|guard|helmet|london|palace|woman
-	@toneVariants(["💂🏻‍♀️","💂🏼‍♀️","💂🏽‍♀️","💂🏾‍♀️","💂🏿‍♀️"])
-🥷;ninja;assassin|fight|fighter|hidden|ninja|person|secret|skills|sly|soldier|stealth|war
-	@toneVariants(["🥷🏻","🥷🏼","🥷🏽","🥷🏾","🥷🏿"])
-👷;construction worker;build|construction|fix|hardhat|hat|man|person|rebuild|remodel|repair|work|worker
-	@toneVariants(["👷🏻","👷🏼","👷🏽","👷🏾","👷🏿"])
-👷‍♂️;man construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|work|worker
-	@toneVariants(["👷🏻‍♂️","👷🏼‍♂️","👷🏽‍♂️","👷🏾‍♂️","👷🏿‍♂️"])
-👷‍♀️;woman construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|woman|work|worker
-	@toneVariants(["👷🏻‍♀️","👷🏼‍♀️","👷🏽‍♀️","👷🏾‍♀️","👷🏿‍♀️"])
+👨+tones;man;adult|bro|man
+🧔+tones;person: beard;beard|bearded|person|whiskers
+🧔‍♂️+tones;man: beard;beard|bearded|man|whiskers
+🧔‍♀️+tones;woman: beard;beard|bearded|whiskers|woman
+👨‍🦰+tones;man: red hair;adult|bro|man|red hair
+👨‍🦱+tones;man: curly hair;adult|bro|curly hair|man
+👨‍🦳+tones;man: white hair;adult|bro|man|white hair
+👨‍🦲+tones;man: bald;adult|bald|bro|man
+👩+tones;woman;adult|lady|woman
+👩‍🦰+tones;woman: red hair;adult|lady|red hair|woman
+🧑‍🦰+tones;person: red hair;adult|person|red hair
+👩‍🦱+tones;woman: curly hair;adult|curly hair|lady|woman
+🧑‍🦱+tones;person: curly hair;adult|curly hair|person
+👩‍🦳+tones;woman: white hair;adult|lady|white hair|woman
+🧑‍🦳+tones;person: white hair;adult|person|white hair
+👩‍🦲+tones;woman: bald;adult|bald|lady|woman
+🧑‍🦲+tones;person: bald;adult|bald|person
+👱‍♀️+tones;woman: blond hair;blond|blond-haired|blonde|hair|woman
+👱‍♂️+tones;man: blond hair;blond|blond-haired|hair|man
+🧓+tones;older person;adult|elderly|grandparent|old|person|wise
+👴+tones;old man;adult|bald|elderly|gramps|grandfather|grandpa|man|old|wise
+👵+tones;old woman;adult|elderly|grandma|grandmother|granny|lady|old|wise|woman
+🙍+tones;person frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|person|upset
+🙍‍♂️+tones;man frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|man|upset
+🙍‍♀️+tones;woman frowning;annoyed|disappointed|disgruntled|disturbed|frown|frowning|frustrated|gesture|irritated|upset|woman
+🙎+tones;person pouting;disappointed|downtrodden|frown|grimace|person|pouting|scowl|sulk|upset|whine
+🙎‍♂️+tones;man pouting;disappointed|downtrodden|frown|grimace|man|pouting|scowl|sulk|upset|whine
+🙎‍♀️+tones;woman pouting;disappointed|downtrodden|frown|grimace|pouting|scowl|sulk|upset|whine|woman
+🙅+tones;person gesturing NO;forbidden|gesture|hand|NO|not|person|prohibit
+🙅‍♂️+tones;man gesturing NO;forbidden|gesture|hand|man|NO|not|prohibit
+🙅‍♀️+tones;woman gesturing NO;forbidden|gesture|hand|NO|not|prohibit|woman
+🙆+tones;person gesturing OK;exercise|gesture|gesturing|hand|OK|omg|person
+🙆‍♂️+tones;man gesturing OK;exercise|gesture|gesturing|hand|man|OK|omg
+🙆‍♀️+tones;woman gesturing OK;exercise|gesture|gesturing|hand|OK|omg|woman
+💁+tones;person tipping hand;fetch|flick|flip|gossip|hand|person|sarcasm|sarcastic|sassy|seriously|tipping|whatever
+💁‍♂️+tones;man tipping hand;fetch|flick|flip|gossip|hand|man|sarcasm|sarcastic|sassy|seriously|tipping|whatever
+💁‍♀️+tones;woman tipping hand;fetch|flick|flip|gossip|hand|sarcasm|sarcastic|sassy|seriously|tipping|whatever|woman
+🙋+tones;person raising hand;gesture|hand|here|know|me|person|pick|question|raise|raising
+🙋‍♂️+tones;man raising hand;gesture|hand|here|know|man|me|pick|question|raise|raising
+🙋‍♀️+tones;woman raising hand;gesture|hand|here|know|me|pick|question|raise|raising|woman
+🧏+tones;deaf person;accessibility|deaf|ear|gesture|hear|person
+🧏‍♂️+tones;deaf man;accessibility|deaf|ear|gesture|hear|man
+🧏‍♀️+tones;deaf woman;accessibility|deaf|ear|gesture|hear|woman
+🙇+tones;person bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|meditate|meditation|person|pity|regret|sorry
+🙇‍♂️+tones;man bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|man|meditate|meditation|pity|regret|sorry
+🙇‍♀️+tones;woman bowing;apology|ask|beg|bow|bowing|favor|forgive|gesture|meditate|meditation|pity|regret|sorry|woman
+🤦+tones;person facepalming;again|bewilder|disbelief|exasperation|facepalm|no|not|oh|omg|person|shock|smh
+🤦‍♂️+tones;man facepalming;again|bewilder|disbelief|exasperation|facepalm|man|no|not|oh|omg|shock|smh
+🤦‍♀️+tones;woman facepalming;again|bewilder|disbelief|exasperation|facepalm|no|not|oh|omg|shock|smh|woman
+🤷+tones;person shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|maybe|person|shrug|shrugging|whatever|who
+🤷‍♂️+tones;man shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|man|maybe|shrug|shrugging|whatever|who
+🤷‍♀️+tones;woman shrugging;doubt|dunno|guess|idk|ignorance|indifference|knows|maybe|shrug|shrugging|whatever|who|woman
+🧑‍⚕️+tones;health worker;doctor|health|healthcare|nurse|therapist|worker
+👨‍⚕️+tones;man health worker;doctor|health|healthcare|man|nurse|therapist|worker
+👩‍⚕️+tones;woman health worker;doctor|health|healthcare|nurse|therapist|woman|worker
+🧑‍🎓+tones;student;graduate|student
+👨‍🎓+tones;man student;graduate|man|student
+👩‍🎓+tones;woman student;graduate|student|woman
+🧑‍🏫+tones;teacher;instructor|lecturer|professor|teacher
+👨‍🏫+tones;man teacher;instructor|lecturer|man|professor|teacher
+👩‍🏫+tones;woman teacher;instructor|lecturer|professor|teacher|woman
+🧑‍⚖️+tones;judge;judge|justice|law|scales
+👨‍⚖️+tones;man judge;judge|justice|law|man|scales
+👩‍⚖️+tones;woman judge;judge|justice|law|scales|woman
+🧑‍🌾+tones;farmer;farmer|gardener|rancher
+👨‍🌾+tones;man farmer;farmer|gardener|man|rancher
+👩‍🌾+tones;woman farmer;farmer|gardener|rancher|woman
+🧑‍🍳+tones;cook;chef|cook
+👨‍🍳+tones;man cook;chef|cook|man
+👩‍🍳+tones;woman cook;chef|cook|woman
+🧑‍🔧+tones;mechanic;electrician|mechanic|plumber|tradesperson
+👨‍🔧+tones;man mechanic;electrician|man|mechanic|plumber|tradesperson
+👩‍🔧+tones;woman mechanic;electrician|mechanic|plumber|tradesperson|woman
+🧑‍🏭+tones;factory worker;assembly|factory|industrial|worker
+👨‍🏭+tones;man factory worker;assembly|factory|industrial|man|worker
+👩‍🏭+tones;woman factory worker;assembly|factory|industrial|woman|worker
+🧑‍💼+tones;office worker;architect|business|manager|office|white-collar|worker
+👨‍💼+tones;man office worker;architect|business|man|manager|office|white-collar|worker
+👩‍💼+tones;woman office worker;architect|business|manager|office|white-collar|woman|worker
+🧑‍🔬+tones;scientist;biologist|chemist|engineer|mathematician|physicist|scientist
+👨‍🔬+tones;man scientist;biologist|chemist|engineer|man|mathematician|physicist|scientist
+👩‍🔬+tones;woman scientist;biologist|chemist|engineer|mathematician|physicist|scientist|woman
+🧑‍💻+tones;technologist;coder|computer|developer|inventor|software|technologist
+👨‍💻+tones;man technologist;coder|computer|developer|inventor|man|software|technologist
+👩‍💻+tones;woman technologist;coder|computer|developer|inventor|software|technologist|woman
+🧑‍🎤+tones;singer;actor|entertainer|rock|rockstar|singer|star
+👨‍🎤+tones;man singer;actor|entertainer|man|rock|rockstar|singer|star
+👩‍🎤+tones;woman singer;actor|entertainer|rock|rockstar|singer|star|woman
+🧑‍🎨+tones;artist;artist|palette
+👨‍🎨+tones;man artist;artist|man|palette
+👩‍🎨+tones;woman artist;artist|palette|woman
+🧑‍✈️+tones;pilot;pilot|plane
+👨‍✈️+tones;man pilot;man|pilot|plane
+👩‍✈️+tones;woman pilot;pilot|plane|woman
+🧑‍🚀+tones;astronaut;astronaut|rocket|space
+👨‍🚀+tones;man astronaut;astronaut|man|rocket|space
+👩‍🚀+tones;woman astronaut;astronaut|rocket|space|woman
+🧑‍🚒+tones;firefighter;fire|firefighter|firetruck
+👨‍🚒+tones;man firefighter;fire|firefighter|firetruck|man
+👩‍🚒+tones;woman firefighter;fire|firefighter|firetruck|woman
+👮+tones;police officer;apprehend|arrest|citation|cop|law|officer|over|police|pulled|undercover
+👮‍♂️+tones;man police officer;apprehend|arrest|citation|cop|law|man|officer|over|police|pulled|undercover
+👮‍♀️+tones;woman police officer;apprehend|arrest|citation|cop|law|officer|over|police|pulled|undercover|woman
+🕵️+tones;detective;detective|sleuth|spy
+🕵️‍♂️+tones;man detective;detective|man|sleuth|spy
+🕵️‍♀️+tones;woman detective;detective|sleuth|spy|woman
+💂+tones;guard;buckingham|guard|helmet|london|palace
+💂‍♂️+tones;man guard;buckingham|guard|helmet|london|man|palace
+💂‍♀️+tones;woman guard;buckingham|guard|helmet|london|palace|woman
+🥷+tones;ninja;assassin|fight|fighter|hidden|ninja|person|secret|skills|sly|soldier|stealth|war
+👷+tones;construction worker;build|construction|fix|hardhat|hat|man|person|rebuild|remodel|repair|work|worker
+👷‍♂️+tones;man construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|work|worker
+👷‍♀️+tones;woman construction worker;build|construction|fix|hardhat|hat|man|rebuild|remodel|repair|woman|work|worker
 🫅;person with crown;
 	🫅🏻;person with crown: light skin tone;crown|light skin tone|monarch|noble|person|regal|royal|royalty
 	🫅🏼;person with crown: medium-light skin tone;crown|medium-light skin tone|monarch|noble|person|regal|royal|royalty
 	🫅🏽;person with crown: medium skin tone;crown|medium skin tone|monarch|noble|person|regal|royal|royalty
 	🫅🏾;person with crown: medium-dark skin tone;crown|medium-dark skin tone|monarch|noble|person|regal|royal|royalty
 	🫅🏿;person with crown: dark skin tone;crown|dark skin tone|monarch|noble|person|regal|royal|royalty
-🤴;prince;crown|fairy|fairytale|fantasy|king|prince|royal|royalty|tale
-	@toneVariants(["🤴🏻","🤴🏼","🤴🏽","🤴🏾","🤴🏿"])
-👸;princess;crown|fairy|fairytale|fantasy|princess|queen|royal|royalty|tale
-	@toneVariants(["👸🏻","👸🏼","👸🏽","👸🏾","👸🏿"])
-👳;person wearing turban;person|turban|wearing
-	@toneVariants(["👳🏻","👳🏼","👳🏽","👳🏾","👳🏿"])
-👳‍♂️;man wearing turban;man|turban|wearing
-	@toneVariants(["👳🏻‍♂️","👳🏼‍♂️","👳🏽‍♂️","👳🏾‍♂️","👳🏿‍♂️"])
-👳‍♀️;woman wearing turban;turban|wearing|woman
-	@toneVariants(["👳🏻‍♀️","👳🏼‍♀️","👳🏽‍♀️","👳🏾‍♀️","👳🏿‍♀️"])
-👲;person with skullcap;cap|Chinese|gua|guapi|hat|mao|person|pi|skullcap
-	@toneVariants(["👲🏻","👲🏼","👲🏽","👲🏾","👲🏿"])
-🧕;woman with headscarf;bandana|head|headscarf|hijab|kerchief|mantilla|tichel|woman
-	@toneVariants(["🧕🏻","🧕🏼","🧕🏽","🧕🏾","🧕🏿"])
-🤵;person in tuxedo;formal|person|tuxedo|wedding
-	@toneVariants(["🤵🏻","🤵🏼","🤵🏽","🤵🏾","🤵🏿"])
+🤴+tones;prince;crown|fairy|fairytale|fantasy|king|prince|royal|royalty|tale
+👸+tones;princess;crown|fairy|fairytale|fantasy|princess|queen|royal|royalty|tale
+👳+tones;person wearing turban;person|turban|wearing
+👳‍♂️+tones;man wearing turban;man|turban|wearing
+👳‍♀️+tones;woman wearing turban;turban|wearing|woman
+👲+tones;person with skullcap;cap|Chinese|gua|guapi|hat|mao|person|pi|skullcap
+🧕+tones;woman with headscarf;bandana|head|headscarf|hijab|kerchief|mantilla|tichel|woman
+🤵+tones;person in tuxedo;formal|person|tuxedo|wedding
 🤵‍♂️;man in tuxedo;
 	🤵🏻‍♂️;man in tuxedo: light skin tone;formal|groom|light skin tone|man|tuxedo|wedding
 	🤵🏼‍♂️;man in tuxedo: medium-light skin tone;formal|groom|man|medium-light skin tone|tuxedo|wedding
@@ -598,8 +433,7 @@
 	🤵🏽‍♀️;woman in tuxedo: medium skin tone;formal|medium skin tone|tuxedo|wedding|woman
 	🤵🏾‍♀️;woman in tuxedo: medium-dark skin tone;formal|medium-dark skin tone|tuxedo|wedding|woman
 	🤵🏿‍♀️;woman in tuxedo: dark skin tone;dark skin tone|formal|tuxedo|wedding|woman
-👰;person with veil;person|veil|wedding
-	@toneVariants(["👰🏻","👰🏼","👰🏽","👰🏾","👰🏿"])
+👰+tones;person with veil;person|veil|wedding
 👰‍♂️;man with veil;
 	👰🏻‍♂️;man with veil: light skin tone;light skin tone|man|veil|wedding
 	👰🏼‍♂️;man with veil: medium-light skin tone;man|medium-light skin tone|veil|wedding
@@ -612,8 +446,7 @@
 	👰🏽‍♀️;woman with veil: medium skin tone;bride|medium skin tone|veil|wedding|woman
 	👰🏾‍♀️;woman with veil: medium-dark skin tone;bride|medium-dark skin tone|veil|wedding|woman
 	👰🏿‍♀️;woman with veil: dark skin tone;bride|dark skin tone|veil|wedding|woman
-🤰;pregnant woman;pregnant|woman
-	@toneVariants(["🤰🏻","🤰🏼","🤰🏽","🤰🏾","🤰🏿"])
+🤰+tones;pregnant woman;pregnant|woman
 🫃;pregnant man;
 	🫃🏻;pregnant man: light skin tone;belly|bloated|full|light skin tone|man|overeat|pregnant
 	🫃🏼;pregnant man: medium-light skin tone;belly|bloated|full|man|medium-light skin tone|overeat|pregnant
@@ -626,8 +459,7 @@
 	🫄🏽;pregnant person: medium skin tone;belly|bloated|full|medium skin tone|overeat|person|pregnant|stuffed
 	🫄🏾;pregnant person: medium-dark skin tone;belly|bloated|full|medium-dark skin tone|overeat|person|pregnant|stuffed
 	🫄🏿;pregnant person: dark skin tone;belly|bloated|dark skin tone|full|overeat|person|pregnant|stuffed
-🤱;breast-feeding;baby|breast|breast-feeding|feeding|mom|mother|nursing|woman
-	@toneVariants(["🤱🏻","🤱🏼","🤱🏽","🤱🏾","🤱🏿"])
+🤱+tones;breast-feeding;baby|breast|breast-feeding|feeding|mom|mother|nursing|woman
 👩‍🍼;woman feeding baby;
 	👩🏻‍🍼;woman feeding baby: light skin tone;baby|feed|feeding|light skin tone|mom|mother|nanny|newborn|nursing|woman
 	👩🏼‍🍼;woman feeding baby: medium-light skin tone;baby|feed|feeding|medium-light skin tone|mom|mother|nanny|newborn|nursing|woman
@@ -646,60 +478,36 @@
 	🧑🏽‍🍼;person feeding baby: medium skin tone;baby|feed|feeding|medium skin tone|nanny|newborn|nursing|parent
 	🧑🏾‍🍼;person feeding baby: medium-dark skin tone;baby|feed|feeding|medium-dark skin tone|nanny|newborn|nursing|parent
 	🧑🏿‍🍼;person feeding baby: dark skin tone;baby|dark skin tone|feed|feeding|nanny|newborn|nursing|parent
-👼;baby angel;angel|baby|church|face|fairy|fairytale|fantasy|tale
-	@toneVariants(["👼🏻","👼🏼","👼🏽","👼🏾","👼🏿"])
-🎅;Santa Claus;celebration|Christmas|claus|fairy|fantasy|father|holiday|merry|santa|tale|xmas
-	@toneVariants(["🎅🏻","🎅🏼","🎅🏽","🎅🏾","🎅🏿"])
-🤶;Mrs. Claus;celebration|Christmas|claus|fairy|fantasy|holiday|merry|mother|Mrs|santa|tale|xmas
-	@toneVariants(["🤶🏻","🤶🏼","🤶🏽","🤶🏾","🤶🏿"])
+👼+tones;baby angel;angel|baby|church|face|fairy|fairytale|fantasy|tale
+🎅+tones;Santa Claus;celebration|Christmas|claus|fairy|fantasy|father|holiday|merry|santa|tale|xmas
+🤶+tones;Mrs. Claus;celebration|Christmas|claus|fairy|fantasy|holiday|merry|mother|Mrs|santa|tale|xmas
 🧑‍🎄;Mx Claus;
 	🧑🏻‍🎄;Mx Claus: light skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|light skin tone|merry|Mx|santa|tale|xmas
 	🧑🏼‍🎄;Mx Claus: medium-light skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium-light skin tone|merry|Mx|santa|tale|xmas
 	🧑🏽‍🎄;Mx Claus: medium skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium skin tone|merry|Mx|santa|tale|xmas
 	🧑🏾‍🎄;Mx Claus: medium-dark skin tone;celebration|Christmas|claus|fairy|fantasy|holiday|medium-dark skin tone|merry|Mx|santa|tale|xmas
 	🧑🏿‍🎄;Mx Claus: dark skin tone;celebration|Christmas|claus|dark skin tone|fairy|fantasy|holiday|merry|Mx|santa|tale|xmas
-🦸;superhero;good|hero|superhero|superpower
-	@toneVariants(["🦸🏻","🦸🏼","🦸🏽","🦸🏾","🦸🏿"])
-🦸‍♂️;man superhero;good|hero|man|superhero|superpower
-	@toneVariants(["🦸🏻‍♂️","🦸🏼‍♂️","🦸🏽‍♂️","🦸🏾‍♂️","🦸🏿‍♂️"])
-🦸‍♀️;woman superhero;good|hero|heroine|superhero|superpower|woman
-	@toneVariants(["🦸🏻‍♀️","🦸🏼‍♀️","🦸🏽‍♀️","🦸🏾‍♀️","🦸🏿‍♀️"])
-🦹;supervillain;bad|criminal|evil|superpower|supervillain|villain
-	@toneVariants(["🦹🏻","🦹🏼","🦹🏽","🦹🏾","🦹🏿"])
-🦹‍♂️;man supervillain;bad|criminal|evil|man|superpower|supervillain|villain
-	@toneVariants(["🦹🏻‍♂️","🦹🏼‍♂️","🦹🏽‍♂️","🦹🏾‍♂️","🦹🏿‍♂️"])
-🦹‍♀️;woman supervillain;bad|criminal|evil|superpower|supervillain|villain|woman
-	@toneVariants(["🦹🏻‍♀️","🦹🏼‍♀️","🦹🏽‍♀️","🦹🏾‍♀️","🦹🏿‍♀️"])
-🧙;mage;fantasy|mage|magic|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard
-	@toneVariants(["🧙🏻","🧙🏼","🧙🏽","🧙🏾","🧙🏿"])
-🧙‍♂️;man mage;fantasy|mage|magic|man|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard
-	@toneVariants(["🧙🏻‍♂️","🧙🏼‍♂️","🧙🏽‍♂️","🧙🏾‍♂️","🧙🏿‍♂️"])
-🧙‍♀️;woman mage;fantasy|mage|magic|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard|woman
-	@toneVariants(["🧙🏻‍♀️","🧙🏼‍♀️","🧙🏽‍♀️","🧙🏾‍♀️","🧙🏿‍♀️"])
-🧚;fairy;fairy|fairytale|fantasy|myth|person|pixie|tale|wings
-	@toneVariants(["🧚🏻","🧚🏼","🧚🏽","🧚🏾","🧚🏿"])
-🧚‍♂️;man fairy;fairy|fairytale|fantasy|man|myth|Oberon|person|pixie|Puck|tale|wings
-	@toneVariants(["🧚🏻‍♂️","🧚🏼‍♂️","🧚🏽‍♂️","🧚🏾‍♂️","🧚🏿‍♂️"])
-🧚‍♀️;woman fairy;fairy|fairytale|fantasy|myth|person|pixie|tale|Titania|wings|woman
-	@toneVariants(["🧚🏻‍♀️","🧚🏼‍♀️","🧚🏽‍♀️","🧚🏾‍♀️","🧚🏿‍♀️"])
-🧛;vampire;blood|Dracula|fangs|halloween|scary|supernatural|teeth|undead|vampire
-	@toneVariants(["🧛🏻","🧛🏼","🧛🏽","🧛🏾","🧛🏿"])
-🧛‍♂️;man vampire;blood|fangs|halloween|man|scary|supernatural|teeth|undead|vampire
-	@toneVariants(["🧛🏻‍♂️","🧛🏼‍♂️","🧛🏽‍♂️","🧛🏾‍♂️","🧛🏿‍♂️"])
-🧛‍♀️;woman vampire;blood|fangs|halloween|scary|supernatural|teeth|undead|vampire|woman
-	@toneVariants(["🧛🏻‍♀️","🧛🏼‍♀️","🧛🏽‍♀️","🧛🏾‍♀️","🧛🏿‍♀️"])
-🧜;merperson;creature|fairytale|folklore|merperson|ocean|sea|siren|trident
-	@toneVariants(["🧜🏻","🧜🏼","🧜🏽","🧜🏾","🧜🏿"])
-🧜‍♂️;merman;creature|fairytale|folklore|merman|Neptune|ocean|Poseidon|sea|siren|trident|Triton
-	@toneVariants(["🧜🏻‍♂️","🧜🏼‍♂️","🧜🏽‍♂️","🧜🏾‍♂️","🧜🏿‍♂️"])
-🧜‍♀️;mermaid;creature|fairytale|folklore|mermaid|merwoman|ocean|sea|siren|trident
-	@toneVariants(["🧜🏻‍♀️","🧜🏼‍♀️","🧜🏽‍♀️","🧜🏾‍♀️","🧜🏿‍♀️"])
-🧝;elf;elf|elves|enchantment|fantasy|folklore|magic|magical|myth
-	@toneVariants(["🧝🏻","🧝🏼","🧝🏽","🧝🏾","🧝🏿"])
-🧝‍♂️;man elf;elf|elves|enchantment|fantasy|folklore|magic|magical|man|myth
-	@toneVariants(["🧝🏻‍♂️","🧝🏼‍♂️","🧝🏽‍♂️","🧝🏾‍♂️","🧝🏿‍♂️"])
-🧝‍♀️;woman elf;elf|elves|enchantment|fantasy|folklore|magic|magical|myth|woman
-	@toneVariants(["🧝🏻‍♀️","🧝🏼‍♀️","🧝🏽‍♀️","🧝🏾‍♀️","🧝🏿‍♀️"])
+🦸+tones;superhero;good|hero|superhero|superpower
+🦸‍♂️+tones;man superhero;good|hero|man|superhero|superpower
+🦸‍♀️+tones;woman superhero;good|hero|heroine|superhero|superpower|woman
+🦹+tones;supervillain;bad|criminal|evil|superpower|supervillain|villain
+🦹‍♂️+tones;man supervillain;bad|criminal|evil|man|superpower|supervillain|villain
+🦹‍♀️+tones;woman supervillain;bad|criminal|evil|superpower|supervillain|villain|woman
+🧙+tones;mage;fantasy|mage|magic|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard
+🧙‍♂️+tones;man mage;fantasy|mage|magic|man|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard
+🧙‍♀️+tones;woman mage;fantasy|mage|magic|play|sorcerer|sorceress|sorcery|spell|summon|witch|wizard|woman
+🧚+tones;fairy;fairy|fairytale|fantasy|myth|person|pixie|tale|wings
+🧚‍♂️+tones;man fairy;fairy|fairytale|fantasy|man|myth|Oberon|person|pixie|Puck|tale|wings
+🧚‍♀️+tones;woman fairy;fairy|fairytale|fantasy|myth|person|pixie|tale|Titania|wings|woman
+🧛+tones;vampire;blood|Dracula|fangs|halloween|scary|supernatural|teeth|undead|vampire
+🧛‍♂️+tones;man vampire;blood|fangs|halloween|man|scary|supernatural|teeth|undead|vampire
+🧛‍♀️+tones;woman vampire;blood|fangs|halloween|scary|supernatural|teeth|undead|vampire|woman
+🧜+tones;merperson;creature|fairytale|folklore|merperson|ocean|sea|siren|trident
+🧜‍♂️+tones;merman;creature|fairytale|folklore|merman|Neptune|ocean|Poseidon|sea|siren|trident|Triton
+🧜‍♀️+tones;mermaid;creature|fairytale|folklore|mermaid|merwoman|ocean|sea|siren|trident
+🧝+tones;elf;elf|elves|enchantment|fantasy|folklore|magic|magical|myth
+🧝‍♂️+tones;man elf;elf|elves|enchantment|fantasy|folklore|magic|magical|man|myth
+🧝‍♀️+tones;woman elf;elf|elves|enchantment|fantasy|folklore|magic|magical|myth|woman
 🧞;genie;djinn|fantasy|genie|jinn|lamp|myth|rub|wishes
 🧞‍♂️;man genie;djinn|fantasy|genie|jinn|lamp|man|myth|rub|wishes
 🧞‍♀️;woman genie;djinn|fantasy|genie|jinn|lamp|myth|rub|wishes|woman
@@ -708,112 +516,62 @@
 🧟‍♀️;woman zombie;apocalypse|dead|halloween|horror|scary|undead|walking|woman|zombie
 🧌;troll;
 🫈;hairy creature;
-💆;person getting massage;face|getting|headache|massage|person|relax|relaxing|salon|soothe|spa|tension|therapy|treatment
-	@toneVariants(["💆🏻","💆🏼","💆🏽","💆🏾","💆🏿"])
-💆‍♂️;man getting massage;face|getting|headache|man|massage|relax|relaxing|salon|soothe|spa|tension|therapy|treatment
-	@toneVariants(["💆🏻‍♂️","💆🏼‍♂️","💆🏽‍♂️","💆🏾‍♂️","💆🏿‍♂️"])
-💆‍♀️;woman getting massage;face|getting|headache|massage|relax|relaxing|salon|soothe|spa|tension|therapy|treatment|woman
-	@toneVariants(["💆🏻‍♀️","💆🏼‍♀️","💆🏽‍♀️","💆🏾‍♀️","💆🏿‍♀️"])
-💇;person getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|parlor|person|shears|style
-	@toneVariants(["💇🏻","💇🏼","💇🏽","💇🏾","💇🏿"])
-💇‍♂️;man getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|man|parlor|person|shears|style
-	@toneVariants(["💇🏻‍♂️","💇🏼‍♂️","💇🏽‍♂️","💇🏾‍♂️","💇🏿‍♂️"])
-💇‍♀️;woman getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|parlor|person|shears|style|woman
-	@toneVariants(["💇🏻‍♀️","💇🏼‍♀️","💇🏽‍♀️","💇🏾‍♀️","💇🏿‍♀️"])
-🚶;person walking;amble|gait|hike|man|pace|pedestrian|person|stride|stroll|walk|walking
-	@toneVariants(["🚶🏻","🚶🏼","🚶🏽","🚶🏾","🚶🏿"])
-🚶‍♂️;man walking;amble|gait|hike|man|pace|pedestrian|stride|stroll|walk|walking
-	@toneVariants(["🚶🏻‍♂️","🚶🏼‍♂️","🚶🏽‍♂️","🚶🏾‍♂️","🚶🏿‍♂️"])
-🚶‍♀️;woman walking;amble|gait|hike|man|pace|pedestrian|stride|stroll|walk|walking|woman
-	@toneVariants(["🚶🏻‍♀️","🚶🏼‍♀️","🚶🏽‍♀️","🚶🏾‍♀️","🚶🏿‍♀️"])
-🚶‍➡️;person walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|person|right|stride|stroll|walk|walking
-	@toneVariants(["🚶🏻‍➡️","🚶🏼‍➡️","🚶🏽‍➡️","🚶🏾‍➡️","🚶🏿‍➡️"])
-🚶‍♀️‍➡️;woman walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|right|stride|stroll|walk|walking|woman
-	@toneVariants(["🚶🏻‍♀️‍➡️","🚶🏼‍♀️‍➡️","🚶🏽‍♀️‍➡️","🚶🏾‍♀️‍➡️","🚶🏿‍♀️‍➡️"])
-🚶‍♂️‍➡️;man walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|right|stride|stroll|walk|walking
-	@toneVariants(["🚶🏻‍♂️‍➡️","🚶🏼‍♂️‍➡️","🚶🏽‍♂️‍➡️","🚶🏾‍♂️‍➡️","🚶🏿‍♂️‍➡️"])
-🧍;person standing;person|stand|standing
-	@toneVariants(["🧍🏻","🧍🏼","🧍🏽","🧍🏾","🧍🏿"])
-🧍‍♂️;man standing;man|stand|standing
-	@toneVariants(["🧍🏻‍♂️","🧍🏼‍♂️","🧍🏽‍♂️","🧍🏾‍♂️","🧍🏿‍♂️"])
-🧍‍♀️;woman standing;stand|standing|woman
-	@toneVariants(["🧍🏻‍♀️","🧍🏼‍♀️","🧍🏽‍♀️","🧍🏾‍♀️","🧍🏿‍♀️"])
-🧎;person kneeling;kneel|kneeling|knees|person
-	@toneVariants(["🧎🏻","🧎🏼","🧎🏽","🧎🏾","🧎🏿"])
-🧎‍♂️;man kneeling;kneel|kneeling|knees|man
-	@toneVariants(["🧎🏻‍♂️","🧎🏼‍♂️","🧎🏽‍♂️","🧎🏾‍♂️","🧎🏿‍♂️"])
-🧎‍♀️;woman kneeling;kneel|kneeling|knees|woman
-	@toneVariants(["🧎🏻‍♀️","🧎🏼‍♀️","🧎🏽‍♀️","🧎🏾‍♀️","🧎🏿‍♀️"])
-🧎‍➡️;person kneeling: facing right;facing|kneel|kneeling|knees|person|right
-	@toneVariants(["🧎🏻‍➡️","🧎🏼‍➡️","🧎🏽‍➡️","🧎🏾‍➡️","🧎🏿‍➡️"])
-🧎‍♀️‍➡️;woman kneeling: facing right;facing|kneel|kneeling|knees|right|woman
-	@toneVariants(["🧎🏻‍♀️‍➡️","🧎🏼‍♀️‍➡️","🧎🏽‍♀️‍➡️","🧎🏾‍♀️‍➡️","🧎🏿‍♀️‍➡️"])
-🧎‍♂️‍➡️;man kneeling: facing right;facing|kneel|kneeling|knees|man|right
-	@toneVariants(["🧎🏻‍♂️‍➡️","🧎🏼‍♂️‍➡️","🧎🏽‍♂️‍➡️","🧎🏾‍♂️‍➡️","🧎🏿‍♂️‍➡️"])
-🧑‍🦯;person with white cane;accessibility|blind|cane|person|probing|white
-	@toneVariants(["🧑🏻‍🦯","🧑🏼‍🦯","🧑🏽‍🦯","🧑🏾‍🦯","🧑🏿‍🦯"])
-🧑‍🦯‍➡️;person with white cane: facing right;accessibility|blind|cane|facing|person|probing|right|white
-	@toneVariants(["🧑🏻‍🦯‍➡️","🧑🏼‍🦯‍➡️","🧑🏽‍🦯‍➡️","🧑🏾‍🦯‍➡️","🧑🏿‍🦯‍➡️"])
-👨‍🦯;man with white cane;accessibility|blind|cane|man|probing|white
-	@toneVariants(["👨🏻‍🦯","👨🏼‍🦯","👨🏽‍🦯","👨🏾‍🦯","👨🏿‍🦯"])
-👨‍🦯‍➡️;man with white cane: facing right;accessibility|blind|cane|facing|man|probing|right|white
-	@toneVariants(["👨🏻‍🦯‍➡️","👨🏼‍🦯‍➡️","👨🏽‍🦯‍➡️","👨🏾‍🦯‍➡️","👨🏿‍🦯‍➡️"])
-👩‍🦯;woman with white cane;accessibility|blind|cane|probing|white|woman
-	@toneVariants(["👩🏻‍🦯","👩🏼‍🦯","👩🏽‍🦯","👩🏾‍🦯","👩🏿‍🦯"])
-👩‍🦯‍➡️;woman with white cane: facing right;accessibility|blind|cane|facing|probing|right|white|woman
-	@toneVariants(["👩🏻‍🦯‍➡️","👩🏼‍🦯‍➡️","👩🏽‍🦯‍➡️","👩🏾‍🦯‍➡️","👩🏿‍🦯‍➡️"])
-🧑‍🦼;person in motorized wheelchair;accessibility|motorized|person|wheelchair
-	@toneVariants(["🧑🏻‍🦼","🧑🏼‍🦼","🧑🏽‍🦼","🧑🏾‍🦼","🧑🏿‍🦼"])
-🧑‍🦼‍➡️;person in motorized wheelchair: facing right;accessibility|facing|motorized|person|right|wheelchair
-	@toneVariants(["🧑🏻‍🦼‍➡️","🧑🏼‍🦼‍➡️","🧑🏽‍🦼‍➡️","🧑🏾‍🦼‍➡️","🧑🏿‍🦼‍➡️"])
-👨‍🦼;man in motorized wheelchair;accessibility|man|motorized|wheelchair
-	@toneVariants(["👨🏻‍🦼","👨🏼‍🦼","👨🏽‍🦼","👨🏾‍🦼","👨🏿‍🦼"])
-👨‍🦼‍➡️;man in motorized wheelchair: facing right;accessibility|facing|man|motorized|right|wheelchair
-	@toneVariants(["👨🏻‍🦼‍➡️","👨🏼‍🦼‍➡️","👨🏽‍🦼‍➡️","👨🏾‍🦼‍➡️","👨🏿‍🦼‍➡️"])
-👩‍🦼;woman in motorized wheelchair;accessibility|motorized|wheelchair|woman
-	@toneVariants(["👩🏻‍🦼","👩🏼‍🦼","👩🏽‍🦼","👩🏾‍🦼","👩🏿‍🦼"])
-👩‍🦼‍➡️;woman in motorized wheelchair: facing right;accessibility|facing|motorized|right|wheelchair|woman
-	@toneVariants(["👩🏻‍🦼‍➡️","👩🏼‍🦼‍➡️","👩🏽‍🦼‍➡️","👩🏾‍🦼‍➡️","👩🏿‍🦼‍➡️"])
-🧑‍🦽;person in manual wheelchair;accessibility|manual|person|wheelchair
-	@toneVariants(["🧑🏻‍🦽","🧑🏼‍🦽","🧑🏽‍🦽","🧑🏾‍🦽","🧑🏿‍🦽"])
-🧑‍🦽‍➡️;person in manual wheelchair: facing right;accessibility|facing|manual|person|right|wheelchair
-	@toneVariants(["🧑🏻‍🦽‍➡️","🧑🏼‍🦽‍➡️","🧑🏽‍🦽‍➡️","🧑🏾‍🦽‍➡️","🧑🏿‍🦽‍➡️"])
-👨‍🦽;man in manual wheelchair;accessibility|man|manual|wheelchair
-	@toneVariants(["👨🏻‍🦽","👨🏼‍🦽","👨🏽‍🦽","👨🏾‍🦽","👨🏿‍🦽"])
-👨‍🦽‍➡️;man in manual wheelchair: facing right;accessibility|facing|man|manual|right|wheelchair
-	@toneVariants(["👨🏻‍🦽‍➡️","👨🏼‍🦽‍➡️","👨🏽‍🦽‍➡️","👨🏾‍🦽‍➡️","👨🏿‍🦽‍➡️"])
-👩‍🦽;woman in manual wheelchair;accessibility|manual|wheelchair|woman
-	@toneVariants(["👩🏻‍🦽","👩🏼‍🦽","👩🏽‍🦽","👩🏾‍🦽","👩🏿‍🦽"])
-👩‍🦽‍➡️;woman in manual wheelchair: facing right;accessibility|facing|manual|right|wheelchair|woman
-	@toneVariants(["👩🏻‍🦽‍➡️","👩🏼‍🦽‍➡️","👩🏽‍🦽‍➡️","👩🏾‍🦽‍➡️","👩🏿‍🦽‍➡️"])
-🏃;person running;fast|hurry|marathon|move|person|quick|race|racing|run|rush|speed
-	@toneVariants(["🏃🏻","🏃🏼","🏃🏽","🏃🏾","🏃🏿"])
-🏃‍♂️;man running;fast|hurry|man|marathon|move|quick|race|racing|run|rush|speed
-	@toneVariants(["🏃🏻‍♂️","🏃🏼‍♂️","🏃🏽‍♂️","🏃🏾‍♂️","🏃🏿‍♂️"])
-🏃‍♀️;woman running;fast|hurry|marathon|move|quick|race|racing|run|rush|speed|woman
-	@toneVariants(["🏃🏻‍♀️","🏃🏼‍♀️","🏃🏽‍♀️","🏃🏾‍♀️","🏃🏿‍♀️"])
-🏃‍➡️;person running: facing right;facing|fast|hurry|marathon|move|person|quick|race|racing|right|run|rush|speed
-	@toneVariants(["🏃🏻‍➡️","🏃🏼‍➡️","🏃🏽‍➡️","🏃🏾‍➡️","🏃🏿‍➡️"])
-🏃‍♀️‍➡️;woman running: facing right;facing|fast|hurry|marathon|move|quick|race|racing|right|run|rush|speed|woman
-	@toneVariants(["🏃🏻‍♀️‍➡️","🏃🏼‍♀️‍➡️","🏃🏽‍♀️‍➡️","🏃🏾‍♀️‍➡️","🏃🏿‍♀️‍➡️"])
-🏃‍♂️‍➡️;man running: facing right;facing|fast|hurry|man|marathon|move|quick|race|racing|right|run|rush|speed
-	@toneVariants(["🏃🏻‍♂️‍➡️","🏃🏼‍♂️‍➡️","🏃🏽‍♂️‍➡️","🏃🏾‍♂️‍➡️","🏃🏿‍♂️‍➡️"])
+💆+tones;person getting massage;face|getting|headache|massage|person|relax|relaxing|salon|soothe|spa|tension|therapy|treatment
+💆‍♂️+tones;man getting massage;face|getting|headache|man|massage|relax|relaxing|salon|soothe|spa|tension|therapy|treatment
+💆‍♀️+tones;woman getting massage;face|getting|headache|massage|relax|relaxing|salon|soothe|spa|tension|therapy|treatment|woman
+💇+tones;person getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|parlor|person|shears|style
+💇‍♂️+tones;man getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|man|parlor|person|shears|style
+💇‍♀️+tones;woman getting haircut;barber|beauty|chop|cosmetology|cut|groom|hair|haircut|parlor|person|shears|style|woman
+🚶+tones;person walking;amble|gait|hike|man|pace|pedestrian|person|stride|stroll|walk|walking
+🚶‍♂️+tones;man walking;amble|gait|hike|man|pace|pedestrian|stride|stroll|walk|walking
+🚶‍♀️+tones;woman walking;amble|gait|hike|man|pace|pedestrian|stride|stroll|walk|walking|woman
+🚶‍➡️+tones;person walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|person|right|stride|stroll|walk|walking
+🚶‍♀️‍➡️+tones;woman walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|right|stride|stroll|walk|walking|woman
+🚶‍♂️‍➡️+tones;man walking: facing right;amble|facing|gait|hike|man|pace|pedestrian|right|stride|stroll|walk|walking
+🧍+tones;person standing;person|stand|standing
+🧍‍♂️+tones;man standing;man|stand|standing
+🧍‍♀️+tones;woman standing;stand|standing|woman
+🧎+tones;person kneeling;kneel|kneeling|knees|person
+🧎‍♂️+tones;man kneeling;kneel|kneeling|knees|man
+🧎‍♀️+tones;woman kneeling;kneel|kneeling|knees|woman
+🧎‍➡️+tones;person kneeling: facing right;facing|kneel|kneeling|knees|person|right
+🧎‍♀️‍➡️+tones;woman kneeling: facing right;facing|kneel|kneeling|knees|right|woman
+🧎‍♂️‍➡️+tones;man kneeling: facing right;facing|kneel|kneeling|knees|man|right
+🧑‍🦯+tones;person with white cane;accessibility|blind|cane|person|probing|white
+🧑‍🦯‍➡️+tones;person with white cane: facing right;accessibility|blind|cane|facing|person|probing|right|white
+👨‍🦯+tones;man with white cane;accessibility|blind|cane|man|probing|white
+👨‍🦯‍➡️+tones;man with white cane: facing right;accessibility|blind|cane|facing|man|probing|right|white
+👩‍🦯+tones;woman with white cane;accessibility|blind|cane|probing|white|woman
+👩‍🦯‍➡️+tones;woman with white cane: facing right;accessibility|blind|cane|facing|probing|right|white|woman
+🧑‍🦼+tones;person in motorized wheelchair;accessibility|motorized|person|wheelchair
+🧑‍🦼‍➡️+tones;person in motorized wheelchair: facing right;accessibility|facing|motorized|person|right|wheelchair
+👨‍🦼+tones;man in motorized wheelchair;accessibility|man|motorized|wheelchair
+👨‍🦼‍➡️+tones;man in motorized wheelchair: facing right;accessibility|facing|man|motorized|right|wheelchair
+👩‍🦼+tones;woman in motorized wheelchair;accessibility|motorized|wheelchair|woman
+👩‍🦼‍➡️+tones;woman in motorized wheelchair: facing right;accessibility|facing|motorized|right|wheelchair|woman
+🧑‍🦽+tones;person in manual wheelchair;accessibility|manual|person|wheelchair
+🧑‍🦽‍➡️+tones;person in manual wheelchair: facing right;accessibility|facing|manual|person|right|wheelchair
+👨‍🦽+tones;man in manual wheelchair;accessibility|man|manual|wheelchair
+👨‍🦽‍➡️+tones;man in manual wheelchair: facing right;accessibility|facing|man|manual|right|wheelchair
+👩‍🦽+tones;woman in manual wheelchair;accessibility|manual|wheelchair|woman
+👩‍🦽‍➡️+tones;woman in manual wheelchair: facing right;accessibility|facing|manual|right|wheelchair|woman
+🏃+tones;person running;fast|hurry|marathon|move|person|quick|race|racing|run|rush|speed
+🏃‍♂️+tones;man running;fast|hurry|man|marathon|move|quick|race|racing|run|rush|speed
+🏃‍♀️+tones;woman running;fast|hurry|marathon|move|quick|race|racing|run|rush|speed|woman
+🏃‍➡️+tones;person running: facing right;facing|fast|hurry|marathon|move|person|quick|race|racing|right|run|rush|speed
+🏃‍♀️‍➡️+tones;woman running: facing right;facing|fast|hurry|marathon|move|quick|race|racing|right|run|rush|speed|woman
+🏃‍♂️‍➡️+tones;man running: facing right;facing|fast|hurry|man|marathon|move|quick|race|racing|right|run|rush|speed
 🧑‍🩰;ballet dancer;
 	🧑🏻‍🩰;ballet dancer: light skin tone;ballet|dancer|light skin tone
 	🧑🏼‍🩰;ballet dancer: medium-light skin tone;ballet|dancer|medium-light skin tone
 	🧑🏽‍🩰;ballet dancer: medium skin tone;ballet|dancer|medium skin tone
 	🧑🏾‍🩰;ballet dancer: medium-dark skin tone;ballet|dancer|medium-dark skin tone
 	🧑🏿‍🩰;ballet dancer: dark skin tone;ballet|dancer|dark skin tone
-💃;woman dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|salsa|tango|woman
-	@toneVariants(["💃🏻","💃🏼","💃🏽","💃🏾","💃🏿"])
-🕺;man dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|man|salsa|tango
-	@toneVariants(["🕺🏻","🕺🏼","🕺🏽","🕺🏾","🕺🏿"])
-🕴️;person in suit levitating;business|levitating|person|suit
-	@toneVariants(["🕴🏻","🕴🏼","🕴🏽","🕴🏾","🕴🏿"])
-👯;people with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies
-	@toneVariants(["👯🏻","👯🏼","👯🏽","👯🏾","👯🏿"])
-👯‍♂️;men with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|men|pair|party|partying|people|soulmate|twin|twinsies
-	@toneVariants(["👯🏻‍♂️","👯🏼‍♂️","👯🏽‍♂️","👯🏾‍♂️","👯🏿‍♂️"])
+💃+tones;woman dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|salsa|tango|woman
+🕺+tones;man dancing;dance|dancer|dancing|elegant|festive|flair|flamenco|groove|let’s|man|salsa|tango
+🕴️+tones;person in suit levitating;business|levitating|person|suit
+👯+tones;people with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies
+👯‍♂️+tones;men with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|men|pair|party|partying|people|soulmate|twin|twinsies
 👯‍♀️;women with bunny ears;bestie|bff|bunny|counterpart|dancer|double|ear|identical|pair|party|partying|people|soulmate|twin|twinsies|women
 	👯🏻‍♀️;women with bunny ears: light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
 	👯🏼‍♀️;women with bunny ears: medium-light skin tone;bestie|bff|bunny|counterpart|dancer|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
@@ -880,82 +638,45 @@
 	👩🏿‍🐰‍👩🏼;women with bunny ears: dark skin tone, medium-light skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-light skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
 	👩🏿‍🐰‍👩🏽;women with bunny ears: dark skin tone, medium skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
 	👩🏿‍🐰‍👩🏾;women with bunny ears: dark skin tone, medium-dark skin tone;bestie|bff|bunny|counterpart|dancer|dark skin tone|double|ear|identical|medium-dark skin tone|pair|party|partying|people|soulmate|twin|twinsies|women
-🧖;person in steamy room;day|luxurious|pamper|person|relax|room|sauna|spa|steam|steambath|unwind
-	@toneVariants(["🧖🏻","🧖🏼","🧖🏽","🧖🏾","🧖🏿"])
-🧖‍♂️;man in steamy room;day|luxurious|man|pamper|relax|room|sauna|spa|steam|steambath|unwind
-	@toneVariants(["🧖🏻‍♂️","🧖🏼‍♂️","🧖🏽‍♂️","🧖🏾‍♂️","🧖🏿‍♂️"])
-🧖‍♀️;woman in steamy room;day|luxurious|pamper|relax|room|sauna|spa|steam|steambath|unwind|woman
-	@toneVariants(["🧖🏻‍♀️","🧖🏼‍♀️","🧖🏽‍♀️","🧖🏾‍♀️","🧖🏿‍♀️"])
-🧗;person climbing;climb|climber|climbing|mountain|person|rock|scale|up
-	@toneVariants(["🧗🏻","🧗🏼","🧗🏽","🧗🏾","🧗🏿"])
-🧗‍♂️;man climbing;climb|climber|climbing|man|mountain|rock|scale|up
-	@toneVariants(["🧗🏻‍♂️","🧗🏼‍♂️","🧗🏽‍♂️","🧗🏾‍♂️","🧗🏿‍♂️"])
-🧗‍♀️;woman climbing;climb|climber|climbing|mountain|rock|scale|up|woman
-	@toneVariants(["🧗🏻‍♀️","🧗🏼‍♀️","🧗🏽‍♀️","🧗🏾‍♀️","🧗🏿‍♀️"])
+🧖+tones;person in steamy room;day|luxurious|pamper|person|relax|room|sauna|spa|steam|steambath|unwind
+🧖‍♂️+tones;man in steamy room;day|luxurious|man|pamper|relax|room|sauna|spa|steam|steambath|unwind
+🧖‍♀️+tones;woman in steamy room;day|luxurious|pamper|relax|room|sauna|spa|steam|steambath|unwind|woman
+🧗+tones;person climbing;climb|climber|climbing|mountain|person|rock|scale|up
+🧗‍♂️+tones;man climbing;climb|climber|climbing|man|mountain|rock|scale|up
+🧗‍♀️+tones;woman climbing;climb|climber|climbing|mountain|rock|scale|up|woman
 🤺;person fencing;fencer|fencing|person|sword
-🏇;horse racing;horse|jockey|racehorse|racing|riding|sport
-	@toneVariants(["🏇🏻","🏇🏼","🏇🏽","🏇🏾","🏇🏿"])
+🏇+tones;horse racing;horse|jockey|racehorse|racing|riding|sport
 ⛷️;skier;ski|skier|snow
-🏂;snowboarder;ski|snow|snowboard|snowboarder|sport
-	@toneVariants(["🏂🏻","🏂🏼","🏂🏽","🏂🏾","🏂🏿"])
-🏌️;person golfing;ball|birdie|caddy|driving|golf|golfing|green|person|pga|putt|range|tee
-	@toneVariants(["🏌🏻","🏌🏼","🏌🏽","🏌🏾","🏌🏿"])
-🏌️‍♂️;man golfing;ball|birdie|caddy|driving|golf|golfing|green|man|pga|putt|range|tee
-	@toneVariants(["🏌🏻‍♂️","🏌🏼‍♂️","🏌🏽‍♂️","🏌🏾‍♂️","🏌🏿‍♂️"])
-🏌️‍♀️;woman golfing;ball|birdie|caddy|driving|golf|golfing|green|pga|putt|range|tee|woman
-	@toneVariants(["🏌🏻‍♀️","🏌🏼‍♀️","🏌🏽‍♀️","🏌🏾‍♀️","🏌🏿‍♀️"])
-🏄;person surfing;beach|ocean|person|sport|surf|surfer|surfing|swell|waves
-	@toneVariants(["🏄🏻","🏄🏼","🏄🏽","🏄🏾","🏄🏿"])
-🏄‍♂️;man surfing;beach|man|ocean|sport|surf|surfer|surfing|swell|waves
-	@toneVariants(["🏄🏻‍♂️","🏄🏼‍♂️","🏄🏽‍♂️","🏄🏾‍♂️","🏄🏿‍♂️"])
-🏄‍♀️;woman surfing;beach|ocean|person|sport|surf|surfer|surfing|swell|waves
-	@toneVariants(["🏄🏻‍♀️","🏄🏼‍♀️","🏄🏽‍♀️","🏄🏾‍♀️","🏄🏿‍♀️"])
-🚣;person rowing boat;boat|canoe|cruise|fishing|lake|oar|paddle|person|raft|river|row|rowboat|rowing
-	@toneVariants(["🚣🏻","🚣🏼","🚣🏽","🚣🏾","🚣🏿"])
-🚣‍♂️;man rowing boat;boat|canoe|cruise|fishing|lake|man|oar|paddle|raft|river|row|rowboat|rowing
-	@toneVariants(["🚣🏻‍♂️","🚣🏼‍♂️","🚣🏽‍♂️","🚣🏾‍♂️","🚣🏿‍♂️"])
-🚣‍♀️;woman rowing boat;boat|canoe|cruise|fishing|lake|oar|paddle|raft|river|row|rowboat|rowing|woman
-	@toneVariants(["🚣🏻‍♀️","🚣🏼‍♀️","🚣🏽‍♀️","🚣🏾‍♀️","🚣🏿‍♀️"])
-🏊;person swimming;freestyle|person|sport|swim|swimmer|swimming|triathlon
-	@toneVariants(["🏊🏻","🏊🏼","🏊🏽","🏊🏾","🏊🏿"])
-🏊‍♂️;man swimming;freestyle|man|sport|swim|swimmer|swimming|triathlon
-	@toneVariants(["🏊🏻‍♂️","🏊🏼‍♂️","🏊🏽‍♂️","🏊🏾‍♂️","🏊🏿‍♂️"])
-🏊‍♀️;woman swimming;freestyle|man|sport|swim|swimmer|swimming|triathlon
-	@toneVariants(["🏊🏻‍♀️","🏊🏼‍♀️","🏊🏽‍♀️","🏊🏾‍♀️","🏊🏿‍♀️"])
-⛹️;person bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|net|person|player|throw
-	@toneVariants(["⛹🏻","⛹🏼","⛹🏽","⛹🏾","⛹🏿"])
-⛹️‍♂️;man bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|man|net|player|throw
-	@toneVariants(["⛹🏻‍♂️","⛹🏼‍♂️","⛹🏽‍♂️","⛹🏾‍♂️","⛹🏿‍♂️"])
-⛹️‍♀️;woman bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|net|player|throw|woman
-	@toneVariants(["⛹🏻‍♀️","⛹🏼‍♀️","⛹🏽‍♀️","⛹🏾‍♀️","⛹🏿‍♀️"])
-🏋️;person lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|person|powerlifting|weight|weightlifter|weights|workout
-	@toneVariants(["🏋🏻","🏋🏼","🏋🏽","🏋🏾","🏋🏿"])
-🏋️‍♂️;man lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|man|powerlifting|weight|weightlifter|weights|workout
-	@toneVariants(["🏋🏻‍♂️","🏋🏼‍♂️","🏋🏽‍♂️","🏋🏾‍♂️","🏋🏿‍♂️"])
-🏋️‍♀️;woman lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|powerlifting|weight|weightlifter|weights|woman|workout
-	@toneVariants(["🏋🏻‍♀️","🏋🏼‍♀️","🏋🏽‍♀️","🏋🏾‍♀️","🏋🏿‍♀️"])
-🚴;person biking;bicycle|bicyclist|bike|biking|cycle|cyclist|person|riding|sport
-	@toneVariants(["🚴🏻","🚴🏼","🚴🏽","🚴🏾","🚴🏿"])
-🚴‍♂️;man biking;bicycle|bicyclist|bike|biking|cycle|cyclist|man|riding|sport
-	@toneVariants(["🚴🏻‍♂️","🚴🏼‍♂️","🚴🏽‍♂️","🚴🏾‍♂️","🚴🏿‍♂️"])
-🚴‍♀️;woman biking;bicycle|bicyclist|bike|biking|cycle|cyclist|riding|sport|woman
-	@toneVariants(["🚴🏻‍♀️","🚴🏼‍♀️","🚴🏽‍♀️","🚴🏾‍♀️","🚴🏿‍♀️"])
-🚵;person mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|mountain|person|riding|sport
-	@toneVariants(["🚵🏻","🚵🏼","🚵🏽","🚵🏾","🚵🏿"])
-🚵‍♂️;man mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|man|mountain|riding|sport
-	@toneVariants(["🚵🏻‍♂️","🚵🏼‍♂️","🚵🏽‍♂️","🚵🏾‍♂️","🚵🏿‍♂️"])
-🚵‍♀️;woman mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|mountain|riding|sport|woman
-	@toneVariants(["🚵🏻‍♀️","🚵🏼‍♀️","🚵🏽‍♀️","🚵🏾‍♀️","🚵🏿‍♀️"])
-🤸;person cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|person|somersault
-	@toneVariants(["🤸🏻","🤸🏼","🤸🏽","🤸🏾","🤸🏿"])
-🤸‍♂️;man cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|man|somersault
-	@toneVariants(["🤸🏻‍♂️","🤸🏼‍♂️","🤸🏽‍♂️","🤸🏾‍♂️","🤸🏿‍♂️"])
-🤸‍♀️;woman cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|somersault|woman
-	@toneVariants(["🤸🏻‍♀️","🤸🏼‍♀️","🤸🏽‍♀️","🤸🏾‍♀️","🤸🏿‍♀️"])
-🤼;people wrestling;combat|duel|grapple|people|ring|tournament|wrestle|wrestling
-	@toneVariants(["🤼🏻","🤼🏼","🤼🏽","🤼🏾","🤼🏿"])
-🤼‍♂️;men wrestling;combat|duel|grapple|men|ring|tournament|wrestle|wrestling
-	@toneVariants(["🤼🏻‍♂️","🤼🏼‍♂️","🤼🏽‍♂️","🤼🏾‍♂️","🤼🏿‍♂️"])
+🏂+tones;snowboarder;ski|snow|snowboard|snowboarder|sport
+🏌️+tones;person golfing;ball|birdie|caddy|driving|golf|golfing|green|person|pga|putt|range|tee
+🏌️‍♂️+tones;man golfing;ball|birdie|caddy|driving|golf|golfing|green|man|pga|putt|range|tee
+🏌️‍♀️+tones;woman golfing;ball|birdie|caddy|driving|golf|golfing|green|pga|putt|range|tee|woman
+🏄+tones;person surfing;beach|ocean|person|sport|surf|surfer|surfing|swell|waves
+🏄‍♂️+tones;man surfing;beach|man|ocean|sport|surf|surfer|surfing|swell|waves
+🏄‍♀️+tones;woman surfing;beach|ocean|person|sport|surf|surfer|surfing|swell|waves
+🚣+tones;person rowing boat;boat|canoe|cruise|fishing|lake|oar|paddle|person|raft|river|row|rowboat|rowing
+🚣‍♂️+tones;man rowing boat;boat|canoe|cruise|fishing|lake|man|oar|paddle|raft|river|row|rowboat|rowing
+🚣‍♀️+tones;woman rowing boat;boat|canoe|cruise|fishing|lake|oar|paddle|raft|river|row|rowboat|rowing|woman
+🏊+tones;person swimming;freestyle|person|sport|swim|swimmer|swimming|triathlon
+🏊‍♂️+tones;man swimming;freestyle|man|sport|swim|swimmer|swimming|triathlon
+🏊‍♀️+tones;woman swimming;freestyle|man|sport|swim|swimmer|swimming|triathlon
+⛹️+tones;person bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|net|person|player|throw
+⛹️‍♂️+tones;man bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|man|net|player|throw
+⛹️‍♀️+tones;woman bouncing ball;athletic|ball|basketball|bouncing|championship|dribble|net|player|throw|woman
+🏋️+tones;person lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|person|powerlifting|weight|weightlifter|weights|workout
+🏋️‍♂️+tones;man lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|man|powerlifting|weight|weightlifter|weights|workout
+🏋️‍♀️+tones;woman lifting weights;barbell|bodybuilder|deadlift|lifter|lifting|powerlifting|weight|weightlifter|weights|woman|workout
+🚴+tones;person biking;bicycle|bicyclist|bike|biking|cycle|cyclist|person|riding|sport
+🚴‍♂️+tones;man biking;bicycle|bicyclist|bike|biking|cycle|cyclist|man|riding|sport
+🚴‍♀️+tones;woman biking;bicycle|bicyclist|bike|biking|cycle|cyclist|riding|sport|woman
+🚵+tones;person mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|mountain|person|riding|sport
+🚵‍♂️+tones;man mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|man|mountain|riding|sport
+🚵‍♀️+tones;woman mountain biking;bicycle|bicyclist|bike|biking|cycle|cyclist|mountain|riding|sport|woman
+🤸+tones;person cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|person|somersault
+🤸‍♂️+tones;man cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|man|somersault
+🤸‍♀️+tones;woman cartwheeling;active|cartwheel|cartwheeling|excited|flip|gymnastics|happy|somersault|woman
+🤼+tones;people wrestling;combat|duel|grapple|people|ring|tournament|wrestle|wrestling
+🤼‍♂️+tones;men wrestling;combat|duel|grapple|men|ring|tournament|wrestle|wrestling
 🤼‍♀️;women wrestling;combat|duel|grapple|ring|tournament|women|wrestle|wrestling
 	🤼🏻‍♀️;women wrestling: light skin tone;combat|duel|grapple|light skin tone|ring|tournament|women|wrestle|wrestling
 	🤼🏼‍♀️;women wrestling: medium-light skin tone;combat|duel|grapple|medium-light skin tone|ring|tournament|women|wrestle|wrestling
@@ -1022,34 +743,20 @@
 	👩🏿‍🫯‍👩🏼;women wrestling: dark skin tone, medium-light skin tone;combat|dark skin tone|duel|grapple|medium-light skin tone|ring|tournament|women|wrestle|wrestling
 	👩🏿‍🫯‍👩🏽;women wrestling: dark skin tone, medium skin tone;combat|dark skin tone|duel|grapple|medium skin tone|ring|tournament|women|wrestle|wrestling
 	👩🏿‍🫯‍👩🏾;women wrestling: dark skin tone, medium-dark skin tone;combat|dark skin tone|duel|grapple|medium-dark skin tone|ring|tournament|women|wrestle|wrestling
-🤽;person playing water polo;person|playing|polo|sport|swimming|water|waterpolo
-	@toneVariants(["🤽🏻","🤽🏼","🤽🏽","🤽🏾","🤽🏿"])
-🤽‍♂️;man playing water polo;man|playing|polo|sport|swimming|water|waterpolo
-	@toneVariants(["🤽🏻‍♂️","🤽🏼‍♂️","🤽🏽‍♂️","🤽🏾‍♂️","🤽🏿‍♂️"])
-🤽‍♀️;woman playing water polo;playing|polo|sport|swimming|water|waterpolo|woman
-	@toneVariants(["🤽🏻‍♀️","🤽🏼‍♀️","🤽🏽‍♀️","🤽🏾‍♀️","🤽🏿‍♀️"])
-🤾;person playing handball;athletics|ball|catch|chuck|handball|hurl|lob|person|pitch|playing|sport|throw|toss
-	@toneVariants(["🤾🏻","🤾🏼","🤾🏽","🤾🏾","🤾🏿"])
-🤾‍♂️;man playing handball;athletics|ball|catch|chuck|handball|hurl|lob|man|pitch|playing|sport|throw|toss
-	@toneVariants(["🤾🏻‍♂️","🤾🏼‍♂️","🤾🏽‍♂️","🤾🏾‍♂️","🤾🏿‍♂️"])
-🤾‍♀️;woman playing handball;athletics|ball|catch|chuck|handball|hurl|lob|pitch|playing|sport|throw|toss|woman
-	@toneVariants(["🤾🏻‍♀️","🤾🏼‍♀️","🤾🏽‍♀️","🤾🏾‍♀️","🤾🏿‍♀️"])
-🤹;person juggling;act|balance|balancing|handle|juggle|juggling|manage|multitask|person|skill
-	@toneVariants(["🤹🏻","🤹🏼","🤹🏽","🤹🏾","🤹🏿"])
-🤹‍♂️;man juggling;act|balance|balancing|handle|juggle|juggling|man|manage|multitask|skill
-	@toneVariants(["🤹🏻‍♂️","🤹🏼‍♂️","🤹🏽‍♂️","🤹🏾‍♂️","🤹🏿‍♂️"])
-🤹‍♀️;woman juggling;act|balance|balancing|handle|juggle|juggling|manage|multitask|skill|woman
-	@toneVariants(["🤹🏻‍♀️","🤹🏼‍♀️","🤹🏽‍♀️","🤹🏾‍♀️","🤹🏿‍♀️"])
-🧘;person in lotus position;cross|legged|legs|lotus|meditation|peace|person|position|relax|serenity|yoga|yogi|zen
-	@toneVariants(["🧘🏻","🧘🏼","🧘🏽","🧘🏾","🧘🏿"])
-🧘‍♂️;man in lotus position;cross|legged|legs|lotus|man|meditation|peace|position|relax|serenity|yoga|yogi|zen
-	@toneVariants(["🧘🏻‍♂️","🧘🏼‍♂️","🧘🏽‍♂️","🧘🏾‍♂️","🧘🏿‍♂️"])
-🧘‍♀️;woman in lotus position;cross|legged|legs|lotus|meditation|peace|position|relax|serenity|woman|yoga|yogi|zen
-	@toneVariants(["🧘🏻‍♀️","🧘🏼‍♀️","🧘🏽‍♀️","🧘🏾‍♀️","🧘🏿‍♀️"])
-🛀;person taking bath;bath|bathtub|person|taking|tub
-	@toneVariants(["🛀🏻","🛀🏼","🛀🏽","🛀🏾","🛀🏿"])
-🛌;person in bed;bed|bedtime|good|goodnight|hotel|nap|night|person|sleep|tired|zzz
-	@toneVariants(["🛌🏻","🛌🏼","🛌🏽","🛌🏾","🛌🏿"])
+🤽+tones;person playing water polo;person|playing|polo|sport|swimming|water|waterpolo
+🤽‍♂️+tones;man playing water polo;man|playing|polo|sport|swimming|water|waterpolo
+🤽‍♀️+tones;woman playing water polo;playing|polo|sport|swimming|water|waterpolo|woman
+🤾+tones;person playing handball;athletics|ball|catch|chuck|handball|hurl|lob|person|pitch|playing|sport|throw|toss
+🤾‍♂️+tones;man playing handball;athletics|ball|catch|chuck|handball|hurl|lob|man|pitch|playing|sport|throw|toss
+🤾‍♀️+tones;woman playing handball;athletics|ball|catch|chuck|handball|hurl|lob|pitch|playing|sport|throw|toss|woman
+🤹+tones;person juggling;act|balance|balancing|handle|juggle|juggling|manage|multitask|person|skill
+🤹‍♂️+tones;man juggling;act|balance|balancing|handle|juggle|juggling|man|manage|multitask|skill
+🤹‍♀️+tones;woman juggling;act|balance|balancing|handle|juggle|juggling|manage|multitask|skill|woman
+🧘+tones;person in lotus position;cross|legged|legs|lotus|meditation|peace|person|position|relax|serenity|yoga|yogi|zen
+🧘‍♂️+tones;man in lotus position;cross|legged|legs|lotus|man|meditation|peace|position|relax|serenity|yoga|yogi|zen
+🧘‍♀️+tones;woman in lotus position;cross|legged|legs|lotus|meditation|peace|position|relax|serenity|woman|yoga|yogi|zen
+🛀+tones;person taking bath;bath|bathtub|person|taking|tub
+🛌+tones;person in bed;bed|bedtime|good|goodnight|hotel|nap|night|person|sleep|tired|zzz
 🧑‍🤝‍🧑;people holding hands;bae|bestie|bff|couple|dating|flirt|friends|hand|hold|people|twins
 	@toneVariants(["🧑🏻‍🤝‍🧑🏻","🧑🏻‍🤝‍🧑🏼","🧑🏻‍🤝‍🧑🏽","🧑🏻‍🤝‍🧑🏾","🧑🏻‍🤝‍🧑🏿","🧑🏼‍🤝‍🧑🏻","🧑🏼‍🤝‍🧑🏼","🧑🏼‍🤝‍🧑🏽","🧑🏼‍🤝‍🧑🏾","🧑🏼‍🤝‍🧑🏿","🧑🏽‍🤝‍🧑🏻","🧑🏽‍🤝‍🧑🏼","🧑🏽‍🤝‍🧑🏽","🧑🏽‍🤝‍🧑🏾","🧑🏽‍🤝‍🧑🏿","🧑🏾‍🤝‍🧑🏻","🧑🏾‍🤝‍🧑🏼","🧑🏾‍🤝‍🧑🏽","🧑🏾‍🤝‍🧑🏾","🧑🏾‍🤝‍🧑🏿","🧑🏿‍🤝‍🧑🏻","🧑🏿‍🤝‍🧑🏼","🧑🏿‍🤝‍🧑🏽","🧑🏿‍🤝‍🧑🏾","🧑🏿‍🤝‍🧑🏿"])
 👭;women holding hands;bae|bestie|bff|couple|dating|flirt|friends|girls|hand|hold|sisters|twins|women

@@ -30,9 +30,11 @@ names and keywords as the old generated `root.txt` did. The root asset is no
 longer stored twice. A golden hash test guards the exact original root rows.
 
 All six sources live in `app/emoji-locale-sources`. Each declares five
-tone keywords in light-to-dark order. English owns the categories, base order
-and explicit glyph lists on tab-indented `@toneVariants([...])` rows. The other
-locales put `@inheritEnglishStructure` after their tone header, then provide
+tone keywords in light-to-dark order. English owns the categories and base order.
+A glyph ending in `+tones` gets five variants after its first code point; an
+immediately following emoji variation selector is omitted only in the variants.
+Keep mixed and irregular glyph lists on tab-indented `@toneVariants([...])` rows.
+The other locales put `@inheritEnglishStructure` after their tone header, then provide
 glyph-keyed annotations and any literal variations. Record order does not
 matter; missing, extra or duplicate glyphs fail the build. A group without
 literal variations reuses English's tones. Literal exceptions stay unchanged,
