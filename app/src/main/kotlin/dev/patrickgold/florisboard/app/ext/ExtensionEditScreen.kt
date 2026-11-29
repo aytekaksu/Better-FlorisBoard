@@ -8,6 +8,7 @@ package dev.patrickgold.florisboard.app.ext
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -877,20 +879,20 @@ private fun ManageMetaDataScreen(
     val meta = workspace.editor.meta
     var showValidationErrors by rememberSaveable { mutableStateOf(false) }
 
-    var id by rememberSaveable { mutableStateOf(meta.id) }
-    val idValidation = rememberValidationResult(ExtensionValidation.MetaId, id)
-    var version by rememberSaveable { mutableStateOf(meta.version) }
-    val versionValidation = rememberValidationResult(ExtensionValidation.MetaVersion, version)
-    var title by rememberSaveable { mutableStateOf(meta.title) }
-    val titleValidation = rememberValidationResult(ExtensionValidation.MetaTitle, title)
-    var description by rememberSaveable { mutableStateOf(meta.description ?: "") }
-    var keywords by rememberSaveable { mutableStateOf(meta.keywords?.joinToString("\n") ?: "") }
-    var homepage by rememberSaveable { mutableStateOf(meta.homepage ?: "") }
-    var issueTracker by rememberSaveable { mutableStateOf(meta.issueTracker ?: "") }
-    var maintainers by rememberSaveable { mutableStateOf(meta.maintainers.joinToString("\n")) }
-    val maintainersValidation = rememberValidationResult(ExtensionValidation.MetaMaintainers, maintainers)
-    var license by rememberSaveable { mutableStateOf(meta.license) }
-    val licenseValidation = rememberValidationResult(ExtensionValidation.MetaLicense, license)
+    val id = rememberSaveable { mutableStateOf(meta.id) }
+    val idValidation = rememberValidationResult(ExtensionValidation.MetaId, id.value)
+    val version = rememberSaveable { mutableStateOf(meta.version) }
+    val versionValidation = rememberValidationResult(ExtensionValidation.MetaVersion, version.value)
+    val title = rememberSaveable { mutableStateOf(meta.title) }
+    val titleValidation = rememberValidationResult(ExtensionValidation.MetaTitle, title.value)
+    val description = rememberSaveable { mutableStateOf(meta.description ?: "") }
+    val keywords = rememberSaveable { mutableStateOf(meta.keywords?.joinToString("\n") ?: "") }
+    val homepage = rememberSaveable { mutableStateOf(meta.homepage ?: "") }
+    val issueTracker = rememberSaveable { mutableStateOf(meta.issueTracker ?: "") }
+    val maintainers = rememberSaveable { mutableStateOf(meta.maintainers.joinToString("\n")) }
+    val maintainersValidation = rememberValidationResult(ExtensionValidation.MetaMaintainers, maintainers.value)
+    val license = rememberSaveable { mutableStateOf(meta.license) }
+    val licenseValidation = rememberValidationResult(ExtensionValidation.MetaLicense, license.value)
 
     fun handleApply() {
         val invalid = idValidation.isInvalid() ||
@@ -903,16 +905,17 @@ private fun ManageMetaDataScreen(
         } else {
             workspace.update {
                 this.meta = ExtensionMeta(
-                    id = id.trim(),
-                    version = version.trim(),
-                    title = title.trim(),
-                    description = description.trim().takeIf { it.isNotBlank() },
-                    keywords = keywords.lines().map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() },
-                    homepage = homepage.trim().takeIf { it.isNotBlank() },
-                    issueTracker = issueTracker.trim().takeIf { it.isNotBlank() },
-                    maintainers = maintainers.lines().map { it.trim() }.filter { it.isNotBlank() }
+                    id = id.value.trim(),
+                    version = version.value.trim(),
+                    title = title.value.trim(),
+                    description = description.value.trim().takeIf { it.isNotBlank() },
+                    keywords = keywords.value.lines().map { it.trim() }.filter { it.isNotBlank() }
+                        .takeIf { it.isNotEmpty() },
+                    homepage = homepage.value.trim().takeIf { it.isNotBlank() },
+                    issueTracker = issueTracker.value.trim().takeIf { it.isNotBlank() },
+                    maintainers = maintainers.value.lines().map { it.trim() }.filter { it.isNotBlank() }
                         .map { ExtensionMaintainer.fromOrTakeRaw(it) },
-                    license = license.trim(),
+                    license = license.value.trim(),
                 )
             }
             workspace.currentAction = null
@@ -945,68 +948,19 @@ private fun ManageMetaDataScreen(
 
         Column(modifier = Modifier.padding(MetaDataContentPadding)) {
             EditorSheetTextField(
-                enabled = isCreateExt,
-                isRequired = true,
-                value = id,
-                onValueChange = { id = it },
-                label = stringRes(R.string.ext__meta__id),
-                showValidationError = showValidationErrors,
-                validationResult = idValidation,
+                id, R.string.ext__meta__id, idValidation, showValidationErrors, enabled = isCreateExt,
             )
+            EditorSheetTextField(version, R.string.ext__meta__version, versionValidation, showValidationErrors)
+            EditorSheetTextField(title, R.string.ext__meta__title, titleValidation, showValidationErrors)
+            EditorSheetTextField(description, R.string.ext__meta__description)
+            EditorSheetTextField(keywords, R.string.ext__meta__keywords, singleLine = false)
+            EditorSheetTextField(homepage, R.string.ext__meta__homepage)
+            EditorSheetTextField(issueTracker, R.string.ext__meta__issue_tracker)
             EditorSheetTextField(
-                isRequired = true,
-                value = version,
-                onValueChange = { version = it },
-                label = stringRes(R.string.ext__meta__version),
-                showValidationError = showValidationErrors,
-                validationResult = versionValidation,
-            )
-            EditorSheetTextField(
-                isRequired = true,
-                value = title,
-                onValueChange = { title = it },
-                label = stringRes(R.string.ext__meta__title),
-                showValidationError = showValidationErrors,
-                validationResult = titleValidation,
-            )
-            EditorSheetTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = stringRes(R.string.ext__meta__description),
-            )
-            EditorSheetTextField(
-                value = keywords,
-                onValueChange = { keywords = it },
-                label = stringRes(R.string.ext__meta__keywords),
+                maintainers, R.string.ext__meta__maintainers, maintainersValidation, showValidationErrors,
                 singleLine = false,
             )
-            EditorSheetTextField(
-                value = homepage,
-                onValueChange = { homepage = it },
-                label = stringRes(R.string.ext__meta__homepage),
-            )
-            EditorSheetTextField(
-                value = issueTracker,
-                onValueChange = { issueTracker = it },
-                label = stringRes(R.string.ext__meta__issue_tracker),
-            )
-            EditorSheetTextField(
-                isRequired = true,
-                value = maintainers,
-                onValueChange = { maintainers = it },
-                label = stringRes(R.string.ext__meta__maintainers),
-                singleLine = false,
-                showValidationError = showValidationErrors,
-                validationResult = maintainersValidation,
-            )
-            EditorSheetTextField(
-                isRequired = true,
-                value = license,
-                onValueChange = { license = it },
-                label = stringRes(R.string.ext__meta__license),
-                showValidationError = showValidationErrors,
-                validationResult = licenseValidation,
-            )
+            EditorSheetTextField(license, R.string.ext__meta__license, licenseValidation, showValidationErrors)
         }
     }
 }
@@ -1307,14 +1261,12 @@ private fun CreateThemeScreen(
 
 @Composable
 private fun EditorSheetTextField(
-    enabled: Boolean = true,
-    isRequired: Boolean = false,
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    singleLine: Boolean = true,
-    showValidationError: Boolean = false,
+    state: MutableState<String>,
+    @StringRes labelRes: Int,
     validationResult: ValidationResult? = null,
+    showValidationError: Boolean = false,
+    enabled: Boolean = true,
+    singleLine: Boolean = true,
 ) {
     Column(modifier = Modifier.padding(vertical = TextFieldVerticalPadding)) {
         Row(
@@ -1323,10 +1275,10 @@ private fun EditorSheetTextField(
                 .padding(bottom = TextFieldVerticalPadding),
         ) {
             Text(
-                text = label,
+                text = stringRes(labelRes),
                 style = MaterialTheme.typography.titleSmall,
             )
-            if (isRequired) {
+            if (validationResult != null) {
                 Text(
                     modifier = Modifier.padding(start = 2.dp),
                     text = "*",
@@ -1338,8 +1290,8 @@ private fun EditorSheetTextField(
         JetPrefTextField(
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
-            value = value,
-            onValueChange = onValueChange,
+            value = state.value,
+            onValueChange = { state.value = it },
             singleLine = singleLine,
         )
         Validation(showValidationError, validationResult)
