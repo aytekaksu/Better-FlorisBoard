@@ -1020,23 +1020,15 @@ gradle.projectsEvaluated {
         inputs.file(expandedProfile)
         doFirst { args("--expanded-profile", expandedProfile.get().asFile.absolutePath) }
     }
-    ciUnitTest.configure {
-        dependsOn(
-            subprojects.flatMap { project ->
-                val androidUnitTests = project.tasks.matching { it.name == "testDebugUnitTest" }.toList()
-                if (androidUnitTests.isNotEmpty()) {
-                    androidUnitTests
-                } else {
-                    project.tasks.matching { it.name == "test" }.toList()
-                }
-            },
-        )
-    }
-    ciLint.configure {
-        dependsOn(
-            subprojects.flatMap { project ->
-                project.tasks.matching { it.name == "lintDebug" }.toList()
-            },
-        )
+    for ((gate, candidates) in listOf(
+        ciUnitTest to listOf("testDebugUnitTest", "test"),
+        ciLint to listOf("lintDebug"),
+    )) {
+        gate.configure {
+            val selected = subprojects.mapNotNull { project ->
+                candidates.firstOrNull(project.tasks.names::contains)?.let { project.tasks.named(it) }
+            }
+            dependsOn(selected)
+        }
     }
 }
