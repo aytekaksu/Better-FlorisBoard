@@ -29,7 +29,7 @@ class LatinLanguageProvider(context: Context) : SuggestionProvider, GlideTypingL
     private val appContext by context.appContext()
 
     private val wordDataLock = Mutex()
-    private val wordData = mutableMapOf<String, Int>()
+    private var wordData: Map<String, Int> = emptyMap()
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
 
     override val providerId = ProviderId
@@ -39,8 +39,7 @@ class LatinLanguageProvider(context: Context) : SuggestionProvider, GlideTypingL
             if (wordData.isEmpty()) {
                 val rawData = appContext.assets.open("ime/dict/data.json")
                     .reader(Charsets.UTF_8).use { it.readText() }
-                val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
-                wordData.putAll(jsonData)
+                wordData = Json.decodeFromString(wordDataSerializer, rawData)
             }
         }
     }
