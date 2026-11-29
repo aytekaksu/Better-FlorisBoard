@@ -44,6 +44,10 @@ ordered single tones, a tab-indented `@namedToneVariants;word|word` can supply
 shared variation keywords and retain each literal `base name: tone` annotation.
 Use `@namedToneVariantsInOrder;word|{tone}|word` when the existing keyword
 order matters. The marker puts the tone keyword in that slot without sorting.
+Use `@namedToneVariantsByKeywordOrder` with one ordered list of words and all
+five slots: `{light}`, `{medium-light}`, `{medium}`, `{medium-dark}`, and
+`{dark}`. Each row keeps only its active slots. Use this for all five single
+tones or all 25 ordered pairs when a tone’s position among the words varies.
 French generated names keep the narrow nonbreaking space before the colon.
 The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,
