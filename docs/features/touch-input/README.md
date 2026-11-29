@@ -97,12 +97,15 @@ acknowledgement can consume the expected content before the next input.
 Japanese `ja`, including regional variants, disables both; explicit suggestion
 separator choices still apply.
 
-`FlorisApplication` owns one lazy keyboard state and input dispatcher.
-`KeyboardManager` receives both and registers as the dispatcher's receiver
-before handling input. The editor reads the same state and uses a live
-pressed-Shift reader; it never constructs or looks up `KeyboardManager`.
-Shift rechecks remain at the editor's existing content-publication and
-invalid-selection paths.
+`FlorisApplication` owns the shared keyboard state and dispatcher.
+`KeyboardManager` is the dispatcher receiver. The editor reads live Shift
+from the dispatcher without sending another event or looking up the keyboard
+manager. It rechecks Shift on content publication and invalid selections.
+The editor's composing policy uses the active subtype and built-in providers
+without looking up NLP; punctuation comes from the keyboard-extension snapshot.
+Clipboard paste enters the ordered input queue. Editor content and window
+changes return through flow collectors, not recursive manager calls.
+
 Packed keyboard state uses one reentrant monitor for field updates, snapshots
 and publication. Observers collect its read-only `snapshots` flow; `snapshot()`
 instead copies the live state, including writes not yet published by a batch.
@@ -110,17 +113,12 @@ Nested or overlapping batches delay publication until all
 batches end. `batchEdit` does not lock its callback and is not a transaction.
 Synchronous observers already hold the monitor: they may re-enter on the same
 thread, but must not block waiting for another thread that needs this state.
-`FlorisApplication` also supplies the editor a lazy composing policy and a live
-subtype getter. NLP still selects the active language provider, while the editor
-reads punctuation rules from its existing keyboard-extension snapshot.
-The application supplies a live nullable input-connection reader as well. Each
-editor operation resolves the current IME service connection; neither the editor
-nor the application callback retains a service instance or connection.
-It also supplies `KeyboardManager` a live nullable IME-action reader. Each key
-event uses one current service snapshot for feedback, window controls, IME
-switching, and Settings; key-up still does nothing when no service is active.
-The evaluator reads the same port for the floating-window icon and treats a
-missing service as fixed mode.
+
+The app gives the editor and keyboard live callbacks for the current input
+connection and IME actions. Neither retains the service or connection. Each
+key event uses one service snapshot for feedback, window controls, IME
+switching, and Settings. With no service, key-up does nothing and the
+evaluator treats the window as fixed.
 
 ## Privacy
 
