@@ -105,7 +105,6 @@ import org.florisboard.lib.snygg.ui.SnyggIcon
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
-import kotlin.math.ceil
 
 private val EmojiCategoryValues = EmojiCategory.entries
 private val EmojiBaseWidth = 42.dp
@@ -527,8 +526,7 @@ private fun EmojiHistoryPopup(
     val context = LocalContext.current
     val pinnedUS by prefs.emoji.historyPinnedUpdateStrategy.collectAsState()
     val recentUS by prefs.emoji.historyRecentUpdateStrategy.collectAsState()
-    val showMoveLeft = isCurrentlyPinned && !pinnedUS.isAutomatic || !recentUS.isAutomatic
-    val showMoveRight = isCurrentlyPinned && !pinnedUS.isAutomatic || !recentUS.isAutomatic
+    val showMoves = (isCurrentlyPinned && !pinnedUS.isAutomatic) || !recentUS.isAutomatic
 
     @Composable
     fun Action(icon: ImageVector, action: suspend () -> Unit) {
@@ -553,13 +551,11 @@ private fun EmojiHistoryPopup(
         }
     }
 
-    val numActions = 1
     if (visible) {
         Popup(
             alignment = Alignment.TopCenter,
             offset = with(LocalDensity.current) {
-                val y = -emojiKeyHeight * ceil(numActions / 6f)
-                IntOffset(x = 0, y = y.toPx().toInt())
+                IntOffset(x = 0, y = (-emojiKeyHeight).toPx().toInt())
             },
             onDismissRequest = onDismiss,
         ) {
@@ -568,36 +564,22 @@ private fun EmojiHistoryPopup(
                 modifier = Modifier
                     .widthIn(max = EmojiBaseWidth * 6),
             ) {
-                if (isCurrentlyPinned) {
-                    Action(
-                        icon = Icons.Outlined.PushPin,
-                        action = {
+                key(isCurrentlyPinned) {
+                    Action(icon = Icons.Outlined.PushPin) {
+                        if (isCurrentlyPinned) {
                             EmojiHistoryHelper.unpinEmoji(prefs, emoji)
-                        },
-                    )
-                } else {
-                    Action(
-                        icon = Icons.Outlined.PushPin,
-                        action = {
+                        } else {
                             EmojiHistoryHelper.pinEmoji(prefs, emoji)
-                        },
-                    )
+                        }
+                    }
                 }
-                if (showMoveLeft) {
-                    Action(
-                        icon = Icons.AutoMirrored.Default.KeyboardArrowLeft,
-                        action = {
-                            EmojiHistoryHelper.moveEmoji(prefs, emoji, -1)
-                        },
-                    )
-                }
-                if (showMoveRight) {
-                    Action(
-                        icon = Icons.AutoMirrored.Default.KeyboardArrowRight,
-                        action = {
-                            EmojiHistoryHelper.moveEmoji(prefs, emoji, 1)
-                        },
-                    )
+                if (showMoves) {
+                    Action(icon = Icons.AutoMirrored.Default.KeyboardArrowLeft) {
+                        EmojiHistoryHelper.moveEmoji(prefs, emoji, -1)
+                    }
+                    Action(icon = Icons.AutoMirrored.Default.KeyboardArrowRight) {
+                        EmojiHistoryHelper.moveEmoji(prefs, emoji, 1)
+                    }
                 }
                 Action(
                     icon = Icons.Outlined.Delete,
