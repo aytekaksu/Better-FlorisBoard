@@ -4,6 +4,7 @@
  * Modified in Better FlorisBoard: license header standardized.
  */
 
+import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.gradle.internal.tasks.ExpandArtProfileWildcardsTask
 import com.diffplug.gradle.spotless.SpotlessExtension
@@ -28,29 +29,34 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-configure(
-    listOf(
-        project(":lib:android"),
-        project(":lib:autocorrect-api"),
-        project(":lib:color"),
-        project(":lib:compose"),
-        project(":lib:snygg"),
+val androidCompilerModules = mapOf(
+    "com.android.application" to listOf(":app", ":autocorrect-provider-fixture"),
+    "com.android.test" to listOf(":benchmark"),
+    "com.android.library" to listOf(
+        ":lib:android",
+        ":lib:autocorrect-api",
+        ":lib:color",
+        ":lib:compose",
+        ":lib:snygg",
     ),
-) {
-    pluginManager.withPlugin("com.android.library") {
-        val projectMinSdk: String by project
-        val projectCompileSdk: String by project
-        extensions.configure<LibraryExtension> {
-            compileSdk = projectCompileSdk.toInt()
-            defaultConfig.minSdk = projectMinSdk.toInt()
-            buildTypes.create("beta")
-            compileOptions {
-                sourceCompatibility = JavaVersion.VERSION_11
-                targetCompatibility = JavaVersion.VERSION_11
+)
+for ((pluginId, modules) in androidCompilerModules) {
+    configure(modules.map { project(it) }) {
+        pluginManager.withPlugin(pluginId) {
+            val projectMinSdk: String by project
+            val projectCompileSdk: String by project
+            extensions.configure<CommonExtension> {
+                compileSdk = projectCompileSdk.toInt()
+                defaultConfig.minSdk = projectMinSdk.toInt()
+                if (this is LibraryExtension) {
+                    buildTypes.create("beta")
+                }
+                compileOptions.sourceCompatibility = JavaVersion.VERSION_11
+                compileOptions.targetCompatibility = JavaVersion.VERSION_11
             }
-        }
-        extensions.configure<KotlinAndroidExtension> {
-            compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+            extensions.configure<KotlinAndroidExtension> {
+                compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+            }
         }
     }
 }

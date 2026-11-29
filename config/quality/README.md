@@ -13,9 +13,9 @@ and verifies baseline profiles. Local `qualityGate` and CI run the same checks
 without starting an emulator. `ciUnitTest` enforces host-core Kover floors and
 generates XML and HTML coverage reports.
 
-The root build also sets the Android libraries' SDK levels, Java and Kotlin
-targets, and beta variant. Keep namespaces, feature flags, and test settings
-in each library's build file.
+The root build sets the shared compile SDK, minimum SDK, and Java and Kotlin
+targets for Android modules. It also creates the libraries' beta variant.
+Keep target SDKs, namespaces, and module-specific settings in each module.
 
 The root `build.gradle.kts` defines the exact Detekt (`qualityKotlinSources`)
 and Spotless (`formattedKotlinSources`) scopes. Detekt covers autocorrect
