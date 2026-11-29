@@ -15,11 +15,24 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Locale
 
 @OptIn(ExperimentalSerializationApi::class)
 class ComposerTest :
     FunSpec({
+        test("bundled composer manifest retains its ordered rule table and metadata") {
+            val manifest = File(checkNotNull(System.getProperty("florisboard.bundledComposerManifest"))).readText()
+            val orderedJson = ExtensionJsonConfig.parseToJsonElement(manifest).toString()
+
+            // Logical JSON from the original literal manifest; whitespace is not part of the extension format.
+            val digest = MessageDigest.getInstance("SHA-256").digest(orderedJson.encodeToByteArray())
+            HexFormat.of().formatHex(digest) shouldBe
+                "1790162ae91bd81214fc04558e06c285240b8150ebab852a67f1ddd3e6eb040f"
+        }
+
         test("an empty rule set behaves like the appender") {
             val composer = WithRules("empty", "Empty", emptyMap())
 

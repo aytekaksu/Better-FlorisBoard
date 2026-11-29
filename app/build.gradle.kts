@@ -28,6 +28,7 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
+import java.text.Normalizer
 import java.util.Locale
 
 plugins {
@@ -261,6 +262,126 @@ private class GeneratedAssetSafety {
                 Files.readString(file.toPath(), Charsets.UTF_8)
             } catch (cause: CharacterCodingException) {
                 throw IllegalStateException("${file.name} contains malformed UTF-8", cause)
+            }
+        }
+    }
+}
+
+@CacheableTask
+abstract class GenerateBundledComposerAssets : GeneratedAssetsTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val templateFile: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val target = GeneratedAssetSafety.clearTarget(outputDirectory.get().asFile, BundledTelexRules.ASSET_PATH, "composer")
+        val manifest = BundledTelexRules.expand(GeneratedAssetSafety.readSource(templateFile.get().asFile, "Composer"))
+        GeneratedAssetSafety.writeWithCleanup(target) {
+            check(target.mkdirs()) { "Unable to create generated composer directory" }
+            target.resolve("extension.json").writeText(manifest)
+        }
+    }
+}
+
+private object BundledTelexRules {
+    const val ASSET_PATH = "ime/keyboard/org.florisboard.composers"
+    private val toneMarks = "sfrxj".zip("\u0301\u0300\u0309\u0303\u0323").toMap()
+    private val vowels = "aăâeêioôơuưy"
+    private val shapeCommands = setOf("@shape", "@tone-then-shape", "@shape-then-tone", "@undo-shape")
+    private val literalPair = Regex(""""([\p{L} ]+)" *: *"([\p{L} ]+)"""")
+
+    fun expand(template: String): String {
+        check(template.endsWith('\n') && '\r' !in template) { "Composer template must use LF-terminated lines" }
+        val lines = template.removeSuffix("\n").split('\n')
+        val start = lines.indexOf("      \"rules\": {")
+        val end = lines.indexOf("      }")
+        check(start >= 0 && end > start) { "Composer template needs a rules object" }
+        val rows = lines.subList(start + 1, end).flatMap { entry ->
+            val line = entry.trim()
+            when {
+                line.isEmpty() || line.startsWith('#') -> emptyList()
+                line.startsWith('@') -> expandCommand(line)
+                else -> listOf(line.removeSuffix(",").split(',').map { pair ->
+                    val fields = literalPair.matchEntire(pair.trim()) ?: error("Invalid literal Telex rule")
+                    fields.groupValues[1] to fields.groupValues[2]
+                })
+            }
+        }
+        val keys = HashSet<String>()
+        check(rows.isNotEmpty() && rows.all { row -> row.all { (key, _) -> keys.add(key) } }) {
+            "Composer rules are empty or have duplicate keys"
+        }
+        return buildString {
+            lines.take(start + 1).forEach { appendLine(it) }
+            rows.forEachIndexed { index, row ->
+                append(row.joinToString(", ", prefix = "        ") { (key, value) -> "\"$key\": \"$value\"" })
+                if (index != rows.lastIndex) append(',')
+                appendLine()
+            }
+            lines.drop(end).forEach { appendLine(it) }
+        }
+    }
+
+    private fun accented(stem: String, position: Int, tone: Char): String {
+        val vowel = stem.getOrNull(position)
+        check(vowel != null && vowel in vowels) { "Telex accent position must point to a vowel" }
+        val letter = Normalizer.normalize("$vowel${toneMarks.getValue(tone)}", Normalizer.Form.NFC)
+        return stem.replaceRange(position, position + 1, letter)
+    }
+
+    private fun expandCommand(line: String): List<List<Pair<String, String>>> = buildList {
+        val fields = ArrayDeque(line.split(' '))
+        val command = fields.removeFirst()
+        val hasShape = command in shapeCommands
+        val shapeKey = if (hasShape) fields.removeFirst().also {
+            check(it.length == 1 && it.single() in "aeow") { "Invalid Telex shape key" }
+        } else ""
+        val from = fields.removeFirst().toInt()
+        val to = if (hasShape || command == "@move") fields.removeFirst().toInt() else from
+        val tones = fields.removeFirst()
+        check(
+            fields.isNotEmpty() && tones.isNotEmpty() && tones.all(toneMarks::containsKey) &&
+                tones.toSet().size == tones.length,
+        ) { "Telex commands need stems and distinct tone keys" }
+        for (field in fields) {
+            val stems = field.split('/')
+            check(stems.size == (if (hasShape) 2 else 1) && stems.all { it.isNotEmpty() && it.all(Char::isLetter) }) {
+                "Telex commands need letters-only stems or plain/shaped pairs"
+            }
+            val plain = stems.first()
+            val shaped = stems.last()
+            fun tone(stem: String, position: Int) = tones.map { "$stem$it" to accented(stem, position, it) }
+            fun shape() = tones.map { accented(plain, from, it) + shapeKey to accented(shaped, to, it) }
+            when (command) {
+                "@tone" -> add(tone(plain, from))
+                "@repeat" -> add(tones.map { accented(plain, from, it) + it to "$plain$it" })
+                "@strip" -> add(tones.map { accented(plain, from, it) + 'z' to plain })
+                "@move" -> add(tones.map { accented(plain, from, it) to accented(plain, to, it) })
+                "@change-tone" -> for (before in tones) {
+                    val input = accented(plain, from, before)
+                    add(toneMarks.keys.filter { it != before }.map { "$input$it" to accented(plain, from, it) })
+                }
+                "@shape" -> add(shape())
+                "@tone-then-shape" -> {
+                    add(tone(shaped, to))
+                    add(shape())
+                }
+                "@shape-then-tone" -> {
+                    add(shape())
+                    add(tone(shaped, to))
+                }
+                "@undo-shape" -> for (tone in tones) {
+                    val tonedPlain = accented(plain, from, tone)
+                    val tonedShape = accented(shaped, to, tone)
+                    add(listOf(
+                        "$tonedShape$tone" to "$shaped$tone",
+                        "$tonedShape$shapeKey" to "$tonedPlain$shapeKey",
+                        "$shaped$tone$shapeKey" to "$plain$tone$shapeKey",
+                        "$tonedPlain$shapeKey$tone" to "$plain$shapeKey$tone",
+                    ))
+                }
+                else -> error("Unknown Telex command")
             }
         }
     }
@@ -2081,6 +2202,10 @@ val generateBuiltInThemeAssets by tasks.registering(GenerateBuiltInThemeAssets::
     overlaysDirectory.set(layout.projectDirectory.dir("theme-overlays"))
     outputDirectory.set(layout.buildDirectory.dir("generated/builtInThemeAssets/shared"))
 }
+val generateBundledComposerAssets by tasks.registering(GenerateBundledComposerAssets::class) {
+    templateFile.set(layout.projectDirectory.file("composer-extension.json.in"))
+    outputDirectory.set(layout.buildDirectory.dir("generated/bundledComposerAssets/shared"))
+}
 val generateNumericRowAssets by tasks.registering(GenerateNumericRowAssets::class) {
     templateFile.set(
         layout.projectDirectory.file(
@@ -2123,6 +2248,7 @@ androidComponents {
         for (generator in listOf(
             generateProjectLicenseAsset,
             generateBuiltInThemeAssets,
+            generateBundledComposerAssets,
             generateNumericRowAssets,
             generateLocalizationAssets,
             generateCharacterLayoutAssets,
@@ -2135,6 +2261,7 @@ androidComponents {
         }
         tasks.withType<Test>().matching { it.name == "test${variantName}UnitTest" }.configureEach {
             dependsOn(
+                generateBundledComposerAssets,
                 generateLocalizationAssets,
                 generateCharacterLayoutAssets,
                 testLocalizationAssetGenerator,
@@ -2142,6 +2269,11 @@ androidComponents {
                 generateEmojiLocaleAssets,
                 testEmojiLocaleAssetGenerator,
             )
+            val composerManifest = generateBundledComposerAssets.flatMap {
+                it.outputDirectory.file("${BundledTelexRules.ASSET_PATH}/extension.json")
+            }
+            inputs.file(composerManifest)
+            systemProperty("florisboard.bundledComposerManifest", composerManifest.get().asFile.absolutePath)
             inputs.dir(generateLocalizationAssets.flatMap { it.outputDirectory })
             inputs.dir(generateCharacterLayoutAssets.flatMap { it.outputDirectory })
             inputs.dir(generateEmojiLocaleAssets.flatMap { it.outputDirectory })
