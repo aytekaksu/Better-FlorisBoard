@@ -1,0 +1,45 @@
+name: One-off API 34 Binder proof
+
+on:
+  push:
+    branches: [codex/proof-binder-api34-1130]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: binder-api34-proof-1130
+  cancel-in-progress: false
+
+jobs:
+  binder-api34:
+    if: github.repository == 'aytekaksu/Better-FlorisBoard' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout the exact proof workflow revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: pilot
+          persist-credentials: false
+
+      - name: Checkout the exact product revision separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: aytekaksu/Better-FlorisBoard
+          ref: b8134f8502aae8482bd7e794795a93d55e326462
+          path: target
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Run the exact synthetic Binder class on one disposable API 34 guest
+        run: python3 -B pilot/.github/scripts/binder-api34-proof.py
