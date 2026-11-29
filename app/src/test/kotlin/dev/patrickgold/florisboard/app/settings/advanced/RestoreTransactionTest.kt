@@ -11,14 +11,14 @@ import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.LinkOption
-import java.nio.file.Path
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
 
 class RestoreTransactionTest :
     FunSpec({
@@ -44,37 +44,32 @@ class RestoreTransactionTest :
             val liveTheme = fixture.live("theme").apply {
                 write("old.flex", "old theme")
             }
-            val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences()
 
             shouldThrow<LateCommitFailure> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
+                fixture.execute(
                     eraseExisting = false,
-                    preferences = preferencePlan(preferenceSource, { preferences }) {
-                        preferences = it
-                    },
+                    preferences = stagedPreferences,
                     directories = listOf(
                         RestoreDirectoryTransaction(keyboardSource, liveKeyboard),
                         RestoreDirectoryTransaction(themeSource, liveTheme),
                     ),
-                    finalCommit = {
-                        preferences shouldBe "new preferences"
-                        liveKeyboard.contents() shouldBe mapOf(
-                            "added.flex" to "new addition",
-                            "kept.flex" to "old kept",
-                            "replaced.flex" to "new replacement",
-                        )
-                        liveTheme.contents() shouldBe mapOf(
-                            "incoming.flex" to "new theme",
-                            "old.flex" to "old theme",
-                        )
-                        throw LateCommitFailure()
-                    },
-                )
+                ) {
+                    fixture.preferenceValue shouldBe "new preferences"
+                    liveKeyboard.contents() shouldBe mapOf(
+                        "added.flex" to "new addition",
+                        "kept.flex" to "old kept",
+                        "replaced.flex" to "new replacement",
+                    )
+                    liveTheme.contents() shouldBe mapOf(
+                        "incoming.flex" to "new theme",
+                        "old.flex" to "old theme",
+                    )
+                    throw LateCommitFailure()
+                }
             }
 
-            preferences shouldBe "old preferences"
+            fixture.preferenceValue shouldBe "old preferences"
             liveKeyboard.contents() shouldBe mapOf(
                 "kept.flex" to "old kept",
                 "replaced.flex" to "old replacement",
@@ -92,52 +87,48 @@ class RestoreTransactionTest :
                 write("stale.flex", "stale keyboard")
                 write("nested/old.flex", "old nested keyboard")
             }
-            val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences()
             var finalCommitCalled = false
 
-            RestoreTransaction.execute(
-                scratchParent = fixture.scratchParent,
+            fixture.execute(
                 eraseExisting = true,
-                preferences = preferencePlan(preferenceSource, { preferences }) {
-                    preferences = it
-                },
+                preferences = stagedPreferences,
                 directories = listOf(RestoreDirectoryTransaction(source, live)),
-                finalCommit = {
-                    preferences shouldBe "new preferences"
-                    live.contents() shouldBe mapOf("new.flex" to "new keyboard")
-                    finalCommitCalled = true
-                },
-            )
+            ) {
+                fixture.preferenceValue shouldBe "new preferences"
+                live.contents() shouldBe mapOf("new.flex" to "new keyboard")
+                finalCommitCalled = true
+            }
 
             finalCommitCalled shouldBe true
-            preferences shouldBe "new preferences"
+            fixture.preferenceValue shouldBe "new preferences"
             live.contents() shouldBe mapOf("new.flex" to "new keyboard")
             fixture.hasScratchData() shouldBe false
         }
 
         test("cancellation during the noncancellable restore commit invalidates an older editor draft") {
             val fixture = root.fixture("cancel-during-commit")
-            val preferenceSource = fixture.file("source/preferences.jetpref", "restored preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences("restored preferences")
             val commitEntered = CompletableDeferred<Unit>()
             val releaseCommit = CompletableDeferred<Unit>()
 
             coroutineScope {
-                val save = PendingPreferenceSave(this, { preferences }, { preferences = it }, { throw it })
+                val save = PendingPreferenceSave(
+                    this,
+                    { fixture.preferenceValue },
+                    { fixture.preferenceValue = it },
+                    { throw it },
+                )
                 val oldEdit = save.open()
                 val restore = async {
                     save.withReplacement {
-                        RestoreTransaction.execute(
-                            scratchParent = fixture.scratchParent,
+                        fixture.execute(
                             eraseExisting = true,
-                            preferences = preferencePlan(preferenceSource, { preferences }) { preferences = it },
-                            directories = emptyList(),
-                            finalCommit = {
-                                commitEntered.complete(Unit)
-                                releaseCommit.await()
-                            },
-                        )
+                            preferences = stagedPreferences,
+                        ) {
+                            commitEntered.complete(Unit)
+                            releaseCommit.await()
+                        }
                     }
                 }
                 commitEntered.await()
@@ -145,9 +136,9 @@ class RestoreTransactionTest :
                 releaseCommit.complete(Unit)
                 restore.join()
 
-                preferences shouldBe "restored preferences"
+                fixture.preferenceValue shouldBe "restored preferences"
                 save.saveAndAwait("stale draft", oldEdit.epoch) shouldBe false
-                preferences shouldBe "restored preferences"
+                fixture.preferenceValue shouldBe "restored preferences"
             }
         }
 
@@ -162,16 +153,12 @@ class RestoreTransactionTest :
 
             coroutineScope {
                 val restore = async {
-                    RestoreTransaction.execute(
-                        scratchParent = fixture.scratchParent,
-                        eraseExisting = false,
-                        preferences = null,
+                    fixture.execute(
                         directories = listOf(RestoreDirectoryTransaction(source, live)),
-                        finalCommit = {
-                            commitEntered.complete(Unit)
-                            releaseCommit.await()
-                        },
-                    )
+                    ) {
+                        commitEntered.complete(Unit)
+                        releaseCommit.await()
+                    }
                 }
                 commitEntered.await()
                 val competingMutation = async(start = CoroutineStart.UNDISPATCHED) {
@@ -190,41 +177,33 @@ class RestoreTransactionTest :
 
         test("a preference apply which mutates and then fails restores its snapshot") {
             val fixture = root.fixture("partial-preference-failure")
-            val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences()
             var finalCommitCalled = false
-            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
+            val plan = stagedPreferences.copy(
                 apply = { staged ->
-                    preferences = staged.readContents()
+                    fixture.preferenceValue = staged.readContents()
                     throw PartialApplyFailure()
                 },
             )
 
             shouldThrow<PartialApplyFailure> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
-                    eraseExisting = false,
-                    preferences = plan,
-                    directories = emptyList(),
-                    finalCommit = {
-                        finalCommitCalled = true
-                    },
-                )
+                fixture.execute(preferences = plan) {
+                    finalCommitCalled = true
+                }
             }
 
-            preferences shouldBe "old preferences"
+            fixture.preferenceValue shouldBe "old preferences"
             finalCommitCalled shouldBe false
             fixture.hasScratchData() shouldBe false
         }
 
         test("a malformed preference candidate fails before live apply") {
             val fixture = root.fixture("malformed-preference")
-            val preferenceSource = fixture.file("source/preferences.jetpref", "malformed preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences("malformed preferences")
             var applyCalls = 0
             var rollbackCalls = 0
             var finalCommitCalled = false
-            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
+            val plan = stagedPreferences.copy(
                 prepare = { staged, snapshot, canonical ->
                     staged.readContents() shouldBe "malformed preferences"
                     snapshot.readContents() shouldBe "old preferences"
@@ -233,27 +212,21 @@ class RestoreTransactionTest :
                 },
                 apply = {
                     applyCalls += 1
-                    preferences = it.readContents()
+                    fixture.preferenceValue = it.readContents()
                 },
                 rollback = {
                     rollbackCalls += 1
-                    preferences = it.readContents()
+                    fixture.preferenceValue = it.readContents()
                 },
             )
 
             shouldThrow<MalformedPreferenceFailure> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
-                    eraseExisting = false,
-                    preferences = plan,
-                    directories = emptyList(),
-                    finalCommit = {
-                        finalCommitCalled = true
-                    },
-                )
+                fixture.execute(preferences = plan) {
+                    finalCommitCalled = true
+                }
             }
 
-            preferences shouldBe "old preferences"
+            fixture.preferenceValue shouldBe "old preferences"
             applyCalls shouldBe 0
             rollbackCalls shouldBe 0
             finalCommitCalled shouldBe false
@@ -268,16 +241,13 @@ class RestoreTransactionTest :
             val live = fixture.missingLive("keyboard")
 
             shouldThrow<LateCommitFailure> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
+                fixture.execute(
                     eraseExisting = true,
-                    preferences = null,
                     directories = listOf(RestoreDirectoryTransaction(source, live)),
-                    finalCommit = {
-                        live.contents() shouldBe mapOf("new.flex" to "new keyboard")
-                        throw LateCommitFailure()
-                    },
-                )
+                ) {
+                    live.contents() shouldBe mapOf("new.flex" to "new keyboard")
+                    throw LateCommitFailure()
+                }
             }
 
             Files.notExists(live, LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -286,42 +256,34 @@ class RestoreTransactionTest :
 
         test("rollback retries once before returning the original failure") {
             val fixture = root.fixture("rollback-retry")
-            val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences()
             var rollbackAttempts = 0
-            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
+            val plan = stagedPreferences.copy(
                 rollback = { snapshot ->
                     rollbackAttempts += 1
                     if (rollbackAttempts == 1) {
                         throw SyntheticRollbackFailure()
                     }
-                    preferences = snapshot.readContents()
+                    fixture.preferenceValue = snapshot.readContents()
                 },
             )
 
             shouldThrow<LateCommitFailure> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
-                    eraseExisting = false,
-                    preferences = plan,
-                    directories = emptyList(),
-                    finalCommit = {
-                        throw LateCommitFailure()
-                    },
-                )
+                fixture.execute(preferences = plan) {
+                    throw LateCommitFailure()
+                }
             }
 
             rollbackAttempts shouldBe 2
-            preferences shouldBe "old preferences"
+            fixture.preferenceValue shouldBe "old preferences"
             fixture.hasScratchData() shouldBe false
         }
 
         test("rollback failures wrap the original late failure") {
             val fixture = root.fixture("rollback-failure")
-            val preferenceSource = fixture.file("source/preferences.jetpref", "new preferences")
-            var preferences = "old preferences"
+            val stagedPreferences = fixture.stagePreferences()
             var rollbackAttempts = 0
-            val plan = preferencePlan(preferenceSource, { preferences }) { preferences = it }.copy(
+            val plan = stagedPreferences.copy(
                 rollback = {
                     rollbackAttempts += 1
                     throw SyntheticRollbackFailure()
@@ -329,22 +291,16 @@ class RestoreTransactionTest :
             )
 
             val failure = shouldThrow<RestoreTransactionRollbackException> {
-                RestoreTransaction.execute(
-                    scratchParent = fixture.scratchParent,
-                    eraseExisting = false,
-                    preferences = plan,
-                    directories = emptyList(),
-                    finalCommit = {
-                        throw LateCommitFailure()
-                    },
-                )
+                fixture.execute(preferences = plan) {
+                    throw LateCommitFailure()
+                }
             }
 
             (failure.cause is LateCommitFailure) shouldBe true
             failure.suppressed.single()::class shouldBe SyntheticRollbackFailure::class
             failure.suppressed.single().suppressed.single()::class shouldBe SyntheticRollbackFailure::class
             rollbackAttempts shouldBe 2
-            preferences shouldBe "new preferences"
+            fixture.preferenceValue shouldBe "new preferences"
             fixture.hasScratchData() shouldBe false
         }
     })
@@ -357,30 +313,24 @@ private class MalformedPreferenceFailure : IOException("synthetic malformed pref
 
 private class SyntheticRollbackFailure : IOException("synthetic rollback failure")
 
-private fun preferencePlan(
-    source: Path,
-    readCurrent: () -> String,
-    writeCurrent: (String) -> Unit,
-) = RestorePreferenceTransaction(
-    stagedSource = source,
-    snapshot = { destination ->
-        destination.writeContents(readCurrent())
-    },
-    prepare = { staged, _, canonical ->
-        Files.copy(staged, canonical)
-    },
-    apply = { staged ->
-        writeCurrent(staged.readContents())
-    },
-    rollback = { snapshot ->
-        writeCurrent(snapshot.readContents())
-    },
-)
+private class RestoreTransactionFixture(private val root: Path) {
+    private val scratchParent: Path = Files.createDirectory(root.resolve("private"))
+    var preferenceValue = "old preferences"
 
-private class RestoreTransactionFixture(
-    private val root: Path,
-) {
-    val scratchParent: Path = Files.createDirectory(root.resolve("private"))
+    fun stagePreferences(incoming: String = "new preferences") = RestorePreferenceTransaction(
+        stagedSource = root.write("source/preferences.jetpref", incoming),
+        snapshot = { it.writeContents(preferenceValue) },
+        prepare = { staged, _, canonical -> Files.copy(staged, canonical) },
+        apply = { preferenceValue = it.readContents() },
+        rollback = { preferenceValue = it.readContents() },
+    )
+
+    suspend fun execute(
+        eraseExisting: Boolean = false,
+        preferences: RestorePreferenceTransaction? = null,
+        directories: List<RestoreDirectoryTransaction> = emptyList(),
+        finalCommit: suspend () -> Unit,
+    ) = RestoreTransaction.execute(scratchParent, eraseExisting, preferences, directories, finalCommit)
 
     fun source(name: String): Path = directory("source/$name")
 
@@ -391,28 +341,17 @@ private class RestoreTransactionFixture(
         Files.deleteIfExists(path)
     }
 
-    fun file(
-        relativePath: String,
-        contents: String,
-    ): Path = root.resolve(relativePath).also { path ->
-        Files.createDirectories(path.parent)
-        path.writeContents(contents)
-    }
-
     fun hasScratchData(): Boolean =
         Files.exists(scratchParent.resolve(".restore-transactions"), LinkOption.NOFOLLOW_LINKS)
 
-    private fun directory(relativePath: String): Path =
-        root.resolve(relativePath).also { Files.createDirectories(it) }
+    private fun directory(relativePath: String): Path = root.resolve(relativePath).also { Files.createDirectories(it) }
 }
 
-private fun Path.write(
-    relativePath: String,
-    contents: String,
-) {
+private fun Path.write(relativePath: String, contents: String): Path {
     val file = resolve(relativePath)
     Files.createDirectories(file.parent)
     file.writeContents(contents)
+    return file
 }
 
 private fun Path.contents(): Map<String, String> {
