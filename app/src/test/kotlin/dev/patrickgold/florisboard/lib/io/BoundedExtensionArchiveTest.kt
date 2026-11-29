@@ -64,23 +64,43 @@ class BoundedExtensionArchiveTest :
             assertReadRejected(source, SENSITIVE_ENTRY_NAME)
         }
 
-        test("control-file inspection succeeds before one atomic extraction") {
+        test("import charges the validated archive, inspects the control file, and publishes") {
             val source = writeArchive(
                 root.resolve("inspected.zip"),
                 ArchiveEntry("extension.json", "accepted"),
                 ArchiveEntry("asset", "published"),
             )
             val destination = root.resolve("inspected-output")
+            val sourceByteCount = Files.size(source)
+            val budget = ExtensionImportBudget(
+                ExtensionImportBudget.Limits(
+                    maxInputs = 1,
+                    maxSourceBytes = sourceByteCount,
+                    maxExpandedBytes = 17,
+                    maxEntries = 2,
+                ),
+            )
 
-            val inspected = BoundedExtensionArchive.extractAfterInspectingText(
-                source = source,
-                destination = destination,
-                relativePath = "extension.json",
-                maxTextBytes = 8,
-            ) { text ->
-                text.uppercase()
+            val inspected = budget.beginInput().use { input ->
+                input.addSourceBytes(sourceByteCount.toInt())
+                BoundedExtensionArchive.extractAfterInspectingText(
+                    source,
+                    destination,
+                    relativePath = "extension.json",
+                    maxTextBytes = 8,
+                    admission = input,
+                ) { text ->
+                    Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
+                    text.uppercase()
+                }.also { input.commit() }
             }
 
+            budget.usage().apply {
+                inputs shouldBe 1
+                sourceBytes shouldBe sourceByteCount
+                expandedBytes shouldBe 17
+                entries shouldBe 2
+            }
             inspected shouldBe "ACCEPTED"
             readText(destination.resolve("asset")) shouldBe "published"
             stagingDirectories(root) shouldBe emptyList()
@@ -99,14 +119,17 @@ class BoundedExtensionArchiveTest :
 
             listOf(rejected, malformed).forEachIndexed { index, source ->
                 val destination = root.resolve("inspection-rejected-output-$index")
-                shouldThrow<IllegalStateException> {
-                    BoundedExtensionArchive.extractAfterInspectingText(
-                        source = source,
-                        destination = destination,
-                        relativePath = "extension.json",
-                        maxTextBytes = 16,
-                    ) { text ->
-                        check(text != "rejected")
+                ExtensionImportBudget().beginInput().use { input ->
+                    shouldThrow<IllegalStateException> {
+                        BoundedExtensionArchive.extractAfterInspectingText(
+                            source,
+                            destination,
+                            relativePath = "extension.json",
+                            maxTextBytes = 16,
+                            admission = input,
+                        ) { text ->
+                            check(text != "rejected")
+                        }
                     }
                 }
                 Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
@@ -451,40 +474,7 @@ class BoundedExtensionArchiveTest :
             stagingDirectories(root) shouldBe emptyList()
         }
 
-        test("validated archive facts are charged to one workspace admission") {
-            val source = writeArchive(
-                root.resolve("workspace-budget.zip"),
-                ArchiveEntry("first", "12"),
-                ArchiveEntry("second", "3"),
-            )
-            val budget = ExtensionImportBudget(
-                ExtensionImportBudget.Limits(
-                    maxInputs = 1,
-                    maxSourceBytes = 1_024,
-                    maxExpandedBytes = 3,
-                    maxEntries = 2,
-                ),
-            )
-
-            budget.beginInput().use { input ->
-                input.addSourceBytes(Files.size(source).toInt())
-                BoundedExtensionArchive.extract(
-                    source = source,
-                    destination = root.resolve("workspace-budget-output"),
-                    admission = input,
-                )
-                input.commit()
-            }
-
-            budget.usage().apply {
-                inputs shouldBe 1
-                sourceBytes shouldBe Files.size(source)
-                expandedBytes shouldBe 3
-                entries shouldBe 2
-            }
-        }
-
-        test("an aggregate archive rejection leaves no output or reservation") {
+        test("an over-budget import neither inspects nor publishes the archive") {
             val source = writeArchive(root.resolve("workspace-budget-rejected.zip"), ArchiveEntry("entry", "1234"))
             val budget = ExtensionImportBudget(
                 ExtensionImportBudget.Limits(
@@ -495,16 +485,24 @@ class BoundedExtensionArchiveTest :
                 ),
             )
             val destination = root.resolve("workspace-budget-rejected-output")
+            var inspected = false
 
             shouldThrow<ExtensionImportLimitException> {
                 budget.beginInput().use { input ->
                     input.addSourceBytes(Files.size(source).toInt())
-                    BoundedExtensionArchive.extract(source, destination, admission = input)
-                    input.commit()
+                    BoundedExtensionArchive.extractAfterInspectingText(
+                        source,
+                        destination,
+                        relativePath = "entry",
+                        maxTextBytes = 4,
+                        admission = input,
+                    ) { inspected = true }
                 }
             }
 
+            inspected shouldBe false
             Files.notExists(destination, LinkOption.NOFOLLOW_LINKS) shouldBe true
+            stagingDirectories(root) shouldBe emptyList()
             budget.usage().apply {
                 inputs shouldBe 0
                 sourceBytes shouldBe 0
