@@ -12,6 +12,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import java.nio.file.Files
@@ -100,28 +101,26 @@ class ThemeMaterializationTest :
             }
         }
 
-        test("awaitable retirement completes only after the last lease closes") {
-            runTest {
-                val directory = Files.createTempDirectory("theme-materialization-await-test").toFile()
-                var disposalCount = 0
-                val materialization = ThemeMaterialization(directory) {
-                    disposalCount++
-                }
-                val lease = materialization.acquire()
-
-                val retirement = async(start = CoroutineStart.UNDISPATCHED) {
-                    materialization.retireAndAwaitRelease()
-                }
-                retirement.isCompleted shouldBe false
-                disposalCount shouldBe 0
-
-                lease.close()
-                retirement.await()
-
-                retirement.isCompleted shouldBe true
-                disposalCount shouldBe 1
-                directory.deleteRecursively()
+        themeCoroutineTest("awaitable retirement completes only after the last lease closes") {
+            val directory = Files.createTempDirectory("theme-materialization-await-test").toFile()
+            var disposalCount = 0
+            val materialization = ThemeMaterialization(directory) {
+                disposalCount++
             }
+            val lease = materialization.acquire()
+
+            val retirement = async(start = CoroutineStart.UNDISPATCHED) {
+                materialization.retireAndAwaitRelease()
+            }
+            retirement.isCompleted shouldBe false
+            disposalCount shouldBe 0
+
+            lease.close()
+            retirement.await()
+
+            retirement.isCompleted shouldBe true
+            disposalCount shouldBe 1
+            directory.deleteRecursively()
         }
 
         test("UI acquisition fails safely once retirement starts") {
@@ -137,43 +136,39 @@ class ThemeMaterializationTest :
             directory.deleteRecursively()
         }
 
-        test("abandoned UI holder releases its materialization lease") {
-            runTest {
-                val directory = Files.createTempDirectory("theme-materialization-abandoned-test").toFile()
-                val materialization = ThemeMaterialization(directory) { }
-                val holder = ThemeMaterializationLeaseHolder(materialization)
-                val retirement = async(start = CoroutineStart.UNDISPATCHED) {
-                    materialization.retireAndAwaitRelease()
-                }
-
-                retirement.isCompleted shouldBe false
-                holder.onAbandoned()
-                retirement.await()
-
-                retirement.isCompleted shouldBe true
-                directory.deleteRecursively()
+        themeCoroutineTest("abandoned UI holder releases its materialization lease") {
+            val directory = Files.createTempDirectory("theme-materialization-abandoned-test").toFile()
+            val materialization = ThemeMaterialization(directory) { }
+            val holder = ThemeMaterializationLeaseHolder(materialization)
+            val retirement = async(start = CoroutineStart.UNDISPATCHED) {
+                materialization.retireAndAwaitRelease()
             }
+
+            retirement.isCompleted shouldBe false
+            holder.onAbandoned()
+            retirement.await()
+
+            retirement.isCompleted shouldBe true
+            directory.deleteRecursively()
         }
 
-        test("forgotten UI holder releases its materialization lease once") {
-            runTest {
-                val directory = Files.createTempDirectory("theme-materialization-forgotten-test").toFile()
-                var disposalCount = 0
-                val materialization = ThemeMaterialization(directory) {
-                    disposalCount++
-                }
-                val holder = ThemeMaterializationLeaseHolder(materialization)
-                val retirement = async(start = CoroutineStart.UNDISPATCHED) {
-                    materialization.retireAndAwaitRelease()
-                }
-
-                holder.onForgotten()
-                holder.onForgotten()
-                retirement.await()
-
-                disposalCount shouldBe 1
-                directory.deleteRecursively()
+        themeCoroutineTest("forgotten UI holder releases its materialization lease once") {
+            val directory = Files.createTempDirectory("theme-materialization-forgotten-test").toFile()
+            var disposalCount = 0
+            val materialization = ThemeMaterialization(directory) {
+                disposalCount++
             }
+            val holder = ThemeMaterializationLeaseHolder(materialization)
+            val retirement = async(start = CoroutineStart.UNDISPATCHED) {
+                materialization.retireAndAwaitRelease()
+            }
+
+            holder.onForgotten()
+            holder.onForgotten()
+            retirement.await()
+
+            disposalCount shouldBe 1
+            directory.deleteRecursively()
         }
 
         test("load failure summary excludes exception content") {
@@ -183,6 +178,10 @@ class ThemeMaterializationTest :
             failure.toString() shouldBe "LoadFailure(type=IllegalStateException)"
         }
     })
+
+internal fun FunSpec.themeCoroutineTest(name: String, body: suspend TestScope.() -> Unit) {
+    test(name) { runTest(testBody = body) }
+}
 
 private inline fun withTestThemeDirectory(block: (java.io.File) -> Unit) {
     val directory = Files.createTempDirectory("theme-materialization-retry-test").toFile()
