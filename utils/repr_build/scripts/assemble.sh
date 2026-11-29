@@ -1,29 +1,19 @@
 #!/bin/bash
 
-readonly TRACK_STABLE="stable"
-readonly TRACK_PREVIEW="preview"
-readonly TRACK_DEBUG="debug"
-
 TRACK="$1"
 OUTPUT_DIR="out"
 OUTPUT_VERSION_DIR=""
+OUTPUT_VERSION_NAME=""
 
-if [ "$TRACK" = "$TRACK_STABLE" ]; then
-  GRADLE_TASK_LC="release"
-  GRADLE_TASK_TC="Release"
-  AAB_ENABLED=1
-elif [ "$TRACK" = "$TRACK_PREVIEW" ]; then
-  GRADLE_TASK_LC="beta"
-  GRADLE_TASK_TC="Beta"
-  AAB_ENABLED=1
-elif [ "$TRACK" = "$TRACK_DEBUG" ]; then
-  GRADLE_TASK_LC="debug"
-  GRADLE_TASK_TC="Debug"
-  AAB_ENABLED=0
-else
-  echo "fatal: specified unknown track '$TRACK', aborting"
-  exit 1
-fi
+case "$TRACK" in
+  stable) variant=release; task_suffix=Release ;;
+  preview) variant=beta; task_suffix=Beta ;;
+  debug) variant=debug; task_suffix=Debug ;;
+  *)
+    echo "fatal: specified unknown track '$TRACK', aborting"
+    exit 1
+    ;;
+esac
 
 find_executable() {
   local executable_path
@@ -42,8 +32,8 @@ find_executable() {
 init_signing() {
   if [ "$FLSEC_SIGNING_ENABLED" = "1" ]; then
     echo "signing requested, initialize..."
-    [ "$TRACK" != "$TRACK_DEBUG" ] || {
-      echo "fatal: requested signing for track '$TRACK_DEBUG', aborting..."
+    [ "$TRACK" != debug ] || {
+      echo "fatal: requested signing for track 'debug', aborting..."
       return 1
     }
     find_executable apksigner APKSIGNER_PATH || return 1
@@ -76,84 +66,64 @@ sign_and_write_aab() {
     "$AAB_PATH" "$FLSEC_KEYALIAS"
 }
 
-calculate_and_write_sha256sum() {
-  local FILE_PATH="$1"
-  local DIR_PATH
-  local FILE_NAME
-  DIR_PATH="$(dirname "$FILE_PATH")"
-  FILE_NAME="$(basename "$FILE_PATH")"
-  SHA256_NAME="$FILE_NAME.sha256"
-  CURR_DIR="$(pwd)"
+calculate_and_write_sha256sum() (
+  local file_name="${1##*/}"
+  local checksum="$file_name.sha256"
   echo -n "calculate sha256sum ... "
-  cd "$DIR_PATH" || { echo "failed (cd dir)"; return 1; }
-  sha256sum "$FILE_NAME" > "$SHA256_NAME" || { echo "failed (sha256 generate)"; return 1; }
-  sha256sum -c "$SHA256_NAME" || { echo "failed (sha256 verify)"; return 1; }
-  cd "$CURR_DIR" || { echo "failed (cd pwd)"; return 1; }
-}
+  cd "${1%/*}" || { echo "failed (cd dir)"; return 1; }
+  sha256sum "$file_name" > "$checksum" || { echo "failed (sha256 generate)"; return 1; }
+  sha256sum -c "$checksum" || { echo "failed (sha256 verify)"; return 1; }
+)
 
-BUILD_VERSION_NAME=""
 build() {
-  local TYPE="$1"
-  BUILD_LOG_PATH="$OUTPUT_DIR/tmp_$TYPE.log"
-  if [ "$TYPE" = "apk" ]; then
-    TASK="assemble$GRADLE_TASK_TC"
-    BUILD_DIR="app/build/outputs/apk/$GRADLE_TASK_LC"
-  elif [ "$TYPE" = "aab" ]; then
-    TASK="bundle$GRADLE_TASK_TC"
-    BUILD_DIR="app/build/outputs/bundle/$GRADLE_TASK_LC"
-  else
-    echo "fatal: unknown type '$TYPE', aborting..."
-  fi
-  echo -n "build: $TASK ... "
-  if ./gradlew "$TASK" --profile > "$BUILD_LOG_PATH" 2>&1; then
+  local type="$1" task="$2" build_dir="app/build/outputs/$3/$variant"
+  local log_path="$OUTPUT_DIR/tmp_$type.log"
+  local file_name file_path output_file
+  echo -n "build: $task ... "
+  if ./gradlew "$task" --profile > "$log_path" 2>&1; then
     echo "done"
   else
     echo "failed, aborting..."
     return 1
   fi
-  if [ "$TYPE" = "apk" ]; then
-    BUILD_METADATA_JSON="$BUILD_DIR/output-metadata.json"
-    BUILD_FILE_NAME="$(jq -r ".elements[].outputFile" "$BUILD_METADATA_JSON")"
-    BUILD_VERSION_NAME="$(jq -r ".elements[].versionName" "$BUILD_METADATA_JSON")"
-  else
-    BUILD_FILE_NAME="app-$GRADLE_TASK_LC.aab"
-    if [ -z "$BUILD_VERSION_NAME" ]; then
-      echo "fatal: BUILD_VERSION_NAME was empty, should not be the case if apk is built before aab, aborting..."
+  if [ "$type" = apk ]; then
+    local metadata="$build_dir/output-metadata.json"
+    file_name="$(jq -r '.elements[].outputFile' "$metadata")" || return 1
+    OUTPUT_VERSION_NAME="$(jq -r '.elements[].versionName' "$metadata")" || return 1
+    [ -n "$OUTPUT_VERSION_NAME" ] || {
+      echo "fatal: build version is empty, aborting..."
       return 1
-    fi
-  fi
-  BUILD_FILE_PATH="$BUILD_DIR/$BUILD_FILE_NAME"
-  if [ "$TRACK" = "$TRACK_DEBUG" ]; then
-    OUTPUT_VERSION_DIR="$OUTPUT_DIR/$BUILD_VERSION_NAME"
-    OUTPUT_FILE_PATH="$OUTPUT_VERSION_DIR/florisboard-$BUILD_VERSION_NAME.$TYPE"
+    }
+    [ "$TRACK" = debug ] || OUTPUT_VERSION_NAME="$OUTPUT_VERSION_NAME-$TRACK"
+    OUTPUT_VERSION_DIR="$OUTPUT_DIR/$OUTPUT_VERSION_NAME"
+    mkdir -p "$OUTPUT_VERSION_DIR" || return 1
   else
-    OUTPUT_VERSION_DIR="$OUTPUT_DIR/$BUILD_VERSION_NAME-$TRACK"
-    OUTPUT_FILE_PATH="$OUTPUT_VERSION_DIR/florisboard-$BUILD_VERSION_NAME-$TRACK.$TYPE"
+    file_name="app-$variant.aab"
   fi
-  [ ! -d "$OUTPUT_VERSION_DIR" ] && mkdir "$OUTPUT_VERSION_DIR"
-  OUTPUT_LOG_PATH="$OUTPUT_FILE_PATH.log"
-  echo "generated $TYPE: $BUILD_FILE_PATH"
-  if [ ! -f "$BUILD_FILE_PATH" ]; then
-    echo "fatal: $TYPE not generated, aborting..."
+  file_path="$build_dir/$file_name"
+  output_file="$OUTPUT_VERSION_DIR/florisboard-$OUTPUT_VERSION_NAME.$type"
+  echo "generated $type: $file_path"
+  if [ ! -f "$file_path" ]; then
+    echo "fatal: $type not generated, aborting..."
     return 1
   fi
-  cp "$BUILD_FILE_PATH" "$OUTPUT_FILE_PATH" || return 1
-  mv "$BUILD_LOG_PATH" "$OUTPUT_LOG_PATH" || return 1
+  cp "$file_path" "$output_file" || return 1
+  mv "$log_path" "$output_file.log" || return 1
   if [ "$FLSEC_SIGNING_ENABLED" = "1" ]; then
-    if [ "$TYPE" = "apk" ]; then
-      sign_and_write_apk "$OUTPUT_FILE_PATH" || return 1
+    if [ "$type" = apk ]; then
+      sign_and_write_apk "$output_file" || return 1
     else
-      sign_and_write_aab "$OUTPUT_FILE_PATH" || return 1
+      sign_and_write_aab "$output_file" || return 1
     fi
   fi
-  calculate_and_write_sha256sum "$OUTPUT_FILE_PATH" || return 1
+  calculate_and_write_sha256sum "$output_file"
 }
 
 mkdir "$OUTPUT_DIR" || exit 1
 init_signing || exit 1
-build apk || exit 1
-if [ "$AAB_ENABLED" -eq 1 ]; then
-  build aab || exit 1
+build apk "assemble$task_suffix" apk || exit 1
+if [ "$TRACK" != debug ]; then
+  build aab "bundle$task_suffix" bundle || exit 1
 fi
 
 cp -r "build/reports" "$OUTPUT_VERSION_DIR/" || exit 1
