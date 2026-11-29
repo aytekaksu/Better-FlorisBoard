@@ -6,11 +6,13 @@
     <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable internal fun AppPluginUiPage</ID>
     <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable private fun &lt;I&gt; AppPluginDocumentItem</ID>
     <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginChoiceListItem</ID>
-    <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginListItem</ID>
     <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginUiItem</ID>
     <ID>FunctionNaming:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginValueDialog</ID>
     <ID>FunctionNaming:AutocorrectPluginUiKeyboard.kt:@Composable internal fun KeyboardPluginUiPage</ID>
     <ID>FunctionNaming:AutocorrectPluginUiKeyboard.kt:@Composable private fun KeyboardPluginUiItem</ID>
+    <ID>FunctionNaming:AutocorrectPluginUiPresentation.kt:@Composable internal fun CommonPluginUiItem</ID>
+    <ID>FunctionNaming:AutocorrectPluginUiPresentation.kt:@Composable internal fun PluginItemArrow</ID>
+    <ID>FunctionNaming:AutocorrectPluginUiPresentation.kt:@Composable internal fun PluginItemProgress</ID>
     <ID>FunctionNaming:AutocorrectPluginUiPresentation.kt:@Composable internal fun PluginListItem</ID>
     <ID>FunctionNaming:FlorisDialogs.kt:@Composable fun FlorisConfirmDeleteDialog</ID>
     <ID>FunctionNaming:FlorisDialogs.kt:@Composable fun FlorisUnsavedChangesDialog</ID>
@@ -35,8 +37,6 @@
     <ID>CyclomaticComplexMethod:AutocorrectPluginService.kt:AutocorrectPluginService.IncomingBinding$fun handleMessage</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginService.kt:HostUserDictionaryClient$private fun AutocorrectUserDictionaryPage.validatedFor: AutocorrectUserDictionaryPage</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginUi.kt:@Composable fun AutocorrectPluginUiHost</ID>
-    <ID>CyclomaticComplexMethod:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginUiItem</ID>
-    <ID>CyclomaticComplexMethod:AutocorrectPluginUiKeyboard.kt:@Composable private fun KeyboardPluginUiItem</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPublicApiCompatibilityTest.kt:AutocorrectPublicApiCompatibilityTest$private fun classSignature: String</ID>
     <ID>CyclomaticComplexMethod:AutocorrectUserDictionary.kt:fun userDictionaryRequestFromBundle: AutocorrectUserDictionaryRequest?</ID>
     <ID>LargeClass:AutocorrectPluginManager.kt:AutocorrectPluginManager : SuggestionProvider</ID>
@@ -45,9 +45,7 @@
     <ID>LongMethod:AutocorrectPluginManager.kt:AutocorrectPluginManager$private suspend fun requestCandidates: AutocorrectProviderSuggestionResult?</ID>
     <ID>LongMethod:AutocorrectPluginService.kt:AutocorrectPluginService.IncomingBinding$fun handleMessage</ID>
     <ID>LongMethod:AutocorrectPluginUi.kt:@Composable fun AutocorrectPluginUiHost</ID>
-    <ID>LongMethod:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginUiItem</ID>
     <ID>LongMethod:AutocorrectPluginUiApp.kt:@Composable private fun AppPluginValueDialog</ID>
-    <ID>LongMethod:AutocorrectPluginUiKeyboard.kt:@Composable private fun KeyboardPluginUiItem</ID>
     <ID>LongMethod:AutocorrectPublicApiCompatibilityTest.kt:AutocorrectPublicApiCompatibilityTest$private fun classSignature: String</ID>
     <ID>MagicNumber:AutocorrectPluginContract.kt:0x1F3FB</ID>
     <ID>MagicNumber:AutocorrectPluginContract.kt:0x1F3FF</ID>
