@@ -67,7 +67,9 @@ internal fun CommonPluginUiItem(
         )
 
         AutocorrectPluginUiItemKind.ACTION -> PluginListItem(item, inSettings, onClick = onAction)
+
         AutocorrectPluginUiItemKind.INFO -> PluginListItem(item, inSettings)
+
         AutocorrectPluginUiItemKind.EXTERNAL_LINK -> {
             val context = LocalContext.current
             val target = item.target?.safePluginHttpsUrlOrNull()
