@@ -744,21 +744,17 @@ private fun patchCompressionMethod(archive: Path, unsupportedMethod: Int) =
 private fun patchGeneralPurposeFlags(archive: Path, addedFlags: Int) =
     patchHeaderFields(archive, LOCAL_FLAGS_OFFSET, CENTRAL_FLAGS_OFFSET) { flags -> flags or addedFlags }
 
-private fun patchHeaderFields(
-    archive: Path,
-    localOffset: Int,
-    centralOffset: Int,
-    transform: (Int) -> Int,
-) = mutateArchive(archive) { bytes ->
-    check(bytes.u16(bytes.endRecordOffset() + END_TOTAL_ENTRIES_OFFSET) == 1)
-    val localHeader = bytes.localHeaderOffset()
-    val centralHeader = bytes.centralHeaderOffset()
-    check(bytes.u32(localHeader) == LOCAL_FILE_HEADER_SIGNATURE)
-    check(bytes.u32(centralHeader) == CENTRAL_FILE_HEADER_SIGNATURE)
-    for (offset in listOf(localHeader + localOffset, centralHeader + centralOffset)) {
-        bytes.putU16(offset, transform(bytes.u16(offset)))
+private fun patchHeaderFields(archive: Path, localOffset: Int, centralOffset: Int, transform: (Int) -> Int) =
+    mutateArchive(archive) { bytes ->
+        check(bytes.u16(bytes.endRecordOffset() + END_TOTAL_ENTRIES_OFFSET) == 1)
+        val localHeader = bytes.localHeaderOffset()
+        val centralHeader = bytes.centralHeaderOffset()
+        check(bytes.u32(localHeader) == LOCAL_FILE_HEADER_SIGNATURE)
+        check(bytes.u32(centralHeader) == CENTRAL_FILE_HEADER_SIGNATURE)
+        for (offset in listOf(localHeader + localOffset, centralHeader + centralOffset)) {
+            bytes.putU16(offset, transform(bytes.u16(offset)))
+        }
     }
-}
 
 private fun patchEntryName(archive: Path, current: String, replacement: String) {
     val currentBytes = current.encodeToByteArray()
