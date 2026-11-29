@@ -24,8 +24,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.florisboard.autocorrect.api.AutocorrectPluginContract
 import org.florisboard.lib.kotlin.collectLatestIn
 
@@ -183,14 +181,13 @@ class NlpManager internal constructor(
     private val autocorrectPluginManager by context.autocorrectPluginManager()
 
     private val emojiSuggestionProvider = EmojiSuggestionProvider(context)
-    private val providers = builtInProviders.mapValues { (_, provider) -> ProviderInstanceWrapper(provider) }
-    private val providerLifecycleGate = Mutex()
+    private val providers = BuiltInSuggestionProviders(builtInProviders)
 
     private val candidateRequestRevision = CandidateRevision()
     private val glideTypingWords = AsyncPreloadCache<GlideTypingLexiconKey, List<String>>(scope) { key ->
         val subtype = key.subtype
         preloadProviders(subtype)
-        getBuiltInSuggestionProvider(subtype).glideTypingWordsOrEmpty(subtype).toList()
+        providers.resolve(subtype).glideTypingWordsOrEmpty(subtype).toList()
     }
     private val suggestionJobGuard = Any()
     private var suggestionJob: Job? = null
@@ -209,16 +206,6 @@ class NlpManager internal constructor(
         }
     }
 
-    private fun resolveBuiltInSuggestionProvider(subtype: Subtype): SuggestionProvider {
-        return providers[subtype.nlpProviders.suggestion]?.provider.asSuggestionProviderOrFallback()
-    }
-
-    private suspend fun getBuiltInSuggestionProvider(subtype: Subtype): SuggestionProvider {
-        return providerLifecycleGate.withLock {
-            resolveBuiltInSuggestionProvider(subtype)
-        }
-    }
-
     override fun finishAutocorrectSession() {
         autocorrectPluginManager.finishSession()
         clearSuggestions()
@@ -234,12 +221,7 @@ class NlpManager internal constructor(
 
     private suspend fun preloadProviders(subtype: Subtype) {
         emojiSuggestionProvider.preload(subtype)
-        providerLifecycleGate.withLock {
-            providers[subtype.nlpProviders.suggestion]?.let { instance ->
-                instance.createIfNecessary()
-                instance.provider.preload(subtype)
-            }
-        }
+        providers.preload(subtype)
     }
 
     override fun isSuggestionOn(): Boolean = composingPolicy.isSuggestionOn()
@@ -268,7 +250,7 @@ class NlpManager internal constructor(
                 }
                 else -> emptyList()
             }
-            suspend fun builtInSuggestions() = getBuiltInSuggestionProvider(subtype).suggest(
+            suspend fun builtInSuggestions() = providers.resolve(subtype).suggest(
                 subtype = subtype,
                 content = content,
                 maxCandidateCount = 8,
@@ -338,13 +320,5 @@ class NlpManager internal constructor(
         glideTypingWords.await(GlideTypingLexiconKey(subtype))
 
     internal suspend fun getGlideTypingWordFrequency(subtype: Subtype, word: String) =
-        getBuiltInSuggestionProvider(subtype).glideTypingWordFrequencyOrZero(subtype, word)
-
-    private class ProviderInstanceWrapper(val provider: NlpProvider) {
-        private val lifecycle = NlpProviderLifecycle()
-
-        suspend fun createIfNecessary() {
-            lifecycle.createIfNecessary(provider::create)
-        }
-    }
+        providers.resolve(subtype).glideTypingWordFrequencyOrZero(subtype, word)
 }

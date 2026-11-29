@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1027 methods=6119 sha256=756143346ecf54af5009e522026ec6f10a8ebe727d9e477bb8db5ab64c439120
+# wildcard-coverage-v1 classes=1024 methods=6108 sha256=43ceb92259f439e8aa75ee794177c0cd3d83a9191dfe65348bac288851318316
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
@@ -8712,6 +8712,16 @@ HSPLdev/patrickgold/florisboard/ime/nlp/AsyncPreloadCache;-><init>(**)**
 Ldev/patrickgold/florisboard/ime/nlp/BreakIteratorGroup;
 HSPLdev/patrickgold/florisboard/ime/nlp/BreakIteratorGroup;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/nlp/BreakIteratorGroup;-><init>()V
+Ldev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders$preload$1;
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders$preload$1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;Lkotlin/coroutines/Continuation;)V
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders$preload$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+Ldev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders$resolve$1;
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders$resolve$1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;Lkotlin/coroutines/Continuation;)V
+Ldev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;-><clinit>()V
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;-><init>(Ljava/util/Map;)V
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;->preload(Ldev/patrickgold/florisboard/ime/core/Subtype;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+HSPLdev/patrickgold/florisboard/ime/nlp/BuiltInSuggestionProviders;->resolve(Ldev/patrickgold/florisboard/ime/core/Subtype;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/nlp/CandidateRevision$$ExternalSyntheticLambda0;
 HSPLdev/patrickgold/florisboard/ime/nlp/CandidateRevision$$ExternalSyntheticLambda0;-><init>()V
 HSPLdev/patrickgold/florisboard/ime/nlp/CandidateRevision$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -8785,12 +8795,6 @@ Ldev/patrickgold/florisboard/ime/nlp/NlpManager$2;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$2;->**(**)**
 Ldev/patrickgold/florisboard/ime/nlp/NlpManager$3;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$3;->**(**)**
-Ldev/patrickgold/florisboard/ime/nlp/NlpManager$ProviderInstanceWrapper$createIfNecessary$2;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$ProviderInstanceWrapper$createIfNecessary$2;->**(**)**
-Ldev/patrickgold/florisboard/ime/nlp/NlpManager$ProviderInstanceWrapper;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$ProviderInstanceWrapper;->**(**)**
-Ldev/patrickgold/florisboard/ime/nlp/NlpManager$getBuiltInSuggestionProvider$1;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$getBuiltInSuggestionProvider$1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/NlpManager;Lkotlin/coroutines/Continuation;)V
 Ldev/patrickgold/florisboard/ime/nlp/NlpManager$glideTypingWords$1;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager$glideTypingWords$1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/NlpManager;Lkotlin/coroutines/Continuation;)V
 Ldev/patrickgold/florisboard/ime/nlp/NlpManager$launchLatestSuggestionRequest$1$1;
@@ -8823,23 +8827,16 @@ HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->access$*(**)**
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->clearSuggestions()V
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->finishAutocorrectSession()V
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->getAutocorrectPluginManager()Ldev/patrickgold/florisboard/ime/nlp/plugin/AutocorrectPluginManager;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->getBuiltInSuggestionProvider(Ldev/patrickgold/florisboard/ime/core/Subtype;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->getPrefs()Ldev/patrickgold/florisboard/app/FlorisPreferenceModel;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->isSuggestionOn()Z
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->launchLatestSuggestionRequest(Lkotlin/jvm/functions/Function2;)V
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->preload(Ldev/patrickgold/florisboard/ime/core/Subtype;)V
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->preloadProviders(Ldev/patrickgold/florisboard/ime/core/Subtype;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->resolveBuiltInSuggestionProvider(Ldev/patrickgold/florisboard/ime/core/Subtype;)Ldev/patrickgold/florisboard/ime/nlp/SuggestionProvider;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpManager;->suggest(Ldev/patrickgold/florisboard/ime/core/Subtype;Ldev/patrickgold/florisboard/ime/editor/EditorContent;)V
 Ldev/patrickgold/florisboard/ime/nlp/NlpProvider;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpProvider;->create(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/nlp/NlpProvider;->create$suspendImpl(Ldev/patrickgold/florisboard/ime/nlp/NlpProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/nlp/NlpProviderLifecycle$createIfNecessary$1;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpProviderLifecycle$createIfNecessary$1;-><init>(Ldev/patrickgold/florisboard/ime/nlp/NlpProviderLifecycle;Lkotlin/coroutines/Continuation;)V
-Ldev/patrickgold/florisboard/ime/nlp/NlpProviderLifecycle;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpProviderLifecycle;->**(**)**
 Ldev/patrickgold/florisboard/ime/nlp/NlpProvidersKt;
-HSPLdev/patrickgold/florisboard/ime/nlp/NlpProvidersKt;->asSuggestionProviderOrFallback(Ldev/patrickgold/florisboard/ime/nlp/NlpProvider;)Ldev/patrickgold/florisboard/ime/nlp/SuggestionProvider;
 Ldev/patrickgold/florisboard/ime/nlp/PunctuationRule$$ExternalSyntheticLambda0;
 HSPLdev/patrickgold/florisboard/ime/nlp/PunctuationRule$$ExternalSyntheticLambda0;-><init>()V
 Ldev/patrickgold/florisboard/ime/nlp/PunctuationRule$$serializer;

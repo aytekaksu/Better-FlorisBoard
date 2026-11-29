@@ -115,9 +115,6 @@ object FallbackNlpProvider : SuggestionProvider {
     ) = emptyList<SuggestionCandidate>()
 }
 
-internal fun NlpProvider?.asSuggestionProviderOrFallback(): SuggestionProvider =
-    this as? SuggestionProvider ?: FallbackNlpProvider
-
 internal fun selectActiveSuggestionProvider(
     builtInProvider: SuggestionProvider,
     externalProvider: SuggestionProvider,
