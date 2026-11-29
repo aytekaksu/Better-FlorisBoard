@@ -13,7 +13,6 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
-import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
@@ -22,8 +21,8 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.system.Os
 import android.system.OsConstants
-import androidx.core.net.toUri
 import dev.patrickgold.florisboard.currentFlorisApplicationProcessName
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaImportWorkerContract as Wire
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -68,7 +67,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         val providerContext = context ?: return false
         val expectedProcessName =
             providerContext.packageName +
-            ClipboardExternalMediaImportWorkerContract.PROCESS_SUFFIX
+            Wire.PROCESS_SUFFIX
         isExpectedProcess =
             currentFlorisApplicationProcessName(providerContext) == expectedProcessName
         return isExpectedProcess
@@ -82,14 +81,10 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         enforcePrivateRemoteCaller()
         return try {
             when (method) {
-                ClipboardExternalMediaImportWorkerContract.METHOD_BEGIN ->
-                    begin(arg, extras)
-                ClipboardExternalMediaImportWorkerContract.METHOD_STAGE ->
-                    stage(arg, extras)
-                ClipboardExternalMediaImportWorkerContract.METHOD_POLL ->
-                    poll(arg, extras)
-                ClipboardExternalMediaImportWorkerContract.METHOD_CANCEL ->
-                    cancel(arg, extras)
+                Wire.METHOD_BEGIN -> begin(arg, extras)
+                Wire.METHOD_STAGE -> stage(arg, extras)
+                Wire.METHOD_POLL -> poll(arg, extras)
+                Wire.METHOD_CANCEL -> cancel(arg, extras)
                 else -> rejected()
             }
         } catch (_: RuntimeException) {
@@ -101,10 +96,10 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val deadline = parseBegin(token, extras) ?: return rejected()
+        val deadline = Wire.readBeginRequest(token, extras) ?: return rejected()
         val now = SystemClock.elapsedRealtime()
         val remainingMs = deadline - now
-        if (remainingMs !in 1..ClipboardExternalMediaImportWorkerContract.MAX_TIMEOUT_MS) {
+        if (remainingMs !in 1..Wire.MAX_TIMEOUT_MS) {
             return rejected()
         }
         val request = ActiveRequest(
@@ -113,7 +108,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             deadlineElapsedRealtimeMs = deadline,
         )
         if (!activeRequest.compareAndSet(null, request)) {
-            return response(ClipboardExternalMediaImportWorkerContract.STATUS_BUSY)
+            return Wire.statusResponse(Wire.STATUS_BUSY)
         }
         return try {
             request.watchdog = hardKillExecutor.schedule(
@@ -122,13 +117,10 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                         Process.killProcess(Process.myPid())
                     }
                 },
-                remainingMs + ClipboardExternalMediaImportWorkerContract.WATCHDOG_GRACE_MS,
+                remainingMs + Wire.WATCHDOG_GRACE_MS,
                 TimeUnit.MILLISECONDS,
             )
-            response(
-                status = ClipboardExternalMediaImportWorkerContract.STATUS_ACCEPTED,
-                generation = request.generation,
-            )
+            Wire.statusResponse(Wire.STATUS_ACCEPTED, request.generation)
         } catch (_: RuntimeException) {
             activeRequest.compareAndSet(request, null)
             rejected()
@@ -152,10 +144,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val input = parseStage(token, extras) ?: run {
-            extras?.parcelFileDescriptor(
-                ClipboardExternalMediaImportWorkerContract.KEY_DESTINATION,
-            )?.closeQuietly()
+        val input = Wire.readStageRequest(token, extras) ?: run {
+            Wire.readDestination(extras)?.closeQuietly()
             return rejected()
         }
         val request = activeRequest.get()
@@ -182,10 +172,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             stageExecutor.execute {
                 completeStage(request, ownedInput)
             }
-            response(
-                status = ClipboardExternalMediaImportWorkerContract.STATUS_ACCEPTED,
-                generation = request.generation,
-            )
+            Wire.statusResponse(Wire.STATUS_ACCEPTED, request.generation)
         } catch (_: RejectedExecutionException) {
             ownedDestination.closeQuietly()
             finishRejectedStart(request)
@@ -199,7 +186,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
 
     private fun completeStage(
         request: ActiveRequest,
-        input: StageInput,
+        input: Wire.StageRequest,
     ) {
         val completion = try {
             request.cancellationSignal.throwIfCanceled()
@@ -217,15 +204,12 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val generation = parseGenerationRequest(token, extras) ?: return rejected()
+        val generation = Wire.readGenerationRequest(token, extras) ?: return rejected()
         val request = activeRequest.get()
             ?.takeIf { it.token == token && it.generation == generation }
             ?: return rejected()
         return when (request.phase.get()) {
-            RequestPhase.STAGING -> response(
-                status = ClipboardExternalMediaImportWorkerContract.STATUS_BUSY,
-                generation = request.generation,
-            )
+            RequestPhase.STAGING -> Wire.statusResponse(Wire.STATUS_BUSY, request.generation)
             RequestPhase.COMPLETED -> consumeCompletion(request)
             RequestPhase.RESERVED,
             RequestPhase.CANCELLING,
@@ -241,12 +225,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         activeRequest.compareAndSet(request, null)
         request.watchdog?.cancel(false)
         return when (val completion = request.completion.getAndSet(null)) {
-            is StageCompletion.Success -> response(
-                status = ClipboardExternalMediaImportWorkerContract.STATUS_SUCCESS,
-                byteCount = completion.result.byteCount,
-                displayName = completion.result.displayName,
-                sourceMimeType = completion.result.sourceMimeType,
-            )
+            is StageCompletion.Success -> Wire.successResponse(completion.result)
             StageCompletion.Failure,
             null,
             -> rejected()
@@ -258,11 +237,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         activeRequest.compareAndSet(request, null)
         request.watchdog?.cancel(false)
     }
-
-    private fun parseGenerationRequest(
-        token: String?,
-        extras: Bundle?,
-    ): String? = parseCancel(token, extras)
 
     private fun acquireSourceClient(
         resolver: ContentResolver,
@@ -277,18 +251,19 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         request: ActiveRequest,
         source: Uri,
     ): String? {
-        return try {
+        val mimeType = try {
             client.getType(source)
         } catch (_: Exception) {
             ensureActive(request)
             null
-        }?.trim()?.lowercase()?.takeIf(::isValidMimeType)
+        }
+        return Wire.normalizeSourceMimeType(mimeType)
     }
 
     private fun copyForeignMedia(
         request: ActiveRequest,
-        input: StageInput,
-    ): StageResult {
+        input: Wire.StageRequest,
+    ): Wire.ImportResult {
         ensureActive(request)
         requireRegularEmptyFile(input.destination)
         val providerContext = context
@@ -331,7 +306,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             if (byteCount < input.minimumBytes) {
                 throw IOException("Clipboard media is empty.")
             }
-            StageResult(
+            Wire.ImportResult(
                 byteCount = byteCount,
                 displayName = displayName,
                 sourceMimeType = sourceMimeType,
@@ -345,7 +320,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val generation = parseCancel(token, extras) ?: return rejected()
+        val generation = Wire.readGenerationRequest(token, extras) ?: return rejected()
         val request = activeRequest.get()
             ?.takeIf { it.token == token && it.generation == generation }
             ?: return rejected()
@@ -371,17 +346,14 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             try {
                 hardKillExecutor.schedule(
                     { Process.killProcess(Process.myPid()) },
-                    ClipboardExternalMediaImportWorkerContract.CANCEL_GRACE_MS,
+                    Wire.CANCEL_GRACE_MS,
                     TimeUnit.MILLISECONDS,
                 )
             } catch (_: RuntimeException) {
                 Process.killProcess(Process.myPid())
             }
         }
-        return response(
-            status = ClipboardExternalMediaImportWorkerContract.STATUS_ACCEPTED,
-            generation = request.generation,
-        )
+        return Wire.statusResponse(Wire.STATUS_ACCEPTED, request.generation)
     }
 
     private fun queryDisplayName(
@@ -414,90 +386,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                 null
             }
         }
-    }
-
-    private fun parseBegin(
-        token: String?,
-        extras: Bundle?,
-    ): Long? {
-        val input = extras ?: return null
-        if (!validToken(token) || !input.hasExactKeys(BEGIN_KEYS)) return null
-        if (input.getInt(
-                ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-                Int.MIN_VALUE,
-            ) != ClipboardExternalMediaImportWorkerContract.PROTOCOL_VERSION
-        ) {
-            return null
-        }
-        return input.getLong(
-            ClipboardExternalMediaImportWorkerContract.KEY_DEADLINE_ELAPSED_REALTIME_MS,
-            Long.MIN_VALUE,
-        )
-    }
-
-    private fun parseStage(
-        token: String?,
-        extras: Bundle?,
-    ): StageInput? {
-        val input = extras ?: return null
-        if (!validToken(token) || !input.hasExactKeys(STAGE_KEYS)) return null
-        if (input.getInt(
-                ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-                Int.MIN_VALUE,
-            ) != ClipboardExternalMediaImportWorkerContract.PROTOCOL_VERSION
-        ) {
-            return null
-        }
-        val generation = input.getString(
-            ClipboardExternalMediaImportWorkerContract.KEY_GENERATION,
-        )?.takeIf(::validToken) ?: return null
-        val rawSource = input.getString(
-            ClipboardExternalMediaImportWorkerContract.KEY_SOURCE_URI,
-        )?.takeIf { it.length <= ClipboardExternalMediaImportWorkerContract.MAX_SOURCE_URI_LENGTH }
-            ?: return null
-        val source = try {
-            rawSource.toUri()
-        } catch (_: RuntimeException) {
-            return null
-        }
-        if (!ClipboardExternalMediaImportWorkerContract.admitsExternalSource(source)) {
-            return null
-        }
-        val minimumBytes = input.getLong(
-            ClipboardExternalMediaImportWorkerContract.KEY_MINIMUM_BYTES,
-            Long.MIN_VALUE,
-        )
-        val maximumBytes = input.getLong(
-            ClipboardExternalMediaImportWorkerContract.KEY_MAXIMUM_BYTES,
-            Long.MIN_VALUE,
-        )
-        if (maximumBytes !in 1..ClipboardFileStorage.MAX_MEDIA_BYTES ||
-            minimumBytes !in 0..maximumBytes
-        ) {
-            return null
-        }
-        val destination = input.parcelFileDescriptor(
-            ClipboardExternalMediaImportWorkerContract.KEY_DESTINATION,
-        ) ?: return null
-        return StageInput(generation, source, destination, minimumBytes, maximumBytes)
-    }
-
-    private fun parseCancel(
-        token: String?,
-        extras: Bundle?,
-    ): String? {
-        val input = extras ?: return null
-        if (!validToken(token) || !input.hasExactKeys(CANCEL_KEYS)) return null
-        if (input.getInt(
-                ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-                Int.MIN_VALUE,
-            ) != ClipboardExternalMediaImportWorkerContract.PROTOCOL_VERSION
-        ) {
-            return null
-        }
-        return input.getString(
-            ClipboardExternalMediaImportWorkerContract.KEY_GENERATION,
-        )?.takeIf(::validToken)
     }
 
     private fun ensureActive(request: ActiveRequest) {
@@ -545,37 +433,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         String(value)
     }
 
-    private fun response(
-        status: Int,
-        generation: String? = null,
-        byteCount: Long? = null,
-        displayName: String? = null,
-        sourceMimeType: String? = null,
-    ): Bundle = Bundle().apply {
-        putInt(
-            ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-            ClipboardExternalMediaImportWorkerContract.PROTOCOL_VERSION,
-        )
-        putInt(ClipboardExternalMediaImportWorkerContract.KEY_STATUS, status)
-        generation?.let {
-            putString(ClipboardExternalMediaImportWorkerContract.KEY_GENERATION, it)
-        }
-        byteCount?.let {
-            putLong(ClipboardExternalMediaImportWorkerContract.KEY_BYTE_COUNT, it)
-        }
-        displayName?.let {
-            putString(ClipboardExternalMediaImportWorkerContract.KEY_DISPLAY_NAME, it)
-        }
-        sourceMimeType?.let {
-            putString(ClipboardExternalMediaImportWorkerContract.KEY_SOURCE_MIME_TYPE, it)
-        }
-    }
-
-    private fun rejected(): Bundle =
-        response(ClipboardExternalMediaImportWorkerContract.STATUS_REJECTED)
-
-    private fun validToken(token: String?): Boolean =
-        token != null && ClipboardExternalMediaImportWorkerContract.TOKEN.matches(token)
+    private fun rejected(): Bundle = Wire.statusResponse(Wire.STATUS_REJECTED)
 
     override fun query(
         uri: Uri,
@@ -606,20 +464,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
     ): Int = throw UnsupportedOperationException("Clipboard import updates are unsupported.")
 
-    private data class StageInput(
-        val generation: String,
-        val source: Uri,
-        val destination: ParcelFileDescriptor,
-        val minimumBytes: Long,
-        val maximumBytes: Long,
-    )
-
-    private data class StageResult(
-        val byteCount: Long,
-        val displayName: String?,
-        val sourceMimeType: String?,
-    )
-
     private class ActiveRequest(
         val token: String,
         val generation: String,
@@ -643,58 +487,13 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
     }
 
     private sealed class StageCompletion {
-        data class Success(val result: StageResult) : StageCompletion()
+        data class Success(val result: Wire.ImportResult) : StageCompletion()
 
         data object Failure : StageCompletion()
     }
 
     companion object {
         private const val BUFFER_SIZE = 64 * 1024
-        private val MIME_TYPE =
-            Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
-        private val BEGIN_KEYS = setOf(
-            ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-            ClipboardExternalMediaImportWorkerContract.KEY_DEADLINE_ELAPSED_REALTIME_MS,
-        )
-        private val STAGE_KEYS = setOf(
-            ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-            ClipboardExternalMediaImportWorkerContract.KEY_GENERATION,
-            ClipboardExternalMediaImportWorkerContract.KEY_SOURCE_URI,
-            ClipboardExternalMediaImportWorkerContract.KEY_DESTINATION,
-            ClipboardExternalMediaImportWorkerContract.KEY_MINIMUM_BYTES,
-            ClipboardExternalMediaImportWorkerContract.KEY_MAXIMUM_BYTES,
-        )
-        private val CANCEL_KEYS = setOf(
-            ClipboardExternalMediaImportWorkerContract.KEY_PROTOCOL_VERSION,
-            ClipboardExternalMediaImportWorkerContract.KEY_GENERATION,
-        )
-
-        private fun isValidMimeType(value: String): Boolean =
-            value.length <= ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH &&
-                '*' !in value &&
-                MIME_TYPE.matches(value)
-    }
-}
-
-private fun Bundle?.hasExactKeys(expected: Set<String>): Boolean {
-    if (this == null) return false
-    return try {
-        keySet() == expected
-    } catch (_: RuntimeException) {
-        false
-    }
-}
-
-private fun Bundle.parcelFileDescriptor(key: String): ParcelFileDescriptor? {
-    return try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getParcelable(key, ParcelFileDescriptor::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            getParcelable(key)
-        }
-    } catch (_: RuntimeException) {
-        null
     }
 }
 

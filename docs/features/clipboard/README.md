@@ -31,6 +31,8 @@ is no direct-process fallback. A hostile provider may retain its own blocked
 thread, but it cannot pin FlorisBoard's clipboard actor or future imports.
 The importer keeps a finished stage until the caller claims it or cancels it.
 Another import can replace cancelled work only after its producer has exited.
+The importer and worker share the v2 message format and each validates what it
+receives. Only the worker owns its duplicate destination descriptor.
 
 After unlock, startup cleanup removes abandoned provider and share-preview
 partial files before the clipboard actor or share UI can use their directories.
