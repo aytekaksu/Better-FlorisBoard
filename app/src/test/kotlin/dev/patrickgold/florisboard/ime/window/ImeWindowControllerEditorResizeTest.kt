@@ -7,6 +7,7 @@
 package dev.patrickgold.florisboard.ime.window
 
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.ime.window.ExpectedDpChange.NOT_GREATER
@@ -80,282 +81,221 @@ class ImeWindowControllerEditorResizeTest :
         }
 
         context("for all root insets and fixed modes") {
-            test("for all resizes on top handle") {
-                checkAll(
-                    Arb.rootInsetsWithVerticalOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.TOP, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldFollow(
-                                before.keyboardHeight,
-                                offset.y,
-                                tolerance,
-                                "keyboard height",
-                                inverse = true,
-                            )
-                            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, NOT_LESS, tolerance, "padding bottom")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+            for (case in resizeCases) {
+                test("for all resizes on ${case.edge} handle") {
+                    checkAll(case.offsets(), Arb.enum<ImeWindowMode.Fixed>()) { (rootInsets, offset), fixedMode ->
+                        runEditorGesture(
+                            rootInsets,
+                            ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
+                            backgroundScope,
+                        ) { it.resizedBy(offset, case.handle, imeRowCount, smartBarRowCount) }
+                            .assertAppliedGesture<ImeWindowSpec.Fixed> { before, after ->
+                                case.assertFixedResize(before, after, offset, tolerance)
                             }
-                        }
-                }
-            }
-
-            test("for all resizes on bottom handle") {
-                checkAll(
-                    Arb.rootInsetsWithVerticalOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.BOTTOM, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldFollow(
-                                before.keyboardHeight,
-                                offset.y,
-                                tolerance,
-                                "keyboard height",
-                            )
-                            withClue("vertical resize operations must not alter window height") {
-                                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
-                                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
-                                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
-                            }
-                            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all resizes on left handle") {
-                checkAll(
-                    Arb.rootInsetsWithHorizontalOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.LEFT, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.paddingLeft.shouldFollow(before.paddingLeft, offset.x, tolerance, "padding left")
-
-                            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
-                            withClue("horizontal resize operations must not alter window height") {
-                                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
-                                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
-                                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
-                            }
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all resizes on right handle") {
-                checkAll(
-                    Arb.rootInsetsWithHorizontalOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.RIGHT, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.paddingRight.shouldFollow(
-                                before.paddingRight,
-                                offset.x,
-                                tolerance,
-                                "padding right",
-                                inverse = true,
-                            )
-
-                            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
-                            withClue("horizontal resize operations must not alter window height") {
-                                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
-                                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
-                                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
-                            }
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
+                    }
                 }
             }
         }
 
         context("for all root insets and floating modes") {
-            test("for all resizes on top handle") {
-                checkAll(
-                    Arb.rootInsetsWithVerticalOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.TOP, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldFollow(
-                                before.keyboardHeight,
-                                offset.y,
-                                tolerance,
-                                "keyboard height",
-                                inverse = true,
-                            )
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+            for (case in resizeCases) {
+                test("for all resizes on ${case.edge} handle") {
+                    checkAll(case.offsets(), Arb.enum<ImeWindowMode.Floating>()) { (rootInsets, offset), floatingMode ->
+                        runEditorGesture(
+                            rootInsets,
+                            ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
+                            backgroundScope,
+                        ) { it.resizedBy(offset, case.handle, imeRowCount, smartBarRowCount) }
+                            .assertAppliedGesture<ImeWindowSpec.Floating> { before, after ->
+                                case.assertFloatingResize(before, after, offset, tolerance)
                             }
-                        }
-                }
-            }
-
-            test("for all resizes on bottom handle") {
-                checkAll(
-                    Arb.rootInsetsWithVerticalOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.BOTTOM, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            if (offset.y <= 0.dp) {
-                                after.keyboardHeight.shouldMatch(
-                                    before.keyboardHeight,
-                                    NOT_GREATER,
-                                    tolerance,
-                                    "keyboard height",
-                                )
-                                after.offsetBottom.shouldMatch(
-                                    before.offsetBottom,
-                                    NOT_LESS,
-                                    tolerance,
-                                    "offset bottom",
-                                )
-                            }
-                            if (offset.y >= 0.dp) {
-                                after.keyboardHeight.shouldMatch(
-                                    before.keyboardHeight,
-                                    NOT_LESS,
-                                    tolerance,
-                                    "keyboard height",
-                                )
-                                after.offsetBottom.shouldMatch(
-                                    before.offsetBottom,
-                                    NOT_GREATER,
-                                    tolerance,
-                                    "offset bottom",
-                                )
-                            }
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all resizes on left handle") {
-                checkAll(
-                    Arb.rootInsetsWithHorizontalOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.LEFT, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            if (offset.x <= 0.dp) {
-                                after.keyboardWidth.shouldMatch(
-                                    before.keyboardWidth,
-                                    NOT_LESS,
-                                    tolerance,
-                                    "keyboard width",
-                                )
-                                after.offsetLeft.shouldMatch(before.offsetLeft, NOT_GREATER, tolerance, "offset left")
-                            }
-                            if (offset.x >= 0.dp) {
-                                after.keyboardWidth.shouldMatch(
-                                    before.keyboardWidth,
-                                    NOT_GREATER,
-                                    tolerance,
-                                    "keyboard width",
-                                )
-                                after.offsetLeft.shouldMatch(before.offsetLeft, NOT_LESS, tolerance, "offset left")
-                            }
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all resizes on right handle") {
-                checkAll(
-                    Arb.rootInsetsWithHorizontalOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.resizedBy(offset, ImeWindowResizeHandle.RIGHT, imeRowCount, smartBarRowCount) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardWidth.shouldFollow(
-                                before.keyboardWidth,
-                                offset.x,
-                                tolerance,
-                                "keyboard width",
-                            )
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
-                            withClue("resize operations must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
+                    }
                 }
             }
         }
     })
+
+private data class ResizeCase(
+    val edge: String,
+    val handle: ImeWindowResizeHandle,
+    val offsets: () -> Arb<Pair<ImeInsets.Root, DpOffset>>,
+)
+
+private val resizeCases = listOf(
+    ResizeCase("top", ImeWindowResizeHandle.TOP) { Arb.rootInsetsWithVerticalOffset() },
+    ResizeCase("bottom", ImeWindowResizeHandle.BOTTOM) { Arb.rootInsetsWithVerticalOffset() },
+    ResizeCase("left", ImeWindowResizeHandle.LEFT) { Arb.rootInsetsWithHorizontalOffset() },
+    ResizeCase("right", ImeWindowResizeHandle.RIGHT) { Arb.rootInsetsWithHorizontalOffset() },
+)
+
+private fun ResizeCase.assertFixedResize(
+    beforeSpec: ImeWindowSpec.Fixed,
+    afterSpec: ImeWindowSpec.Fixed,
+    offset: DpOffset,
+    tolerance: Dp,
+) {
+    val before = beforeSpec.props
+    val after = afterSpec.props
+    when (handle) {
+        ImeWindowResizeHandle.TOP -> {
+            after.keyboardHeight.shouldFollow(
+                before.keyboardHeight,
+                offset.y,
+                tolerance,
+                "keyboard height",
+                inverse = true,
+            )
+            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
+            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
+            after.paddingBottom.shouldMatch(before.paddingBottom, NOT_LESS, tolerance, "padding bottom")
+        }
+
+        ImeWindowResizeHandle.BOTTOM -> {
+            after.keyboardHeight.shouldFollow(
+                before.keyboardHeight,
+                offset.y,
+                tolerance,
+                "keyboard height",
+            )
+            withClue("vertical resize operations must not alter window height") {
+                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
+                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
+                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
+            }
+            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
+            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
+        }
+
+        ImeWindowResizeHandle.LEFT -> {
+            after.paddingLeft.shouldFollow(before.paddingLeft, offset.x, tolerance, "padding left")
+
+            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
+            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
+            withClue("horizontal resize operations must not alter window height") {
+                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
+                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
+                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
+            }
+        }
+
+        ImeWindowResizeHandle.RIGHT -> {
+            after.paddingRight.shouldFollow(
+                before.paddingRight,
+                offset.x,
+                tolerance,
+                "padding right",
+                inverse = true,
+            )
+
+            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
+            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
+            withClue("horizontal resize operations must not alter window height") {
+                val windowHeightBefore = before.let { it.keyboardHeight + it.paddingBottom }
+                val windowHeightAfter = after.let { it.keyboardHeight + it.paddingBottom }
+                windowHeightAfter shouldBe windowHeightBefore.plusOrMinus(tolerance)
+            }
+        }
+
+        else -> error("Expected a single-edge resize")
+    }
+    withClue("resize operations must not push window out of root bounds") {
+        after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+    }
+}
+
+private fun ResizeCase.assertFloatingResize(
+    beforeSpec: ImeWindowSpec.Floating,
+    afterSpec: ImeWindowSpec.Floating,
+    offset: DpOffset,
+    tolerance: Dp,
+) {
+    val before = beforeSpec.props
+    val after = afterSpec.props
+    when (handle) {
+        ImeWindowResizeHandle.TOP -> {
+            after.keyboardHeight.shouldFollow(
+                before.keyboardHeight,
+                offset.y,
+                tolerance,
+                "keyboard height",
+                inverse = true,
+            )
+            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
+            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
+            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
+        }
+
+        ImeWindowResizeHandle.BOTTOM -> {
+            if (offset.y <= 0.dp) {
+                after.keyboardHeight.shouldMatch(
+                    before.keyboardHeight,
+                    NOT_GREATER,
+                    tolerance,
+                    "keyboard height",
+                )
+                after.offsetBottom.shouldMatch(
+                    before.offsetBottom,
+                    NOT_LESS,
+                    tolerance,
+                    "offset bottom",
+                )
+            }
+            if (offset.y >= 0.dp) {
+                after.keyboardHeight.shouldMatch(
+                    before.keyboardHeight,
+                    NOT_LESS,
+                    tolerance,
+                    "keyboard height",
+                )
+                after.offsetBottom.shouldMatch(
+                    before.offsetBottom,
+                    NOT_GREATER,
+                    tolerance,
+                    "offset bottom",
+                )
+            }
+            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
+            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
+        }
+
+        ImeWindowResizeHandle.LEFT -> {
+            if (offset.x <= 0.dp) {
+                after.keyboardWidth.shouldMatch(
+                    before.keyboardWidth,
+                    NOT_LESS,
+                    tolerance,
+                    "keyboard width",
+                )
+                after.offsetLeft.shouldMatch(before.offsetLeft, NOT_GREATER, tolerance, "offset left")
+            }
+            if (offset.x >= 0.dp) {
+                after.keyboardWidth.shouldMatch(
+                    before.keyboardWidth,
+                    NOT_GREATER,
+                    tolerance,
+                    "keyboard width",
+                )
+                after.offsetLeft.shouldMatch(before.offsetLeft, NOT_LESS, tolerance, "offset left")
+            }
+            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
+            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
+        }
+
+        ImeWindowResizeHandle.RIGHT -> {
+            after.keyboardWidth.shouldFollow(
+                before.keyboardWidth,
+                offset.x,
+                tolerance,
+                "keyboard width",
+            )
+            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
+            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
+            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
+        }
+
+        else -> error("Expected a single-edge resize")
+    }
+    withClue("resize operations must not push window out of root bounds") {
+        after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+    }
+}

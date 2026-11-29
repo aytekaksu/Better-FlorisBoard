@@ -6,6 +6,8 @@
 
 package dev.patrickgold.florisboard.ime.window
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.ime.window.ExpectedDpChange.NOT_GREATER
 import dev.patrickgold.florisboard.ime.window.ExpectedDpChange.NOT_LESS
@@ -75,203 +77,79 @@ class ImeWindowControllerEditorMoveTest :
         }
 
         context("for all root insets and fixed modes") {
-            test("for all upward moves") {
-                checkAll(
-                    Arb.rootInsetsWithUpwardOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, NOT_LESS, tolerance, "padding bottom")
-                            withClue("move operations upward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+            for (case in moveCases) {
+                test("for all ${case.direction} moves") {
+                    checkAll(case.offsets(), Arb.enum<ImeWindowMode.Fixed>()) { (rootInsets, offset), fixedMode ->
+                        runEditorGesture(
+                            rootInsets,
+                            ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
+                            backgroundScope,
+                        ) { it.movedBy(offset, 4, 0) }
+                            .assertAppliedGesture<ImeWindowSpec.Fixed> { before, after ->
+                                case.assertFixedMove(before, after, tolerance)
                             }
-                        }
-                }
-            }
-
-            test("for all downward moves") {
-                checkAll(
-                    Arb.rootInsetsWithDownwardOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.paddingLeft.shouldMatch(before.paddingLeft, SAME, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, SAME, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(
-                                before.paddingBottom,
-                                NOT_GREATER,
-                                tolerance,
-                                "padding bottom",
-                            )
-                            withClue("move operations downward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all leftward moves") {
-                checkAll(
-                    Arb.rootInsetsWithLeftwardOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.paddingLeft.shouldMatch(before.paddingLeft, NOT_GREATER, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, NOT_LESS, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
-                            withClue("move operations leftward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all rightward moves") {
-                checkAll(
-                    Arb.rootInsetsWithRightwardOffset(),
-                    Arb.enum<ImeWindowMode.Fixed>(),
-                ) { (rootInsets, offset), fixedMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FIXED, fixedMode = fixedMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Fixed> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.paddingLeft.shouldMatch(before.paddingLeft, NOT_LESS, tolerance, "padding left")
-                            after.paddingRight.shouldMatch(before.paddingRight, NOT_GREATER, tolerance, "padding right")
-                            after.paddingBottom.shouldMatch(before.paddingBottom, SAME, tolerance, "padding bottom")
-                            withClue("move operations rightward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
+                    }
                 }
             }
         }
 
         context("for all root insets and floating modes") {
-            test("for all upward moves") {
-                checkAll(
-                    Arb.rootInsetsWithUpwardOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, NOT_LESS, tolerance, "offset bottom")
-                            withClue("move operations upward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+            for (case in moveCases) {
+                test("for all ${case.direction} moves") {
+                    checkAll(case.offsets(), Arb.enum<ImeWindowMode.Floating>()) { (rootInsets, offset), floatingMode ->
+                        runEditorGesture(
+                            rootInsets,
+                            ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
+                            backgroundScope,
+                        ) { it.movedBy(offset, 4, 0) }
+                            .assertAppliedGesture<ImeWindowSpec.Floating> { before, after ->
+                                case.assertFloatingMove(before, after, tolerance)
                             }
-                        }
-                }
-            }
-
-            test("for all downward moves") {
-                checkAll(
-                    Arb.rootInsetsWithDownwardOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, SAME, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, NOT_GREATER, tolerance, "offset bottom")
-                            withClue("move operations downward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all leftward moves") {
-                checkAll(
-                    Arb.rootInsetsWithLeftwardOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, NOT_GREATER, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
-                            withClue("move operations leftward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
-                }
-            }
-
-            test("for all rightward moves") {
-                checkAll(
-                    Arb.rootInsetsWithRightwardOffset(),
-                    Arb.enum<ImeWindowMode.Floating>(),
-                ) { (rootInsets, offset), floatingMode ->
-                    runEditorGesture(
-                        rootInsets,
-                        ImeWindowConfig(ImeWindowMode.FLOATING, floatingMode = floatingMode),
-                        backgroundScope,
-                    ) { it.movedBy(offset, 4, 0) }
-                        .assertAppliedGesture<ImeWindowSpec.Floating> { beforeSpec, afterSpec ->
-                            val before = beforeSpec.props
-                            val after = afterSpec.props
-                            after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
-                            after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
-                            after.offsetLeft.shouldMatch(before.offsetLeft, NOT_LESS, tolerance, "offset left")
-                            after.offsetBottom.shouldMatch(before.offsetBottom, SAME, tolerance, "offset bottom")
-                            withClue("move operations rightward must not push window out of root bounds") {
-                                after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
-                            }
-                        }
+                    }
                 }
             }
         }
     })
+
+private data class MoveCase(
+    val direction: String,
+    val offsets: () -> Arb<Pair<ImeInsets.Root, DpOffset>>,
+    val left: ExpectedDpChange,
+    val right: ExpectedDpChange,
+    val bottom: ExpectedDpChange,
+)
+
+private val moveCases = listOf(
+    MoveCase("upward", { Arb.rootInsetsWithUpwardOffset() }, left = SAME, right = SAME, bottom = NOT_LESS),
+    MoveCase("downward", { Arb.rootInsetsWithDownwardOffset() }, left = SAME, right = SAME, bottom = NOT_GREATER),
+    MoveCase("leftward", { Arb.rootInsetsWithLeftwardOffset() }, left = NOT_GREATER, right = NOT_LESS, bottom = SAME),
+    MoveCase("rightward", { Arb.rootInsetsWithRightwardOffset() }, left = NOT_LESS, right = NOT_GREATER, bottom = SAME),
+)
+
+private fun MoveCase.assertFixedMove(beforeSpec: ImeWindowSpec.Fixed, afterSpec: ImeWindowSpec.Fixed, tolerance: Dp) {
+    val before = beforeSpec.props
+    val after = afterSpec.props
+    after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
+    after.paddingLeft.shouldMatch(before.paddingLeft, left, tolerance, "padding left")
+    after.paddingRight.shouldMatch(before.paddingRight, right, tolerance, "padding right")
+    after.paddingBottom.shouldMatch(before.paddingBottom, bottom, tolerance, "padding bottom")
+    withClue("move operations $direction must not push window out of root bounds") {
+        after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+    }
+}
+
+private fun MoveCase.assertFloatingMove(
+    beforeSpec: ImeWindowSpec.Floating,
+    afterSpec: ImeWindowSpec.Floating,
+    tolerance: Dp,
+) {
+    val before = beforeSpec.props
+    val after = afterSpec.props
+    after.keyboardHeight.shouldMatch(before.keyboardHeight, SAME, tolerance, "keyboard height")
+    after.keyboardWidth.shouldMatch(before.keyboardWidth, SAME, tolerance, "keyboard width")
+    after.offsetLeft.shouldMatch(before.offsetLeft, left, tolerance, "offset left")
+    after.offsetBottom.shouldMatch(before.offsetBottom, bottom, tolerance, "offset bottom")
+    withClue("move operations $direction must not push window out of root bounds") {
+        after.shouldBeConstrainedTo(afterSpec.constraints, tolerance)
+    }
+}
