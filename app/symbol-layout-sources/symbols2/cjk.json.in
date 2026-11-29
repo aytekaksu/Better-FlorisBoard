@@ -8,9 +8,7 @@
       "popup": {"main": {"otherWidth": true}}},
     {"widthPair": {"full": "・", "half": "•"},
       "popup": {"main": "♪", "relevant": [{"otherWidth": true}, "♣", "♠", "♥", "♦"]}},
-    { "code": 8730, "label": "√", "popup": {
-      "main": { "code": 10003, "label": "✓" }
-    } },
+    { "glyph": "√", "main": "✓" },
     @key("pi"),
     { "code":  247, "label": "÷" },
     { "code":  215, "label": "×" },

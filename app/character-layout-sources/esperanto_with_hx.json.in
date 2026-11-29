@@ -1,15 +1,9 @@
 [
   [
-    { "$": "auto_text_key", "code":  349, "label": "ŝ", "popup": {
-      "main": { "$": "auto_text_key", "code":  113, "label": "q" }
-    } },
-    { "$": "auto_text_key", "code":  285, "label": "ĝ", "popup": {
-      "main": { "$": "auto_text_key", "code":  119, "label": "w" }
-    } },
+    { "autoGlyph": "ŝ", "main": "q" },
+    { "autoGlyph": "ĝ", "main": "w" },
     @autoKeys("ert"),
-    { "$": "auto_text_key", "code":  365, "label": "ŭ", "popup": {
-      "main": { "$": "auto_text_key", "code":  121, "label": "y" }
-    } },
+    { "autoGlyph": "ŭ", "main": "y" },
     @autoKeys("uiop")
   ],
   [
@@ -17,9 +11,7 @@
   ],
   [
     { "$": "auto_text_key", "code":  122, "label": "z" },
-    { "$": "auto_text_key", "code":  265, "label": "ĉ", "popup": {
-      "main": { "$": "auto_text_key", "code":  120, "label": "x" }
-    } },
+    { "autoGlyph": "ĉ", "main": "x" },
     @autoKeys("cvbnmĥ")
   ]
 ]

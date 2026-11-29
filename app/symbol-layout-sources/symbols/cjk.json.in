@@ -126,26 +126,8 @@
         }
       }
     },
-    { "code": 34, "label": "\"", "popup": {
-        "main": { "code": 8221, "label": "”" },
-        "relevant": [
-          { "code": 8222, "label": "„" },
-          { "code": 8220, "label": "“" },
-          { "code": 171, "label": "«" },
-          { "code": 187, "label": "»" }
-        ]
-      }
-    },
-    { "code": 39, "label": "'", "popup": {
-        "main": { "code": 8217, "label": "’" },
-        "relevant": [
-          { "code": 8218, "label": "‚" },
-          { "code": 8216, "label": "‘" },
-          { "code": 8249, "label": "‹" },
-          { "code": 8250, "label": "›" }
-        ]
-      }
-    },
+    { "glyph": "\"", "main": "”", "relevant": ["„", "“", "«", "»"] },
+    { "glyph": "'", "main": "’", "relevant": ["‚", "‘", "‹", "›"] },
     {"widthPair": {"full": "：", "half": ":"},
       "popup": {"main": {"otherWidth": true}, "relevant": ["⋮"]}},
     {"widthPair": {"full": "；", "half": ";"},
