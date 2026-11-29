@@ -1,4 +1,4 @@
-# family-coverage-v1 beta=cb74e24d119a84bd75927b9a6642f75b90c80909ab34b631ceac3665fa36ba72 dex=a9b6eaf4098d72f849c9fe6e0f7b04e3fa73281b576b17ca0847688b40cc79bc
+# family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
 # wildcard-coverage-v1 classes=1027 methods=6120 sha256=71dfe23f0ea3259dfe0c5908308cbe027706ab08dfa050d99f849c9960706ab0
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
@@ -7927,10 +7927,6 @@ HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$ExpectedConten
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$ExpectedContentQueue;-><init>()V
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$ExpectedContentQueue;->clear()V
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$ExpectedContentQueue;->peekNewestOrNull()Ldev/patrickgold/florisboard/ime/editor/EditorContent;
-Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$LastCommitPosition;
-HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$LastCommitPosition;-><clinit>()V
-HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$LastCommitPosition;-><init>(I)V
-HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$LastCommitPosition;-><init>(IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 HSPLdev/patrickgold/florisboard/ime/editor/*;->reset()V
 Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$handleStartInputView$1$$ExternalSyntheticLambda0;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$handleStartInputView$1$$ExternalSyntheticLambda0;-><init>(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/EditorContent;Landroid/view/inputmethod/InputConnection;)V
