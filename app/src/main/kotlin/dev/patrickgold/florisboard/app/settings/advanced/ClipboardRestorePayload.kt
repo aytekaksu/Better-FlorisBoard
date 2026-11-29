@@ -395,22 +395,16 @@ internal object ClipboardRestorePayload {
         nowMs: Long = System.currentTimeMillis(),
         checkActive: () -> Unit = {},
     ): ClipboardRestorePayloadResult {
-        val state = ValidationState(limits)
+        val prepared = PreparedRecords(limits, nowMs)
+        val records = RecordValidationState(limits, prepared)
         val inspection = inspectSelectedIndexes(
             stagedRoot = stagedRoot,
             sourcePackageName = sourcePackageName,
             selectedTypes = selectedTypes,
             limits = limits,
             checkActive = checkActive,
-        ) { item, type, sourceAuthority, normalizedRoot ->
-            state.validateAndAdd(
-                item = item,
-                expectedType = type,
-                sourceAuthority = sourceAuthority,
-                stagedRoot = normalizedRoot,
-                nowMs = nowMs,
-            )
-        }
+            records = records,
+        )
         if (inspection is SelectedIndexInspectionResult.Invalid) {
             return ClipboardRestorePayloadResult.Invalid(inspection.failure)
         }
@@ -419,8 +413,8 @@ internal object ClipboardRestorePayload {
         return ClipboardRestorePayloadResult.Valid(
             PreparedClipboardRestore(
                 selectedTypes = inspection.orderedTypes.toCollection(linkedSetOf()),
-                items = state.items,
-                media = state.media(),
+                items = prepared.items,
+                media = prepared.media(records.mediaMetadata()),
             ),
         )
     }
@@ -431,7 +425,6 @@ internal object ClipboardRestorePayload {
         sourcePackageName: String,
         selectedTypes: Set<ItemType>,
         limits: ClipboardRestorePayloadLimits = ClipboardRestorePayloadLimits.Default,
-        nowMs: Long = System.currentTimeMillis(),
         checkActive: () -> Unit = {},
     ): ClipboardMediaReferenceInspectionResult {
         val state = RecordValidationState(limits)
@@ -441,19 +434,8 @@ internal object ClipboardRestorePayload {
             selectedTypes = selectedTypes,
             limits = limits,
             checkActive = checkActive,
-        ) { item, expectedType, sourceAuthority, _ ->
-            when (
-                val result = state.validate(
-                    item = item,
-                    expectedType = expectedType,
-                    sourceAuthority = sourceAuthority,
-                    nowMs = nowMs,
-                )
-            ) {
-                is RecordValidationResult.Valid -> null
-                is RecordValidationResult.Invalid -> result.failure
-            }
-        }
+            records = state,
+        )
         return when (inspection) {
             is SelectedIndexInspectionResult.Invalid -> {
                 ClipboardMediaReferenceInspectionResult.Invalid(inspection.failure)
@@ -471,12 +453,7 @@ internal object ClipboardRestorePayload {
         selectedTypes: Set<ItemType>,
         limits: ClipboardRestorePayloadLimits,
         checkActive: () -> Unit,
-        consume: (
-            item: SerializedClipboardItem,
-            expectedType: ItemType,
-            sourceAuthority: String,
-            normalizedRoot: Path,
-        ) -> ClipboardRestorePayloadFailure?,
+        records: RecordValidationState,
     ): SelectedIndexInspectionResult {
         checkActive()
         if (selectedTypes.isEmpty()) {
@@ -529,7 +506,7 @@ internal object ClipboardRestorePayload {
                     ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
                 } else {
                     itemCount++
-                    consume(item, type, sourceAuthority, normalizedRoot)
+                    records.validate(item, type, sourceAuthority, normalizedRoot)
                 }
             }?.let { failure ->
                 return SelectedIndexInspectionResult.Invalid(failure)
@@ -545,31 +522,15 @@ internal object ClipboardRestorePayload {
         data class Invalid(val failure: ClipboardRestorePayloadFailure) : SelectedIndexInspectionResult
     }
 
-    private class ValidatedClipboardRecord(
-        val type: ItemType,
-        val text: String?,
-        val creationTimestampMs: Long,
-        val isPinned: Boolean,
-        val mimeTypes: List<String>,
-        val isSensitive: Boolean,
-        val isRemoteDevice: Boolean,
-        val mediaRef: ArchiveClipboardMediaRef?,
-    )
-
     private class ValidatedClipboardMediaMetadata(
         val ref: ArchiveClipboardMediaRef,
         val mimeTypes: List<String>,
         val displayName: String?,
     )
 
-    private sealed interface RecordValidationResult {
-        data class Valid(val record: ValidatedClipboardRecord) : RecordValidationResult
-
-        data class Invalid(val failure: ClipboardRestorePayloadFailure) : RecordValidationResult
-    }
-
     private class RecordValidationState(
         private val limits: ClipboardRestorePayloadLimits,
+        private val prepared: PreparedRecords? = null,
     ) {
         private val mediaBySourceId = linkedMapOf<Long, ValidatedClipboardMediaMetadata>()
         private var textChars = 0L
@@ -585,37 +546,34 @@ internal object ClipboardRestorePayload {
             item: SerializedClipboardItem,
             expectedType: ItemType,
             sourceAuthority: String,
-            nowMs: Long,
-        ): RecordValidationResult {
+            stagedRoot: Path,
+        ): ClipboardRestorePayloadFailure? {
             if (item.type != expectedType) {
-                return invalidRecord(ClipboardRestorePayloadFailure.INVALID_ITEM)
+                return ClipboardRestorePayloadFailure.INVALID_ITEM
             }
-            val normalizedTimestampMs =
-                item.creationTimestampMs.coerceIn(0L, nowMs.coerceAtLeast(0L))
             val itemTextLength = item.text?.length ?: 0
             if (itemTextLength > limits.maxTextChars) {
-                return invalidRecord(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
+                return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
             }
             textChars = checkedAdd(textChars, itemTextLength.toLong(), limits.maxTotalTextChars)
-                ?: return invalidRecord(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
+                ?: return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
 
             if (item.mimeTypes.isEmpty()) {
-                return invalidRecord(ClipboardRestorePayloadFailure.INVALID_ITEM)
+                return ClipboardRestorePayloadFailure.INVALID_ITEM
             }
             mimeTypeCount = checkedAdd(
                 mimeTypeCount,
                 item.mimeTypes.size.toLong(),
                 limits.maxTotalMimeTypes,
-            ) ?: return invalidRecord(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
+            ) ?: return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
             for (mimeType in item.mimeTypes) {
                 mimeTypeChars = checkedAdd(
                     mimeTypeChars,
                     mimeType.length.toLong(),
                     limits.maxTotalMimeTypeChars,
-                ) ?: return invalidRecord(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
+                ) ?: return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
             }
 
-            val normalizedDisplayName: String?
             val normalizedMimeTypes: List<String>
             val mediaRef: ArchiveClipboardMediaRef?
             when (expectedType) {
@@ -626,19 +584,18 @@ internal object ClipboardRestorePayload {
                         limits.maxMimeTypesPerItem < 1 ||
                         limits.maxMimeTypeChars < TEXT_PLAIN.length
                     ) {
-                        return invalidRecord(ClipboardRestorePayloadFailure.INVALID_ITEM)
+                        return ClipboardRestorePayloadFailure.INVALID_ITEM
                     }
-                    normalizedDisplayName = null
                     normalizedMimeTypes = listOf(TEXT_PLAIN)
                     mediaRef = null
                 }
 
                 ItemType.IMAGE, ItemType.VIDEO -> {
-                    normalizedDisplayName =
+                    val normalizedDisplayName =
                         normalizeClipboardMediaDisplayName(item.displayName)
                     normalizedMimeTypes =
                         normalizeArchiveMediaMimeTypes(item.mimeTypes)
-                            ?: return invalidRecord(ClipboardRestorePayloadFailure.INVALID_ITEM)
+                            ?: return ClipboardRestorePayloadFailure.INVALID_ITEM
                     val requiredMimePrefix =
                         if (expectedType == ItemType.IMAGE) "image/" else "video/"
                     if (normalizedMimeTypes.size > limits.maxMimeTypesPerItem ||
@@ -650,33 +607,27 @@ internal object ClipboardRestorePayload {
                         } ||
                         normalizedMimeTypes.none { it.startsWith(requiredMimePrefix) }
                     ) {
-                        return invalidRecord(ClipboardRestorePayloadFailure.INVALID_ITEM)
+                        return ClipboardRestorePayloadFailure.INVALID_ITEM
                     }
                     val parsedRef = ArchiveClipboardMediaRef.parse(
                         raw = item.uri,
                         sourceAuthority = sourceAuthority,
                         expectedType = expectedType,
-                    ) ?: return invalidRecord(
-                        ClipboardRestorePayloadFailure.INVALID_MEDIA_REFERENCE,
-                    )
+                    ) ?: return ClipboardRestorePayloadFailure.INVALID_MEDIA_REFERENCE
                     val existingMedia = mediaBySourceId[parsedRef.sourceId]
                     if (existingMedia != null && existingMedia.ref.type != expectedType) {
-                        return invalidRecord(
-                            ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
-                        )
+                        return ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE
                     }
                     if (existingMedia?.displayName != null &&
                         normalizedDisplayName != null &&
                         existingMedia.displayName != normalizedDisplayName
                     ) {
-                        return invalidRecord(
-                            ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE,
-                        )
+                        return ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE
                     }
                     val combinedMimeTypes =
                         (existingMedia?.mimeTypes.orEmpty() + normalizedMimeTypes).distinct()
                     if (combinedMimeTypes.size > limits.maxMimeTypesPerItem) {
-                        return invalidRecord(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
+                        return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
                     }
                     mediaRef = existingMedia?.ref ?: parsedRef
                     mediaBySourceId[parsedRef.sourceId] = ValidatedClipboardMediaMetadata(
@@ -687,89 +638,64 @@ internal object ClipboardRestorePayload {
                 }
             }
 
-            return RecordValidationResult.Valid(
-                ValidatedClipboardRecord(
-                    type = item.type,
-                    text = item.text,
-                    creationTimestampMs = normalizedTimestampMs,
-                    isPinned = item.isPinned,
-                    mimeTypes = normalizedMimeTypes,
-                    isSensitive = item.isSensitive,
-                    isRemoteDevice = item.isRemoteDevice,
-                    mediaRef = mediaRef,
-                ),
-            )
+            // Prepare each accepted row before validating the next one.
+            return prepared?.add(item, normalizedMimeTypes, mediaRef, stagedRoot)
         }
-
-        private fun invalidRecord(failure: ClipboardRestorePayloadFailure) =
-            RecordValidationResult.Invalid(failure)
     }
 
     private class StagedClipboardMedia(val stagedFile: Path, val byteCount: Long)
 
-    private class ValidationState(
-        private val limits: ClipboardRestorePayloadLimits,
-    ) {
+    private class PreparedRecords(private val limits: ClipboardRestorePayloadLimits, private val nowMs: Long) {
         val items = mutableListOf<PreparedClipboardItem>()
         private val stagedMediaBySourceId = linkedMapOf<Long, StagedClipboardMedia>()
 
-        private val records = RecordValidationState(limits)
         private var mediaBytes = 0L
 
-        fun media(): List<PreparedClipboardMedia> = records.mediaMetadata().map { metadata ->
-            val staged = checkNotNull(stagedMediaBySourceId[metadata.ref.sourceId])
+        fun media(metadata: Collection<ValidatedClipboardMediaMetadata>): List<PreparedClipboardMedia> = metadata.map {
+            val staged = checkNotNull(stagedMediaBySourceId[it.ref.sourceId])
             PreparedClipboardMedia(
-                ref = metadata.ref,
+                ref = it.ref,
                 stagedFile = staged.stagedFile,
                 byteCount = staged.byteCount,
-                mimeTypes = metadata.mimeTypes,
-                displayName = metadata.displayName,
+                mimeTypes = it.mimeTypes,
+                displayName = it.displayName,
             )
         }
 
-        fun validateAndAdd(
+        fun add(
             item: SerializedClipboardItem,
-            expectedType: ItemType,
-            sourceAuthority: String,
+            mimeTypes: List<String>,
+            mediaRef: ArchiveClipboardMediaRef?,
             stagedRoot: Path,
-            nowMs: Long,
         ): ClipboardRestorePayloadFailure? {
-            val record = when (
-                val result = records.validate(item, expectedType, sourceAuthority, nowMs)
-            ) {
-                is RecordValidationResult.Valid -> result.record
-                is RecordValidationResult.Invalid -> return result.failure
-            }
-            record.mediaRef?.let { mediaRef ->
-                if (mediaRef.sourceId !in stagedMediaBySourceId) {
-                    val mediaRoot = stagedRoot.resolve(BackupArchive.CLIPBOARD_MEDIA_ROOT)
-                    if (!directoryExistsNoFollow(mediaRoot)) {
-                        return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
-                    }
-                    val stagedFile = mediaRoot.resolve(mediaRef.sourceId.toString()).normalize()
-                    val fileSize = regularFileSizeNoFollow(stagedFile)
-                        ?: return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
-                    if (fileSize <= 0L) {
-                        return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
-                    }
-                    if (fileSize > limits.maxMediaBytes) {
-                        return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
-                    }
-                    mediaBytes = checkedAdd(mediaBytes, fileSize, limits.maxTotalMediaBytes)
-                        ?: return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
-                    stagedMediaBySourceId[mediaRef.sourceId] = StagedClipboardMedia(stagedFile, fileSize)
+            if (mediaRef != null && mediaRef.sourceId !in stagedMediaBySourceId) {
+                val mediaRoot = stagedRoot.resolve(BackupArchive.CLIPBOARD_MEDIA_ROOT)
+                if (!directoryExistsNoFollow(mediaRoot)) {
+                    return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
                 }
+                val stagedFile = mediaRoot.resolve(mediaRef.sourceId.toString()).normalize()
+                val fileSize = regularFileSizeNoFollow(stagedFile)
+                    ?: return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
+                if (fileSize <= 0L) {
+                    return ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE
+                }
+                if (fileSize > limits.maxMediaBytes) {
+                    return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
+                }
+                mediaBytes = checkedAdd(mediaBytes, fileSize, limits.maxTotalMediaBytes)
+                    ?: return ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
+                stagedMediaBySourceId[mediaRef.sourceId] = StagedClipboardMedia(stagedFile, fileSize)
             }
 
             items += PreparedClipboardItem(
-                type = record.type,
-                text = record.text,
-                creationTimestampMs = record.creationTimestampMs,
-                isPinned = record.isPinned,
-                mimeTypes = record.mimeTypes,
-                isSensitive = record.isSensitive,
-                isRemoteDevice = record.isRemoteDevice,
-                mediaRef = record.mediaRef,
+                type = item.type,
+                text = item.text,
+                creationTimestampMs = item.creationTimestampMs.coerceIn(0L, nowMs.coerceAtLeast(0L)),
+                isPinned = item.isPinned,
+                mimeTypes = mimeTypes,
+                isSensitive = item.isSensitive,
+                isRemoteDevice = item.isRemoteDevice,
+                mediaRef = mediaRef,
             )
             return null
         }
