@@ -2846,8 +2846,8 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         )
         check(
             generated.resolve("de.txt").readText() ==
-                "# fixture\n[flags]\n🇺🇸;Flagge: Vereinigte Staaten;Flagge\n🇦🇬;Flagge: Antigua und Barbuda;Flagge\n" +
-                "[people_body]\n👐;Hands;Zulu|alpha\n" +
+                "# fixture\n[flags]\n🇺🇸;Flagge: Vereinigte Staaten;Flagge\n" +
+                "🇦🇬;Flagge: Antigua und Barbuda;Flagge\n[people_body]\n👐;Hands;Zulu|alpha\n" +
                 "\t👐🏻;;alpha|Light|Zulu\n\t👐🏿;;alpha|Dark|Zulu\n" +
                 "🤝;Handshake;pair|alpha\n\t🫱🏻‍🫲🏿;;alpha|Dark|Light|pair\n" +
                 "\t🫱🏻‍🫲🏻;;alpha|Light|pair\n" +
