@@ -1917,6 +1917,12 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             return output.resolve("ime/media/emoji")
         }
 
+        fun rejectSource(locale: String, failure: String, text: () -> String) {
+            exercise(failure) { root ->
+                root.resolve("sources/$locale.txt.in").writeText(text(), Charsets.UTF_8)
+            }
+        }
+
         val generated = exercise()
         check(generated.listFiles().orEmpty().map(File::getName).sorted() == names.map { "$it.txt" })
         check(
@@ -1947,15 +1953,9 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "\t@namedToneVariants;Zulu||alpha" to "keywords must be distinct plain tokens",
             "$namedVariants\n$namedVariants" to "must replace the whole group",
         )) {
-            exercise(failure) { root ->
-                root.resolve(
-                    "sources/de.txt.in",
-                ).writeText(template.replace(namedVariants, replacement), Charsets.UTF_8)
-            }
+            rejectSource("de", failure) { template.replace(namedVariants, replacement) }
         }
-        exercise("five ordered single tones") { root ->
-            root.resolve("sources/en.txt.in").writeText(english.replace("✋🏻", "✋🏻🏿"), Charsets.UTF_8)
-        }
+        rejectSource("en", "five ordered single tones") { english.replace("✋🏻", "✋🏻🏿") }
 
         for ((replacement, failure) in listOf(
             "@toneKeywords([\"Light\",\"Medium\",\"Dark\"])" to "five distinct plain tokens",
@@ -1968,12 +1968,7 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
                 "five distinct plain tokens",
             "@toneKeywords([]" to "Malformed tone keyword header",
         )) {
-            exercise(failure) { root ->
-                root.resolve("sources/de.txt.in").writeText(
-                    replacement + "\n" + template.substringAfter('\n'),
-                    Charsets.UTF_8,
-                )
-            }
+            rejectSource("de", failure) { replacement + "\n" + template.substringAfter('\n') }
         }
         for ((replacement, failure) in listOf(
             "\t@toneVariant" to "Malformed tone variant marker",
@@ -1981,12 +1976,7 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "\t🫱🏻‍🫲🏿;Literal;alpha\n$englishVariants" to "whole valid group",
             "$englishVariants\n\t🫱🏻‍🫲🏿;Literal;alpha" to "Literal variation follows",
         )) {
-            exercise(failure) { root ->
-                root.resolve("sources/en.txt.in").writeText(
-                    english.replace(englishVariants, replacement),
-                    Charsets.UTF_8,
-                )
-            }
+            rejectSource("en", failure) { english.replace(englishVariants, replacement) }
         }
         for ((replacement, failure) in listOf(
             "" to "English structure header",
@@ -1999,23 +1989,15 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "@inheritEnglishStructure\n$englishVariants\n" to "cannot declare tone markers",
             "@inheritEnglishStructure\n\t🌡️;literal;warm;broken\n" to "variation has no base",
         )) {
-            exercise(failure) { root ->
-                root.resolve("sources/de.txt.in").writeText(
-                    template.replace("@inheritEnglishStructure\n", replacement),
-                    Charsets.UTF_8,
-                )
-            }
+            rejectSource("de", failure) { template.replace("@inheritEnglishStructure\n", replacement) }
         }
         for (variations in listOf(
             "\t👐🏻;Literal;alpha\n",
             "\t👐🏿;Literal;alpha\n\t👐🏻;Literal;alpha\n",
             "\t👐🏻;Literal;alpha\n\t👍🏿;Literal;alpha\n",
         )) {
-            exercise("ordered English glyphs") { root ->
-                root.resolve("sources/de.txt.in").writeText(
-                    template.replace("👐;Hands;Zulu|alpha\n", "👐;Hands;Zulu|alpha\n$variations"),
-                    Charsets.UTF_8,
-                )
+            rejectSource("de", "ordered English glyphs") {
+                template.replace("👐;Hands;Zulu|alpha\n", "👐;Hands;Zulu|alpha\n$variations")
             }
         }
         for ((replacement, failure) in listOf(
@@ -2028,43 +2010,20 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "\t@toneVariants([\"\\uD800\"])" to "non-empty scalar strings",
             "\t@toneVariants([\"plain\"])" to "no skin tone",
         )) {
-            exercise(failure) { root ->
-                root.resolve("sources/en.txt.in").writeText(
-                    english.replace(englishVariants, replacement),
-                    Charsets.UTF_8,
-                )
-            }
+            rejectSource("en", failure) { english.replace(englishVariants, replacement) }
         }
         exercise("must not end with a blank row") { root ->
             root.resolve("sources/en.txt.in").appendText("\n", Charsets.UTF_8)
         }
-        exercise("tone keyword header") { root ->
-            root.resolve("sources/de.txt.in").writeText(
-                template.substringAfter('\n'),
-                Charsets.UTF_8,
-            )
+        rejectSource("de", "tone keyword header") { template.substringAfter('\n') }
+        rejectSource("de", "every English key") { template.replace("👐;Hands;Zulu|alpha\n", "") }
+        rejectSource("en", "valid base row") {
+            english.replace("[people_body]\n", "[people_body]\n$englishVariants\n")
         }
-        exercise("every English key") { root ->
-            root.resolve("sources/de.txt.in").writeText(
-                template.replace("👐;Hands;Zulu|alpha\n", ""),
-                Charsets.UTF_8,
-            )
+        rejectSource("de", "whole valid group") {
+            template.replace("👐;Hands;Zulu|alpha", "👐;Hands;Zulu;alpha")
         }
-        exercise("valid base row") { root ->
-            root.resolve("sources/en.txt.in").writeText(
-                english.replace("[people_body]\n", "[people_body]\n$englishVariants\n"),
-                Charsets.UTF_8,
-            )
-        }
-        exercise("whole valid group") { root ->
-            root.resolve("sources/de.txt.in").writeText(
-                template.replace("👐;Hands;Zulu|alpha", "👐;Hands;Zulu;alpha"),
-                Charsets.UTF_8,
-            )
-        }
-        exercise("no English key") { root ->
-            root.resolve("sources/de.txt.in").writeText(template.replace("👐;Hands", "👍;Hands"), Charsets.UTF_8)
-        }
+        rejectSource("de", "no English key") { template.replace("👐;Hands", "👍;Hands") }
         exercise("Localized emoji key is duplicated") { root ->
             root.resolve("sources/de.txt.in").appendText("👐;Duplicate;duplicate\n", Charsets.UTF_8)
         }
@@ -2074,9 +2033,7 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         exercise("English emoji key is duplicated") { root ->
             root.resolve("sources/en.txt.in").appendText("[symbols]\n👐;Duplicate;duplicate\n", Charsets.UTF_8)
         }
-        exercise("no skin tone") { root ->
-            root.resolve("sources/en.txt.in").writeText(english.replace("👐🏻", "👐"), Charsets.UTF_8)
-        }
+        rejectSource("en", "no skin tone") { english.replace("👐🏻", "👐") }
         exercise("exactly the six bundled locales") { root -> root.resolve("sources/fr.txt.in").delete() }
         exercise("exactly the six bundled locales") { root ->
             root.resolve("sources/unknown.txt.in").writeText(template, Charsets.UTF_8)
