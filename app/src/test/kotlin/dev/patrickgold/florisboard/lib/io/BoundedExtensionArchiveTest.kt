@@ -616,17 +616,14 @@ private fun assertReadRejected(source: Path, requestedPath: String, redacted: St
     failure.toString() shouldNotContain redacted
 }
 
-private fun expectExtractionFailure(
-    source: Path,
-    destination: Path,
-    limits: BoundedExtensionArchive.Limits? = null,
-) = shouldThrow<IllegalStateException> {
-    if (limits == null) {
-        BoundedExtensionArchive.extract(source, destination)
-    } else {
-        BoundedExtensionArchive.extract(source, destination, limits)
+private fun expectExtractionFailure(source: Path, destination: Path, limits: BoundedExtensionArchive.Limits? = null) =
+    shouldThrow<IllegalStateException> {
+        if (limits == null) {
+            BoundedExtensionArchive.extract(source, destination)
+        } else {
+            BoundedExtensionArchive.extract(source, destination, limits)
+        }
     }
-}
 
 private fun assertArchiveRejected(source: Path, destination: Path) {
     val failure = expectExtractionFailure(source, destination)
