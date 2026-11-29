@@ -219,12 +219,11 @@ class CacheManager(context: Context) {
                                 workspace.dir,
                                 BoundedExtensionArchive.DefaultLimits.maxExpandedBytes,
                             )
-                            val extWorkingDir = workspace.outputDir.subDir(file.nameWithoutExtension)
-                            val ext = try {
-                                val decodedExtension =
-                                    BoundedExtensionArchive.extractAfterInspectingText(
+                            val stagingDir = workspace.outputDir.subDir(file.nameWithoutExtension)
+                            val stagedExtension = try {
+                                val extension = BoundedExtensionArchive.extractAfterInspectingText(
                                     source = file.toPath(),
-                                    destination = extWorkingDir.toPath(),
+                                    destination = stagingDir.toPath(),
                                     relativePath = ExtensionDefaults.MANIFEST_FILE_NAME,
                                     maxTextBytes = MaxManifestSize,
                                     admission = admission,
@@ -238,7 +237,7 @@ class CacheManager(context: Context) {
                                         }
                                     }
                                 ensureImportThreadActive()
-                                decodedExtension.also { it.workingDir = extWorkingDir }
+                                StagedExtension(extension, stagingDir)
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (error: InterruptedException) {
@@ -249,8 +248,8 @@ class CacheManager(context: Context) {
                                 null
                             }
                             ensureImportThreadActive()
-                            if (ext == null) {
-                                removeRejectedImport(file, extWorkingDir)
+                            if (stagedExtension == null) {
+                                removeRejectedImport(file, stagingDir)
                                 admission.commitAttempt()
                             } else {
                                 admission.commit()
@@ -265,7 +264,7 @@ class CacheManager(context: Context) {
                                         else -> sourceMimeType
                                     },
                                     actualSize,
-                                    ext,
+                                    stagedExtension,
                                 ),
                             )
                         }
@@ -379,7 +378,7 @@ class CacheManager(context: Context) {
         val inputDir: FsDir = dir.subDir(InputDirName)
         val outputDir: FsDir = dir.subDir(OutputDirName)
 
-        var inputFileInfos = emptyList<FileInfo>()
+        internal var inputFileInfos = emptyList<FileInfo>()
 
         /** Keep extracted files available until the current install attempt ends. */
         fun retainForImport(): Closeable = retirement.retainForImport()
@@ -506,12 +505,14 @@ class CacheManager(context: Context) {
         }
     }
 
-    data class FileInfo(
+    internal class StagedExtension(val extension: Extension, val directory: FsDir)
+
+    internal data class FileInfo(
         val file: FsFile,
         val displayLabel: String,
         val mediaType: String?,
         val size: Long,
-        val ext: Extension?,
+        val stagedExtension: StagedExtension?,
         var skipReason: Int? = null,
     )
 }

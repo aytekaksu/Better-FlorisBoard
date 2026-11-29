@@ -67,7 +67,8 @@ stopping later refreshes; corrupted imports cannot be installed.
 
 [ExtensionManager](../../../app/src/main/kotlin/dev/patrickgold/florisboard/lib/ext/ExtensionManager.kt) serializes storage mutation. Imports cannot replace bundled IDs or change an
 installed package's type. Internal writes/editor saves use a bounded ZIP writer
-and atomic archive replacement; import staging never runs load/unload hooks.
+and atomic archive replacement. The import workspace owns the extracted files
+until installation finishes; staging never opens a runtime.
 
 Exports snapshot an installed package's original archive under the storage guard
 before writing the destination; bundled exports use isolated materialization.
@@ -160,8 +161,8 @@ keyboards and [LayoutManager](../../../app/src/main/kotlin/dev/patrickgold/flori
 invalidates older decoded layouts/popups. Later duplicate component IDs win;
 unknown layout types are skipped; preset order and missing-component fallbacks remain.
 
-[Extension](../../../app/src/main/kotlin/dev/patrickgold/florisboard/lib/ext/Extension.kt) uses a random directory under `extension-runtime` for each load. Unload deletes only its own
-runtime directory; importer/editor workspaces are detached, never mistaken for it.
+[Han language packs](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/nlp/LanguagePackExtension.kt) each own a read-only database and a random directory under `extension-runtime`.
+Unload closes the database and deletes only that directory, not import or editor files.
 
 [ThemeManager](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/theme/ThemeManager.kt) keeps a two-entry materialization cache with manager/Compose/preview leases. Retirement
 waits for every lease; abandoned compositions release theirs. Deletion retries once,

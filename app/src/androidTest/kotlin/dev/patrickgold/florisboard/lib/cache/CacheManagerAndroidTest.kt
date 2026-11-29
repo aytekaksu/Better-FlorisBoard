@@ -77,7 +77,7 @@ class CacheManagerAndroidTest {
             assertSame(workspace, cacheManager.importer.getWorkspaceByUuid(workspace.uuid))
             assertEquals("_vector.svg", fileInfo.displayLabel)
             assertEquals(4L, fileInfo.size)
-            assertNull(fileInfo.ext)
+            assertNull(fileInfo.stagedExtension)
             assertFalse(fileInfo.file.exists())
             assertTrue(fileInfo.file.name.endsWith(".flex"))
             assertNotEquals(fileInfo.displayLabel, fileInfo.file.name)
@@ -286,7 +286,7 @@ class CacheManagerAndroidTest {
         )
         try {
             assertEquals(listOf(0L, 4L), workspace.inputFileInfos.map { it.size })
-            assertTrue(workspace.inputFileInfos.all { it.ext == null })
+            assertTrue(workspace.inputFileInfos.all { it.stagedExtension == null })
             assertTrue(workspace.inputFileInfos.none { it.file.exists() })
             assertEquals(2, ClipboardExternalMediaTestSource.openCount())
         } finally {
