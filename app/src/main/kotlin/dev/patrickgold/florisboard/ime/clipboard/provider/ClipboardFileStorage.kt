@@ -437,57 +437,6 @@ object ClipboardFileStorage {
         }
     }
 
-    internal fun installFromBackup(
-        context: Context,
-        source: Path,
-        expectedBytes: Long,
-        type: ItemType,
-        mimeTypes: List<String>,
-        displayName: String? = null,
-        shareOperationToken: ClipboardShareOperationToken? = null,
-        shareRequestFingerprint: ClipboardShareRequestFingerprint? = null,
-        checkActive: () -> Unit = {},
-    ): InstalledClipboardMedia {
-        if ((shareOperationToken == null) != (shareRequestFingerprint == null)) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_METADATA)
-        }
-        if (expectedBytes !in 1..MAX_MEDIA_BYTES) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
-        }
-        val attributes = readAttributes(source)
-        if (!attributes.isRegularFile ||
-            attributes.isSymbolicLink ||
-            attributes.size() != expectedBytes
-        ) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
-        }
-        return install(
-            context = context,
-            type = type,
-            displayName = displayName,
-            mimeTypes = mimeTypes,
-            expectedBytes = expectedBytes,
-            shareOperationToken = shareOperationToken,
-            shareRequestFingerprint = shareRequestFingerprint,
-            checkActive = checkActive,
-        ) {
-            checkActive()
-            try {
-                Channels.newInputStream(
-                    FileChannel.open(
-                        source,
-                        StandardOpenOption.READ,
-                        LinkOption.NOFOLLOW_LINKS,
-                    ),
-                )
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.SOURCE_UNREADABLE)
-            }
-        }
-    }
-
     /**
      * Claims the durable install for a restored share operation.
      *
@@ -1067,17 +1016,31 @@ object ClipboardFileStorage {
         return context.noBackupFilesDir.subFile("$CLIPBOARD_FILES_PATH/$id")
     }
 
-    private fun install(
+    /** Installs an exact-size private stage from restore, system import, or share. */
+    internal fun installFromBackup(
         context: Context,
+        source: Path,
+        expectedBytes: Long,
         type: ItemType,
-        displayName: String?,
         mimeTypes: List<String>,
-        expectedBytes: Long? = null,
+        displayName: String? = null,
         shareOperationToken: ClipboardShareOperationToken? = null,
         shareRequestFingerprint: ClipboardShareRequestFingerprint? = null,
-        checkActive: () -> Unit,
-        openSource: () -> InputStream,
+        checkActive: () -> Unit = {},
     ): InstalledClipboardMedia {
+        if ((shareOperationToken == null) != (shareRequestFingerprint == null)) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_METADATA)
+        }
+        if (expectedBytes !in 1..MAX_MEDIA_BYTES) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
+        }
+        val attributes = readAttributes(source)
+        if (!attributes.isRegularFile ||
+            attributes.isSymbolicLink ||
+            attributes.size() != expectedBytes
+        ) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
+        }
         checkActive()
         val normalizedMimeTypes = normalizeMimeTypes(type, mimeTypes)
         val normalizedDisplayName = normalizeDisplayName(type, displayName)
@@ -1105,7 +1068,7 @@ object ClipboardFileStorage {
                     MIN_FREE_SPACE_RESERVE_BYTES
                 ).coerceAtLeast(0L)
             val availableBytes = minOf(availableQuota, availableDisk)
-            if (availableBytes <= 0L || expectedBytes != null && expectedBytes > availableBytes) {
+            if (expectedBytes > availableBytes) {
                 throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
             }
             val ownedUri = allocateOwnedUri(directory, type)
@@ -1113,18 +1076,15 @@ object ClipboardFileStorage {
             val partial = allocatePartialPath(directory, ownedUri.id)
             var published = false
             try {
-                val copiedBytes = openSource().use { source ->
+                val copiedBytes = openStagedSource(source, checkActive).use { input ->
                     copyToPartial(
-                        source = source,
+                        source = input,
                         partial = partial,
-                        maximumBytes = minOf(
-                            expectedBytes ?: MAX_MEDIA_BYTES,
-                            availableBytes,
-                        ),
+                        maximumBytes = expectedBytes,
                         checkActive = checkActive,
                     )
                 }
-                if (copiedBytes <= 0L || (expectedBytes != null && copiedBytes != expectedBytes)) {
+                if (copiedBytes != expectedBytes) {
                     throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
                 }
                 checkActive()
@@ -1170,6 +1130,17 @@ object ClipboardFileStorage {
             } finally {
                 deleteBestEffort(partial)
             }
+        }
+    }
+
+    private fun openStagedSource(source: Path, checkActive: () -> Unit): InputStream {
+        checkActive()
+        return try {
+            Channels.newInputStream(FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.SOURCE_UNREADABLE)
         }
     }
 
