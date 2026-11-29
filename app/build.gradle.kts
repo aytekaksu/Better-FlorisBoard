@@ -310,6 +310,78 @@ private class GeneratedAssetSafety {
 }
 
 @CacheableTask
+abstract class GenerateBundledCurrencySetsAsset : GeneratedAssetsTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val templateFile: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val target = GeneratedAssetSafety.clearTarget(
+            outputDirectory.get().asFile,
+            BundledCurrencySets.ASSET_PATH,
+            "currency",
+        )
+        val template = GeneratedAssetSafety.readSource(templateFile.get().asFile, "Currency")
+        val manifest = BundledCurrencySets.expand(template)
+        GeneratedAssetSafety.writeWithCleanup(target) {
+            check(target.mkdirs()) { "Unable to create generated currency directory" }
+            target.resolve("extension.json").writeText(manifest)
+        }
+    }
+}
+
+private object BundledCurrencySets {
+    private const val EXTENSION_ID = "org.florisboard.currencysets"
+    const val ASSET_PATH = "ime/keyboard/$EXTENSION_ID"
+
+    fun expand(template: String): String {
+        val source = JsonSlurper().parseText(template) as? Map<*, *> ?: error("Currency catalog must be an object")
+        check(source.keys == setOf("\$", "meta", "sharedAlternatives", "currencySets")) {
+            "Unexpected currency catalog fields"
+        }
+        val meta = source["meta"] as? Map<*, *>
+        check(source["\$"] == "ime.extension.keyboard" && meta?.get("id") == EXTENSION_ID) {
+            "Invalid bundled currency catalog metadata"
+        }
+        val alternatives = currencyKeys(source["sharedAlternatives"], 5)
+        val rows = source["currencySets"] as? List<*> ?: error("Currency sets must be an array")
+        check(rows.isNotEmpty()) { "Currency catalog is empty" }
+        val ids = mutableSetOf<String>()
+        val sets = rows.map { value ->
+            val row = value as? Map<*, *> ?: error("Currency set must be an object")
+            val id = row["id"] as? String
+            val label = row["label"] as? String
+            check(!id.isNullOrBlank() && ids.add(id) && !label.isNullOrBlank()) {
+                "Currency sets need a unique ID and nonblank label"
+            }
+            val slots = when (row.keys) {
+                setOf("id", "label", "primary") -> listOf(currencyKey(row["primary"])) + alternatives
+                setOf("id", "label", "slots") -> currencyKeys(row["slots"], 6)
+                else -> error("Currency set $id needs either a primary symbol or six explicit slots")
+            }
+            mapOf("id" to id, "label" to label, "slots" to slots)
+        }
+        val manifest = mapOf("\$" to source["\$"], "meta" to meta, "currencySets" to sets)
+        val json = JsonGenerator.Options().disableUnicodeEscaping().build().toJson(manifest)
+        return JsonOutput.prettyPrint(json, true) + "\n"
+    }
+
+    private fun currencyKeys(value: Any?, count: Int): List<Map<String, Any>> {
+        check(value is List<*> && value.size == count) { "Expected $count ordered currency symbols" }
+        return value.map(::currencyKey)
+    }
+
+    private fun currencyKey(value: Any?): Map<String, Any> {
+        val char = (value as? String)?.singleOrNull()
+        check(char != null && !char.isSurrogate() && !char.isISOControl()) {
+            "Currency keys need one non-control BMP character"
+        }
+        return mapOf("code" to char.code, "label" to char.toString())
+    }
+}
+
+@CacheableTask
 abstract class GenerateBundledComposerAssets : GeneratedAssetsTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -2490,6 +2562,10 @@ val generateBundledComposerAssets by tasks.registering(GenerateBundledComposerAs
     templateFile.set(layout.projectDirectory.file("composer-extension.json.in"))
     outputDirectory.set(layout.buildDirectory.dir("generated/bundledComposerAssets/shared"))
 }
+val generateBundledCurrencySetsAsset by tasks.registering(GenerateBundledCurrencySetsAsset::class) {
+    templateFile.set(layout.projectDirectory.file("currency-set-manifest.json.in"))
+    outputDirectory.set(layout.buildDirectory.dir("generated/bundledCurrencySetsAsset/shared"))
+}
 val generateNumericRowAssets by tasks.registering(GenerateNumericRowAssets::class) {
     popupGlyphsFile.set(layout.projectDirectory.file("numeric-row-popups.json"))
     zeroDigitsFile.set(layout.projectDirectory.file("numeric-row-zero-digits.json"))
@@ -2530,6 +2606,7 @@ androidComponents {
             generateProjectLicenseAsset,
             generateBuiltInThemeAssets,
             generateBundledComposerAssets,
+            generateBundledCurrencySetsAsset,
             generateNumericRowAssets,
             generateLocalizationAssets,
             generateCharacterLayoutAssets,
@@ -2543,6 +2620,7 @@ androidComponents {
         tasks.withType<Test>().matching { it.name == "test${variantName}UnitTest" }.configureEach {
             dependsOn(
                 generateBundledComposerAssets,
+                generateBundledCurrencySetsAsset,
                 generateNumericRowAssets,
                 generateLocalizationAssets,
                 generateCharacterLayoutAssets,
@@ -2556,6 +2634,11 @@ androidComponents {
             }
             inputs.file(composerManifest)
             systemProperty("florisboard.bundledComposerManifest", composerManifest.get().asFile.absolutePath)
+            val currencyManifest = generateBundledCurrencySetsAsset.flatMap {
+                it.outputDirectory.file("${BundledCurrencySets.ASSET_PATH}/extension.json")
+            }
+            inputs.file(currencyManifest)
+            systemProperty("florisboard.bundledCurrencyManifest", currencyManifest.get().asFile.absolutePath)
             val numericRowAssets = generateNumericRowAssets.flatMap {
                 it.outputDirectory.dir(BundledNumericRows.ASSET_PATH)
             }

@@ -89,6 +89,11 @@ pairs and exceptional layouts remain literal. Layout IDs may share `arrangementF
 without merging labels, modifiers, or subtype choices. Selectors have no text;
 concrete keys supply display/input text, and currency keys output their visible symbol.
 
+In [bundled currency sets](../../../app/currency-set-manifest.json.in), a
+`primary` symbol takes the five shared alternatives in order. Use `slots` to
+list all six symbols when the set has a different order or alternatives.
+The build derives each key code from the symbol and writes the existing manifest format.
+
 In `app/symbol-layout-sources`, a line like `@key("hyphen")` includes one
 complete key from `fragments/hyphen.json`. Keep layout-specific keys in the
 template. The marker takes the same trailing comma as the key it replaces.
