@@ -1471,7 +1471,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
-        private val REGIONAL_FLAGS_MARKER = Regex("^@regionalFlags$", setOf(RegexOption.MULTILINE, RegexOption.UNIX_LINES))
+        private val REGIONAL_FLAGS_MARKER =
+            Regex("^@regionalFlags$", setOf(RegexOption.MULTILINE, RegexOption.UNIX_LINES))
         private val REGION_ID = Regex("[A-Z]{2}")
         private val FLAG_TERMS = mapOf(
             "de" to "Flagge",
