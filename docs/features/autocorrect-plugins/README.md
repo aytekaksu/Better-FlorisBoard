@@ -144,6 +144,10 @@ Public API codecs and Robolectric service lifecycle:
 ./gradlew :lib:autocorrect-api:testDebugUnitTest
 ```
 
+Normal checks compare the wire and JVM API snapshots without rewriting them.
+Use `./gradlew :lib:autocorrect-api:updateAutocorrectApiSnapshots` only for a
+deliberate refresh, then review both diffs.
+
 Use the [touch-input device commands](../touch-input/README.md#verification):
 the editor suite covers replacement and one-shot revert through Android's input
 connection and selection acknowledgement; the touch suite covers trace and

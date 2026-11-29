@@ -8,7 +8,6 @@ package org.florisboard.autocorrect.api
 
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,18 +27,11 @@ class AutocorrectProtocolV5GoldenTest {
 
     @Test
     fun currentConstantsEnumsAndWireShapesMatchTheV5Fixture() {
-        val actual = buildGoldenFixture()
-        writeReport("protocol-v5.golden", actual)
-        if (updateSnapshot("protocol-v5.golden", actual)) return
-        val expected = requireNotNull(javaClass.getResource("/api/protocol-v5.golden")) {
-            "Missing src/test/resources/api/protocol-v5.golden"
-        }.readText().trimEnd()
-
-        assertEquals(
-            "Protocol v5 changed. Keep old wire identifiers stable; use a new protocol version " +
+        javaClass.assertApiSnapshot(
+            name = "protocol-v5.golden",
+            actual = buildGoldenFixture(),
+            message = "Protocol v5 changed. Keep old wire identifiers stable; use a new protocol version " +
                 "for incompatible changes. The generated candidate is in the module build reports.",
-            expected,
-            actual,
         )
     }
 
@@ -271,18 +263,5 @@ class AutocorrectProtocolV5GoldenTest {
         is Double -> "Double($this)"
         is ParcelFileDescriptor -> "ParcelFileDescriptor"
         else -> error("Unsupported golden wire value ${javaClass.name}")
-    }
-
-    private fun writeReport(name: String, contents: String) {
-        val reportDir = System.getProperty("autocorrect.api.reportDir") ?: return
-        File(reportDir).mkdirs()
-        File(reportDir, name).writeText("$contents\n")
-    }
-
-    private fun updateSnapshot(name: String, contents: String): Boolean {
-        val snapshotDir = System.getProperty("autocorrect.api.snapshotDir") ?: return false
-        File(snapshotDir).mkdirs()
-        File(snapshotDir, name).writeText("$contents\n")
-        return true
     }
 }

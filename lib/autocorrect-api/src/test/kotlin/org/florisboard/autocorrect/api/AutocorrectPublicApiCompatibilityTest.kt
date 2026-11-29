@@ -11,7 +11,6 @@ import java.lang.reflect.Member
 import java.lang.reflect.Modifier
 import java.net.JarURLConnection
 import java.util.jar.JarFile
-import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
@@ -27,18 +26,12 @@ class AutocorrectPublicApiCompatibilityTest {
         val actual = discoverApiClasses()
             .joinToString("\n\n", transform = ::classSignature)
             .trimEnd()
-        writeReport("public-api-v5.txt", actual)
-        if (updateSnapshot("public-api-v5.txt", actual)) return
-        val expected = requireNotNull(javaClass.getResource("/api/public-api-v5.txt")) {
-            "Missing src/test/resources/api/public-api-v5.txt"
-        }.readText().trimEnd()
-
-        assertEquals(
-            "The provider-facing JVM API changed. Preserve existing descriptors or deliberately " +
+        javaClass.assertApiSnapshot(
+            name = "public-api-v5.txt",
+            actual = actual,
+            message = "The provider-facing JVM API changed. Preserve existing descriptors or deliberately " +
                 "review and update the checked signature. The generated candidate is in the " +
                 "module build reports.",
-            expected,
-            actual,
         )
     }
 
@@ -224,19 +217,6 @@ class AutocorrectPublicApiCompatibilityTest {
         java.lang.Float.TYPE -> "F"
         java.lang.Double.TYPE -> "D"
         else -> if (isArray) name.replace('.', '/') else "L${name.replace('.', '/')};"
-    }
-
-    private fun writeReport(name: String, contents: String) {
-        val reportDir = System.getProperty("autocorrect.api.reportDir") ?: return
-        File(reportDir).mkdirs()
-        File(reportDir, name).writeText("$contents\n")
-    }
-
-    private fun updateSnapshot(name: String, contents: String): Boolean {
-        val snapshotDir = System.getProperty("autocorrect.api.snapshotDir") ?: return false
-        File(snapshotDir).mkdirs()
-        File(snapshotDir, name).writeText("$contents\n")
-        return true
     }
 
     companion object {
