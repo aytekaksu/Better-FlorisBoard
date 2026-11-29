@@ -10,18 +10,10 @@
       "o": { "auto": ["ó", "º", "ō", "ø", "œ", "õ", "ô", "ö", "ò"] },
       "r": { "auto": ["ʳ"] },
       "s": {
-        "relevant": [
-          { "$": "auto_text_key", "code":  223, "label": "ß" }
-        ]
+        "relevant": { "auto": ["ß"] }
       },
       "u": { "auto": ["ú", "ᵘ", "ū", "ù", "ü", "û"] },
-      "~right": {
-        "main": { "code":   58, "label": ":" },
-        "relevant": [
-          { "code":   59, "label": ";" },
-          { "code":   8230, "label": "…" }
-        ]
-      }
+      "~right": { "text": [":", ";", "…"] }
     },
   "uri": [".com", ".org", ".es", ".com.es", ".net"]
   }
