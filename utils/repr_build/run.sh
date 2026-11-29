@@ -23,6 +23,82 @@ read_property() {
   echo "$2 = $version"
 }
 
+in_build_context() {
+  local path="${1:-/}"
+  # Compare directory identity so alternate spellings do not bypass the check.
+  while :; do
+    [ "$path" -ef "$2" ] && return 0
+    [ "$path" != / ] || return 1
+    path="${path%/*}"
+    path="${path:-/}"
+  done
+}
+
+named_path_in_build_context() {
+  local dir="" part
+  local -a parts
+  # Normalize dots without resolving away a link named inside the context.
+  IFS=/ read -r -a parts <<< "$1"
+  for part in "${parts[@]}"; do
+    case "$part" in
+      ''|.) ;;
+      ..) dir="${dir%/*}" ;;
+      *) dir="$dir/$part" ;;
+    esac
+  done
+  in_build_context "$dir" "$2"
+}
+
+validate_signing_context() {
+  if [ "${FLSEC_SIGNING_ENABLED:-}" = 1 ]; then
+    local key missing=0
+    for key in FLSEC_KEYFILE FLSEC_KEYALIAS FLSEC_KS_PASS FLSEC_KEY_PASS; do
+      if [ -z "${!key}" ]; then
+        echo "fatal: $key not provided, but required for signing" >&2
+        missing=1
+      fi
+    done
+    [ "$missing" -eq 0 ] || return 1
+  fi
+  [ -n "${FLSEC_KEYFILE:-}" ] || return 0
+  if ! command -v realpath > /dev/null; then
+    echo "fatal: realpath is required to check FLSEC_KEYFILE" >&2
+    return 1
+  fi
+
+  local context path parent resolved resolved_parent
+  if ! context="$(pwd -P 2>/dev/null)" || [[ "$context" = *$'\n'* || ! "$context" -ef . ]]; then
+    echo "fatal: cannot check FLSEC_KEYFILE against the Docker build context" >&2
+    return 1
+  fi
+  path="$FLSEC_KEYFILE"
+  [[ "$path" = /* ]] || path="$context/$path"
+  parent="${path%/*}"
+  parent="${parent:-/}"
+  if [[ "$path" = *$'\n'* || ! -f "$path" ]] ||
+    ! resolved="$(realpath "$path" 2>/dev/null)" ||
+    ! resolved_parent="$(realpath "$parent" 2>/dev/null)" ||
+    [[ "$resolved" != /* || "$resolved" = *$'\n'* || ! "$resolved" -ef "$path" ||
+      "$resolved_parent" != /* || "$resolved_parent" = *$'\n'* || ! "$resolved_parent" -ef "$parent" ]]; then
+    echo "fatal: cannot resolve FLSEC_KEYFILE to a regular file" >&2
+    return 1
+  fi
+
+  if named_path_in_build_context "$parent" "$context" ||
+    in_build_context "$resolved_parent" "$context" ||
+    in_build_context "${resolved%/*}" "$context"; then
+    echo "fatal: FLSEC_KEYFILE must be outside the Docker build context" >&2
+    return 1
+  fi
+  if [[ "${FLSEC_SIGNING_ENABLED:-}" = 1 && "$resolved" = *:* ]]; then
+    echo "fatal: resolved FLSEC_KEYFILE contains a Docker mount separator" >&2
+    return 1
+  fi
+  SIGNING_KEY_HOST_PATH="$resolved"
+}
+
+validate_signing_context || exit 1
+
 read_property projectCompileSdk     PROJECT_COMPILE_SDK
 read_property cmdlineTools          CMDLINE_TOOLS_VERSION
 read_property cmdlineToolsChecksum  CMDLINE_TOOLS_CHECKSUM
@@ -44,25 +120,14 @@ docker volume inspect "$GRADLE_CACHE_VOLUME_NAME" > /dev/null 2>&1 ||
 docker_run() {
   local -a signing_args=()
   if [ "$FLSEC_SIGNING_ENABLED" = "1" ]; then
-    local key missing=0 keyfile_in_container="/home/$USER_NAME/keystore.jks"
-    for key in FLSEC_KEYFILE FLSEC_KEYALIAS FLSEC_KS_PASS FLSEC_KEY_PASS; do
-      if [ -z "${!key}" ]; then
-        echo "fatal: $key not provided, but required for signing"
-        missing=1
-      fi
-    done
-    [ "$missing" -eq 0 ] || return 1
-    [ -f "$FLSEC_KEYFILE" ] || {
-      echo "fatal: FLSEC_KEYFILE provided, but file '$FLSEC_KEYFILE' does not exist"
-      return 1
-    }
+    local keyfile_in_container="/home/$USER_NAME/keystore.jks"
     signing_args=(
       -e FLSEC_SIGNING_ENABLED=1
       -e FLSEC_KEYFILE="$keyfile_in_container"
       -e FLSEC_KEYALIAS="$FLSEC_KEYALIAS"
       -e FLSEC_KS_PASS="$FLSEC_KS_PASS"
       -e FLSEC_KEY_PASS="$FLSEC_KEY_PASS"
-      -v "$FLSEC_KEYFILE:$keyfile_in_container:ro"
+      -v "$SIGNING_KEY_HOST_PATH:$keyfile_in_container:ro"
     )
   fi
   docker run "${signing_args[@]}" \
