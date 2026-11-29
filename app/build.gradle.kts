@@ -367,26 +367,26 @@ private class GeneratedAssetSafety {
     }
 }
 
-@CacheableTask
-abstract class GenerateBundledCurrencySetsAsset : GeneratedAssetsTask() {
+abstract class BundledExtensionManifestTask : GeneratedAssetsTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val templateFile: RegularFileProperty
 
-    @TaskAction
-    fun generate() {
-        val target = GeneratedAssetSafety.clearTarget(
-            outputDirectory.get().asFile,
-            BundledCurrencySets.ASSET_PATH,
-            "currency",
-        )
-        val template = GeneratedAssetSafety.readSource(templateFile.get().asFile, "Currency")
-        val manifest = BundledCurrencySets.expand(template)
+    protected fun generateManifest(assetPath: String, kind: String, expand: (String) -> String) {
+        val label = kind.lowercase(Locale.ROOT)
+        val target = GeneratedAssetSafety.clearTarget(outputDirectory.get().asFile, assetPath, label)
+        val manifest = expand(GeneratedAssetSafety.readSource(templateFile.get().asFile, kind))
         GeneratedAssetSafety.writeWithCleanup(target) {
-            check(target.mkdirs()) { "Unable to create generated currency directory" }
+            check(target.mkdirs()) { "Unable to create generated $label directory" }
             target.resolve("extension.json").writeText(manifest)
         }
     }
+}
+
+@CacheableTask
+abstract class GenerateBundledCurrencySetsAsset : BundledExtensionManifestTask() {
+    @TaskAction
+    fun generate() = generateManifest(BundledCurrencySets.ASSET_PATH, "Currency", BundledCurrencySets::expand)
 }
 
 private object BundledCurrencySets {
@@ -440,24 +440,9 @@ private object BundledCurrencySets {
 }
 
 @CacheableTask
-abstract class GenerateBundledComposerAssets : GeneratedAssetsTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val templateFile: RegularFileProperty
-
+abstract class GenerateBundledComposerAssets : BundledExtensionManifestTask() {
     @TaskAction
-    fun generate() {
-        val target = GeneratedAssetSafety.clearTarget(
-            outputDirectory.get().asFile,
-            BundledTelexRules.ASSET_PATH,
-            "composer",
-        )
-        val manifest = BundledTelexRules.expand(GeneratedAssetSafety.readSource(templateFile.get().asFile, "Composer"))
-        GeneratedAssetSafety.writeWithCleanup(target) {
-            check(target.mkdirs()) { "Unable to create generated composer directory" }
-            target.resolve("extension.json").writeText(manifest)
-        }
-    }
+    fun generate() = generateManifest(BundledTelexRules.ASSET_PATH, "Composer", BundledTelexRules::expand)
 }
 
 private object BundledTelexRules {
