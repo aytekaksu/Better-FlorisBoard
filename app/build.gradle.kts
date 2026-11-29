@@ -275,7 +275,11 @@ abstract class GenerateBundledComposerAssets : GeneratedAssetsTask() {
 
     @TaskAction
     fun generate() {
-        val target = GeneratedAssetSafety.clearTarget(outputDirectory.get().asFile, BundledTelexRules.ASSET_PATH, "composer")
+        val target = GeneratedAssetSafety.clearTarget(
+            outputDirectory.get().asFile,
+            BundledTelexRules.ASSET_PATH,
+            "composer",
+        )
         val manifest = BundledTelexRules.expand(GeneratedAssetSafety.readSource(templateFile.get().asFile, "Composer"))
         GeneratedAssetSafety.writeWithCleanup(target) {
             check(target.mkdirs()) { "Unable to create generated composer directory" }
@@ -301,11 +305,15 @@ private object BundledTelexRules {
             val line = entry.trim()
             when {
                 line.isEmpty() || line.startsWith('#') -> emptyList()
+
                 line.startsWith('@') -> expandCommand(line)
-                else -> listOf(line.removeSuffix(",").split(',').map { pair ->
-                    val fields = literalPair.matchEntire(pair.trim()) ?: error("Invalid literal Telex rule")
-                    fields.groupValues[1] to fields.groupValues[2]
-                })
+
+                else -> listOf(
+                    line.removeSuffix(",").split(',').map { pair ->
+                        val fields = literalPair.matchEntire(pair.trim()) ?: error("Invalid literal Telex rule")
+                        fields.groupValues[1] to fields.groupValues[2]
+                    },
+                )
             }
         }
         val keys = HashSet<String>()
@@ -334,9 +342,13 @@ private object BundledTelexRules {
         val fields = ArrayDeque(line.split(' '))
         val command = fields.removeFirst()
         val hasShape = command in shapeCommands
-        val shapeKey = if (hasShape) fields.removeFirst().also {
-            check(it.length == 1 && it.single() in "aeow") { "Invalid Telex shape key" }
-        } else ""
+        val shapeKey = if (hasShape) {
+            fields.removeFirst().also {
+                check(it.length == 1 && it.single() in "aeow") { "Invalid Telex shape key" }
+            }
+        } else {
+            ""
+        }
         val from = fields.removeFirst().toInt()
         val to = if (hasShape || command == "@move") fields.removeFirst().toInt() else from
         val tones = fields.removeFirst()
@@ -355,32 +367,43 @@ private object BundledTelexRules {
             fun shape() = tones.map { accented(plain, from, it) + shapeKey to accented(shaped, to, it) }
             when (command) {
                 "@tone" -> add(tone(plain, from))
+
                 "@repeat" -> add(tones.map { accented(plain, from, it) + it to "$plain$it" })
+
                 "@strip" -> add(tones.map { accented(plain, from, it) + 'z' to plain })
+
                 "@move" -> add(tones.map { accented(plain, from, it) to accented(plain, to, it) })
+
                 "@change-tone" -> for (before in tones) {
                     val input = accented(plain, from, before)
                     add(toneMarks.keys.filter { it != before }.map { "$input$it" to accented(plain, from, it) })
                 }
+
                 "@shape" -> add(shape())
+
                 "@tone-then-shape" -> {
                     add(tone(shaped, to))
                     add(shape())
                 }
+
                 "@shape-then-tone" -> {
                     add(shape())
                     add(tone(shaped, to))
                 }
+
                 "@undo-shape" -> for (tone in tones) {
                     val tonedPlain = accented(plain, from, tone)
                     val tonedShape = accented(shaped, to, tone)
-                    add(listOf(
-                        "$tonedShape$tone" to "$shaped$tone",
-                        "$tonedShape$shapeKey" to "$tonedPlain$shapeKey",
-                        "$shaped$tone$shapeKey" to "$plain$tone$shapeKey",
-                        "$tonedPlain$shapeKey$tone" to "$plain$shapeKey$tone",
-                    ))
+                    add(
+                        listOf(
+                            "$tonedShape$tone" to "$shaped$tone",
+                            "$tonedShape$shapeKey" to "$tonedPlain$shapeKey",
+                            "$shaped$tone$shapeKey" to "$plain$tone$shapeKey",
+                            "$tonedPlain$shapeKey$tone" to "$plain$shapeKey$tone",
+                        ),
+                    )
                 }
+
                 else -> error("Unknown Telex command")
             }
         }
