@@ -675,22 +675,13 @@ class AutocorrectPluginManager internal constructor(
 
     fun setPluginUiValue(itemId: String, value: String) {
         val hostSetting = providerPluginUi.hostSettingFor(itemId)
-        if (hostSetting == null) {
-            sendPluginUiMessage(
-                AutocorrectPluginContract.MSG_SET_PLUGIN_UI_VALUE,
-                itemId,
-                value,
-            )
-            return
+        val enabled = hostSetting?.let { value.toBooleanStrictOrNull() ?: return }
+        if (hostSetting != null && enabled != null) {
+            pendingHostSettingValues[hostSetting] = enabled
+            _pluginUi.value = providerPluginUi?.withHostSettingValues()
         }
-        val enabled = value.toBooleanStrictOrNull() ?: return
-        pendingHostSettingValues[hostSetting] = enabled
-        _pluginUi.value = providerPluginUi?.withHostSettingValues()
-        sendPluginUiMessage(
-            AutocorrectPluginContract.MSG_SET_PLUGIN_UI_VALUE,
-            itemId,
-            value,
-        )
+        sendPluginUiMessage(AutocorrectPluginContract.MSG_SET_PLUGIN_UI_VALUE, itemId, value)
+        if (hostSetting == null || enabled == null) return
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 hostSettingMutationGuard.withLock {
@@ -944,13 +935,16 @@ class AutocorrectPluginManager internal constructor(
         }
     }
 
+    // Unknown IDs have no owner; a retired request may still be older than the latest.
     @Synchronized
-    private fun finishPluginUiOperation(requestId: Long) {
-        val operation = pluginUiOperations.finish(requestId) ?: return
-        if (pluginUiOperations.isLatest(requestId)) _pluginUiLoading.value = false
+    private fun finishPluginUiOperation(requestId: Long): Boolean? {
+        val operation = pluginUiOperations.finish(requestId) ?: return null
+        val wasLatest = pluginUiOperations.isLatest(requestId)
+        if (wasLatest) _pluginUiLoading.value = false
         if (operation.kind != PluginUiOperationLedger.Kind.READ && !closePluginUiIfIdle()) {
             releaseBindingIfIdle()
         }
+        return wasLatest
     }
 
     private fun invalidatePluginUiDocuments() {
@@ -960,6 +954,7 @@ class AutocorrectPluginManager internal constructor(
         val jobs = pendingPluginUiDocumentJobs.toList()
         pendingPluginUiDocumentJobs.clear()
         jobs.forEach(Job::cancel)
+        pluginUiOperations.clear()
     }
 
     private fun hasPluginUiDemand() =
@@ -969,7 +964,6 @@ class AutocorrectPluginManager internal constructor(
     private fun closePluginUiIfIdle(): Boolean {
         if (hasPluginUiDemand()) return false
         invalidatePluginUiDocuments()
-        pluginUiOperations.clear()
         send(AutocorrectPluginContract.MSG_PLUGIN_UI_CLOSED, Bundle())
         providerPluginUi = null
         _pluginUi.value = null
@@ -1160,7 +1154,6 @@ class AutocorrectPluginManager internal constructor(
             send(AutocorrectPluginContract.MSG_PLUGIN_UI_CLOSED, Bundle())
         }
         invalidatePluginUiDocuments()
-        pluginUiOperations.clear()
         reconcileUiBindingDemand()
         val selected = prefs.suggestion.autocorrectPluginComponent.get()
             .takeIf(String::isNotBlank)?.let(::ProviderId)
@@ -1553,7 +1546,6 @@ class AutocorrectPluginManager internal constructor(
             }
             uiClientCount = 0
             invalidatePluginUiDocuments()
-            pluginUiOperations.clear()
             pendingHostSettingValues.clear()
             providerPluginUi = null
             _pluginUi.value = null
@@ -1657,7 +1649,6 @@ class AutocorrectPluginManager internal constructor(
         remote = null
         boostedCodePoints = emptySet()
         invalidatePluginUiDocuments()
-        pluginUiOperations.clear()
         reconcileUiBindingDemand()
         if (activeSessionId != null) connectionReady.replace() else connectionReady.close()
         failPending()
@@ -1799,7 +1790,6 @@ class AutocorrectPluginManager internal constructor(
             remote = null
             boostedCodePoints = emptySet()
             invalidatePluginUiDocuments()
-            pluginUiOperations.clear()
             reconcileUiBindingDemand()
             providerPluginUi = null
             _pluginUi.value = null
@@ -2211,7 +2201,8 @@ class AutocorrectPluginManager internal constructor(
                 rejectMalformedPluginUiReply(requestId)
                 return
             }
-            if (requestId != 0L && !pluginUiOperations.owns(requestId)) {
+            val wasLatest = finishPluginUiOperation(requestId)
+            if (requestId != 0L && wasLatest == null) {
                 diagnostics.recordRejectedReply(
                     bindingEpoch = replyBindingEpoch,
                     operation = AutocorrectPluginDiagnosticOperation.PLUGIN_UI,
@@ -2219,10 +2210,8 @@ class AutocorrectPluginManager internal constructor(
                 )
                 return
             }
-            val wasLatest = pluginUiOperations.isLatest(requestId)
-            finishPluginUiOperation(requestId)
             if (uiClientCount > 0 &&
-                (requestId == 0L || wasLatest)
+                (requestId == 0L || wasLatest == true)
             ) {
                 _pluginUiError.value = !result.successful
                 if (result.successful || result.ui != null) {
@@ -2240,10 +2229,7 @@ class AutocorrectPluginManager internal constructor(
                 pluginUiOperations.clear()
                 true
             } else {
-                if (!pluginUiOperations.owns(requestId)) return
-                val latest = pluginUiOperations.isLatest(requestId)
-                finishPluginUiOperation(requestId)
-                latest
+                finishPluginUiOperation(requestId) ?: return
             }
             if (wasLatest) {
                 pluginUiOperations.tombstone(nextId.getAndIncrement())

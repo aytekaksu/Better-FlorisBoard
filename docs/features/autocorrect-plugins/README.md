@@ -89,7 +89,8 @@ admitted callbacks keep their cancellation and ordered cleanup.
   effects, and keeps physical Android handles and bounded runtime payloads;
   provider UI, dictionary work, and host setting mutations use their own guards.
 - Provider UI reads, mutations, and documents share one pending-request ledger;
-  dictionary-action grants end with their matching operation.
+  matching a reply retires its request and any dictionary grant. Pickers and
+  resolver jobs retain the binding separately from sent document requests.
 - The reducer-issued request lease follows the reply into each visible
   candidate. Both publication and commit require the latest request ID, active
   session, admitted session, provider, and editor generation.
