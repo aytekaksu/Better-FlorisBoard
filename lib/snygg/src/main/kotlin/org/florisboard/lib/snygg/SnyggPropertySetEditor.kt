@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.isSpecified
 import org.florisboard.lib.snygg.value.RgbaColor
 import org.florisboard.lib.snygg.value.SnyggCircleShapeValue
 import org.florisboard.lib.snygg.value.SnyggDefinedVarValue
@@ -39,8 +38,6 @@ import org.florisboard.lib.snygg.value.SnyggTextMaxLinesValue
 import org.florisboard.lib.snygg.value.SnyggTextOverflowValue
 import org.florisboard.lib.snygg.value.SnyggUriValue
 import org.florisboard.lib.snygg.value.SnyggValue
-import org.florisboard.lib.snygg.value.isInherit
-import org.florisboard.lib.snygg.value.isUndefined
 import java.util.UUID
 import kotlin.reflect.KProperty
 
@@ -74,34 +71,6 @@ class SnyggSinglePropertySetEditor(initProperties: Map<String, SnyggValue>? = nu
             properties.remove(key)
         } else {
             properties[key] = value
-        }
-    }
-
-    internal fun applyAll(
-        thisStyle: SnyggSinglePropertySet,
-        parentStyle: SnyggSinglePropertySet,
-        fontSizeMultiplier: Float,
-    ) {
-        for ((property, value) in thisStyle.properties) {
-            val transformedValue = when {
-                value.isUndefined() -> null
-                value.isInherit() -> parentStyle.properties[property]
-                value is SnyggSpSizeValue && value.sp.isSpecified ->
-                    SnyggSpSizeValue(value.sp * fontSizeMultiplier)
-                else -> value
-            }
-            setProperty(property, transformedValue)
-        }
-        inheritImplicitly(parentStyle)
-    }
-
-    internal fun inheritImplicitly(parentStyle: SnyggSinglePropertySet) {
-        // TODO: pattern properties??
-        for ((property, propertySpec) in SnyggSpec.elementsSpec.properties) {
-            if (propertySpec.inheritsImplicitly() && !properties.contains(property)) {
-                // inherit implicitly
-                setProperty(property, parentStyle.properties[property])
-            }
         }
     }
 

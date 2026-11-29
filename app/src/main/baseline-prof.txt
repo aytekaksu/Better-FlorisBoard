@@ -14731,13 +14731,11 @@ Lorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;-><clinit>()V
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;-><init>(Ljava/util/Map;)V
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;-><init>(Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->applyAll$snygg(Lorg/florisboard/lib/snygg/SnyggSinglePropertySet;Lorg/florisboard/lib/snygg/SnyggSinglePropertySet;F)V
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->build(**)**
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->circleShape()Lorg/florisboard/lib/snygg/value/SnyggCircleShapeValue;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->fontSize--R2X_6o(J)Lorg/florisboard/lib/snygg/value/SnyggSpSizeValue;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->fontWeight(Landroidx/compose/ui/text/font/FontWeight;)Lorg/florisboard/lib/snygg/value/SnyggFontWeightValue;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->genericFontFamily(Landroidx/compose/ui/text/font/FontFamily;)Lorg/florisboard/lib/snygg/value/SnyggGenericFontFamilyValue;
-HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->inheritImplicitly$snygg(Lorg/florisboard/lib/snygg/SnyggSinglePropertySet;)V
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->padding-0680j_4(F)Lorg/florisboard/lib/snygg/value/SnyggPaddingValue;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->padding-YgX7TsA(FF)Lorg/florisboard/lib/snygg/value/SnyggPaddingValue;
 HSPLorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;->padding-a9UjIt4(FFFF)Lorg/florisboard/lib/snygg/value/SnyggPaddingValue;
