@@ -3,22 +3,12 @@
     { "code":  126, "label": "~" },
     { "code":   96, "label": "`" },
     { "code":  124, "label": "|" },
-    { "code": 8226, "label": "•", "popup": {
-      "main": { "code": 9834, "label": "♪" },
-      "relevant": [
-        { "code": 9827, "label": "♣" },
-        { "code": 9824, "label": "♠" },
-        { "code": 9829, "label": "♥" },
-        { "code": 9830, "label": "♦" }
-      ]
-    } },
+    { "glyph": "•", "main": "♪", "relevant": ["♣", "♠", "♥", "♦"] },
     { "code": 8730, "label": "√" },
     @key("pi"),
     { "code":  247, "label": "÷" },
     { "code":  215, "label": "×" },
-    { "code":  182, "label": "¶", "popup": {
-      "main": { "code":  167, "label": "§" }
-    } },
+    { "glyph": "¶", "main": "§" },
     { "code": 8710, "label": "∆" }
   ],
   [
@@ -28,13 +18,7 @@
     { "code": -802, "label": "currency_slot_2" },
     @key("caret"),
     @key("degree"),
-    { "code":   61, "label": "=", "popup": {
-      "main": { "code": 8800, "label": "≠" },
-      "relevant": [
-        { "code": 8734, "label": "∞" },
-        { "code": 8776, "label": "≈" }
-      ]
-    } },
+    { "glyph": "=", "main": "≠", "relevant": ["∞", "≈"] },
     { "$": "layout_direction_selector",
       "ltr": { "code":  123, "label": "{", "popup": {
         "main": { "code":   40, "label": "(" }

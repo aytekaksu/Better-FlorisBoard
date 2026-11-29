@@ -1,66 +1,24 @@
 [
   [
     { "code":   64, "label": "@" },
-    { "code":   35, "label": "#", "popup": {
-      "main": { "code": 8470, "label": "№" }
-    } },
+    { "glyph": "#", "main": "№" },
     @key("currency_slot_1"),
     @key("percent"),
     { "code":   38, "label": "&" },
     @key("hyphen"),
-    { "code":   43, "label": "+", "popup": {
-      "main": { "code":  177, "label": "±" }
-    } },
-    { "code":   40, "label": "(", "popup": {
-      "main": { "code":   60, "label": "<" },
-      "relevant": [
-        { "code":   91, "label": "[" },
-        { "code":  123, "label": "{" }
-      ]
-    } },
-    { "code":   41, "label": ")", "popup": {
-      "main": { "code":   62, "label": ">" },
-      "relevant": [
-        { "code":   93, "label": "]" },
-        { "code":  125, "label": "}" }
-      ]
-    } },
+    { "glyph": "+", "main": "±" },
+    { "glyph": "(", "main": "<", "relevant": ["[", "{"] },
+    { "glyph": ")", "main": ">", "relevant": ["]", "}"] },
     { "code":   47, "label": "/" }
   ],
   [
     @key("asterisk"),
-    { "code":   171, "label": "«", "popup": {
-      "main": { "code": 34, "label": "\"" },
-      "relevant": [
-        { "code": 8221, "label": "”" },
-        { "code": 8222, "label": "„" },
-        { "code": 8220, "label": "“" },
-        { "code": 8249, "label": "‹" }
-      ]
-    } },
-    { "code":   187, "label": "»", "popup": {
-      "main": { "code": 39, "label": "'" },
-      "relevant": [
-        { "code": 8217, "label": "’" },
-        { "code": 8218, "label": "‚" },
-        { "code": 8216, "label": "‘" },
-        { "code": 8250, "label": "›" }
-      ]
-    } },
-    { "code": 1373, "label": "՝", "popup": {
-      "main": { "code":  58, "label": ":" }
-    } },
+    { "glyph": "«", "main": "\"", "relevant": ["”", "„", "“", "‹"] },
+    { "glyph": "»", "main": "'", "relevant": ["’", "‚", "‘", "›"] },
+    { "glyph": "՝", "main": ":" },
     { "code":   46, "label": "." },
-    { "code": 1372, "label": "՜", "popup": {
-      "main": { "code":  33, "label": "!" }
-    } },
-    { "code": 1374, "label": "՞", "popup": {
-      "main": { "code":  63, "label": "?" },
-      "relevant": [
-        { "code":  191, "label": "¿" },
-        { "code": 8253, "label": "‽" }
-      ]
-    } },
+    { "glyph": "՜", "main": "!" },
+    { "glyph": "՞", "main": "?", "relevant": ["¿", "‽"] },
     { "code": 1371, "label": "՛" }
   ]
 ]

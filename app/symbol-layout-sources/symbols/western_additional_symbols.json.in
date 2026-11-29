@@ -1,11 +1,6 @@
 [
   [
-    {"code": 37, "label": "%" , "popup": {
-      "main": { "code": 8240, "label": "‰" },
-      "relevant": [
-        { "code": 8453, "label": "℅" }
-      ]
-    } },
+    { "glyph": "%", "main": "‰", "relevant": ["℅"] },
     {"code": 92, "label": "\\"},
     {"code":124, "label": "|"},
     {"code": 61, "label": "="},
@@ -18,16 +13,12 @@
   ],
   [
     { "code":   64, "label": "@" },
-    { "code":   35, "label": "#", "popup": {
-      "main": { "code": 8470, "label": "№" }
-    } },
+    { "glyph": "#", "main": "№" },
     @key("currency_slot_1"),
     { "code":   95, "label": "_"},
     { "code":   38, "label": "&" },
     @key("hyphen"),
-    { "code":   43, "label": "+", "popup": {
-      "main": { "code":  177, "label": "±" }
-    } },
+    { "glyph": "+", "main": "±" },
     @key("western_open_paren"),
     @key("western_close_paren"),
     { "code":   47, "label": "/" }
@@ -36,13 +27,9 @@
     @key("asterisk"),
     @key("double_quote"),
     @key("apostrophe"),
-    { "code":   58, "label": ":", "popup": {
-      "main": { "code":  8942, "label": "⋮" }
-    } },
+    { "glyph": ":", "main": "⋮" },
     { "code":   59, "label": ";" },
-    { "code":   33, "label": "!", "popup": {
-      "main": { "code":  161, "label": "¡" }
-    } },
+    { "glyph": "!", "main": "¡" },
     @key("question_mark")
   ]
 ]

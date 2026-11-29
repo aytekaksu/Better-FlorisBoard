@@ -1,38 +1,23 @@
 [
   [
     { "code":   64, "label": "@" },
-    { "code":   35, "label": "#", "popup": {
-      "main": { "code": 8470, "label": "№" }
-    } },
+    { "glyph": "#", "main": "№" },
     @key("currency_slot_1"),
     @key("arabic_percent"),
     { "code":   38, "label": "&" },
     @key("hyphen"),
-    { "code":   43, "label": "+", "popup": {
-      "main": { "code":  177, "label": "±" }
-    } },
+    { "glyph": "+", "main": "±" },
     @key("eastern_open_paren"),
     @key("eastern_close_paren"),
     { "code":   47, "label": "/" }
   ],
   [
-    { "code":   42, "label": "*", "popup": {
-      "main": { "code": 9733, "label": "★" },
-      "relevant": [
-        { "code": 1645, "label": "٭" }
-      ]
-    } },
+    { "glyph": "*", "main": "★", "relevant": ["٭"] },
     @key("double_quote"),
     @key("apostrophe"),
-    { "code":   58, "label": ":", "popup": {
-      "main": { "code":  8942, "label": "⋮" }
-    } },
-    { "code": 1563, "label": "؛", "popup": {
-      "main": { "code":   59, "label": ";" }
-    } },
-    { "code":   33, "label": "!", "popup": {
-      "main": { "code":  161, "label": "¡" }
-    } },
+    { "glyph": ":", "main": "⋮" },
+    { "glyph": "؛", "main": ";" },
+    { "glyph": "!", "main": "¡" },
     @key("arabic_question_mark")
   ]
 ]
