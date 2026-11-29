@@ -8880,7 +8880,7 @@ HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider$preload$2;->
 Ldev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;
 HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;-><init>(Landroid/content/Context;)V
-HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->access$*(**)**
+HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->access$get*(**)**
 HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->create(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->getAppContext()Ldev/patrickgold/florisboard/FlorisApplication;
 HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->preload(Ldev/patrickgold/florisboard/ime/core/Subtype;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
