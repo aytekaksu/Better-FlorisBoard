@@ -25,19 +25,6 @@ import java.nio.file.attribute.BasicFileAttributes;
  */
 final class ClipboardExternalMediaTestStateStore {
     private static final int RETAINED_GENERATION_COUNT = 4;
-    private static final String KEY_BLOCKING_ENTERED = "blocking_entered";
-    private static final String KEY_PREFIX_WRITTEN = "prefix_written";
-    private static final String KEY_PREFIX_COMPLETED = "prefix_completed";
-    private static final String KEY_DELAYED_ACTIVE = "delayed_active";
-    private static final String KEY_CANCELLATION_OBSERVED = "cancellation_observed";
-    private static final String KEY_OPEN_COUNT = "open_count";
-    private static final String KEY_MIME_TYPE_QUERY_COUNT = "mime_type_query_count";
-    private static final String KEY_DISPLAY_NAME_QUERY_COUNT = "display_name_query_count";
-    private static final String KEY_BLOCKING_CALLER_PID = "blocking_caller_pid";
-    private static final String KEY_BLOCKING_CALLER_UID = "blocking_caller_uid";
-    private static final String KEY_HEALTHY_CALLER_PID = "healthy_caller_pid";
-    private static final String KEY_HEALTHY_CALLER_UID = "healthy_caller_uid";
-
     private static final String BLOCKING_ENTERED = "blocking-entered";
     private static final String PREFIX_WRITTEN = "prefix-written";
     private static final String PREFIX_COMPLETED = "prefix-completed";
@@ -62,117 +49,68 @@ final class ClipboardExternalMediaTestStateStore {
     }
 
     long currentGeneration() {
-        synchronized (PROCESS_IO_LOCK) {
-            ensureDirectory(root);
-            try (
-                RandomAccessFile current = new RandomAccessFile(currentGenerationFile, "rw");
-                FileChannel channel = current.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                return readOrInitializeGeneration(current, channel);
-            } catch (IOException error) {
-                throw unavailable();
-            }
-        }
+        return withStateFile(currentGenerationFile, this::readOrInitializeGeneration);
     }
 
     long reset() {
-        synchronized (PROCESS_IO_LOCK) {
-            ensureDirectory(root);
-            try (
-                RandomAccessFile current = new RandomAccessFile(currentGenerationFile, "rw");
-                FileChannel channel = current.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                long previous = readOrInitializeGeneration(current, channel);
-                long next = previous == Long.MAX_VALUE ? 1L : previous + 1L;
-                ensureDirectory(generationDirectory(next));
-                writeLong(current, channel, next);
-                pruneOldGenerationDirectories(next);
-                return next;
-            } catch (IOException error) {
-                throw unavailable();
-            }
-        }
+        return withStateFile(currentGenerationFile, (current, channel) -> {
+            long previous = readOrInitializeGeneration(current, channel);
+            long next = previous == Long.MAX_VALUE ? 1L : previous + 1L;
+            ensureDirectory(generationDirectory(next));
+            writeLong(current, channel, next);
+            pruneOldGenerationDirectories(next);
+            return next;
+        });
     }
 
     void releaseCurrent() {
-        synchronized (PROCESS_IO_LOCK) {
-            ensureDirectory(root);
-            try (
-                RandomAccessFile current = new RandomAccessFile(currentGenerationFile, "rw");
-                FileChannel channel = current.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                long generation = readOrInitializeGeneration(current, channel);
-                createMarker(generation, RELEASED);
-            } catch (IOException error) {
-                throw unavailable();
-            }
-        }
+        withStateFile(currentGenerationFile, (current, channel) -> {
+            createMarker(readOrInitializeGeneration(current, channel), RELEASED);
+            return null;
+        });
     }
 
     Bundle currentStatus() {
-        synchronized (PROCESS_IO_LOCK) {
-            ensureDirectory(root);
-            try (
-                RandomAccessFile current = new RandomAccessFile(currentGenerationFile, "rw");
-                FileChannel channel = current.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                long generation = readOrInitializeGeneration(current, channel);
-                Bundle status = new Bundle();
-                status.putBoolean(
-                    KEY_BLOCKING_ENTERED,
-                    markerFile(generation, BLOCKING_ENTERED).isFile()
-                );
-                status.putBoolean(
-                    KEY_PREFIX_WRITTEN,
-                    markerFile(generation, PREFIX_WRITTEN).isFile()
-                );
-                status.putBoolean(
-                    KEY_PREFIX_COMPLETED,
-                    markerFile(generation, PREFIX_COMPLETED).isFile()
-                );
-                status.putBoolean(
-                    KEY_DELAYED_ACTIVE,
-                    markerFile(generation, BLOCKING_ENTERED).isFile()
-                        && !markerFile(generation, DELAYED_COMPLETED).isFile()
-                );
-                status.putBoolean(
-                    KEY_CANCELLATION_OBSERVED,
-                    markerFile(generation, CANCELLATION_OBSERVED).isFile()
-                );
-                status.putInt(KEY_OPEN_COUNT, readCounter(generation, OPEN_COUNT));
-                status.putInt(
-                    KEY_MIME_TYPE_QUERY_COUNT,
-                    readCounter(generation, MIME_TYPE_QUERY_COUNT)
-                );
-                status.putInt(
-                    KEY_DISPLAY_NAME_QUERY_COUNT,
-                    readCounter(generation, DISPLAY_NAME_QUERY_COUNT)
-                );
-                status.putInt(
-                    KEY_BLOCKING_CALLER_PID,
-                    readObservation(generation, BLOCKING_CALLER_PID)
-                );
-                status.putInt(
-                    KEY_BLOCKING_CALLER_UID,
-                    readObservation(generation, BLOCKING_CALLER_UID)
-                );
-                status.putInt(
-                    KEY_HEALTHY_CALLER_PID,
-                    readObservation(generation, HEALTHY_CALLER_PID)
-                );
-                status.putInt(
-                    KEY_HEALTHY_CALLER_UID,
-                    readObservation(generation, HEALTHY_CALLER_UID)
-                );
-                return status;
-            } catch (IOException error) {
-                throw unavailable();
+        return withStateFile(currentGenerationFile, (current, channel) -> {
+            long generation = readOrInitializeGeneration(current, channel);
+            Bundle status = new Bundle();
+            putMarker(status, generation, BLOCKING_ENTERED);
+            putMarker(status, generation, PREFIX_WRITTEN);
+            putMarker(status, generation, PREFIX_COMPLETED);
+            status.putBoolean(
+                "delayed_active",
+                markerFile(generation, BLOCKING_ENTERED).isFile()
+                    && !markerFile(generation, DELAYED_COMPLETED).isFile()
+            );
+            putMarker(status, generation, CANCELLATION_OBSERVED);
+            putReading(status, generation, OPEN_COUNT, 0);
+            putReading(status, generation, MIME_TYPE_QUERY_COUNT, 0);
+            putReading(status, generation, DISPLAY_NAME_QUERY_COUNT, 0);
+            putReading(status, generation, BLOCKING_CALLER_PID, -1);
+            putReading(status, generation, BLOCKING_CALLER_UID, -1);
+            putReading(status, generation, HEALTHY_CALLER_PID, -1);
+            putReading(status, generation, HEALTHY_CALLER_UID, -1);
+            return status;
+        });
+    }
+
+    private void putMarker(Bundle status, long generation, String name) {
+        status.putBoolean(statusKey(name), markerFile(generation, name).isFile());
+    }
+
+    private void putReading(Bundle status, long generation, String name, int minimum) throws IOException {
+        int reading = withLockedFile(counterFile(generation, name), (file, channel) -> {
+            long value = readLong(file, minimum);
+            if (value < minimum || value > Integer.MAX_VALUE) {
+                throw new IOException();
             }
-        }
+            return (int) value;
+        });
+        status.putInt(statusKey(name), reading);
+    }
+
+    private static String statusKey(String name) {
+        return name.replace('-', '_');
     }
 
     void markBlockingEntered(long generation) {
@@ -245,39 +183,14 @@ final class ClipboardExternalMediaTestStateStore {
     }
 
     private void incrementCounter(long generation, String name) {
-        synchronized (PROCESS_IO_LOCK) {
-            File counter = counterFile(generation, name);
-            ensureDirectory(counter.getParentFile());
-            try (
-                RandomAccessFile value = new RandomAccessFile(counter, "rw");
-                FileChannel channel = value.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                long previous = readLong(value, 0L);
-                if (previous >= Integer.MAX_VALUE) {
-                    throw unavailable();
-                }
-                writeLong(value, channel, previous + 1L);
-            } catch (IOException error) {
+        withStateFile(counterFile(generation, name), (file, channel) -> {
+            long previous = readLong(file, 0L);
+            if (previous >= Integer.MAX_VALUE) {
                 throw unavailable();
             }
-        }
-    }
-
-    private int readCounter(long generation, String name) throws IOException {
-        File counter = counterFile(generation, name);
-        ensureDirectory(counter.getParentFile());
-        try (
-            RandomAccessFile value = new RandomAccessFile(counter, "rw");
-            FileChannel channel = value.getChannel();
-            FileLock ignored = channel.lock()
-        ) {
-            long count = readLong(value, 0L);
-            if (count < 0L || count > Integer.MAX_VALUE) {
-                throw new IOException();
-            }
-            return (int) count;
-        }
+            writeLong(file, channel, previous + 1L);
+            return null;
+        });
     }
 
     private void recordObservation(
@@ -289,37 +202,36 @@ final class ClipboardExternalMediaTestStateStore {
         if (observation <= 0) {
             throw unavailable();
         }
+        withStateFile(counterFile(generation, name), (file, channel) -> {
+            if (!keepFirst || readLong(file, 0L) <= 0L) {
+                writeLong(file, channel, observation);
+            }
+            return null;
+        });
+    }
+
+    private interface LockedFileAction<T> {
+        T run(RandomAccessFile file, FileChannel channel) throws IOException;
+    }
+
+    private static <T> T withStateFile(File file, LockedFileAction<T> action) {
         synchronized (PROCESS_IO_LOCK) {
-            File valueFile = counterFile(generation, name);
-            ensureDirectory(valueFile.getParentFile());
-            try (
-                RandomAccessFile value = new RandomAccessFile(valueFile, "rw");
-                FileChannel channel = value.getChannel();
-                FileLock ignored = channel.lock()
-            ) {
-                if (keepFirst && readLong(value, 0L) > 0L) {
-                    return;
-                }
-                writeLong(value, channel, observation);
+            try {
+                return withLockedFile(file, action);
             } catch (IOException error) {
                 throw unavailable();
             }
         }
     }
 
-    private int readObservation(long generation, String name) throws IOException {
-        File observation = counterFile(generation, name);
-        ensureDirectory(observation.getParentFile());
+    private static <T> T withLockedFile(File file, LockedFileAction<T> action) throws IOException {
+        ensureDirectory(file.getParentFile());
         try (
-            RandomAccessFile value = new RandomAccessFile(observation, "rw");
+            RandomAccessFile value = new RandomAccessFile(file, "rw");
             FileChannel channel = value.getChannel();
             FileLock ignored = channel.lock()
         ) {
-            long recorded = readLong(value, -1L);
-            if (recorded < -1L || recorded > Integer.MAX_VALUE) {
-                throw new IOException();
-            }
-            return (int) recorded;
+            return action.run(value, channel);
         }
     }
 
