@@ -13,16 +13,7 @@ internal fun HostReduction.bindingConnected(event: HostEvent.BindingConnected) {
         return
     }
     state = state.copy(binding = BindingState.Connected(event.lease))
-    val active = state.session
-    if (
-        active != null &&
-        active.providerId == event.lease.providerId &&
-        active.phase == SessionPhase.AWAITING_BINDING
-    ) {
-        startSession(active, event.lease)
-    } else {
-        settleBinding(at = null)
-    }
+    settleBinding(at = null)
 }
 
 internal fun HostReduction.bindingFailed(event: HostEvent.BindingFailed) {
@@ -58,14 +49,9 @@ private fun HostReduction.discardProviderConnection(lease: BindingLease, preserv
         RequestCancellationReason.PROVIDER_LOST,
         RetiredRequestReason.PROVIDER_LOST,
     )
-    val active = state.session
-    val retained = active
-        ?.takeIf { preserveSession && it.providerId == lease.providerId }
-        ?.copy(phase = SessionPhase.AWAITING_BINDING)
-        ?: active?.takeUnless { it.providerId == lease.providerId }
     state = state.copy(
         binding = BindingState.Unbound,
-        session = retained,
+        session = if (preserveSession) state.session?.copy(phase = SessionPhase.AWAITING_BINDING) else null,
         pendingFinishes = state.pendingFinishes.filterValues {
             it.lease.providerId != lease.providerId
         },
@@ -158,23 +144,12 @@ internal fun HostReduction.finishSendFailed(event: HostEvent.FinishSendFailed) {
 }
 
 internal fun HostReduction.destroy() {
-    cancelPendingRequest(
-        RequestCancellationReason.HOST_DESTROYED,
-        RetiredRequestReason.HOST_DESTROYED,
-    )
     endActiveSession(
         cancellationReason = RequestCancellationReason.HOST_DESTROYED,
         retainFinish = false,
     )
     forceUnbind()
-    state = state.copy(
-        lifecycle = HostLifecycle.DESTROYED,
-        binding = BindingState.Unbound,
-        session = null,
-        pendingRequest = null,
-        pendingFinishes = emptyMap(),
-        uiBindingDemand = false,
-    )
+    state = state.copy(lifecycle = HostLifecycle.DESTROYED, uiBindingDemand = false)
     effects += HostEffect.ReleaseOwnedResources
 }
 
@@ -229,29 +204,13 @@ private fun HostReduction.providerAvailability(providerId: ProviderId) = when (v
 }
 
 private fun HostReduction.alignBinding(providerId: ProviderId) {
+    // An existing binding and any active session already belong to the selected provider.
     when (val current = state.binding) {
         BindingState.Unbound -> beginBinding(providerId)
-        is BindingState.Connecting -> alignConnecting(current.lease, providerId)
-        is BindingState.Connected -> alignConnected(current.lease, providerId)
-    }
-}
-
-private fun HostReduction.alignConnecting(current: BindingLease, providerId: ProviderId) {
-    if (current.providerId == providerId) return
-    effects += HostEffect.Unbind(current)
-    state = state.copy(binding = BindingState.Unbound)
-    beginBinding(providerId)
-}
-
-private fun HostReduction.alignConnected(current: BindingLease, providerId: ProviderId) {
-    if (current.providerId == providerId) {
-        state.session
+        is BindingState.Connecting -> Unit
+        is BindingState.Connected -> state.session
             ?.takeIf { it.phase == SessionPhase.AWAITING_BINDING }
-            ?.let { startSession(it, current) }
-    } else {
-        effects += HostEffect.Unbind(current)
-        state = state.copy(binding = BindingState.Unbound)
-        beginBinding(providerId)
+            ?.let { startSession(it, current.lease) }
     }
 }
 
@@ -312,30 +271,14 @@ private fun HostReduction.emitFinish(session: HostSession, binding: BindingLease
 internal fun HostReduction.settleBinding(at: MonotonicMillis?) {
     val desired = desiredBindingProvider()
     val current = bindingLease()
-    if (desired != null) {
-        settleBindingForDemand(desired, current, at)
-    } else {
-        if (current != null && !hasPendingFinish(current.providerId)) {
-            effects += HostEffect.Unbind(current)
-            state = state.copy(binding = BindingState.Unbound)
-        }
-    }
-}
-
-private fun HostReduction.settleBindingForDemand(providerId: ProviderId, current: BindingLease?, at: MonotonicMillis?) {
     when {
-        current == null -> ensureBinding(providerId, at)
+        desired != null && current == null -> ensureBinding(desired, at)
 
-        current.providerId == providerId -> {
-            state.session
-                ?.takeIf { state.binding is BindingState.Connected && it.phase == SessionPhase.AWAITING_BINDING }
-                ?.let { startSession(it, current) }
-        }
+        desired != null -> alignBinding(desired)
 
-        else -> {
+        current != null && !hasPendingFinish(current.providerId) -> {
             effects += HostEffect.Unbind(current)
             state = state.copy(binding = BindingState.Unbound)
-            ensureBinding(providerId, at)
         }
     }
 }

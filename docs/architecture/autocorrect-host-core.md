@@ -27,7 +27,7 @@ serialized dispatcher. An effect is a command, never a callback.
 
 ## Invariants
 
-- A binding epoch identifies one attempt to communicate with one provider.
+- A binding epoch identifies one attempt. Any binding and session belong to the selected provider.
 - A session belongs to one provider, editor generation, and configuration.
   Invalidating the editor or changing providers advances that generation.
 - At most one suggestion request is current; issuing another retires and
@@ -38,7 +38,7 @@ serialized dispatcher. An effect is a command, never a callback.
 - Provider health is per provider. Repeated transport failures open a circuit;
   one half-open probe may test recovery.
 - Destruction clears all retained work and emits resource release last.
-- The reducer validates every returned transition.
+- The reducer validates the input state and every returned transition.
 
 Core state contains no request text, candidate, dictionary entry, touch point,
 package metadata beyond the opaque provider ID, `Throwable`, clock, or Android
