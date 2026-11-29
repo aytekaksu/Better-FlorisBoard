@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Process
 import android.provider.UserDictionary
 import android.view.inputmethod.InputMethodManager
+import androidx.annotation.StringRes
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -578,61 +579,36 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
 object UserDictionaryValidation {
     private val WordRegex = """^[^\s;,]+${'$'}""".toRegex()
 
-    val Word = ValidationRule<String> { input ->
-        val str = input.trim()
-        when {
-            input.isBlank() -> resultInvalid(error = R.string.settings__udm__dialog__word_error_empty)
-
-            !str.matches(WordRegex) -> resultInvalid(
-                error = R.string.settings__udm__dialog__word_error_invalid,
-                "regex" to WordRegex,
-            )
-
-            else -> resultValid()
-        }
-    }
+    val Word = wordRule(
+        invalidError = R.string.settings__udm__dialog__word_error_invalid,
+        emptyError = R.string.settings__udm__dialog__word_error_empty,
+    )
 
     val Freq = ValidationRule<String> { input ->
         val freq = input.trim().toIntOrNull(10)
         when {
-            input.isBlank() -> resultInvalid(error = R.string.settings__udm__dialog__freq_error_empty)
-
             freq == null -> resultInvalid(error = R.string.settings__udm__dialog__freq_error_empty)
-
-            freq !in FREQUENCY_MIN..FREQUENCY_MAX -> {
-                resultInvalid(error = R.string.settings__udm__dialog__freq_error_invalid)
-            }
-
-            else -> resultValid()
+            freq in FREQUENCY_MIN..FREQUENCY_MAX -> resultValid()
+            else -> resultInvalid(error = R.string.settings__udm__dialog__freq_error_invalid)
         }
     }
 
-    val Shortcut = ValidationRule<String> { input ->
-        val str = input.trim()
-        when {
-            // Optional fields may be blank.
-            input.isBlank() -> resultValid()
-
-            !str.matches(WordRegex) -> resultInvalid(
-                error = R.string.settings__udm__dialog__shortcut_error_invalid,
-                "regex" to WordRegex,
-            )
-
-            else -> resultValid()
-        }
-    }
+    val Shortcut = wordRule(R.string.settings__udm__dialog__shortcut_error_invalid)
 
     val Locale = ValidationRule<String> { input ->
-        val str = input.trim()
-        when {
-            // Optional fields may be blank.
-            input.isBlank() -> resultValid()
-
-            tryOrNull { FlorisLocale.fromTag(str) } == null -> {
-                resultInvalid(error = R.string.settings__udm__dialog__locale_error_invalid)
-            }
-
-            else -> resultValid()
+        if (input.isBlank() || tryOrNull { FlorisLocale.fromTag(input.trim()) } != null) {
+            resultValid()
+        } else {
+            resultInvalid(error = R.string.settings__udm__dialog__locale_error_invalid)
         }
     }
+
+    private fun wordRule(@StringRes invalidError: Int, @StringRes emptyError: Int? = null) =
+        ValidationRule<String> { input ->
+            when {
+                input.isBlank() -> emptyError?.let { resultInvalid(error = it) } ?: resultValid()
+                !input.trim().matches(WordRegex) -> resultInvalid(error = invalidError, "regex" to WordRegex)
+                else -> resultValid()
+            }
+        }
 }
