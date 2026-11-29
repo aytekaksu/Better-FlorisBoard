@@ -11,6 +11,9 @@ not stronger evidence for a pure state rule.
 | Packaging | Shrinker rules, manifest/privacy invariants, benchmark source compilation | `./gradlew ciPackage` |
 | Scheduled benchmark | Startup on a controlled device | Benchmark-module instrumentation |
 
+Gradle resolves the Robolectric SDKs before the test workers start. For offline
+testing, run the same tests online once on the same JDK to warm the cache.
+
 `./gradlew qualityGate` is the local merge gate. It runs formatting, Detekt,
 privacy checks, Android lint, JVM/Robolectric tests, debug packaging, a minified
 beta build, profile/benchmark source compilation, and the autocorrect API checks.
