@@ -128,9 +128,9 @@ resolve off Main and clear immediately when the theme changes.
 The [Han provider](../../../app/src/main/kotlin/dev/patrickgold/florisboard/ime/nlp/han/HanShapeBasedLanguageProvider.kt) serializes refresh/query/teardown, publishes only opened read-only
 packs, unloads removals/replacements, and never refreshes per keystroke. Language-pack
 lists/theme selectors keep each observed package title and components together.
-Locale merging keeps system entries for duplicate exact tags and adds missing
-pack locales; the chooser sorts by display name. Subtype drafts/final Save share
-a field snapshot; only final Save validates required choices.
+The locale chooser merges the pack list it observes with system locales, keeps
+system entries for matching tags, and sorts by display name. Subtype drafts and
+final Save share a snapshot; only final Save validates required choices.
 
 ## Editor ownership
 

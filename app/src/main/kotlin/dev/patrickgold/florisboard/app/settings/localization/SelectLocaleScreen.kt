@@ -41,6 +41,7 @@ import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.florisboard.lib.mergeAvailableLocales
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import org.florisboard.lib.compose.florisScrollbar
@@ -63,7 +64,8 @@ fun SelectLocaleScreen() = FlorisScreen {
     val installedLanguagePacks by extensionManager.languagePacks.collectFlowAsState()
     val systemLocale = FlorisLocale.default()
     val availableLocales = remember(displayLanguageNamesIn, systemLocale, installedLanguagePacks) {
-        FlorisLocale.extendedAvailableLocales(context).sortedBy { locale ->
+        val packLocales = installedLanguagePacks.flatMap { pack -> pack.items.map { it.locale } }
+        mergeAvailableLocales(FlorisLocale.installedSystemLocales(), packLocales).sortedBy { locale ->
             when (displayLanguageNamesIn) {
                 DisplayLanguageNamesIn.SYSTEM_LOCALE -> locale.displayName()
                 DisplayLanguageNamesIn.NATIVE_LOCALE -> locale.displayName(locale)
