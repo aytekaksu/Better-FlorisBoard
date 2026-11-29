@@ -69,9 +69,42 @@ fun appKotlinSourceFile(sourceSet: String, path: String) =
  * FlorisBoard code can be added package-by-package once it has been formatted
  * and its current Detekt findings have been reviewed.
  */
-val backupArchiveKotlinSources = fileTree("app/src") {
-    include("**/settings/advanced/BackupArchive*.kt")
-}
+val requiredQualitySourceGroups = mutableListOf<Pair<String, FileCollection>>()
+
+fun requiredQualitySource(name: String, sources: FileCollection) =
+    sources.also { requiredQualitySourceGroups += name to it }
+
+fun requiredKotlinTree(name: String, path: String, glob: String = "**/*.kt") =
+    requiredQualitySource(name, fileTree(path) { include(glob) })
+
+val backupArchiveKotlinSources =
+    requiredKotlinTree("backup archives", "app/src", "**/settings/advanced/BackupArchive*.kt")
+val autocorrectPluginKotlinSources = requiredKotlinTree("autocorrect plugins", "app/src", "**/ime/nlp/plugin/**/*.kt")
+val autocorrectApiKotlinSources = requiredKotlinTree("autocorrect API", "lib/autocorrect-api/src")
+val autocorrectHostCoreKotlinSources = requiredKotlinTree("autocorrect host core", "lib/autocorrect-host-core/src")
+val inheritedPlatformUtilityKotlinSources = requiredKotlinTree(
+    "inherited platform utilities",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/lib/util",
+)
+val inheritedKotlinCoreSources = requiredKotlinTree("inherited Kotlin core", "lib/kotlin/src")
+val inheritedAndroidLibrarySources = requiredKotlinTree(
+    "inherited Android library",
+    "lib/android/src/main/kotlin/org/florisboard/lib/android",
+)
+val inheritedSubtypeCoreSources = requiredKotlinTree("inherited subtype core", "app/src", "**/ime/core/**/*.kt")
+val inheritedDevtoolsSources = requiredKotlinTree("inherited devtools", "app/src", "**/lib/devtools/**/*.kt")
+val inheritedIoSources = requiredKotlinTree("inherited IO", "app/src/main/kotlin/dev/patrickgold/florisboard/lib/io")
+val inheritedAppComposeSources = requiredKotlinTree(
+    "inherited app Compose",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/lib/compose",
+)
+val imeHeightKotlinSources = requiredQualitySource(
+    "IME height owners",
+    files(
+        "app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/FlorisImeSizing.kt",
+        "app/src/main/kotlin/dev/patrickgold/florisboard/ime/window/ImeWindow.kt",
+    ),
+)
 
 val extensionHardeningKotlinSources = files(
     appKotlinSourceFile("main", "app/ext/ExtensionEditorLifecycle.kt"),
@@ -151,45 +184,6 @@ val sharedQualityKotlinSources = files(
     file("lib/snygg/src/main/kotlin/org/florisboard/lib/snygg/value/SnyggValueSpec.kt"),
     file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/value/SnyggKeywordCodecTest.kt"),
     file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/value/SnyggShapeValueTest.kt"),
-)
-
-val autocorrectPluginKotlinSources = fileTree("app/src") {
-    include("**/ime/nlp/plugin/**/*.kt")
-}
-val autocorrectApiKotlinSources = fileTree("lib/autocorrect-api/src") {
-    include("**/*.kt")
-}
-val autocorrectHostCoreKotlinSources = fileTree("lib/autocorrect-host-core/src") {
-    include("**/*.kt")
-}
-val inheritedPlatformUtilityKotlinSources = fileTree(
-    "app/src/main/kotlin/dev/patrickgold/florisboard/lib/util",
-) {
-    include("**/*.kt")
-}
-val inheritedKotlinCoreSources = fileTree("lib/kotlin/src") {
-    include("**/*.kt")
-}
-val inheritedAndroidLibrarySources = fileTree(
-    "lib/android/src/main/kotlin/org/florisboard/lib/android",
-) {
-    include("**/*.kt")
-}
-val inheritedSubtypeCoreSources = fileTree("app/src") {
-    include("**/ime/core/**/*.kt")
-}
-val inheritedDevtoolsSources = fileTree("app/src") {
-    include("**/lib/devtools/**/*.kt")
-}
-val inheritedIoSources = fileTree("app/src/main/kotlin/dev/patrickgold/florisboard/lib/io") {
-    include("**/*.kt")
-}
-val inheritedAppComposeSources = fileTree("app/src/main/kotlin/dev/patrickgold/florisboard/lib/compose") {
-    include("**/*.kt")
-}
-val imeHeightKotlinSources = files(
-    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/FlorisImeSizing.kt",
-    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/window/ImeWindow.kt",
 )
 
 val qualityKotlinSources = files(
@@ -282,20 +276,7 @@ val verifyQualitySourceScope by tasks.registering {
     group = "verification"
     val sources = qualityKotlinSources + formattedKotlinSources
     val sourceRoot = rootDir
-    val globs = listOf(
-        "backup archives" to backupArchiveKotlinSources,
-        "autocorrect plugins" to autocorrectPluginKotlinSources,
-        "autocorrect API" to autocorrectApiKotlinSources,
-        "autocorrect host core" to autocorrectHostCoreKotlinSources,
-        "inherited platform utilities" to inheritedPlatformUtilityKotlinSources,
-        "inherited Kotlin core" to inheritedKotlinCoreSources,
-        "inherited Android library" to inheritedAndroidLibrarySources,
-        "inherited subtype core" to inheritedSubtypeCoreSources,
-        "inherited devtools" to inheritedDevtoolsSources,
-        "inherited IO" to inheritedIoSources,
-        "inherited app Compose" to inheritedAppComposeSources,
-        "IME height owners" to imeHeightKotlinSources,
-    )
+    val globs = requiredQualitySourceGroups.toList()
     doLast {
         val missing = sources.files.filterNot { it.isFile }
         check(missing.isEmpty()) {
