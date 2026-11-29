@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -41,9 +42,9 @@ internal object LegacyPreferencePayloadPreprocessor {
     private const val LAST_SPLIT_ONE_HAND_VERSION_CODE = 117
     private const val SPLIT_ONE_HAND_MINOR_VERSION = 5
     private const val CURRENT_WINDOW_CONFIG_MINOR_VERSION = 6
-    private const val DEFAULT_HEIGHT_PERCENT = 100
     private const val DEFAULT_BOTTOM_OFFSET = 0
     private const val DEFAULT_ONE_HAND_SCALE_PERCENT = 87
+    private const val FULL_PERCENT = 100f
 
     fun process(
         payload: String,
@@ -119,103 +120,61 @@ internal object LegacyPreferencePayloadPreprocessor {
             recoverCombinedIntent = recoverCombinedOneHandIntent,
         )
 
-        if (legacy.hasPortraitValue) {
-            portraitTypes.forEach { type ->
-                configs[type] = migratePortraitConfig(
-                    type = type,
-                    current = configs[type],
-                    isMerge = isMerge,
-                    legacy = legacy,
-                    oneHand = oneHand,
-                )
-            }
-        }
-        if (legacy.hasLandscapeValue) {
-            landscapeTypes.forEach { type ->
-                configs[type] = migrateLandscapeConfig(
-                    type = type,
-                    current = configs[type],
-                    isMerge = isMerge,
-                    heightPercent = legacy.heightLandscape,
-                    bottomOffset = legacy.offsetLandscape,
-                )
-            }
+        for (type in legacyWindowTypes) {
+            val isPortrait = type in portraitTypes
+            val hasChanges = if (isPortrait) legacy.hasPortraitValue else legacy.hasLandscapeValue
+            if (!hasChanges) continue
+            configs[type] = migrateFixedConfig(
+                config = configs[type] ?: ImeWindowConfig.Default,
+                type = type,
+                isPortrait = isPortrait,
+                isMerge = isMerge,
+                legacy = legacy,
+                oneHand = oneHand,
+            )
         }
         return configs
     }
 
-    private fun migratePortraitConfig(
+    private fun migrateFixedConfig(
+        config: ImeWindowConfig,
         type: ImeFormFactor.Type,
-        current: ImeWindowConfig?,
+        isPortrait: Boolean,
         isMerge: Boolean,
         legacy: LegacyWindowValues,
         oneHand: OneHandState,
     ): ImeWindowConfig {
-        val config = current ?: ImeWindowConfig.Default
         val rootInsets = baselineRootInsets(type)
         val normalConstraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.NORMAL)
-        val compactConstraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.COMPACT)
         val currentNormal = config.fixedProps[ImeWindowMode.Fixed.NORMAL] ?: normalConstraints.defaultProps
-        val currentCompact = config.fixedProps[ImeWindowMode.Fixed.COMPACT]
         val normal = migrateNormalProps(
             constraints = normalConstraints,
             current = currentNormal,
             isMerge = isMerge,
-            heightPercent = legacy.heightPortrait,
-            bottomOffset = legacy.offsetPortrait,
+            heightPercent = if (isPortrait) legacy.heightPortrait else legacy.heightLandscape,
+            bottomOffset = if (isPortrait) legacy.offsetPortrait else legacy.offsetLandscape,
         )
+        if (!isPortrait) {
+            return config.copy(fixedProps = config.fixedProps + (ImeWindowMode.Fixed.NORMAL to normal))
+        }
+
+        val currentCompact = config.fixedProps[ImeWindowMode.Fixed.COMPACT]
         val compact = migrateCompactProps(
-            rootInsets = rootInsets,
-            normalConstraints = normalConstraints,
-            compactConstraints = compactConstraints,
-            currentNormal = currentNormal,
+            constraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.COMPACT),
+            // A missing Compact uses the default Normal as its ratio base.
+            previousNormal = if (currentCompact == null) normalConstraints.defaultProps else currentNormal,
             currentCompact = currentCompact,
             migratedNormal = normal,
             isMerge = isMerge,
             legacy = legacy,
             side = oneHand.side,
         )
-
-        val fixedProps = config.fixedProps.toMutableMap().apply {
-            this[ImeWindowMode.Fixed.NORMAL] = normal
-            this[ImeWindowMode.Fixed.COMPACT] = compact
-        }
         return config.copy(
             fixedMode = resolveFixedMode(config.fixedMode, oneHand.active, isMerge),
-            fixedProps = fixedProps,
-        )
-    }
-
-    private fun migrateCompactProps(
-        rootInsets: ImeInsets.Root,
-        normalConstraints: ImeWindowConstraints.Fixed,
-        compactConstraints: ImeWindowConstraints.Fixed,
-        currentNormal: ImeWindowProps.Fixed,
-        currentCompact: ImeWindowProps.Fixed?,
-        migratedNormal: ImeWindowProps.Fixed,
-        isMerge: Boolean,
-        legacy: LegacyWindowValues,
-        side: LegacyOneHandMode?,
-    ): ImeWindowProps.Fixed {
-        if (!isMerge || (currentCompact == null && legacy.controlsCompactGeometry)) {
-            val scale = (legacy.oneHandScale ?: DEFAULT_ONE_HAND_SCALE_PERCENT) / 100f
-            val totalPadding = rootInsets.boundsDp.width * (1f - scale)
-            val resolvedSide = side ?: LegacyOneHandMode.END
-            return ImeWindowProps.Fixed(
-                keyboardHeight = migratedNormal.keyboardHeight * scale,
-                paddingLeft = if (resolvedSide == LegacyOneHandMode.END) totalPadding else 0.dp,
-                paddingRight = if (resolvedSide == LegacyOneHandMode.START) totalPadding else 0.dp,
-                paddingBottom = (legacy.offsetPortrait ?: DEFAULT_BOTTOM_OFFSET).dp,
-            ).constrained(compactConstraints)
-        }
-        return mergeCompactProps(
-            rootInsets = rootInsets,
-            constraints = compactConstraints,
-            currentNormal = currentNormal.takeIf { currentCompact != null } ?: normalConstraints.defaultProps,
-            currentCompact = currentCompact ?: compactConstraints.defaultProps,
-            migratedNormal = migratedNormal,
-            legacy = legacy,
-            side = side,
+            fixedProps = config.fixedProps.toMutableMap().apply {
+                this[ImeWindowMode.Fixed.NORMAL] = normal
+                this[ImeWindowMode.Fixed.COMPACT] = compact
+            },
         )
     }
 
@@ -225,24 +184,55 @@ internal object LegacyPreferencePayloadPreprocessor {
         isMerge: Boolean,
         heightPercent: Int?,
         bottomOffset: Int?,
+    ): ImeWindowProps.Fixed = ImeWindowProps.Fixed(
+        keyboardHeight = heightPercent?.let { constraints.defKeyboardHeight * (it / FULL_PERCENT) }
+            ?: if (isMerge) current.keyboardHeight else constraints.defKeyboardHeight,
+        paddingLeft = if (isMerge) current.paddingLeft else 0.dp,
+        paddingRight = if (isMerge) current.paddingRight else 0.dp,
+        paddingBottom = bottomOffset?.dp ?: if (isMerge) current.paddingBottom else DEFAULT_BOTTOM_OFFSET.dp,
+    ).constrained(constraints)
+
+    private fun migrateCompactProps(
+        constraints: ImeWindowConstraints.Fixed,
+        previousNormal: ImeWindowProps.Fixed,
+        currentCompact: ImeWindowProps.Fixed?,
+        migratedNormal: ImeWindowProps.Fixed,
+        isMerge: Boolean,
+        legacy: LegacyWindowValues,
+        side: LegacyOneHandMode?,
     ): ImeWindowProps.Fixed {
-        val props = if (isMerge) {
-            current.copy(
-                keyboardHeight = heightPercent
-                    ?.let { constraints.defKeyboardHeight * (it / 100f) }
-                    ?: current.keyboardHeight,
-                paddingBottom = bottomOffset?.dp ?: current.paddingBottom,
-            )
-        } else {
-            ImeWindowProps.Fixed(
-                keyboardHeight = constraints.defKeyboardHeight *
-                    ((heightPercent ?: DEFAULT_HEIGHT_PERCENT) / 100f),
-                paddingLeft = 0.dp,
-                paddingRight = 0.dp,
-                paddingBottom = (bottomOffset ?: DEFAULT_BOTTOM_OFFSET).dp,
-            )
-        }
-        return props.constrained(constraints)
+        val reset = !isMerge || (currentCompact == null && legacy.controlsCompactGeometry)
+        val previousCompact = currentCompact ?: constraints.defaultProps
+        val scale = (legacy.oneHandScale ?: DEFAULT_ONE_HAND_SCALE_PERCENT.takeIf { reset })?.div(FULL_PERCENT)
+        val totalPadding = scale
+            ?.let { constraints.rootBounds.width * (1f - it) }
+            ?: (previousCompact.paddingLeft + previousCompact.paddingRight)
+        val resolvedSide = side ?: if (reset) LegacyOneHandMode.END else previousCompact.side()
+        return ImeWindowProps.Fixed(
+            keyboardHeight = migrateCompactHeight(
+                previousNormal = previousNormal.keyboardHeight,
+                previousCompact = previousCompact.keyboardHeight,
+                normal = migratedNormal.keyboardHeight,
+                hasLegacyHeight = legacy.heightPortrait != null,
+                scale = scale,
+            ),
+            paddingLeft = if (resolvedSide == LegacyOneHandMode.END) totalPadding else 0.dp,
+            paddingRight = if (resolvedSide == LegacyOneHandMode.START) totalPadding else 0.dp,
+            paddingBottom = legacy.offsetPortrait?.dp
+                ?: if (reset) DEFAULT_BOTTOM_OFFSET.dp else previousCompact.paddingBottom,
+        ).constrained(constraints)
+    }
+
+    private fun migrateCompactHeight(
+        previousNormal: Dp,
+        previousCompact: Dp,
+        normal: Dp,
+        hasLegacyHeight: Boolean,
+        scale: Float?,
+    ): Dp = when {
+        scale != null -> normal * scale
+        hasLegacyHeight && previousNormal.value > 0f -> normal * (previousCompact.value / previousNormal.value)
+        else -> previousCompact
     }
 
     private fun resolveFixedMode(
@@ -256,61 +246,6 @@ internal object LegacyPreferencePayloadPreprocessor {
             ImeWindowMode.Fixed.NORMAL
 
         else -> current
-    }
-
-    private fun mergeCompactProps(
-        rootInsets: ImeInsets.Root,
-        constraints: ImeWindowConstraints.Fixed,
-        currentNormal: ImeWindowProps.Fixed,
-        currentCompact: ImeWindowProps.Fixed,
-        migratedNormal: ImeWindowProps.Fixed,
-        legacy: LegacyWindowValues,
-        side: LegacyOneHandMode?,
-    ): ImeWindowProps.Fixed {
-        val scale = legacy.oneHandScale?.div(100f)
-        val height = when {
-            scale != null -> migratedNormal.keyboardHeight * scale
-
-            legacy.heightPortrait != null && currentNormal.keyboardHeight.value > 0f -> {
-                val currentRatio = currentCompact.keyboardHeight.value / currentNormal.keyboardHeight.value
-                migratedNormal.keyboardHeight * currentRatio
-            }
-
-            else -> currentCompact.keyboardHeight
-        }
-        val totalPadding = scale
-            ?.let { rootInsets.boundsDp.width * (1f - it) }
-            ?: (currentCompact.paddingLeft + currentCompact.paddingRight)
-        val resolvedSide = side ?: currentCompact.side()
-        return currentCompact.copy(
-            keyboardHeight = height,
-            paddingLeft = if (resolvedSide == LegacyOneHandMode.END) totalPadding else 0.dp,
-            paddingRight = if (resolvedSide == LegacyOneHandMode.START) totalPadding else 0.dp,
-            paddingBottom = legacy.offsetPortrait?.dp ?: currentCompact.paddingBottom,
-        ).constrained(constraints)
-    }
-
-    private fun migrateLandscapeConfig(
-        type: ImeFormFactor.Type,
-        current: ImeWindowConfig?,
-        isMerge: Boolean,
-        heightPercent: Int?,
-        bottomOffset: Int?,
-    ): ImeWindowConfig {
-        val config = current ?: ImeWindowConfig.Default
-        val rootInsets = baselineRootInsets(type)
-        val constraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.NORMAL)
-        val currentNormal = config.fixedProps[ImeWindowMode.Fixed.NORMAL] ?: constraints.defaultProps
-        val normal = migrateNormalProps(
-            constraints = constraints,
-            current = currentNormal,
-            isMerge = isMerge,
-            heightPercent = heightPercent,
-            bottomOffset = bottomOffset,
-        )
-        return config.copy(
-            fixedProps = config.fixedProps + (ImeWindowMode.Fixed.NORMAL to normal),
-        )
     }
 
     private fun resolveOneHand(
@@ -463,5 +398,6 @@ internal object LegacyPreferencePayloadPreprocessor {
         ImeFormFactor.Type.TABLET_LANDSCAPE,
         ImeFormFactor.Type.LARGE_TABLET,
     )
+    private val legacyWindowTypes = portraitTypes + landscapeTypes
     private val versionPrefix = Regex("""(\d+)\.(\d+)""")
 }
