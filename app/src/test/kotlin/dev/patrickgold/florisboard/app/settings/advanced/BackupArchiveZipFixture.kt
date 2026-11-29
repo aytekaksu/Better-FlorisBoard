@@ -8,6 +8,40 @@ package dev.patrickgold.florisboard.app.settings.advanced
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.Path
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+internal fun Path.writeBackupSnapshot(
+    name: String,
+    entries: Iterable<Pair<String, ByteArray?>>,
+    stored: Boolean = false,
+): ArchiveSnapshot {
+    val archive = resolve(name)
+    ZipOutputStream(Files.newOutputStream(archive)).use { zip ->
+        for ((path, contents) in entries) {
+            val entry = ZipEntry(path)
+            if (stored) {
+                val data = contents ?: byteArrayOf()
+                val checksum = CRC32()
+                checksum.update(data)
+                entry.method = ZipEntry.STORED
+                entry.size = data.size.toLong()
+                entry.compressedSize = entry.size
+                entry.crc = checksum.value
+            }
+            zip.putNextEntry(entry)
+            contents?.let(zip::write)
+            zip.closeEntry()
+        }
+    }
+    return ArchiveSnapshot(archive, Files.size(archive))
+}
+
+internal fun backupFixtureMetadata(packageName: String = "dev.patrickgold.florisboard"): ByteArray =
+    """{"package":"$packageName","versionCode":64,"versionName":"test","timestamp":1}"""
+        .encodeToByteArray()
 
 internal fun ArchiveSnapshot.patchCentral(
     entryName: String,
