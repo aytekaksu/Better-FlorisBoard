@@ -332,49 +332,31 @@ private class BackupArchiveZipGateInspector(
     private fun resolveZip64DiskNumber(header: ZipCentralHeader, extra: ByteArray): BackupArchiveZipGateFailure? {
         var cursor = 0
         var resolvedDisk: Long? = null
-        var failure: BackupArchiveZipGateFailure? = null
-        while (cursor < extra.size && failure == null) {
-            val field = inspectZip64ExtraField(header, extra, cursor, resolvedDisk)
-            cursor = field.nextOffset
-            resolvedDisk = field.resolvedDisk
-            failure = field.failure
+        while (cursor < extra.size) {
+            if (extra.size - cursor < EXTRA_HEADER_BYTES) {
+                return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
+            }
+            val id = extra.zipU16(cursor)
+            val valueBytes = extra.zipU16(cursor + Short.SIZE_BYTES)
+            val valueOffset = cursor + EXTRA_HEADER_BYTES
+            val nextOffset = valueOffset + valueBytes
+            if (nextOffset > extra.size) {
+                return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
+            }
+            if (id == ZIP64_EXTRA_ID) {
+                val diskOffset = zip64DiskOffset(header)
+                if (resolvedDisk != null || diskOffset > valueBytes - Int.SIZE_BYTES) {
+                    return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
+                }
+                resolvedDisk = extra.zipU32(valueOffset + diskOffset)
+            }
+            cursor = nextOffset
         }
-        return failure ?: when (resolvedDisk) {
+        // A malformed later field takes precedence over a multi-disk value.
+        return when (resolvedDisk) {
             null -> BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
             SINGLE_DISK_NUMBER -> null
             else -> BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE
-        }
-    }
-
-    private fun inspectZip64ExtraField(
-        header: ZipCentralHeader,
-        extra: ByteArray,
-        cursor: Int,
-        resolvedDisk: Long?,
-    ): Zip64ExtraFieldInspection {
-        if (extra.size - cursor < EXTRA_HEADER_BYTES) {
-            return Zip64ExtraFieldInspection.invalid(cursor, resolvedDisk)
-        }
-        val id = extra.zipU16(cursor)
-        val valueBytes = extra.zipU16(cursor + Short.SIZE_BYTES)
-        val valueOffset = cursor + EXTRA_HEADER_BYTES
-        val nextOffset = valueOffset + valueBytes
-        if (nextOffset > extra.size) {
-            return Zip64ExtraFieldInspection.invalid(cursor, resolvedDisk)
-        }
-        val diskOffset = zip64DiskOffset(header)
-        return when {
-            id != ZIP64_EXTRA_ID -> Zip64ExtraFieldInspection(nextOffset, resolvedDisk, null)
-
-            resolvedDisk != null || diskOffset > valueBytes - Int.SIZE_BYTES -> {
-                Zip64ExtraFieldInspection.invalid(nextOffset, resolvedDisk)
-            }
-
-            else -> Zip64ExtraFieldInspection(
-                nextOffset = nextOffset,
-                resolvedDisk = extra.zipU32(valueOffset + diskOffset),
-                failure = null,
-            )
         }
     }
 
@@ -412,20 +394,6 @@ private fun ZipEndRecord.matches(zip64: Zip64EndRecord): Boolean {
     val directoryMatches = centralDirectoryBytes.matchesZip64(UINT32_MAX, zip64.centralDirectoryBytes) &&
         centralDirectoryOffset.matchesZip64(UINT32_MAX, zip64.centralDirectoryOffset)
     return disksMatch && countsMatch && directoryMatches
-}
-
-private data class Zip64ExtraFieldInspection(
-    val nextOffset: Int,
-    val resolvedDisk: Long?,
-    val failure: BackupArchiveZipGateFailure?,
-) {
-    companion object {
-        fun invalid(cursor: Int, resolvedDisk: Long?): Zip64ExtraFieldInspection = Zip64ExtraFieldInspection(
-            nextOffset = cursor,
-            resolvedDisk = resolvedDisk,
-            failure = BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY,
-        )
-    }
 }
 
 private data class Zip64Locator(val recordDisk: Long, val recordOffset: ULong, val totalDisks: Long) {
