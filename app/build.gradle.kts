@@ -918,6 +918,7 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         render(sourceDirectory.get().asFile, static.resolve("characters"), extension, output)
         renderSymbols(symbolSources.get().asFile, static, extension, output)
         renderNumberPads(static, extension, output)
+        renderCharacterModifiers(static.resolve("charactersMod"), extension, output)
     }
 
     companion object {
@@ -935,6 +936,8 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
         private val SOURCE_NAME = Regex("[a-z0-9_]+")
         private val PAD_DIGIT =
             Regex("""(?m)^(    \{ "code": +)([0-9]+)(, "label": ")([0-9])(?=", "type": "numeric")""")
+        private val MODIFIER_VARIATION =
+            Regex("""(?m)^    \{ "[$]": "variation_selector",\n(?:      [^\n]+\n)+    \},\n""")
 
         fun render(sources: File, staticFiles: File, extensionFile: File, output: File) {
             val target = GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/characters", "character layout")
@@ -985,10 +988,10 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             val simple = readSource(static.resolve("numeric/western_arabic.json"))
             val advanced = readSource(static.resolve("numericAdvanced/western_arabic.json"))
             val bengali = advanced.mapPadDigits { '০' + it }
-                .replacePadKey("""{ "code":   42, "label": "*" }""", """{ "code":   215, "label": "×" }""")
-                .replacePadKey("""{ "code":   47, "label": "/" }""", """{ "code":   247, "label": "÷" }""")
+                .replaceLayoutPart("""{ "code":   42, "label": "*" }""", """{ "code":   215, "label": "×" }""")
+                .replaceLayoutPart("""{ "code":   47, "label": "/" }""", """{ "code":   247, "label": "÷" }""")
                 .removeSuffix("\n") // Keep the existing bundled asset bytes for export.
-            val phone = simple.replacePadKey(
+            val phone = simple.replaceLayoutPart(
                 """{ "code":   44, "label": "," }""",
                 """{ "code": -207, "label": "view_phone2", "type": "system_gui" }""",
             )
@@ -1032,10 +1035,65 @@ abstract class GenerateCharacterLayoutAssets : GeneratedAssetsTask() {
             return result
         }
 
-        private fun String.replacePadKey(before: String, after: String): String {
+        private fun String.replaceLayoutPart(before: String, after: String): String {
             val start = indexOf(before)
-            check(start >= 0 && start == lastIndexOf(before)) { "Number pad key must appear exactly once" }
+            check(start >= 0 && start == lastIndexOf(before)) { "Expected one matching fragment in the base layout" }
             return replaceRange(start, start + before.length, after)
+        }
+
+        private fun renderCharacterModifiers(static: File, extensionFile: File, output: File) {
+            val label = "character modifier layout"
+            val target = GeneratedAssetSafety.clearTarget(output, "$ASSET_PATH/charactersMod", label)
+            val staticNames = staticLayoutNames(static)
+            val base = readSource(static.resolve("default.json"))
+            val layouts = deriveCharacterModifiers(base)
+            val expected = expectedFiles(extensionFile, "charactersMod", label)
+            checkLayoutFiles(label, expected, staticNames, layouts.keys)
+            layouts.forEach { (name, text) -> validateLayout(text, name) }
+            GeneratedAssetSafety.writeWithCleanup(target) { writeLayouts(target, layouts) }
+        }
+
+        private fun deriveCharacterModifiers(base: String): Map<String, String> {
+            val selector = MODIFIER_VARIATION.findAll(base).singleOrNull()?.value
+                ?: error("Default modifier layout needs one variation selector")
+            val period = """    { "code":   46, "label": ".", "groupId": 2 },""" + "\n"
+            val noShift = base.replaceLayoutPart(
+                """    { "code":  -11, "label": "shift", "type": "modifier" },""" + "\n",
+                "",
+            )
+            val arabic = noShift.replaceLayoutPart(
+                """      "default":  { "code":   44, "label": ",", "groupId": 1 },""",
+                """      "default":  { "code": 1548, "label": "،", "groupId": 1 },""",
+            )
+            fun autoKey(glyph: Char, group: Int?): String {
+                val grouping = group?.let { """, "groupId": $it""" }.orEmpty()
+                return "    { \"\$\": \"auto_text_key\", \"code\":  ${glyph.code}, " +
+                    "\"label\": ${glyphJson.toJson(glyph.toString())}$grouping },\n"
+            }
+            fun pairedAutoKeys(left: Char, right: Char, grouped: Boolean = true): String =
+                base.replaceLayoutPart(selector, autoKey(left, 1.takeIf { grouped }))
+                    .replaceLayoutPart(period, autoKey(right, 2.takeIf { grouped }))
+
+            return mapOf(
+                "arabic.json" to arabic,
+                "armenian.json" to base.replaceLayoutPart(
+                    period,
+                    """    { "code": 1417, "label": "։", "groupId": 2 },""" + "\n",
+                ),
+                "bengali_unijoy.json" to base.replaceLayoutPart(
+                    period,
+                    """    { "code":   2404, "label": "।", "groupId": 2 },""" + "\n",
+                ),
+                "diktor.json" to pairedAutoKeys('ф', 'ж'),
+                "dvorak.json" to pairedAutoKeys('q', 'z'),
+                "dvorak_de.json" to pairedAutoKeys('ä', 'ö'),
+                "dvorak_se.json" to pairedAutoKeys(',', '.', grouped = false),
+                "hebrew.json" to noShift,
+                "persian.json" to arabic.replaceLayoutPart(
+                    period,
+                    """    { "code": 8204, "label": "half_space" },""" + "\n" + period,
+                ),
+            )
         }
 
         private fun expandSymbolKeys(template: String, name: String, fragments: Map<String, String>): String {
