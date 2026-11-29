@@ -269,98 +269,63 @@ internal object RestoreTransaction {
         }
     }
 
-    private fun collectTreeEntries(root: Path): List<TreeEntry> {
-        val attributes = readAttributesNoFollow(root)
-        if (attributes.isSymbolicLink || !attributes.isDirectory) {
-            throw IOException("Restore source is not a regular directory.")
-        }
-        val entries = mutableListOf<TreeEntry>()
-        Files.walkFileTree(
-            root,
-            object : SimpleFileVisitor<Path>() {
-                override fun preVisitDirectory(
-                    dir: Path,
-                    attrs: BasicFileAttributes,
-                ): FileVisitResult {
-                    if (attrs.isSymbolicLink || !attrs.isDirectory) {
-                        throw IOException("Restore source contains an unsupported directory.")
-                    }
-                    if (dir != root) {
-                        entries += TreeEntry(root.relativize(dir), isDirectory = true)
-                    }
-                    return FileVisitResult.CONTINUE
-                }
-
-                override fun visitFile(
-                    file: Path,
-                    attrs: BasicFileAttributes,
-                ): FileVisitResult {
-                    if (attrs.isSymbolicLink || !attrs.isRegularFile) {
-                        throw IOException("Restore source contains an unsupported file.")
-                    }
-                    entries += TreeEntry(root.relativize(file), isDirectory = false)
-                    return FileVisitResult.CONTINUE
-                }
-
-                override fun visitFileFailed(
-                    file: Path,
-                    error: IOException,
-                ): FileVisitResult = throw IOException("Cannot inspect restore source.", error)
-            },
+    private fun collectTreeEntries(root: Path): List<TreeEntry> = buildList {
+        walkRestoreTreeNoFollow(
+            root = root,
+            deleting = false,
+            beforeDirectory = { if (it != root) add(TreeEntry(root.relativize(it), isDirectory = true)) },
+            onFile = { add(TreeEntry(root.relativize(it), isDirectory = false)) },
         )
-        return entries
     }
 
-    private fun deleteTreeNoFollow(
+    private fun deleteTreeNoFollow(root: Path, preserveRoot: Boolean) = walkRestoreTreeNoFollow(
+        root = root,
+        deleting = true,
+        onFile = { Files.deleteIfExists(it) },
+        afterDirectory = { if (!preserveRoot || it != root) Files.deleteIfExists(it) },
+    )
+
+    private fun walkRestoreTreeNoFollow(
         root: Path,
-        preserveRoot: Boolean,
+        deleting: Boolean,
+        beforeDirectory: (Path) -> Unit = {},
+        onFile: (Path) -> Unit,
+        afterDirectory: (Path) -> Unit = {},
     ) {
-        val attributes = readAttributesOrNull(root) ?: return
+        val role = if (deleting) "destination" else "source"
+        val attributes = if (deleting) readAttributesOrNull(root) ?: return else readAttributesNoFollow(root)
         if (attributes.isSymbolicLink || !attributes.isDirectory) {
-            throw IOException("Restore destination is not a regular directory.")
+            throw IOException("Restore $role is not a regular directory.")
         }
         Files.walkFileTree(
             root,
             object : SimpleFileVisitor<Path>() {
-                override fun preVisitDirectory(
-                    dir: Path,
-                    attrs: BasicFileAttributes,
-                ): FileVisitResult {
+                override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
                     if (attrs.isSymbolicLink || !attrs.isDirectory) {
-                        throw IOException("Restore destination contains an unsupported directory.")
+                        throw IOException("Restore $role contains an unsupported directory.")
                     }
+                    beforeDirectory(dir)
                     return FileVisitResult.CONTINUE
                 }
 
-                override fun visitFile(
-                    file: Path,
-                    attrs: BasicFileAttributes,
-                ): FileVisitResult {
+                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
                     if (attrs.isSymbolicLink || !attrs.isRegularFile) {
-                        throw IOException("Restore destination contains an unsupported file.")
+                        throw IOException("Restore $role contains an unsupported file.")
                     }
-                    Files.deleteIfExists(file)
+                    onFile(file)
                     return FileVisitResult.CONTINUE
                 }
 
-                override fun visitFileFailed(
-                    file: Path,
-                    error: IOException,
-                ): FileVisitResult {
-                    if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
+                override fun visitFileFailed(file: Path, error: IOException): FileVisitResult {
+                    if (deleting && Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
                         return FileVisitResult.CONTINUE
                     }
-                    throw IOException("Cannot inspect restore destination.", error)
+                    throw IOException("Cannot inspect restore $role.", error)
                 }
 
-                override fun postVisitDirectory(
-                    dir: Path,
-                    error: IOException?,
-                ): FileVisitResult {
+                override fun postVisitDirectory(dir: Path, error: IOException?): FileVisitResult {
                     if (error != null) throw error
-                    if (!preserveRoot || dir != root) {
-                        Files.deleteIfExists(dir)
-                    }
+                    afterDirectory(dir)
                     return FileVisitResult.CONTINUE
                 }
             },
