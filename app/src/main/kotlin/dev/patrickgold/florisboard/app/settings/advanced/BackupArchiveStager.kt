@@ -191,7 +191,6 @@ internal object BackupArchiveStager {
             }
         }
         var result: BackupArchiveStagingResult? = null
-        var ownershipTransferred = false
         try {
             val outcome = withContext(Dispatchers.IO) {
                 stageBlocking(
@@ -222,7 +221,6 @@ internal object BackupArchiveStager {
                     )
                     pendingRestore.set(stagedRestore)
                     locations.containerOwned = false
-                    ownershipTransferred = true
                     BackupArchiveStagingResult.Valid(stagedRestore)
                 }
             }
@@ -234,7 +232,7 @@ internal object BackupArchiveStager {
             closeQuietly(activeCopy.getAndSet(null))
             withContext(NonCancellable) {
                 cancellationWatcher.cancelAndJoin()
-                if (!ownershipTransferred && !cleanupLocations(locations)) {
+                if (locations.containerOwned && !cleanupLocations(locations)) {
                     result = invalid(BackupArchiveStagingFailure.CLEANUP_FAILURE)
                 }
             }
@@ -529,15 +527,7 @@ internal object BackupArchiveStager {
 
     private suspend fun cleanupLocations(locations: StageLocations): Boolean =
         withContext(NonCancellable + Dispatchers.IO) {
-            if (!locations.containerOwned) {
-                true
-            } else {
-                deleteTreeNoFollow(locations.container).also { cleaned ->
-                    if (cleaned) {
-                        locations.containerOwned = false
-                    }
-                }
-            }
+            deleteTreeNoFollow(locations.container)
         }
 
     private fun declaredSize(entries: List<ValidatedArchiveEntry>): Long? {
