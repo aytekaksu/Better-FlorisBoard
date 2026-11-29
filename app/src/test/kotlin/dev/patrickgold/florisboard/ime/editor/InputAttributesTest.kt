@@ -12,61 +12,43 @@ import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
 
 class InputAttributesTest : FunSpec({
-    context("input type classification") {
+    context("Android input capabilities") {
         withData(
-            Case(InputType.TYPE_NULL, InputAttributes.Type.NULL, InputAttributes.Variation.NORMAL),
+            Case(InputType.TYPE_NULL, rich = false),
             Case(
-                InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE,
-                InputAttributes.Type.DATETIME,
-                InputAttributes.Variation.DATE,
+                InputType.TYPE_MASK_CLASS or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                rich = false,
             ),
-            Case(InputType.TYPE_CLASS_PHONE, InputAttributes.Type.PHONE, InputAttributes.Variation.NORMAL),
+            Case(InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE),
+            Case(InputType.TYPE_CLASS_PHONE or InputType.TYPE_TEXT_FLAG_MULTI_LINE),
+            Case(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or InputType.TYPE_NUMBER_FLAG_DECIMAL),
             Case(
-                InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or
-                    InputType.TYPE_NUMBER_FLAG_DECIMAL,
-                InputAttributes.Type.NUMBER,
-                InputAttributes.Variation.NORMAL,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+                multiline = true,
             ),
-            Case(InputType.TYPE_CLASS_TEXT, InputAttributes.Type.TEXT, InputAttributes.Variation.NORMAL),
-            Case(
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
-                InputAttributes.Type.TEXT,
-                InputAttributes.Variation.URI,
-            ),
-            Case(
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-                InputAttributes.Type.TEXT,
-                InputAttributes.Variation.EMAIL_ADDRESS,
-            ),
+            Case(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI),
+            Case(InputType.TYPE_CLASS_TEXT or InputType.TYPE_MASK_VARIATION),
             Case(
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-                InputAttributes.Type.TEXT,
-                InputAttributes.Variation.PASSWORD,
                 password = true,
             ),
             Case(
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-                InputAttributes.Type.TEXT,
-                InputAttributes.Variation.VISIBLE_PASSWORD,
                 password = true,
             ),
             Case(
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-                InputAttributes.Type.TEXT,
-                InputAttributes.Variation.WEB_PASSWORD,
                 password = true,
             ),
             Case(
                 InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
-                InputAttributes.Type.NUMBER,
-                InputAttributes.Variation.PASSWORD,
                 password = true,
             ),
         ) { case ->
             val attributes = InputAttributes.wrap(case.raw)
-            attributes.type shouldBe case.type
-            attributes.variation shouldBe case.variation
+            attributes.hasRichInputClass shouldBe case.rich
             attributes.isPassword shouldBe case.password
+            attributes.flagTextMultiLine shouldBe case.multiline
         }
     }
 
@@ -98,7 +80,7 @@ class InputAttributesTest : FunSpec({
 
 private data class Case(
     val raw: Int,
-    val type: InputAttributes.Type,
-    val variation: InputAttributes.Variation,
+    val rich: Boolean = true,
     val password: Boolean = false,
+    val multiline: Boolean = false,
 )
