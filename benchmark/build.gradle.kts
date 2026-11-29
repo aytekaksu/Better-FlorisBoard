@@ -8,27 +8,12 @@ plugins {
     alias(libs.plugins.agp.test)
 }
 
-val projectMinSdk: String by project
 val projectTargetSdk: String by project
-val projectCompileSdk: String by project
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
-    }
-}
 
 android {
     namespace = "dev.patrickgold.florisboard.benchmark"
-    compileSdk = projectCompileSdk.toInt()
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
 
     defaultConfig {
-        minSdk = projectMinSdk.toInt()
         targetSdk = projectTargetSdk.toInt()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

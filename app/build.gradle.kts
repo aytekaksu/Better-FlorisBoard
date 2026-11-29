@@ -19,7 +19,6 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.logging.TestLogEvent
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.IOException
 import java.nio.charset.CharacterCodingException
 import java.nio.file.FileVisitResult
@@ -1654,9 +1653,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
     }
 }
 
-val projectMinSdk: String by project
 val projectTargetSdk: String by project
-val projectCompileSdk: String by project
 val projectVersionCode: String by project
 val projectVersionName: String by project
 val projectVersionNameSuffix = projectVersionName.substringAfter("-", "").let { suffix ->
@@ -1669,7 +1666,6 @@ val projectVersionNameSuffix = projectVersionName.substringAfter("-", "").let { 
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.set(
             listOf(
                 "-opt-in=kotlin.contracts.ExperimentalContracts",
@@ -1682,17 +1678,10 @@ kotlin {
 
 configure<ApplicationExtension> {
     namespace = "dev.patrickgold.florisboard"
-    compileSdk = projectCompileSdk.toInt()
     buildToolsVersion = tools.versions.buildTools.get()
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
 
     defaultConfig {
         applicationId = "dev.patrickgold.florisboard"
-        minSdk = projectMinSdk.toInt()
         targetSdk = projectTargetSdk.toInt()
         versionCode = projectVersionCode.toInt()
         versionName = projectVersionName.substringBefore("-")
