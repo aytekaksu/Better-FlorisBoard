@@ -1,25 +1,16 @@
 {
   "all": {
     "г": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1169, "label": "ґ" }
-      ]
+      "relevant": { "auto": ["ґ"] }
     },
     "і": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1111, "label": "ї" }
-      ]
+      "relevant": { "auto": ["ї"] }
     },
     "є": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  8212, "label": "—" }
-      ]
+      "relevant": { "auto": ["—"] }
     },
     "ь": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  700, "label": "ʼ" },
-        { "$": "auto_text_key", "code":  39, "label": "'" }
-      ]
+      "relevant": { "auto": ["ʼ", "'"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

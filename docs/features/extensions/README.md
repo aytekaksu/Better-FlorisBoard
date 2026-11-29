@@ -109,6 +109,9 @@ follows nested links while deleting.
 
 Bundled popup sources can list URI suffixes as an ordered array. The first
 suffix is the main popup, and the remaining suffixes are alternatives.
+For uniform alternatives, write `"relevant": { "auto": ["á", "à"] }` on
+one line. Use `auto` for case-aware keys or `text` for literal text keys.
+Each entry is one Unicode code point; keep mixed lists and special keys literal.
 
 The [bundled Telex manifest](../../../app/composer-extension.json.in) lists
 accent changes by stem, vowel position, and tone keys. `@tone 0 sj ac at` applies

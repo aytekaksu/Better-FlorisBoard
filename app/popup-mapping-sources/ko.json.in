@@ -1,39 +1,25 @@
 {
   "all": {
     "ㅂ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12611, "label": "ㅃ" }
-      ]
+      "relevant": { "auto": ["ㅃ"] }
     },
     "ㅈ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12617, "label": "ㅉ" }
-      ]
+      "relevant": { "auto": ["ㅉ"] }
     },
     "ㄷ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12600, "label": "ㄸ" }
-      ]
+      "relevant": { "auto": ["ㄸ"] }
     },
     "ㄱ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12594, "label": "ㄲ" }
-      ]
+      "relevant": { "auto": ["ㄲ"] }
     },
     "ㅅ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12614, "label": "ㅆ" }
-      ]
+      "relevant": { "auto": ["ㅆ"] }
     },
     "ㅐ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12626, "label": "ㅒ" }
-      ]
+      "relevant": { "auto": ["ㅒ"] }
     },
     "ㅔ": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 12630, "label": "ㅖ" }
-      ]
+      "relevant": { "auto": ["ㅖ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

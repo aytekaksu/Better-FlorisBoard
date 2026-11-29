@@ -1,63 +1,25 @@
 {
   "all": {
     "a": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  229, "label": "å" },
-        { "$": "auto_text_key", "code":  225, "label": "á" },
-        { "$": "auto_text_key", "code":  226, "label": "â" },
-        { "$": "auto_text_key", "code":  227, "label": "ã" },
-        { "$": "auto_text_key", "code":  257, "label": "ā" },
-        { "$": "auto_text_key", "code":  230, "label": "æ" },
-        { "$": "auto_text_key", "code":  228, "label": "ä" },
-        { "$": "auto_text_key", "code":  224, "label": "à" }
-      ]
+      "relevant": { "auto": ["å", "á", "â", "ã", "ā", "æ", "ä", "à"] }
     },
     "c": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  231, "label": "ç" }
-      ]
+      "relevant": { "auto": ["ç"] }
     },
     "e": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  233, "label": "é" },
-        { "$": "auto_text_key", "code":  275, "label": "ē" },
-        { "$": "auto_text_key", "code":  281, "label": "ę" },
-        { "$": "auto_text_key", "code":  279, "label": "ė" },
-        { "$": "auto_text_key", "code":  234, "label": "ê" },
-        { "$": "auto_text_key", "code":  232, "label": "è" },
-        { "$": "auto_text_key", "code":  235, "label": "ë" }
-      ]
+      "relevant": { "auto": ["é", "ē", "ę", "ė", "ê", "è", "ë"] }
     },
     "o": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  248, "label": "ø" },
-        { "$": "auto_text_key", "code":  333, "label": "ō" },
-        { "$": "auto_text_key", "code":  339, "label": "œ" },
-        { "$": "auto_text_key", "code":  243, "label": "ó" },
-        { "$": "auto_text_key", "code":  245, "label": "õ" },
-        { "$": "auto_text_key", "code":  242, "label": "ò" },
-        { "$": "auto_text_key", "code":  244, "label": "ô" },
-        { "$": "auto_text_key", "code":  246, "label": "ö" }
-      ]
+      "relevant": { "auto": ["ø", "ō", "œ", "ó", "õ", "ò", "ô", "ö"] }
     },
     "u": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  252, "label": "ü" },
-        { "$": "auto_text_key", "code":  363, "label": "ū" },
-        { "$": "auto_text_key", "code":  249, "label": "ù" },
-        { "$": "auto_text_key", "code":  251, "label": "û" },
-        { "$": "auto_text_key", "code":  250, "label": "ú" }
-      ]
+      "relevant": { "auto": ["ü", "ū", "ù", "û", "ú"] }
     },
     "æ": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  228, "label": "ä" }
-      ]
+      "relevant": { "auto": ["ä"] }
     },
     "ø": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  246, "label": "ö" }
-      ]
+      "relevant": { "auto": ["ö"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

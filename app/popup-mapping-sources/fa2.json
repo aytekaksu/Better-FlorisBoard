@@ -23,65 +23,36 @@
       ]
     },
     "ی": {
-      "relevant": [
-        { "code": 1574, "label": "ئ" },
-        { "code": 1610, "label": "ي" },
-        { "code": 1746, "label": "ے" }
-      ]
+      "relevant": { "text": ["ئ", "ي", "ے"] }
     },
     "ا": {
       "main": { "code": 1570, "label": "آ"},
-      "relevant": [
-        { "code": 1649, "label": "ٱ" },
-        { "code": 1569, "label": "ء" },
-        { "code": 1571, "label": "أ" },
-        { "code": 1573, "label": "إ" }
-      ]
+      "relevant": { "text": ["ٱ", "ء", "أ", "إ"] }
     },
     "ه": {
-      "relevant": [
-        { "code": 1729, "label": "ہ" },
-        { "code": 1728, "label": "ۀ" },
-        { "code": 1726, "label": "ھ" }
-      ]
+      "relevant": { "text": ["ہ", "ۀ", "ھ"] }
     },
     "ت": {
-      "relevant": [
-        { "code": 1579, "label": "ث" }
-      ]
+      "relevant": { "text": ["ث"] }
     },
     "ک": {
-      "relevant": [
-        { "code": 1706, "label": "ڪ"}
-      ]
+      "relevant": { "text": ["ڪ"] }
     },
     "ط": {
-      "relevant": [
-        { "code": 1592, "label": "ظ" }
-      ]
+      "relevant": { "text": ["ظ"] }
     },
     "ز": {
-      "relevant": [
-        { "code": 1688, "label": "ژ" }
-      ]
+      "relevant": { "text": ["ژ"] }
     },
     "و": {
-      "relevant": [
-        { "code": 1572, "label": "ؤ" }
-      ]
+      "relevant": { "text": ["ؤ"] }
     },
     "گ": {
-      "relevant": [
-        { "code": 1662, "label": "پ" }
-      ]
+      "relevant": { "text": ["پ"] }
     },
     "~right": {
       "main": { "code": 1567, "label": "؟"},
-      "relevant": [
-        { "code": 1563, "label": "؛" },
-        { "code": 58, "label": ":"},
-        { "code": 33, "label": "!" }
-      ]
+      "relevant": { "text": ["؛", ":", "!"] }
     }
   },
   "uri": {

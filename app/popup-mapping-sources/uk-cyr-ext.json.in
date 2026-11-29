@@ -1,38 +1,22 @@
 {
   "all": {
     "е": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1105, "label": "ё" }
-      ]
+      "relevant": { "auto": ["ё"] }
     },
     "у": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1118, "label": "ў" }
-      ]
+      "relevant": { "auto": ["ў"] }
     },
     "г": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1169, "label": "ґ" }
-      ]
+      "relevant": { "auto": ["ґ"] }
     },
     "і": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  1111, "label": "ї" },
-        { "$": "auto_text_key", "code":  1099, "label": "ы" }
-      ]
+      "relevant": { "auto": ["ї", "ы"] }
     },
     "є": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  8212, "label": "—" },
-        { "$": "auto_text_key", "code":  1101, "label": "э" }
-      ]
+      "relevant": { "auto": ["—", "э"] }
     },
     "ь": {
-      "relevant": [
-        { "$": "auto_text_key", "code":  700, "label": "ʼ" },
-        { "$": "auto_text_key", "code":  39, "label": "'" },
-        { "$": "auto_text_key", "code":  1098, "label": "ъ" }
-      ]
+      "relevant": { "auto": ["ʼ", "'", "ъ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

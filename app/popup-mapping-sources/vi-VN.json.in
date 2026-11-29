@@ -1,31 +1,19 @@
 {
   "all": {
     "a": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 226, "label": "â" },
-        { "$": "auto_text_key", "code": 259, "label": "ă" }
-      ]
+      "relevant": { "auto": ["â", "ă"] }
     },
     "e": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 234, "label": "ê" }
-      ]
+      "relevant": { "auto": ["ê"] }
     },
     "o": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 244, "label": "ô" },
-        { "$": "auto_text_key", "code": 417, "label": "ơ" }
-      ]
+      "relevant": { "auto": ["ô", "ơ"] }
     },
     "u": {
-      "relevant": [
-        { "$": "auto_text_key", "code": 432, "label": "ư" }
-      ]
+      "relevant": { "auto": ["ư"] }
     },
     "d": {
-      "relevant": [
-        { "$":  "auto_text_key", "code": 273, "label": "đ" }
-      ]
+      "relevant": { "auto": ["đ"] }
     },
 @@COMMON_RIGHT_POPUP@@
   },

@@ -5,6 +5,7 @@
  */
 
 import com.android.build.api.dsl.ApplicationExtension
+import groovy.json.JsonGenerator
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.gradle.api.DefaultTask
@@ -542,7 +543,12 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
     companion object {
         private const val MARKER = "@@COMMON_RIGHT_POPUP@@"
         private const val ASSET_PATH = "ime/keyboard/org.florisboard.localization"
+        private const val JSON_STRING = """"(?:[^"\\\r\n]|\\.)*""""
         private val URI_SUFFIX_LIST = Regex("""(?m)^  "uri": (\[[^\r\n]*\])(?=,?$)""")
+        private val GLYPH_POPUP = Regex(
+            """(?m)^( *)"relevant": (\{ "(?:auto|text)": \[(?:$JSON_STRING(?:, $JSON_STRING)*)?] \})(,?)$""",
+        )
+        private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
 
         fun render(sources: File, fragmentFile: File, manifestTemplateFile: File, output: File) {
             val target = clearOutput(output)
@@ -605,7 +611,9 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                         "${file.name} must place the shared popup in all.~right"
                     }
                 }
-                val text = expandUriSuffixes(source, mapping, file.name)
+                val withUri = expandUriSuffixes(source, mapping, file.name)
+                val withUriMapping = if (withUri === source) mapping else jsonObject(withUri, file.name)
+                val text = expandPopupGlyphs(withUri, withUriMapping, file.name)
                 check(rendered.putIfAbsent(name, text) == null) { "Duplicate popup mapping file: $name" }
             }
             check(rendered.keys == expected.toSet()) {
@@ -649,6 +657,47 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
             val otherFieldsUnchanged = result.filterKeys { it != "uri" } == mapping.filterKeys { it != "uri" }
             check(result["uri"] is Map<*, *> && otherFieldsUnchanged) {
                 "$name URI suffix list must replace only the top-level uri field"
+            }
+            return output
+        }
+
+        private fun expandPopupGlyphs(source: String, mapping: Map<*, *>, name: String): String {
+            fun expandChoices(choices: Map<*, *>): List<Map<String, Any>> {
+                val (kind, value) = choices.entries.singleOrNull() ?: error("$name needs one glyph popup key type")
+                check(kind == "auto" || kind == "text") { "$name glyph popup type must be auto or text" }
+                val glyphs = value as? List<*> ?: error("$name needs a glyph popup list")
+                check(glyphs.isNotEmpty()) { "$name needs a nonempty glyph popup list" }
+                return glyphs.map { item ->
+                    val label = item as? String ?: ""
+                    val code = label.codePoints().toArray().singleOrNull()
+                    check(code != null && code !in 0xD800..0xDFFF) {
+                        "$name glyph popup choices must be single Unicode scalars"
+                    }
+                    val key = mapOf("code" to code, "label" to label)
+                    if (kind == "auto") mapOf("\$" to "auto_text_key") + key else key
+                }
+            }
+
+            val expected = mapping.mapValues { (_, group) ->
+                (group as? Map<*, *>)?.mapValues { (_, popup) ->
+                    (popup as? Map<*, *>)?.mapValues { (field, value) ->
+                        if (field == "relevant" && value is Map<*, *>) expandChoices(value) else value
+                    } ?: popup
+                } ?: group
+            }
+            val output = GLYPH_POPUP.replace(source) { match ->
+                val (indent, shorthand, comma) = match.destructured
+                val keys = expandChoices(jsonObject(shorthand, name))
+                val entries = keys.joinToString(",\n") { key ->
+                    val type = if ("\$" in key) """ "${'$'}": "auto_text_key",""" else ""
+                    """$indent  {$type "code": ${key["code"]}, "label": ${glyphJson.toJson(key["label"])} }"""
+                }
+                "$indent\"relevant\": [\n$entries\n$indent]$comma"
+            }
+            if (output != source || expected != mapping) {
+                check(jsonObject(output, name) == expected) {
+                    "$name must put each glyph popup on its own line inside a popup set"
+                }
             }
             return output
         }
@@ -1537,6 +1586,18 @@ val testLocalizationAssetGenerator by tasks.registering {
             mapOf("en.json" to "{\n  \"uri\": [\n    \".valid\"\n  ]\n}\n"),
             failure = "on its own line",
         )
+        for ((glyphs, failure) in listOf(
+            """{ "auto": [] }""" to "nonempty glyph popup list",
+            """{ "text": ["a", "bc"] }""" to "single Unicode scalars",
+            """{ "text": [7] }""" to "single Unicode scalars",
+            """{ "auto": ["\ud800"] }""" to "single Unicode scalars",
+            """{ "other": ["a"] }""" to "glyph popup type",
+            """{ "auto": ["a"], "text": ["b"] }""" to "one glyph popup key type",
+            """{ "auto": ["a"], "auto": ["b"] }""" to "on its own line",
+        )) {
+            val popup = "{\n  \"all\": {\n    \"x\": {\n      \"relevant\": $glyphs\n    }\n  }\n}\n"
+            exercise(listOf("en"), mapOf("en.json" to popup), failure = failure)
+        }
 
         fun rejectChangedManifest(failure: String, change: (String) -> String) {
             exercise(listOf("en"), mapOf("en.json" to "{}"), failure = failure) { root ->
