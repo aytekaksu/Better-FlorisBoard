@@ -286,6 +286,7 @@ object ZipUtils {
         zipOut: ZipOutputStream,
         limits: WriteLimits,
     ) {
+        var copyBuffer: ByteArray? = null
         for (entry in entries) {
             limits.ensureActive()
             val attributes = readSourceAttributes(entry.path)
@@ -301,7 +302,8 @@ object ZipUtils {
                     check(attributes.size() == entry.sourceBytes) { SOURCE_INSPECTION_ERROR }
                     zipOut.putNextEntry(newZipEntry(entry.archivePath))
                     openSourceFile(entry.path).use { input ->
-                        copyExactSource(input, zipOut, entry.sourceBytes, limits)
+                        val buffer = copyBuffer ?: ByteArray(COPY_BUFFER_BYTES).also { copyBuffer = it }
+                        copyExactSource(input, zipOut, entry.sourceBytes, limits, buffer)
                     }
                     zipOut.closeEntry()
                 }
@@ -468,8 +470,8 @@ object ZipUtils {
         output: OutputStream,
         expectedBytes: Long,
         limits: WriteLimits,
+        buffer: ByteArray,
     ) {
-        val buffer = ByteArray(COPY_BUFFER_BYTES)
         var copiedBytes = 0L
         while (true) {
             limits.ensureActive()
