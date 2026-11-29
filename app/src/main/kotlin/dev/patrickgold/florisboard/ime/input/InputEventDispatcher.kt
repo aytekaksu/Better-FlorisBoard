@@ -40,7 +40,6 @@ internal class OrderedInputEventQueue {
         val onInvalidated: () -> Unit,
         val start: ((() -> Unit) -> Unit),
     ) : Entry {
-        var isComplete = false
         var wasLaterInputSignalled = false
     }
 
@@ -78,7 +77,6 @@ internal class OrderedInputEventQueue {
     @Synchronized
     fun invalidate() {
         val invalidatedBarrier = activeBarrier
-        invalidatedBarrier?.isComplete = true
         activeBarrier = null
         entries.clear()
         runCatching { invalidatedBarrier?.onInvalidated?.invoke() }
@@ -94,9 +92,8 @@ internal class OrderedInputEventQueue {
 
     @Synchronized
     private fun complete(barrier: Barrier) {
-        if (barrier.isComplete) return
-        barrier.isComplete = true
-        if (activeBarrier === barrier) activeBarrier = null
+        if (activeBarrier !== barrier) return
+        activeBarrier = null
         drain()
     }
 
@@ -126,7 +123,6 @@ internal class OrderedInputEventQueue {
     }
 
     private fun startBarrier(barrier: Barrier) {
-        if (barrier.isComplete) return
         activeBarrier = barrier
         try {
             barrier.start { complete(barrier) }
