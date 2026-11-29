@@ -4,11 +4,14 @@
  * Modified in Better FlorisBoard: license header standardized.
  */
 
+import com.android.build.api.dsl.LibraryExtension
 import com.android.build.gradle.internal.tasks.ExpandArtProfileWildcardsTask
 import com.diffplug.gradle.spotless.SpotlessExtension
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import org.gradle.process.CommandLineArgumentProvider
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidExtension
 import java.util.Properties
 
 plugins {
@@ -23,6 +26,33 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.mikepenz.aboutlibraries) apply false
     alias(libs.plugins.spotless)
+}
+
+configure(
+    listOf(
+        project(":lib:android"),
+        project(":lib:autocorrect-api"),
+        project(":lib:color"),
+        project(":lib:compose"),
+        project(":lib:snygg"),
+    ),
+) {
+    pluginManager.withPlugin("com.android.library") {
+        val projectMinSdk: String by project
+        val projectCompileSdk: String by project
+        extensions.configure<LibraryExtension> {
+            compileSdk = projectCompileSdk.toInt()
+            defaultConfig.minSdk = projectMinSdk.toInt()
+            buildTypes.create("beta")
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_11
+                targetCompatibility = JavaVersion.VERSION_11
+            }
+        }
+        extensions.configure<KotlinAndroidExtension> {
+            compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+        }
+    }
 }
 
 fun appKotlinSourceFile(sourceSet: String, path: String) =

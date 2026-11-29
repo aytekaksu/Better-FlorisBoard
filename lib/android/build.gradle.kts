@@ -1,5 +1,4 @@
 import com.android.build.api.dsl.LibraryExtension
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
  * Copyright (C) 2025 The FlorisBoard Contributors
@@ -21,12 +20,8 @@ plugins {
     alias(libs.plugins.agp.library)
 }
 
-val projectMinSdk: String by project
-val projectCompileSdk: String by project
-
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.set(listOf(
             "-opt-in=kotlin.contracts.ExperimentalContracts",
         ))
@@ -35,19 +30,6 @@ kotlin {
 
 configure<LibraryExtension> {
     namespace = "org.florisboard.lib.android"
-    compileSdk = projectCompileSdk.toInt()
-
-    defaultConfig {
-        minSdk = projectMinSdk.toInt()
-    }
-
-    buildTypes {
-        create("beta")
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
 }
 
 dependencies {

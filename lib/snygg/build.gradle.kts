@@ -9,7 +9,6 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.work.DisableCachingByDefault
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /*
@@ -86,12 +85,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val projectMinSdk: String by project
-val projectCompileSdk: String by project
-
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.set(listOf(
             "-Xconsistent-data-class-copy-visibility",
         ))
@@ -100,10 +95,8 @@ kotlin {
 
 configure<LibraryExtension> {
     namespace = "org.florisboard.lib.snygg"
-    compileSdk = projectCompileSdk.toInt()
 
     defaultConfig {
-        minSdk = projectMinSdk.toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         sourceSets {
             maybeCreate("androidTest").apply {
@@ -114,13 +107,6 @@ configure<LibraryExtension> {
 
     buildFeatures {
         compose = true
-    }
-    buildTypes {
-        create("beta")
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 

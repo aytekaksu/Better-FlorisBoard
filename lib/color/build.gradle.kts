@@ -1,5 +1,4 @@
 import com.android.build.api.dsl.LibraryExtension
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.agp.library)
@@ -7,12 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val projectMinSdk: String by project
-val projectCompileSdk: String by project
-
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.set(listOf(
             "-opt-in=kotlin.contracts.ExperimentalContracts",
         ))
@@ -21,21 +16,9 @@ kotlin {
 
 configure<LibraryExtension> {
     namespace = "org.florisboard.lib.color"
-    compileSdk = projectCompileSdk.toInt()
-
-    defaultConfig {
-        minSdk = projectMinSdk.toInt()
-    }
 
     buildFeatures {
         compose = true
-    }
-    buildTypes {
-        create("beta")
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
