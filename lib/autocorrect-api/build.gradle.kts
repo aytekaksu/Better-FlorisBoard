@@ -1,7 +1,6 @@
 import com.android.build.api.dsl.LibraryExtension
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
  * Copyright (C) 2026 The FlorisBoard Contributors
@@ -23,24 +22,14 @@ plugins {
     alias(libs.plugins.agp.library)
 }
 
-val projectMinSdk: String by project
-val projectCompileSdk: String by project
 val updatingApiSnapshots = gradle.startParameter.taskNames.any {
     it.substringAfterLast(':') == "updateAutocorrectApiSnapshots"
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
-    }
-}
-
 configure<LibraryExtension> {
     namespace = "org.florisboard.autocorrect.api"
-    compileSdk = projectCompileSdk.toInt()
 
     defaultConfig {
-        minSdk = projectMinSdk.toInt()
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -48,14 +37,9 @@ configure<LibraryExtension> {
         release {
             isMinifyEnabled = false
         }
-        create("beta") {
+        named("beta") {
             isMinifyEnabled = false
         }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
 
     testOptions {
