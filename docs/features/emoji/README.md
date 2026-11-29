@@ -59,6 +59,12 @@ The loader uses the base name. The six asset paths and English's historical
 final blank row remain unchanged. When refreshing CLDR data, compare names,
 ordered keywords, categories, groups and tone lists before and after generation.
 
+Edit two-letter regional flags in
+[`regional-flags.tsv`](../../../app/emoji-locale-sources/regional-flags.tsv).
+Each row has one region ID and its six country names. The build expands them in
+table order at `@regionalFlags`, keeping each locale's spelling and punctuation.
+Other flags stay in the locale files.
+
 Check this build step with
 `./gradlew :app:testEmojiLocaleAssetGenerator :app:generateEmojiLocaleAssets`.
 The generator check also runs before app unit tests.
