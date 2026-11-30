@@ -5,27 +5,13 @@
  */
 
 import org.gradle.api.tasks.testing.logging.TestLogEvent
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
-}
-
-tasks {
-    compileKotlin {
-        compilerOptions.jvmTarget = JvmTarget.JVM_11
-        compilerOptions.freeCompilerArgs = listOf(
-            "-opt-in=kotlin.contracts.ExperimentalContracts",
-        )
-    }
-    compileTestKotlin {
-        compilerOptions.jvmTarget = JvmTarget.JVM_11
-    }
+tasks.compileKotlin {
+    compilerOptions.freeCompilerArgs = listOf("-opt-in=kotlin.contracts.ExperimentalContracts")
 }
 
 tasks.withType<Test> {
