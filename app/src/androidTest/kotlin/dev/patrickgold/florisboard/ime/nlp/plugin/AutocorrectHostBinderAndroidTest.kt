@@ -946,11 +946,16 @@ class AutocorrectHostBinderAndroidTest {
         }
         .lastOrNull()
 
-    private fun currentReplyMessenger(): Messenger =
-        AutocorrectPluginManager::class.java.getDeclaredField("replyMessenger").let { field ->
+    private fun currentReplyMessenger(): Messenger = synchronized(manager) {
+        val connection = AutocorrectPluginManager::class.java.getDeclaredField("serviceConnection").let { field ->
             field.isAccessible = true
-            field.get(manager) as Messenger
+            checkNotNull(field.get(manager))
         }
+        connection.javaClass.getDeclaredField("replyMessenger").let { field ->
+            field.isAccessible = true
+            field.get(connection) as Messenger
+        }
+    }
 
     private fun openSecondProviderUi() {
         runBlocking {
