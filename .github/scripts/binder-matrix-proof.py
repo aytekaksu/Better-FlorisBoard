@@ -5,11 +5,13 @@ import json
 import os
 import platform
 import re
+import shutil
 import signal
 import socket
 import stat
 import subprocess as sp
 import tempfile
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -58,6 +60,19 @@ APKS = (
 TEST_SOURCE = "app/src/androidTest/kotlin/" + CLASS.replace(".", "/") + ".kt"
 PROVIDER_SOURCE = "autocorrect-provider-fixture/src/main/kotlin/org/florisboard/autocorrect/fixture/SyntheticAutocorrectProviderService.kt"
 OUTCOMES = {0: "pass", -1: "error", -2: "fail", -3: "skipped", -4: "assumption"}
+BOOT_LOG_LIMIT = 128 * 1024
+BOOT_SIGNALS = {
+    "AVD_CONFIG": rb"unknown avd name|invalid avd|broken avd system path|(?:failed|unable|cannot|could not) to (?:open|parse|load|read)[^\r\n]*(?:config\.ini|hardware-qemu\.ini|avd configuration)",
+    "DISK_SPACE": rb"not enough (?:disk )?space|no space left on device|insufficient disk space|\bENOSPC\b",
+    "CPU_KVM": rb"CPU acceleration is not supported|KVM is required|(?:failed|unable|cannot|could not|permission denied)[^\r\n]*(?:/dev/kvm|KVM acceleration)|(?:/dev/kvm|KVM acceleration)[^\r\n]*(?:permission denied|not available|not supported)",
+    "GPU_RENDERER": rb"(?:failed|unable|cannot|could not)[^\r\n]*(?:initialize (?:the )?(?:GL|EGL|Vulkan|GPU|OpenGL|SwiftShader)|create (?:a )?(?:GL|EGL|OpenGL|Vulkan) context|load [^\r\n]*renderer)|(?:GLES|GPU|renderer) initialization failed",
+    "SNAPSHOT": rb"snapshot[^\r\n]*(?:operation timeout|timed out|failed to load|invalid snapshot)|(?:failed|unable|could not) to (?:load|open|restore) [^\r\n]*snapshot",
+    "QT_DISPLAY": rb"could not (?:load|find) the Qt platform plugin|no Qt platform plugin could be initialized|(?:could not|cannot|failed to) connect to (?:the )?display|QXcbConnection[^\r\n]*could not connect",
+    "DYNAMIC_LIBRARY": rb"error while loading shared libraries|cannot open shared object file|\bGLIBC_[0-9.]+[^\r\n]*not found",
+    "MISSING_IMAGE_ASSET": rb"(?:missing|could not find|cannot find|no such file|not found)[^\r\n]*(?:system image|system\.img|vendor\.img|userdata\.img|ramdisk|kernel)|(?:system image|system\.img|vendor\.img|userdata\.img|ramdisk|kernel)[^\r\n]*(?:no such file|not found|is missing)|cannot open (?:the )?required ramdisk",
+    "EMULATOR_ARGUMENT": rb"(?:unrecognized|unknown|invalid) (?:option|argument|flag)",
+    "PORT": rb"address already in use|port [0-9]+ is already in use|(?:failed|unable|cannot|could not) to (?:bind|listen on) [^\r\n]*(?:port|socket)",
+}
 
 
 class ProofFailure(Exception):
@@ -180,8 +195,10 @@ def verify_apks(source, sdk, stamp, env):
     return rows, signers.pop()
 
 
-def start_owned(argv, env):
-    return sp.Popen(argv, env=env, start_new_session=True, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+def start_owned(argv, env, *, capture_bootstrap=False):
+    return sp.Popen(argv, env=env, start_new_session=True, stdin=sp.DEVNULL,
+                    stdout=sp.PIPE if capture_bootstrap else sp.DEVNULL,
+                    stderr=sp.STDOUT if capture_bootstrap else sp.DEVNULL)
 
 
 def stop_owned(process):
@@ -204,6 +221,82 @@ def port_open(port):
     with socket.socket() as sock:
         sock.settimeout(0.25)
         return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
+def free_bytes(path):
+    try:
+        return shutil.disk_usage(path).free
+    except OSError:
+        return None
+
+
+class BootstrapCapture:
+    """Bounded private tail; drain/discard the emulator pipe after retiring it."""
+
+    def __init__(self, stream, directory):
+        self.lock = threading.Lock()
+        self.recording = True
+        self.seen = 0
+        self.io_error = False
+        self.eof = False
+        try:
+            self.log = tempfile.TemporaryFile(dir=directory, buffering=0)
+        except OSError:
+            self.log = None
+            self.io_error = True
+        self.worker = threading.Thread(target=self.drain, args=(stream,), daemon=True)
+        self.worker.start()
+
+    def drain(self, stream):
+        with stream:
+            try:
+                while chunk := stream.read1(8192):
+                    with self.lock:
+                        if not self.recording:
+                            continue
+                        offset = self.seen % BOOT_LOG_LIMIT
+                        self.seen += len(chunk)
+                        if self.log is not None and not self.io_error:
+                            try:
+                                self.log.seek(offset)
+                                first = min(len(chunk), BOOT_LOG_LIMIT - offset)
+                                self.io_error = self.log.write(chunk[:first]) != first
+                                if len(chunk) > first:
+                                    self.log.seek(0)
+                                    self.io_error |= self.log.write(chunk[first:]) != len(chunk) - first
+                            except OSError:
+                                self.io_error = True
+                with self.lock:
+                    self.eof = True
+            except OSError:
+                with self.lock:
+                    self.io_error = True
+
+    def finish(self, *, failure=False, exit_code=None, free_before=None, free_at_failure=None):
+        if failure and exit_code is not None:
+            self.worker.join(timeout=2)
+        with self.lock:
+            self.recording = False
+            raw = b""
+            if self.log is not None:
+                with self.log as log:
+                    if failure and not self.io_error:
+                        offset = self.seen % BOOT_LOG_LIMIT if self.seen > BOOT_LOG_LIMIT else 0
+                        try:
+                            log.seek(offset)
+                            raw = log.read(BOOT_LOG_LIMIT - offset)
+                            log.seek(0)
+                            raw += log.read(offset)
+                        except OSError:
+                            self.io_error = True
+                self.log = None
+            if failure:
+                return {"stage": "before_install", "exit_code": exit_code, "observed_bytes": self.seen,
+                        "captured_bytes": len(raw), "truncated": self.seen > BOOT_LOG_LIMIT,
+                        "capture_io_error": self.io_error, "pipe_eof": self.eof,
+                        "captured_log_sha256": hashlib.sha256(raw).hexdigest(),
+                        "free_bytes_before_launch": free_before, "free_bytes_at_failure": free_at_failure,
+                        "signals": [name for name, pattern in BOOT_SIGNALS.items() if re.search(pattern, raw, re.I)]}
 
 
 def sdk_image(api, image_label):
@@ -230,7 +323,9 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
     require(f"image.sysdir.1={image_path}/" in config.splitlines()
             and (sdk / image_path / "system.img").is_file(), "AVD_IMAGE")
 
-    server = guest = None
+    server = guest = capture = None
+    boot_verified = False
+    boot_free = None
 
     def adb_run(*args, reason, seconds=15, scoped=True):
         require(server is not None and server.poll() is None and port_open(ADB_PORT), "PRIVATE_ADB_SERVER")
@@ -278,8 +373,11 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
                 break
             time.sleep(0.25)
         require(devices() == [], "ADB_NOT_EMPTY_BEFORE_LAUNCH")
+        boot_free = free_bytes(temp)
         guest = start_owned([emulator, "-avd", avd, "-port", str(CONSOLE_PORT), "-no-window", "-no-snapshot", "-no-audio",
-                             "-no-boot-anim", "-gpu", "swiftshader", "-accel", "on", "-memory", "3072"], device_env)
+                             "-no-boot-anim", "-gpu", "swiftshader", "-accel", "on", "-memory", "3072"], device_env,
+                            capture_bootstrap=True)
+        capture = BootstrapCapture(guest.stdout, temp)
         deadline = time.monotonic() + 300
         while time.monotonic() < deadline:
             require(guest.poll() is None, "EMULATOR_EXIT")
@@ -291,6 +389,8 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
         else:
             raise ProofFailure("BOOT_TIMEOUT")
         verify_guest()
+        boot_verified = True
+        capture.finish()
         receipt["guest"] = {"api": api, "abi": "x86_64", "user": 0, "image": image_package, "kvm": True}
         initial_ime = read_ime()
         uids = receipt["package_uids"] = {}
@@ -316,11 +416,21 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
         require(receipt["ime_unchanged"], "IME_CHANGED")
         for role, row in apks.items():
             require(installed(row["package"], row["sha256"]) == uids[role], "INSTALLED_IDENTITY_CHANGED")
+    except Exception:
+        if capture is not None and not boot_verified:
+            receipt["bootstrap_failure"] = capture.finish(failure=True, exit_code=guest.poll(), free_before=boot_free,
+                                                          free_at_failure=free_bytes(temp))
+        raise
     finally:
         try:
-            stop_owned(guest)
+            try:
+                stop_owned(guest)
+            finally:
+                stop_owned(server)
         finally:
-            stop_owned(server)
+            if capture is not None:
+                capture.finish()
+                capture.worker.join(timeout=2)
         require(all(not port_open(port) for port in (ADB_PORT, CONSOLE_PORT, CONSOLE_PORT + 1)), "PRIVATE_PORTS_STILL_OPEN")
         receipt["processes_closed"] = True
 
