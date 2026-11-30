@@ -1,4 +1,4 @@
-"""One-off API 34 then API 26 synthetic Binder proof. Safe to import without running."""
+"""One-off API 26 synthetic Binder proof. Safe to import without running."""
 
 import hashlib
 import json
@@ -10,6 +10,7 @@ import signal
 import socket
 import stat
 import subprocess as sp
+import sys
 import tempfile
 import threading
 import time
@@ -18,7 +19,7 @@ from pathlib import Path
 
 
 REPO = "aytekaksu/Better-FlorisBoard"
-REF = "refs/heads/codex/proof-binder-matrix-1130"
+REF = "refs/heads/codex/proof-binder-api26-1130"
 COMMIT = "9f1f044d6c946eb9f9c7d64f42bbce15030ed91f"
 TREE = "4591d1faebfedc42e8dfe9b3debe2193aa54a61f"
 APP = "dev.patrickgold.florisboard.debug"
@@ -26,7 +27,7 @@ TEST = APP + ".test"
 FIXTURE = "org.florisboard.autocorrect.fixture"
 CLASS = "dev.patrickgold.florisboard.ime.nlp.plugin.AutocorrectHostBinderAndroidTest"
 RUNNER = TEST + "/androidx.test.runner.AndroidJUnitRunner"
-SDK_IMAGES = ((34, "google_apis"), (26, "default"))
+SDK_IMAGES = ((26, "default"),)
 ADB_PORT = 5041
 CONSOLE_PORT = 5554
 SERIAL = f"emulator-{CONSOLE_PORT}"
@@ -374,6 +375,7 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
             time.sleep(0.25)
         require(devices() == [], "ADB_NOT_EMPTY_BEFORE_LAUNCH")
         boot_free = free_bytes(temp)
+        print(f"BINDER_API26_BOOT free_bytes={boot_free}", flush=True)
         guest = start_owned([emulator, "-avd", avd, "-port", str(CONSOLE_PORT), "-no-window", "-no-snapshot", "-no-audio",
                              "-no-boot-anim", "-gpu", "swiftshader", "-accel", "on", "-memory", "3072"], device_env,
                             capture_bootstrap=True)
@@ -392,6 +394,7 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
         boot_verified = True
         capture.finish()
         receipt["guest"] = {"api": api, "abi": "x86_64", "user": 0, "image": image_package, "kvm": True}
+        print("BINDER_API26_GUEST_VERIFIED", flush=True)
         initial_ime = read_ime()
         uids = receipt["package_uids"] = {}
         for _, package, _ in APKS:
@@ -408,6 +411,7 @@ def prove_guest(source, sdk, temp, env, api, image_label, apks, receipt):
         require(shells("pm", "list", "instrumentation", APP, reason="INSTRUMENTATION_TARGET")
                 == f"instrumentation:{RUNNER} (target={APP})", "INSTRUMENTATION_TARGET")
         verify_guest()
+        print("BINDER_API26_INSTRUMENTATION_STARTED", flush=True)
         raw = adb_run("shell", "am", "instrument", "--user", "0", "-w", "-r", "-e", "class", CLASS, RUNNER,
                       reason="INSTRUMENTATION_COMMAND", seconds=720)
         receipt["results"] = parse_instrumentation(raw)
@@ -452,19 +456,23 @@ def prove_matrix(receipt, prove_one):
         evidence["state"] = "passed"
 
 
-def main():
+def main(phase):
     # Refuse local execution even if a developer happens to have an SDK installed.
     if not (os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
             and os.environ.get("GITHUB_REPOSITORY") == REPO and os.environ.get("GITHUB_EVENT_NAME") == "push"
             and os.environ.get("GITHUB_REF") == REF and platform.system() == "Linux" and platform.machine() == "x86_64"):
-        print("BINDER_MATRIX_REFUSED")
+        print("BINDER_API26_REFUSED")
+        return 1
+    if phase not in ("prepare", "instrument"):
+        print("BINDER_API26_INVALID_PHASE")
         return 1
 
     os.umask(0o077)
     receipt = {"test_class": CLASS, "expected_method_count": len(METHODS), "passed": False,
                "apis": {str(api): {"state": "not_run"} for api, _ in SDK_IMAGES}}
     runner_temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
-    receipt_path = runner_temp / "binder-matrix-receipt.json"
+    prepared = runner_temp / "binder-api26-prepare-receipt.json"
+    receipt_path = runner_temp / f"binder-api26-{phase}-receipt.json"
     try:
         revision = os.environ.get("GITHUB_SHA", "")
         require(re.fullmatch(r"[0-9a-f]{40}", revision), "PROOF_REVISION")
@@ -473,40 +481,54 @@ def main():
         source = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True) / "target"
         sdk = Path(os.environ["ANDROID_HOME"]).resolve(strict=True)
         receipt["source"] = verify_source(source, env)
-        kvm = Path("/dev/kvm")
-        require(kvm.exists() and stat.S_ISCHR(kvm.stat().st_mode), "KVM_ABSENT")
-        if not os.access(kvm, os.R_OK | os.W_OK):
-            # Grant only this runner account access to KVM in its own disposable VM.
-            run(["sudo", "-n", "setfacl", "-m", f"u:{os.getuid()}:rw", kvm], "KVM_ACCESS")
-        require(os.access(kvm, os.R_OK | os.W_OK), "KVM_ACCESS")
-        sdkmanager = sdk / "cmdline-tools/latest/bin/sdkmanager"
-        run([sdkmanager, "platforms;android-36", "build-tools;36.0.0", "platform-tools", "emulator"],
-            "BASE_SDK_INSTALL", env=env, seconds=480)
-        acceleration = run([sdk / "emulator/emulator", "-accel-check"], "KVM_CHECK", env=env, capture=True)
-        require(re.search(r"(?mi)^KVM .*installed and usable", acceleration), "KVM_CHECK")
-        run(["./gradlew", "--no-daemon", "--console=plain", "--max-workers=2", ":app:assembleDebug",
-             ":app:assembleDebugAndroidTest", ":autocorrect-provider-fixture:assembleDebug"],
-            "GRADLE_DEBUG_BUILD", cwd=source, env=env, seconds=1080)
+        if phase == "prepare":
+            print("BINDER_API26_SOURCE_VERIFIED", flush=True)
+            kvm = Path("/dev/kvm")
+            require(kvm.exists() and stat.S_ISCHR(kvm.stat().st_mode), "KVM_ABSENT")
+            if not os.access(kvm, os.R_OK | os.W_OK):
+                # Grant only this runner account access to KVM in its own disposable VM.
+                run(["sudo", "-n", "setfacl", "-m", f"u:{os.getuid()}:rw", kvm], "KVM_ACCESS")
+            require(os.access(kvm, os.R_OK | os.W_OK), "KVM_ACCESS")
+            sdkmanager = sdk / "cmdline-tools/latest/bin/sdkmanager"
+            run([sdkmanager, "platforms;android-36", "build-tools;36.0.0", "platform-tools", "emulator"],
+                "BASE_SDK_INSTALL", env=env, seconds=480)
+            acceleration = run([sdk / "emulator/emulator", "-accel-check"], "KVM_CHECK", env=env, capture=True)
+            require(re.search(r"(?mi)^KVM .*installed and usable", acceleration), "KVM_CHECK")
+            print("BINDER_API26_TOOLCHAIN_READY", flush=True)
+            run(["./gradlew", "--no-daemon", "--console=plain", "--max-workers=2", ":app:assembleDebug",
+                 ":app:assembleDebugAndroidTest", ":autocorrect-provider-fixture:assembleDebug"],
+                "GRADLE_DEBUG_BUILD", cwd=source, env=env, seconds=1080)
+            print("BINDER_API26_BUILD_RETURNED", flush=True)
+            run([sdkmanager, sdk_image(*SDK_IMAGES[0])], "GUEST_SDK_INSTALL", env=env, seconds=480)
         receipt["apks"], receipt["apk_signer_sha256"] = verify_apks(source, sdk, receipt["source"]["stamp"], env)
-        def prove_one(api, image_label, evidence):
-            run([sdkmanager, sdk_image(api, image_label)], "GUEST_SDK_INSTALL", env=env, seconds=480)
-            with tempfile.TemporaryDirectory(prefix=f"binder-api{api}-", dir=runner_temp) as temp:
-                prove_guest(source, sdk, Path(temp), env, api, image_label, receipt["apks"], evidence)
+        receipt["free_bytes"] = {"guest_volume": free_bytes(runner_temp), "sdk_volume": free_bytes(sdk)}
+        if phase == "instrument":
+            require(prepared.is_file() and not prepared.is_symlink() and prepared.stat().st_size <= 16384,
+                    "PREPARATION_RECEIPT")
+            setup = json.loads(prepared.read_text(encoding="utf-8"))
+            require(isinstance(setup, dict) and setup.get("passed") is True and all(setup.get(key) == receipt[key] for key in
+                    ("workflow_commit", "source", "test_class", "expected_method_count", "apks", "apk_signer_sha256")),
+                    "PREPARATION_IDENTITY")
 
-        prove_matrix(receipt, prove_one)
+            def prove_one(api, image_label, evidence):
+                with tempfile.TemporaryDirectory(prefix=f"binder-api{api}-", dir=runner_temp) as temp:
+                    prove_guest(source, sdk, Path(temp), env, api, image_label, receipt["apks"], evidence)
+
+            prove_matrix(receipt, prove_one)
         require(verify_source(source, env) == receipt["source"], "SOURCE_CHANGED")
         receipt["passed"] = True
     except ProofFailure as error:
         receipt["failure_category"] = str(error)
     except Exception:
-        receipt["failure_category"] = "MATRIX_EXECUTION_ERROR"
+        receipt["failure_category"] = "API26_PROOF_EXECUTION_ERROR"
 
     with receipt_path.open("x", encoding="utf-8") as file:
         json.dump(receipt, file, indent=2, sort_keys=True)
         file.write("\n")
-    print("BINDER_MATRIX_RECEIPT " + json.dumps(receipt, sort_keys=True, separators=(",", ":")))
+    prefix = "BINDER_API26_PREPARATION " if phase == "prepare" else "BINDER_API26_RECEIPT "
+    print(prefix + json.dumps(receipt, sort_keys=True, separators=(",", ":")), flush=True)
     return 0 if receipt["passed"] else 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1] if len(sys.argv) == 2 else "invalid"))
