@@ -15,39 +15,33 @@ not stronger evidence for a pure state rule.
 Gradle resolves the Robolectric SDKs before the test workers start. For offline
 testing, run the same tests online once on the same JDK to warm the cache.
 
-`./gradlew qualityGate` is the local merge gate. It runs formatting, Detekt,
-privacy checks, Android lint, JVM/Robolectric tests, debug packaging, a minified
-beta build, profile/benchmark source compilation, and the autocorrect API checks.
-The profile-capture test is compiled separately against an unminified,
-non-debuggable `.profile` app variant; the startup benchmarks still measure the
-minified `.bench` variant. Run profile capture only on a dedicated API 33+ device
-with an explicit ADB serial. The gate checks source profile rules against code
-defined in the profile and minified beta APKs. Exact-owner selectors for all
-methods, an exact name, or a terminal name prefix must not overlap; each needs
-a matching method in AGP's actual pre-R8 expansion. Their reviewed digest
-covers every class/method/flag on those owners, not just the matched methods,
-so dependency changes cannot silently broaden coverage.
+Run `./gradlew qualityGate` before merging. The [quality guide](../config/quality/README.md)
+lists what it runs and which checks block the gate.
+
+## Baseline profiles
+
+Capture on a dedicated API 33+ device with an explicit ADB serial. The capture
+test uses unminified, non-debuggable `.profile`; startup benchmarks use minified
+`.bench` and select the IME once per test, before per-iteration setup. The gate
+checks rules against Profile and minified Beta APK code, not startup speed.
+
+Exact-owner selectors (all methods, exact name, or terminal name prefix) must
+not overlap and must match in AGP's pre-R8 expansion. The reviewed digest covers
+every class, method, and flag on those owners, not just matching methods.
 Family selectors group direct package members or nested classes (such as
 `Lexample/*;` or `Lexample/Outer$*;`), optionally with one exact method signature.
 The `family-coverage-v1` header pins each selector's effective Beta rules and
 the raw matching declarations in Profile DEX separately. Hash sorted UTF-8
 `selector<TAB>target` rows with LF endings; Beta appends a tab and a decimal flag
-mask (`H=1`, `S=2`, `P=4`, class `2`). Refresh either coverage header only after
-comparing with an independent literal control:
-check the selector-only matches, full expansion, packaged profiles, API-routed
-metadata and mappings. Do not take expected hashes from the output being
-checked. The gate does not measure startup speed.
-The startup benchmark selects the IME once per test, before its per-iteration
-setup, so cold launches are not disrupted by repeatedly selecting the service.
-Before replacing `app/src/main/baseline-prof.txt`, keep older rules that still
-refer to live code but were missed by the new capture. Remove dependency
-duplicates only when their class and method flags survive beta's actual
-wildcard expansion. Compare the full and reduced profiles' packaged contents,
-API-routed profile metadata, and mappings in both profile and minified beta
-builds. Building the test APK alone does not refresh the checked-in file.
-The platform-neutral host core additionally enforces minimum coverage of 85%
-for lines and 65% for branches. These are regression floors, not a reason to
-write tests which merely execute code without proving behavior.
+mask (`H=1`, `S=2`, `P=4`, class `2`).
+
+When replacing `app/src/main/baseline-prof.txt`, keep live rules missed by the
+capture. Remove dependency duplicates only if Beta's actual wildcard expansion
+preserves class and method flags. For a rule reduction or digest refresh, compare
+with an independent literal control: selector-only matches, full expansion,
+packaged profiles, API-routed metadata, and mappings in Profile and minified Beta.
+Never take expected hashes from the candidate. Building the test APK alone does
+not refresh the checked-in file.
 
 ## Test design
 

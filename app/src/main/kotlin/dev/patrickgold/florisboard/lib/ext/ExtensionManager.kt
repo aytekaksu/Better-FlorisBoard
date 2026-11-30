@@ -201,28 +201,27 @@ class ExtensionManager(context: Context) {
         }
     }
 
-    suspend fun import(ext: Extension) = install(ext, replaceExisting = true) {
-        requireNotNull(ext.workingDir) { "No working dir specified" }
-    }
+    internal suspend fun import(ext: Extension, stagingDir: FsDir) =
+        install(ext, stagingDir, replaceExisting = true)
 
     internal suspend fun installNew(ext: Extension, stagingDir: FsDir) =
-        install(ext, replaceExisting = false) { stagingDir }
+        install(ext, stagingDir, replaceExisting = false)
 
     internal suspend fun replace(
         ext: Extension,
         stagingDir: FsDir,
         expected: InstalledExtensionArchiveFingerprint,
-    ) = install(ext, replaceExisting = true, expected = expected) { stagingDir }
+    ) = install(ext, stagingDir, replaceExisting = true, expected = expected)
 
     private suspend fun install(
         ext: Extension,
+        stagingDir: FsDir,
         replaceExisting: Boolean,
         expected: InstalledExtensionArchiveFingerprint? = null,
-        stagingDir: () -> FsDir,
     ) = importGuard.withLock {
         withStorageMutation {
             runInterruptible(Dispatchers.IO) {
-                installArchive(ext, stagingDir(), replaceExisting, expected)
+                installArchive(ext, stagingDir, replaceExisting, expected)
             }
         }
     }
@@ -447,7 +446,7 @@ class ExtensionManager(context: Context) {
         runInterruptible(Dispatchers.IO) {
             check(canDelete(ext)) { "Cannot delete extension!" }
             requireUnchangedInternalArchive(ext)
-            ext.unload(appContext)
+            if (ext is LanguagePackExtension) ext.unloadForHanProvider().getOrThrow()
             ext.sourceRef!!.absoluteFile(appContext).delete()
         }
     }

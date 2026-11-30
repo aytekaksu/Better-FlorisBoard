@@ -346,7 +346,6 @@ class AutocorrectPluginManager internal constructor(
     private val _pluginUiLoading = MutableStateFlow(false)
     private val _pluginUiError = MutableStateFlow(false)
     private val _keyboardUiVisible = MutableStateFlow(false)
-    @Volatile private var replyMessenger = Messenger(ReplyHandler(this, "", -1, 0L))
     @Volatile private var providerPluginUi: AutocorrectPluginUi? = null
 
     val providers = _providers.asStateFlow()
@@ -358,7 +357,6 @@ class AutocorrectPluginManager internal constructor(
     internal fun diagnosticsSnapshot() = diagnostics.snapshot()
     internal fun hostStateSnapshot() = hostState
 
-    @Volatile private var remote: Messenger? = null
     private val activeSessionId: Long? get() = hostState.session?.sessionId?.value
     private val activeSession: AutocorrectSession?
         get() = hostState.session?.let { it.configuration.toAutocorrectSession(it.sessionId) }
@@ -374,11 +372,7 @@ class AutocorrectPluginManager internal constructor(
     private val boundProviderId get() = bindingLease?.providerId?.value.orEmpty()
     private val providerBindingEpoch get() = bindingLease?.epoch?.value ?: hostState.nextBindingEpoch - 1L
     @Synchronized
-    private fun currentPhysicalRemote(): Messenger? {
-        val lease = bindingLease ?: return null
-        val connection = serviceConnection as? LeaseServiceConnection ?: return null
-        return remote.takeIf { connection.lease == lease }
-    }
+    private fun currentPhysicalRemote() = physicalConnectionFor(bindingLease)?.remote
     private val admittedSessionId get() = hostState.session
         ?.takeIf { it.phase == SessionPhase.ACTIVE }?.sessionId?.value ?: -1L
     private val editorGeneration get() = hostState.editorGeneration.value
@@ -387,8 +381,16 @@ class AutocorrectPluginManager internal constructor(
     private val activePluginUiPickerLeaseIds = mutableSetOf<Long>()
     private var pluginUiLifecycleRevision = 0L
     private val pendingPluginUiDocumentJobs = mutableSetOf<Job>()
-    // Android tracks failed bind attempts too; release each retired connection.
-    private var serviceConnection: ServiceConnection? = null
+    // Guarded by the manager monitor. Android tracks failed bind attempts too.
+    private var serviceConnection: LeaseServiceConnection? = null
+
+    private fun physicalConnectionFor(lease: BindingLease?) = serviceConnection?.takeIf { it.lease == lease }
+
+    private fun replacePhysicalConnection(connection: LeaseServiceConnection?) {
+        serviceConnection?.remote = null
+        serviceConnection = connection
+    }
+
     private data class HostCommand(
         val effect: HostEffect,
         val descriptor: AutocorrectPluginDescriptor? = null,
@@ -580,12 +582,8 @@ class AutocorrectPluginManager internal constructor(
 
     private fun executeFinishSession(effect: HostEffect.FinishSession, session: AutocorrectSession?) {
         val sent = synchronized(this) {
-            val service = remote.takeIf {
-                (serviceConnection as? LeaseServiceConnection)?.lease?.let { boundLease ->
-                    boundLease.providerId == effect.lease.providerId &&
-                        boundLease.epoch == effect.lease.epoch
-                } == true
-            }
+            val retiredLease = BindingLease(effect.lease.providerId, effect.lease.epoch)
+            val service = physicalConnectionFor(retiredLease)?.remote
             val captured = finalRequestSnapshots.take(effect.lease)
             val snapshot = captured.takeIf { session?.let(::currentEditorAllowsFinalContent) == true }
             session?.let { active ->
@@ -601,7 +599,7 @@ class AutocorrectPluginManager internal constructor(
                     AutocorrectPluginContract.MSG_FINISH_SESSION,
                     data,
                     service,
-                    retiredLease = BindingLease(effect.lease.providerId, effect.lease.epoch),
+                    retiredLease = retiredLease,
                     contentSession = active,
                     emptyFinalData = emptyData,
                 )
@@ -1572,7 +1570,12 @@ class AutocorrectPluginManager internal constructor(
         send(what, candidateEventBundle(sessionId, candidateId, acceptanceKind))
     }
 
-    private inner class LeaseServiceConnection(val lease: BindingLease) : ServiceConnection {
+    private inner class LeaseServiceConnection(val lease: BindingLease, providerUid: Int) : ServiceConnection {
+        val replyMessenger = Messenger(
+            ReplyHandler(this@AutocorrectPluginManager, lease.providerId.value, providerUid, lease.epoch.value),
+        )
+        var remote: Messenger? = null
+
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             attach(this, binder)
         }
@@ -1614,7 +1617,7 @@ class AutocorrectPluginManager internal constructor(
             return
         }
         val service = Messenger(binder)
-        remote = service
+        connection.remote = service
         recordBinding(state = AutocorrectPluginDiagnosticState.CONNECTED)
         dispatchHost(HostEvent.BindingConnected(connection.lease))
         if (uiClientCount > 0 && hostState.session?.phase != SessionPhase.STARTING) {
@@ -1629,24 +1632,23 @@ class AutocorrectPluginManager internal constructor(
             state = AutocorrectPluginDiagnosticState.DISCONNECTED,
             error = AutocorrectPluginDiagnosticError.SERVICE_DISCONNECTED,
         )
-        loseConnection(connection.lease, ConnectionLossKind.SERVICE_DISCONNECTED)
+        loseConnection(connection, ConnectionLossKind.SERVICE_DISCONNECTED)
     }
 
     @Synchronized
     private fun handleDeadRemote(service: Messenger) {
-        if (remote !== service) return
-        val lease = (serviceConnection as? LeaseServiceConnection)?.lease ?: return
-        if (bindingLease != lease) return
+        val connection = physicalConnectionFor(bindingLease) ?: return
+        if (connection.remote !== service) return
         recordBinding(
             state = AutocorrectPluginDiagnosticState.FAILED,
             error = AutocorrectPluginDiagnosticError.DEAD_REMOTE,
         )
-        loseConnection(lease, ConnectionLossKind.DEAD_REMOTE)
+        loseConnection(connection, ConnectionLossKind.DEAD_REMOTE)
     }
 
-    private fun loseConnection(lease: BindingLease, kind: ConnectionLossKind) {
-        dispatchHost(HostEvent.ConnectionLost(lease, kind, monotonicNow()))
-        remote = null
+    private fun loseConnection(connection: LeaseServiceConnection, kind: ConnectionLossKind) {
+        dispatchHost(HostEvent.ConnectionLost(connection.lease, kind, monotonicNow()))
+        connection.remote = null
         boostedCodePoints = emptySet()
         invalidatePluginUiDocuments()
         reconcileUiBindingDemand()
@@ -1662,7 +1664,7 @@ class AutocorrectPluginManager internal constructor(
             state = AutocorrectPluginDiagnosticState.FAILED,
             error = AutocorrectPluginDiagnosticError.BINDING_DIED,
         )
-        loseConnection(connection.lease, ConnectionLossKind.BINDING_DIED)
+        loseConnection(connection, ConnectionLossKind.BINDING_DIED)
     }
 
     @Synchronized
@@ -1672,7 +1674,7 @@ class AutocorrectPluginManager internal constructor(
             state = AutocorrectPluginDiagnosticState.FAILED,
             error = AutocorrectPluginDiagnosticError.NULL_BINDING,
         )
-        loseConnection(connection.lease, ConnectionLossKind.NULL_BINDING)
+        loseConnection(connection, ConnectionLossKind.NULL_BINDING)
         if (uiClientCount > 0) _pluginUiError.value = true
     }
 
@@ -1683,12 +1685,9 @@ class AutocorrectPluginManager internal constructor(
             reportUiBindFailure(lease)
             return
         }
-        val connection = LeaseServiceConnection(lease)
-        synchronized(this) {
+        val connection = synchronized(this) {
             if (bindingLease != lease) return
-            remote = null
-            serviceConnection = connection
-            replyMessenger = Messenger(ReplyHandler(this, descriptor.id, descriptor.uid, lease.epoch.value))
+            LeaseServiceConnection(lease, descriptor.uid).also(::replacePhysicalConnection)
         }
         recordBinding(
             state = AutocorrectPluginDiagnosticState.STARTED,
@@ -1706,10 +1705,8 @@ class AutocorrectPluginManager internal constructor(
             }
         }.getOrDefault(false)
         val stale = synchronized(this) {
-            if (serviceConnection !== connection) false
-            else if (bindingLease != lease) {
-                serviceConnection = null
-                remote = null
+            if (serviceConnection === connection && bindingLease != lease) {
+                replacePhysicalConnection(null)
                 true
             } else false
         }
@@ -1747,11 +1744,8 @@ class AutocorrectPluginManager internal constructor(
         contentSession: AutocorrectSession? = null,
         emptyFinalData: Bundle? = null,
     ): Boolean {
-        val physical = if (retiredLease == null) {
-            currentPhysicalRemote()
-        } else {
-            remote.takeIf { (serviceConnection as? LeaseServiceConnection)?.lease == retiredLease }
-        } ?: return false
+        val connection = physicalConnectionFor(retiredLease ?: bindingLease) ?: return false
+        val physical = connection.remote ?: return false
         if (service != null && service !== physical) return false
         return try {
             traceAutocorrectPerformance(AutocorrectPerformanceSection.SEND) {
@@ -1762,7 +1756,7 @@ class AutocorrectPluginManager internal constructor(
                 } else data
                 physical.send(Message.obtain(null, what).apply {
                     this.data = outboundData
-                    replyTo = replyMessenger
+                    replyTo = connection.replyMessenger
                 })
             }
             true
@@ -1781,13 +1775,9 @@ class AutocorrectPluginManager internal constructor(
     }
 
     private fun unbindForLease(lease: BindingLease) {
-        val connection: ServiceConnection
-        synchronized(this) {
-            val current = serviceConnection as? LeaseServiceConnection ?: return
-            if (current.lease != lease) return
-            connection = current
-            serviceConnection = null
-            remote = null
+        val connection = synchronized(this) {
+            val current = physicalConnectionFor(lease) ?: return
+            replacePhysicalConnection(null)
             boostedCodePoints = emptySet()
             invalidatePluginUiDocuments()
             reconcileUiBindingDemand()
@@ -1795,6 +1785,7 @@ class AutocorrectPluginManager internal constructor(
             _pluginUi.value = null
             if (uiClientCount > 0 && bindingLease == null) _pluginUiLoading.value = false
             failPending()
+            current
         }
         runCatching { appContext.unbindService(connection) }
         recordBinding(

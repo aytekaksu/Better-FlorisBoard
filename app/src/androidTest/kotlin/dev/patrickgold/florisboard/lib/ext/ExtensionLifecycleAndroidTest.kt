@@ -9,14 +9,16 @@ package dev.patrickgold.florisboard.lib.ext
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.patrickgold.florisboard.ime.nlp.LanguagePackExtension
 import dev.patrickgold.florisboard.ime.theme.ThemeExtension
+import dev.patrickgold.florisboard.lib.cache.CacheManager
 import dev.patrickgold.florisboard.lib.io.FlorisRef
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,77 +31,78 @@ class ExtensionLifecycleAndroidTest {
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun unloadDoesNotDeleteAnUnownedWorkingDirectory() {
-        val externalDir = File(context.cacheDir, "extension-editor-${UUID.randomUUID()}")
-        val sentinel = File(externalDir, "sentinel")
-        assertTrue(externalDir.mkdirs())
-        assertTrue(sentinel.createNewFile())
-        val extension = testExtension()
-        extension.workingDir = externalDir
-
-        try {
-            extension.unload(context)
-
-            assertNull(extension.workingDir)
-            assertTrue(externalDir.isDirectory)
-            assertTrue(sentinel.isFile)
-        } finally {
-            externalDir.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun unloadDeletesOnlyItsRandomRuntimeDirectory() {
+    fun sameIdHanPacksOnlyRetireTheirOwnRuntime() {
         val extensionId = "test.runtime.${UUID.randomUUID().toString().replace("-", "")}"
-        val collidingDir = File(context.cacheDir, extensionId)
-        val sentinel = File(collidingDir, "sentinel")
-        assertTrue(collidingDir.mkdirs())
-        assertTrue(sentinel.createNewFile())
-        val extension = testExtension(extensionId).apply {
-            sourceRef = FlorisRef.assets("ime/theme/org.florisboard.themes")
+        val assetPath = "ime/languagepack/org.florisboard.hanshapebasedbasicpack"
+        val bundled = context.assets.open("$assetPath/extension.json").bufferedReader().use { manifest ->
+            ExtensionJsonConfig.decodeFromString(LanguagePackExtension.serializer(), manifest.readText())
         }
+        fun newPack() = LanguagePackExtension(
+            meta = bundled.meta.copy(id = extensionId),
+            items = bundled.items,
+            hanShapeBasedSQLite = bundled.hanShapeBasedSQLite,
+        ).apply { sourceRef = FlorisRef.assets(assetPath) }
+
+        val first = newPack()
+        val second = newPack()
+        val cacheManager = CacheManager(context)
+        val collidingDir = context.cacheDir.resolve(extensionId)
+        val collidingMarker = collidingDir.resolve("sentinel")
+        assertTrue(collidingDir.mkdir())
 
         try {
-            extension.load(context).getOrThrow()
-            val runtimeDir = extension.workingDir
-            assertNotNull(runtimeDir)
-            requireNotNull(runtimeDir)
-            assertEqualsRuntimeRoot(runtimeDir)
-            assertNotEquals(extensionId, runtimeDir.name)
-            assertTrue(File(runtimeDir, "extension.json").isFile)
-            assertTrue(sentinel.isFile)
+            cacheManager.importer.new().use { importer ->
+                cacheManager.themeEditor.new().use { editor ->
+                    val unownedMarkers = listOf(
+                        collidingMarker,
+                        importer.outputDir.resolve("sentinel"),
+                        editor.extDir.resolve("sentinel"),
+                    )
+                    unownedMarkers.forEach { it.writeText("keep") }
 
-            extension.unload(context)
+                    first.loadForHanProvider(context).getOrThrow()
+                    second.loadForHanProvider(context).getOrThrow()
+                    val firstDb = requireNotNull(first.withHanDatabase { it })
+                    val secondDb = requireNotNull(second.withHanDatabase { it })
+                    assertTrue(firstDb.isReadOnly)
+                    val firstDir = assertRuntimeDirectory(firstDb.path, extensionId)
+                    val secondDir = assertRuntimeDirectory(secondDb.path, extensionId)
+                    assertNotEquals(firstDir, secondDir)
 
-            assertNull(extension.workingDir)
-            assertFalse(runtimeDir.exists())
-            assertTrue(sentinel.isFile)
+                    first.unloadForHanProvider().getOrThrow()
+                    assertFalse(firstDb.isOpen)
+                    assertFalse(first.hasOpenHanDatabase())
+                    assertFalse(firstDir.exists())
+                    assertTrue(secondDb.isOpen)
+                    assertNotNull(
+                        second.withHanDatabase { database ->
+                            assertTrue(database.isReadOnly)
+                            database.rawQuery("SELECT text FROM boshiamy WHERE code = ?", arrayOf("a")).use { rows ->
+                                assertTrue(rows.moveToFirst())
+                                assertEquals("對", rows.getString(0))
+                            }
+                        },
+                    )
+                    assertTrue(secondDir.resolve("extension.json").isFile)
+
+                    second.unloadForHanProvider().getOrThrow()
+                    assertFalse(secondDb.isOpen)
+                    assertFalse(second.hasOpenHanDatabase())
+                    assertFalse(secondDir.exists())
+                    unownedMarkers.forEach { assertEquals("keep", it.readText()) }
+                }
+            }
         } finally {
-            extension.unload(context)
-            collidingDir.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun sameIdInstancesDoNotShareOrDeleteEachOthersRuntime() {
-        val extensionId = "test.runtime.${UUID.randomUUID().toString().replace("-", "")}"
-        val first = testExtension(extensionId).withBundledSource()
-        val second = testExtension(extensionId).withBundledSource()
-
-        try {
-            first.load(context).getOrThrow()
-            second.load(context).getOrThrow()
-            val firstDir = requireNotNull(first.workingDir)
-            val secondDir = requireNotNull(second.workingDir)
-
-            assertNotEquals(firstDir.canonicalPath, secondDir.canonicalPath)
-            first.unload(context)
-            assertFalse(firstDir.exists())
-            assertTrue(secondDir.isDirectory)
-            assertTrue(File(secondDir, "extension.json").isFile)
-        } finally {
-            first.unload(context)
-            second.unload(context)
+            try {
+                first.unloadForHanProvider().getOrThrow()
+            } finally {
+                try {
+                    second.unloadForHanProvider().getOrThrow()
+                } finally {
+                    collidingMarker.delete()
+                    collidingDir.delete()
+                }
+            }
         }
     }
 
@@ -220,16 +223,17 @@ class ExtensionLifecycleAndroidTest {
         }
     }
 
-    private fun ThemeExtension.withBundledSource() = apply {
-        sourceRef = FlorisRef.assets("ime/theme/org.florisboard.themes")
+    private fun assertRuntimeDirectory(databasePath: String, extensionId: String): File {
+        val databaseFile = File(databasePath).canonicalFile
+        val runtimeDir = requireNotNull(databaseFile.parentFile)
+        assertEquals(context.cacheDir.resolve("extension-runtime").canonicalFile, runtimeDir.parentFile)
+        assertNotEquals(extensionId, runtimeDir.name)
+        assertTrue(databaseFile.isFile)
+        assertTrue(runtimeDir.resolve("extension.json").isFile)
+        return runtimeDir
     }
 
-    private fun assertEqualsRuntimeRoot(runtimeDir: File) {
-        assertTrue(runtimeDir.parentFile?.name == "extension-runtime")
-        assertTrue(runtimeDir.parentFile?.parentFile?.canonicalFile == context.cacheDir.canonicalFile)
-    }
-
-    private fun testExtension(id: String = "test.runtime.unowned") = ThemeExtension(
+    private fun testExtension(id: String) = ThemeExtension(
         meta = ExtensionMeta(
             id = id,
             version = "1.0.0",
