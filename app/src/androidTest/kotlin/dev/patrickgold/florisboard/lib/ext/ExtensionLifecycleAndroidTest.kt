@@ -74,13 +74,15 @@ class ExtensionLifecycleAndroidTest {
                     assertFalse(first.hasOpenHanDatabase())
                     assertFalse(firstDir.exists())
                     assertTrue(secondDb.isOpen)
-                    assertNotNull(second.withHanDatabase { database ->
-                        assertTrue(database.isReadOnly)
-                        database.rawQuery("SELECT text FROM boshiamy WHERE code = ?", arrayOf("a")).use { rows ->
-                            assertTrue(rows.moveToFirst())
-                            assertEquals("對", rows.getString(0))
-                        }
-                    })
+                    assertNotNull(
+                        second.withHanDatabase { database ->
+                            assertTrue(database.isReadOnly)
+                            database.rawQuery("SELECT text FROM boshiamy WHERE code = ?", arrayOf("a")).use { rows ->
+                                assertTrue(rows.moveToFirst())
+                                assertEquals("對", rows.getString(0))
+                            }
+                        },
+                    )
                     assertTrue(secondDir.resolve("extension.json").isFile)
 
                     second.unloadForHanProvider().getOrThrow()
