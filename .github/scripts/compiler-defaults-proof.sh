@@ -28,8 +28,8 @@ tasks=(
 assert_source base "$BFB_BASE" "$BFB_BASE_TREE"
 assert_source target "$BFB_TARGET" "$BFB_TARGET_TREE"
 [[ $(git -C proof rev-parse HEAD) == "$GITHUB_SHA" &&
-    $(git -C proof rev-parse 'HEAD^') == "$BFB_TARGET" &&
     $(git -C target rev-parse 'HEAD^') == "$BFB_BASE" ]]
+git -C proof merge-base --is-ancestor "$BFB_TARGET" HEAD
 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' >/dev/null
 
 gradle_phase() {

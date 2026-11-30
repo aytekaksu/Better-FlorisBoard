@@ -13,7 +13,7 @@ def owners = [
     ':lib:kotlin': 'org.jetbrains.kotlin.jvm',
     ':lib:snygg': 'com.android.library',
 ]
-def variantCounts = [:].withDefault { 0 }
+def variants = [:].withDefault { [] }
 def rows = []
 def record = { Object... fields -> rows.add(fields.join('\t')) }
 gradle.beforeProject { project ->
@@ -21,14 +21,7 @@ gradle.beforeProject { project ->
     if (pluginId?.startsWith('com.android.')) {
         project.pluginManager.withPlugin(pluginId) {
             def components = project.extensions.getByName('androidComponents')
-            components.onVariants(components.selector().all(), { variant ->
-                def target = pluginId == 'com.android.library' ? '-' : variant.targetSdk.apiLevel
-                assert variant.minSdk.apiLevel == 26
-                assert target == '-' || target == 36
-                variantCounts[project.path]++
-                record(project.path, 'variant', variant.name, variant.buildType, variant.namespace.get(),
-                       variant.minSdk.apiLevel, target)
-            } as Action)
+            components.onVariants(components.selector().all(), { variant -> variants[project.path].add(variant) } as Action)
         }
     }
 }
@@ -45,7 +38,15 @@ gradle.projectsEvaluated {
             def types = android.buildTypes.names.toList().sort()
             assert android.compileSdk == 36 && android.defaultConfig.minSdk == 26
             assert pluginId != 'com.android.library' || 'beta' in types
-            assert variantCounts[path] > 0
+            assert !variants[path].isEmpty()
+            // AGP disallows reading the variant namespace provider inside onVariants.
+            variants[path].each { variant ->
+                def target = pluginId == 'com.android.library' ? '-' : variant.targetSdk.apiLevel
+                assert variant.minSdk.apiLevel == 26
+                assert target == '-' || target == 36
+                record(path, 'variant', variant.name, variant.buildType, variant.namespace.get(),
+                       variant.minSdk.apiLevel, target)
+            }
             def target = pluginId == 'com.android.library' ? '-' : android.defaultConfig.targetSdk
             assert target == '-' || target == 36
             def java = android.compileOptions
