@@ -35,10 +35,11 @@ A failed sweep leaves the app usable and retries next process start.
 
 ## Archive and manifest validation
 
-The [ZIP gate](../../../app/src/main/kotlin/dev/patrickgold/florisboard/lib/io/ExtensionZipContainerGate.kt) rejects multi-disk/ZIP64 before Commons Compress builds its entry table. It validates
-the latest end record, exact central directory, local/central agreement, bounded
-metadata, and UTF-8 names. Shared record/path decoding does not share acceptance
-policy: [backups](../backup-restore/README.md) allow single-disk ZIP64.
+The [ZIP gate](../../../app/src/main/kotlin/dev/patrickgold/florisboard/lib/io/ExtensionZipContainerGate.kt)
+checks the latest end record, exact central directory, local/central agreement,
+bounded metadata, and UTF-8 names. It rejects multi-disk/ZIP64 before Commons
+Compress indexes entries. [Backups](../backup-restore/README.md#validation-and-staging)
+share record/path decoding but allow single-disk ZIP64.
 
 | Per-archive budget | Limit |
 | --- | ---: |
@@ -83,75 +84,48 @@ show the sanitized provider label.
 ## Bundled assets
 
 [Build generators](../../../app/build.gradle.kts) run once across requested variants.
-Character templates support `@autoKeys("letters")`, `@caseKeys("lower", "upper")`,
-and `@kanaKeys("hira", "full", "half")`, with optional padding. Selector alternatives
-stay explicit, without Unicode case/kana/width conversion. Set `caseAware=false`
-after the optional width in `@autoKeys` to keep ordinary text keys. Unusual code-label
-pairs and exceptional layouts remain literal. Layout IDs may share `arrangementFile`
-without merging labels, modifiers, or subtype choices. Selectors have no text;
-concrete keys supply display/input text, and currency keys output their visible symbol.
+They preserve layout IDs, popups, theme paths, preset order, and Unicode code
+points. Missing or invalid input stops packaging. Cleanup rejects links at owned
+output paths and never follows nested links.
 
-In [bundled currency sets](../../../app/currency-set-manifest.json.in), a
-`primary` symbol takes the five shared alternatives in order. Use `slots` to
-list all six symbols when the set has a different order or alternatives.
-The build derives each key code from the symbol and writes the existing manifest format.
-
-In `app/symbol-layout-sources`, a line like `@key("hyphen")` includes one
-complete key from `fragments/hyphen.json`. Keep layout-specific keys in the
-template. The marker takes the same trailing comma as the key it replaces.
-
-The IPA templates list the displayed glyph once with `glyph` or `autoGlyph`.
-The optional `main` and `relevant` entries keep popup choices in order.
-An entry such as `{"dotted": "◌̩"}` displays the circle but inserts only
-the following code point. Other special labels and keys stay literal.
-
-CJK symbol and modifier templates can use a `widthPair` with `full`, `half`,
-and one shared `popup`. In `main` or `relevant`, `{"otherWidth": true}` uses
-the opposite-width label. For different popups, put a `glyph` key in each branch.
-Character templates can use the same form for both branches of a case or
-manual shift selector. Keep branches and popup choices in order; leave special
-keys and selectors with missing branches literal.
-
-Nine character modifier layouts share `charactersMod/default.json`. The build
-applies their shift and punctuation differences without changing layout paths
-or exported bytes. JIS, Kurdish, Neo2, and Persian2 remain explicit.
-
-The two Western Arabic number pads are the sources for the PC digit order,
-the Bengali advanced pad, and the basic phone pad. The build keeps their
-existing layout paths and bytes. These pads are separate from numeric rows.
-
-Numeric rows are grouped by their popup family and each script's zero digit.
-The Bengali family shares one popup table; Thai and Western Arabic share another.
-Each popup lists its main glyph and alternatives in order. Western Arabic's
-manual shift keys stay literal, including the currency and mirrored keys.
-CJK, Czech, and Neo2 list their keys in [numeric-row-explicit.json](../../../app/numeric-row-explicit.json).
-Czech keys share their popup with the shifted glyph; `"shifted": null` keeps the
-selector without a manual shift key. Neo2's currency popup stays literal.
-
-Generators also expand ordered subtype presets (Han/Bengali exceptions stay
-literal), shared punctuation popups, and themes from
-the static day base plus Material You/night/borderless overlays. One variant list
-defines both families' manifest entries and their overlay order. Both families apply
-the shared borderless layer before family overrides. Selectors replace whole
-rules; `@defines` merge by name. Generation preserves layout IDs/popups, theme
-manifest paths, preset order, and JSON Unicode code points; malformed/missing input
-fails before packaging. Output replacement rejects task-owned path links and never
-follows nested links while deleting.
-
-Bundled popup sources can list URI suffixes as an ordered array. The first
-suffix is the main popup, and the remaining suffixes are alternatives.
-For a popup like `"a": { "auto": ["à", "á"] }`, the first glyph is the main
-choice and the rest are alternatives. One glyph means no alternatives. To
-shorten just the alternatives, write `"relevant": { "auto": ["á", "à"] }`.
-Use one line, with `auto` for case-aware keys or `text` for literal text keys.
-Each glyph is one Unicode code point. Keep mixed lists and special keys literal.
-
-The [bundled Telex manifest](../../../app/composer-extension.json.in) lists
-accent changes by stem, vowel position, and tone keys. `@tone 0 sj ac at` applies
-the acute and dot-below tones to the first vowel of each stem. Shape entries name
-both stems and the shape key. Exceptional replacements stay literal. The build
-writes the same ordered rules to the existing composer extension path; exported
-manifests only differ in formatting.
+- [Character templates](../../../app/character-layout-sources) use `@autoKeys`,
+  `@caseKeys`, and `@kanaKeys` with optional padding. In `@autoKeys`, use
+  `caseAware=false` after the optional width for ordinary text. Keep branches explicit;
+  only concrete keys supply display and input text. IDs can share `arrangementFile`
+  without sharing labels, modifiers, or subtypes. Leave unusual code-label pairs literal.
+- [Symbol templates](../../../app/symbol-layout-sources) include full `@key` fragments
+  with the original comma. Keep layout-specific keys in the template.
+  [IPA](../../../app/character-layout-sources/ipa.json.in) uses `glyph`/`autoGlyph` and
+  ordered `main`/`relevant` popups; `dotted` displays the circle but inserts only the mark.
+  [CJK](../../../app/symbol-layout-sources/symbols/cjk.json.in) shares a popup in
+  `widthPair`; `otherWidth` uses the opposite label. Use separate `glyph` branches
+  for different popups. Full case/manual-shift pairs can use this too. Keep order,
+  incomplete selectors, and special keys intact.
+- [Currency sets](../../../app/currency-set-manifest.json.in) use `primary` plus five
+  shared alternatives, or six `slots` when the symbols or order differ. The symbol
+  is the code and output; the manifest format stays the same.
+- Nine modifier layouts share `charactersMod/default.json`, changing shift and
+  punctuation only. JIS, Kurdish, Neo2, and Persian2 stay literal. Two Western Arabic
+  pads supply PC digit order and the Bengali advanced and basic phone pads, separate
+  from numeric rows. Layout paths and exported bytes stay unchanged.
+- [Numeric row popups](../../../app/numeric-row-popups.json) keep choices in order
+  and group by script zero and family: Bengali, or Thai/Western Arabic. All Western
+  Arabic manual shifts stay literal, including currency and mirrored keys.
+  [CJK, Czech, and Neo2](../../../app/numeric-row-explicit.json) are explicit. Czech
+  shares its popup with the shifted glyph; `"shifted": null` keeps the default key
+  without a manual shift. Neo2's currency popup stays literal.
+- [Popup maps](../../../app/popup-mapping-sources) share punctuation. In compact arrays,
+  put the main URI suffix or glyph first, then alternatives; `relevant` is alternatives
+  only. Use a single line and one code point per glyph: `auto` for case-aware input,
+  `text` for literal input. Keep mixed lists and special keys explicit.
+- [Subtype presets](../../../app/subtype-preset-manifest.json.in) keep Han and Bengali
+  exceptions literal. [Themes](../../../app/theme-overlays) use one variant list for
+  manifests and overlays. Layer Material You, night, and borderless over the static day
+  base. Apply shared borderless before family overrides. Replace whole selector rules;
+  merge `@defines` by name.
+- [Telex](../../../app/composer-extension.json.in) lists stems, vowel positions, and
+  tone keys; shape rules name both stems and the shape key. Keep exceptions literal.
+  Generation preserves rule order and manifest path; only export formatting changes.
 
 ## Runtime owners
 

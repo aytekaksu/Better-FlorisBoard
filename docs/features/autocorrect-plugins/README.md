@@ -40,8 +40,9 @@ readers supply data; session close captures final content.
 
 NLP owns requests and their lifecycle and reads live editor content, including
 pending edits. The [Smartbar controller](../smartbar-candidates/README.md) owns
-candidate publication and shared actions. `KeyboardManager` takes a lazy
-suggestion-session port and a live auto-commit reader without starting either owner.
+candidate publication and shared actions. `KeyboardManager` receives lazy
+suggestions and a live auto-commit reader. Passing those does not start their
+owners, but the first observer updates can.
 
 The built-in catalog serializes lookup and preload for shared Latin and Han
 providers. Lookup waits without creating a provider; preload creates each configured key
