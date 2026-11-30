@@ -13,6 +13,7 @@ import dev.detekt.gradle.DetektCreateBaselineTask
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import java.util.Properties
 
 plugins {
@@ -29,19 +30,8 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-val androidCompilerModules = mapOf(
-    "com.android.application" to listOf(":app", ":autocorrect-provider-fixture"),
-    "com.android.test" to listOf(":benchmark"),
-    "com.android.library" to listOf(
-        ":lib:android",
-        ":lib:autocorrect-api",
-        ":lib:color",
-        ":lib:compose",
-        ":lib:snygg",
-    ),
-)
-for ((pluginId, modules) in androidCompilerModules) {
-    configure(modules.map { project(it) }) {
+subprojects {
+    for (pluginId in listOf("com.android.application", "com.android.test", "com.android.library")) {
         pluginManager.withPlugin(pluginId) {
             val projectMinSdk: String by project
             val projectCompileSdk: String by project
@@ -57,6 +47,17 @@ for ((pluginId, modules) in androidCompilerModules) {
             extensions.configure<KotlinAndroidExtension> {
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
             }
+        }
+    }
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        pluginManager.withPlugin("java") {
+            extensions.configure<JavaPluginExtension> {
+                sourceCompatibility = JavaVersion.VERSION_11
+                targetCompatibility = JavaVersion.VERSION_11
+            }
+        }
+        extensions.configure<KotlinJvmProjectExtension> {
+            compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
         }
     }
 }
