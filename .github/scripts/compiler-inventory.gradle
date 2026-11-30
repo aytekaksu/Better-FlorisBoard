@@ -1,0 +1,81 @@
+import org.gradle.api.Action
+import org.gradle.api.tasks.compile.JavaCompile
+
+def owners = [
+    ':app': 'com.android.application',
+    ':autocorrect-provider-fixture': 'com.android.application',
+    ':benchmark': 'com.android.test',
+    ':lib:android': 'com.android.library',
+    ':lib:autocorrect-api': 'com.android.library',
+    ':lib:autocorrect-host-core': 'org.jetbrains.kotlin.jvm',
+    ':lib:color': 'com.android.library',
+    ':lib:compose': 'com.android.library',
+    ':lib:kotlin': 'org.jetbrains.kotlin.jvm',
+    ':lib:snygg': 'com.android.library',
+]
+def variantCounts = [:].withDefault { 0 }
+def rows = []
+def record = { Object... fields -> rows.add(fields.join('\t')) }
+gradle.beforeProject { project ->
+    def pluginId = owners[project.path]
+    if (pluginId?.startsWith('com.android.')) {
+        project.pluginManager.withPlugin(pluginId) {
+            def components = project.extensions.getByName('androidComponents')
+            components.onVariants(components.selector().all(), { variant ->
+                def target = pluginId == 'com.android.library' ? '-' : variant.targetSdk.apiLevel
+                assert variant.minSdk.apiLevel == 26
+                assert target == '-' || target == 36
+                variantCounts[project.path]++
+                record(project.path, 'variant', variant.name, variant.buildType, variant.namespace.get(),
+                       variant.minSdk.apiLevel, target)
+            } as Action)
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    def projects = gradle.rootProject.subprojects
+    def pluginIds = owners.values().toList().unique()
+    assert projects.findAll { p -> pluginIds.any { p.pluginManager.hasPlugin(it) } }*.path.toSet() == owners.keySet()
+    owners.each { path, pluginId ->
+        def project = gradle.rootProject.project(path)
+        assert pluginIds.findAll { project.pluginManager.hasPlugin(it) } == [pluginId]
+        if (pluginId.startsWith('com.android.')) {
+            def android = project.extensions.getByName('android')
+            def types = android.buildTypes.names.toList().sort()
+            assert android.compileSdk == 36 && android.defaultConfig.minSdk == 26
+            assert pluginId != 'com.android.library' || 'beta' in types
+            assert variantCounts[path] > 0
+            def target = pluginId == 'com.android.library' ? '-' : android.defaultConfig.targetSdk
+            assert target == '-' || target == 36
+            def java = android.compileOptions
+            assert java.sourceCompatibility.toString() == '11' && java.targetCompatibility.toString() == '11'
+            record(path, pluginId, android.compileSdk, android.defaultConfig.minSdk, target, android.namespace,
+                   types.join(','), java.sourceCompatibility, java.targetCompatibility)
+        } else {
+            def java = project.extensions.getByName('java')
+            assert java.sourceCompatibility.toString() == '11' && java.targetCompatibility.toString() == '11'
+            record(path, pluginId, java.sourceCompatibility, java.targetCompatibility)
+        }
+        def javaTasks = project.tasks.withType(JavaCompile)
+        assert !javaTasks.isEmpty()
+        javaTasks.each { task ->
+            def release = task.options.release.orNull
+            assert task.sourceCompatibility == '11' && task.targetCompatibility == '11'
+            assert release == null || release == 11
+            record(path, 'java', task.name, task.sourceCompatibility, task.targetCompatibility, release ?: '-')
+        }
+        def names = project.tasks.names.findAll { it ==~ /compile.*Kotlin/ }.sort()
+        assert !names.isEmpty()
+        assert pluginId != 'org.jetbrains.kotlin.jvm' || names.containsAll(['compileKotlin', 'compileTestKotlin'])
+        names.each { name ->
+            def options = project.tasks.named(name).get().compilerOptions
+            def target = options.jvmTarget.get().target
+            def contracts = options.freeCompilerArgs.get().contains('-opt-in=kotlin.contracts.ExperimentalContracts')
+            assert target == '11'
+            assert path != ':lib:kotlin' || contracts == (name == 'compileKotlin')
+            record(path, 'kotlin', name, target, contracts)
+        }
+    }
+    rows.sort().each { println("BFB_COMPILER_MODEL\t${it}") }
+}

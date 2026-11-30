@@ -1,0 +1,60 @@
+name: One-off compiler defaults parity proof
+
+on:
+  push:
+    branches: [codex/proof-compiler-defaults-1130]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compiler-defaults-proof-1130
+  cancel-in-progress: false
+
+env:
+  BFB_BASE: 21a9ff638afdce3f2fb8ad515d1891866ae6f08f
+  BFB_BASE_TREE: b5665078624a4e3e544d36c792bdae6e034f2b7f
+  BFB_TARGET: a0ae051cee499eea3c965ca9eaf25f40c6536f60
+  BFB_TARGET_TREE: 63ca35c0550ffdb446531d81b3360b623e34259c
+
+jobs:
+  compiler-parity:
+    if: github.repository == 'aytekaksu/Better-FlorisBoard' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout the proof scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: proof
+          persist-credentials: false
+
+      - name: Checkout the exact baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BFB_BASE }}
+          path: base
+          persist-credentials: false
+
+      - name: Checkout the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BFB_TARGET }}
+          fetch-depth: 2
+          path: target
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Verify all effective compiler settings and build ten modules
+        shell: bash
+        run: bash proof/.github/scripts/compiler-defaults-proof.sh
