@@ -236,7 +236,7 @@ val formattedKotlinSources = files(
     appKotlinSourceFile("main", "ime/nlp/plugin/AutocorrectPluginUiFormatting.kt"),
     appKotlinSourceFile("main", "ime/nlp/plugin/AutocorrectPluginUiKeyboard.kt"),
     appKotlinSourceFile("main", "ime/nlp/plugin/AutocorrectPluginUiPresentation.kt"),
-    appKotlinSourceFile("main", "ime/nlp/plugin/AutocorrectTracePolicy.kt"),
+    appKotlinSourceFile("main", "ime/nlp/plugin/AutocorrectTapTrace.kt"),
     appKotlinSourceFile("main", "ime/text/keyboard/TextKeyboardInteractionPolicy.kt"),
     file("lib/snygg/src/main/kotlin/org/florisboard/lib/snygg/SnyggTheme.kt"),
     file("lib/snygg/src/test/kotlin/org/florisboard/lib/snygg/SnyggThemeTest.kt"),
