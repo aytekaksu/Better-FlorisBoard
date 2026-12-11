@@ -15,6 +15,9 @@ merge. A pull request authored by anyone else requires the maintainer to
 approve its current head commit and requires the protected build and validation
 checks to pass; pushing another commit requires a new approval.
 
+Marking a PR ready runs the read-only translation check again. Its completion
+notifies governance, which evaluates the current head using the policy on `main`.
+
 ## Before writing code
 
 - Search [open and closed issues](https://github.com/aytekaksu/Better-FlorisBoard/issues).
