@@ -140,12 +140,11 @@ private fun userDictionaryRequestBundle(
     putLong(DictionaryKeys.ORIGIN_UI_REQUEST_ID, originUiRequestId)
     putStringArrayList(
         DictionaryKeys.LANGUAGE_TAGS,
-        ArrayList(
-            languageTags
-                .map { it.canonicalLanguageTag() ?: INVALID_LANGUAGE_TAG }
-                .distinct()
-                .take(AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAGS)
-        ),
+        languageTags.asSequence()
+            .map { it.canonicalLanguageTag() ?: INVALID_LANGUAGE_TAG }
+            .distinct()
+            .take(AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAGS)
+            .toCollection(ArrayList()),
     )
     putLong(DictionaryKeys.AFTER_ID, afterId.coerceAtLeast(0L))
     putInt(
@@ -182,14 +181,12 @@ fun userDictionaryRequestFromBundle(bundle: Bundle): AutocorrectUserDictionaryRe
     val limit = (bundle.raw(DictionaryKeys.LIMIT) as? Int)
         ?.coerceIn(1, AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE)
         ?: return null
-    if (
-        (operation == AutocorrectUserDictionaryOperation.UPSERT &&
-            (originUiRequestId == 0L || entry == null)) ||
-        (operation == AutocorrectUserDictionaryOperation.DELETE &&
-            (originUiRequestId == 0L || entryId == 0L))
-    ) {
-        return null
+    val incomplete = when (operation) {
+        AutocorrectUserDictionaryOperation.QUERY -> false
+        AutocorrectUserDictionaryOperation.UPSERT -> originUiRequestId == 0L || entry == null
+        AutocorrectUserDictionaryOperation.DELETE -> originUiRequestId == 0L || entryId == 0L
     }
+    if (incomplete) return null
     return AutocorrectUserDictionaryRequest(
         requestId = requestId,
         operation = operation,
@@ -212,13 +209,10 @@ fun userDictionaryResultBundle(
     putString(DictionaryKeys.STATUS, status.name)
     putParcelableArrayList(
         DictionaryKeys.ENTRIES,
-        ArrayList(
-            entries
-                .take(AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE)
-                .mapNotNull { entry ->
-                    entry.validated()?.takeIf { it.id > 0L }?.toDictionaryBundle()
-                },
-        ),
+        entries.asSequence()
+            .take(AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE)
+            .mapNotNull { entry -> entry.validated()?.takeIf { it.id > 0L }?.toDictionaryBundle() }
+            .toCollection(ArrayList()),
     )
     putLong(DictionaryKeys.NEXT_AFTER_ID, nextAfterId?.takeIf { it > 0L } ?: 0L)
 }
@@ -226,30 +220,22 @@ fun userDictionaryResultBundle(
 fun userDictionaryResultFromBundle(
     bundle: Bundle,
 ): Pair<Long, AutocorrectUserDictionaryPage> {
-    val requestId = bundle.raw(DictionaryKeys.REQUEST_ID) as? Long
-    var status = enumValues<AutocorrectUserDictionaryStatus>().firstOrNull {
+    val requestId = bundle.raw(DictionaryKeys.REQUEST_ID) as? Long ?: 0L
+    val status = enumValues<AutocorrectUserDictionaryStatus>().firstOrNull {
         it.name == bundle.raw(DictionaryKeys.STATUS)
     } ?: AutocorrectUserDictionaryStatus.INVALID
     val rawEntries = bundle.raw(DictionaryKeys.ENTRIES) as? ArrayList<*>
-    val entryBundles = rawEntries?.filterIsInstance<Bundle>().orEmpty()
-    val entries = entryBundles
+    val entries = rawEntries.orEmpty().asSequence()
+        .filterIsInstance<Bundle>()
         .take(AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE)
         .mapNotNull { it.toDictionaryEntry()?.takeIf { entry -> entry.id > 0L } }
+        .toList()
     val rawNextAfterId = bundle.raw(DictionaryKeys.NEXT_AFTER_ID) as? Long
-    if (
-        requestId == null ||
-        requestId <= 0L ||
-        rawEntries == null ||
-        rawNextAfterId == null ||
-        rawNextAfterId < 0L ||
-        rawEntries.size > AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE ||
-        entryBundles.size != rawEntries.size ||
-        entries.size != entryBundles.size
-    ) {
-        status = AutocorrectUserDictionaryStatus.INVALID
-    }
-    return (requestId ?: 0L) to AutocorrectUserDictionaryPage(
-        status = status,
+    val validIds = requestId > 0L && rawNextAfterId != null && rawNextAfterId >= 0L
+    // A complete page has one decoded row per input; this also rejects oversized pages.
+    val completePage = rawEntries?.size == entries.size
+    return requestId to AutocorrectUserDictionaryPage(
+        status = if (validIds && completePage) status else AutocorrectUserDictionaryStatus.INVALID,
         entries = entries,
         nextAfterId = rawNextAfterId?.takeIf { it > 0L },
     )

@@ -29,8 +29,6 @@
     <ID>FunctionNaming:Validation.kt:@Composable fun Validation</ID>
   </ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>ComplexCondition:AutocorrectUserDictionary.kt:(operation == AutocorrectUserDictionaryOperation.UPSERT &amp;&amp; (originUiRequestId == 0L || entry == null)) || (operation == AutocorrectUserDictionaryOperation.DELETE &amp;&amp; (originUiRequestId == 0L || entryId == 0L))</ID>
-    <ID>ComplexCondition:AutocorrectUserDictionary.kt:requestId == null || requestId &lt;= 0L || rawEntries == null || rawNextAfterId == null || rawNextAfterId &lt; 0L || rawEntries.size &gt; AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE || entryBundles.size != rawEntries.size || entries.size != entryBundles.size</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginManager.kt:AutocorrectPluginManager$private fun handleUserDictionaryRequest</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginManager.kt:AutocorrectPluginManager$private suspend fun requestCandidates: AutocorrectProviderSuggestionResult?</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginManager.kt:internal fun EditorContent.buildAutocorrectWireRequest: AutocorrectWireRequest?</ID>
