@@ -37,19 +37,24 @@ class BackupArchiveSessionTest :
         }
 
         test("valid declared manifests are decoded from their retained entry") {
+            val preferences = "preferences".encodeToByteArray()
             val snapshot = root.snapshot(
                 "manifest.zip",
-                BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
+                BackupArchive.PREFERENCES_PATH to preferences,
+                "opaque/record" to byteArrayOf(1),
                 BackupArchive.MANIFEST_JSON_NAME to manifestJson(BackupComponent.PREFERENCES),
-                BackupArchive.PREFERENCES_PATH to "preferences".encodeToByteArray(),
+                BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
             )
 
             BackupArchiveSession.open(snapshot).validSession().use { session ->
                 session.archive.availableComponents shouldBe setOf(BackupComponent.PREFERENCES)
                 val plan = session.createPlan(setOf(BackupComponent.PREFERENCES)).validPlan()
                 session.owns(plan) shouldBe true
-                plan.componentsToStage.single().entries.single().archivePath shouldBe
-                    BackupArchive.PREFERENCES_PATH
+                val entry = plan.componentsToStage.single().entries.single()
+                entry.archivePath shouldBe BackupArchive.PREFERENCES_PATH
+                session.withEntry(entry) { zip, bound ->
+                    zip.getInputStream(bound).use { it.readBytes().toList() }
+                } shouldBe preferences.toList()
             }
         }
 
