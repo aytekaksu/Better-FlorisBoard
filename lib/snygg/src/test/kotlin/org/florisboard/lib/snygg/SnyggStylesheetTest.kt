@@ -387,9 +387,10 @@ class SnyggStylesheetTest {
 
         private fun recoveryJson(
             schemaLine: String? = SCHEMA_LINE,
+            defines: String = TEST_DEFINES,
             element: String = """"element": {"background": "#ff0000"}""",
             pressed: String = """"element:pressed": {"foreground": "#ff0000"}""",
-        ) = stylesheetJson(schemaLine, TEST_DEFINES, element, pressed)
+        ) = stylesheetJson(schemaLine, defines, element, pressed)
 
         private inline fun <reified T : SerializationException> assertRecovered(
             json: String,
@@ -446,12 +447,12 @@ class SnyggStylesheetTest {
 
         @Test
         fun `deserialization with invalid value but ignoreInvalidValues=true should succeed`() {
-            assertRecovered<SnyggInvalidValueException>(
-                recoveryJson(
-                    element = """"element": {"background": "#ff0000", "foreground": "sunshine-heaven"}""",
-                ),
-                SnyggJsonConfiguration.of(ignoreInvalidValues = true),
-            )
+            val config = SnyggJsonConfiguration.of(ignoreInvalidValues = true)
+            listOf(
+                recoveryJson(element = """"element": {"background": "#ff0000", "foreground": "sunshine-heaven"}"""),
+                recoveryJson(element = """"element": {"background": "#ff0000", "shadow-elevation": "50%"}"""),
+                recoveryJson(defines = """"@defines": {"--test": "transparent", "--size": "50%"}"""),
+            ).forEach { assertRecovered<SnyggInvalidValueException>(it, config) }
         }
     }
 

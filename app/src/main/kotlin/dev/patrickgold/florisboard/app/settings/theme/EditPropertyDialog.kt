@@ -7,6 +7,7 @@
 package dev.patrickgold.florisboard.app.settings.theme
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -104,7 +105,6 @@ import org.florisboard.lib.snygg.value.SnyggDynamicLightColorValue
 import org.florisboard.lib.snygg.value.SnyggEnumLikeValueEncoder
 import org.florisboard.lib.snygg.value.SnyggPaddingValue
 import org.florisboard.lib.snygg.value.SnyggPercentShapeValue
-import org.florisboard.lib.snygg.value.SnyggPercentageSizeValue
 import org.florisboard.lib.snygg.value.SnyggRoundedCornerDpShapeValue
 import org.florisboard.lib.snygg.value.SnyggRoundedCornerPercentShapeValue
 import org.florisboard.lib.snygg.value.SnyggShapeValue
@@ -158,40 +158,35 @@ internal class ThemePropertyEditSession(
     }
 }
 
-private enum class ShapeCorner {
-    TOP_START,
-    TOP_END,
-    BOTTOM_END,
-    BOTTOM_START;
-
-    @Composable
-    fun label(): String {
-        return stringRes(
-            when (this) {
-                TOP_START -> R.string.enum__shape_corner__top_start
-                TOP_END -> R.string.enum__shape_corner__top_end
-                BOTTOM_END -> R.string.enum__shape_corner__bottom_end
-                BOTTOM_START -> R.string.enum__shape_corner__bottom_start
-            }
-        )
-    }
+private enum class ShapeCorner(@StringRes val label: Int) {
+    TOP_START(R.string.enum__shape_corner__top_start),
+    TOP_END(R.string.enum__shape_corner__top_end),
+    BOTTOM_END(R.string.enum__shape_corner__bottom_end),
+    BOTTOM_START(R.string.enum__shape_corner__bottom_start),
 }
 
-private enum class PaddingValue {
-    TOP,
-    BOTTOM,
-    START,
-    END;
+private enum class PaddingValue(val label: String) {
+    TOP("Top"),
+    BOTTOM("Bottom"),
+    START("Start"),
+    END("End"),
+}
 
-    @Composable
-    fun label(): String {
-        return when (this) {
-            TOP -> "Top"
-            BOTTOM -> "Bottom"
-            START -> "Start"
-            END -> "End"
-        }
-    }
+private enum class SizeUnit(
+    @StringRes val symbol: Int,
+    @StringRes val label: Int,
+    val validation: ValidationRule<String>,
+) {
+    DP(
+        R.string.unit__display_pixel__symbol,
+        R.string.snygg__property_value__dp_size,
+        ExtensionValidation.SnyggDpShapeValue,
+    ),
+    PERCENT(
+        R.string.unit__percent__symbol,
+        R.string.snygg__property_value__percentage_size,
+        ExtensionValidation.SnyggPercentShapeValue,
+    ),
 }
 
 @Composable
@@ -494,7 +489,6 @@ private fun PropertyValueEditor(
                         ?: SnyggDpSizeValue.defaultValue().dp).value.toStringWithoutDotZero()
                     is SnyggSpSizeValue -> (value.sp.takeUnless { it.isUnspecified }
                         ?: SnyggSpSizeValue.defaultValue().sp).value.toStringWithoutDotZero()
-                    is SnyggPercentageSizeValue -> value.percentage.toString()
                 })
             }
             Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -507,13 +501,11 @@ private fun PropertyValueEditor(
                         onValueChange(when (value) {
                             is SnyggDpSizeValue -> SnyggDpSizeValue(size?.dp ?: Dp.Unspecified)
                             is SnyggSpSizeValue -> SnyggSpSizeValue(size?.sp ?: TextUnit.Unspecified)
-                            is SnyggPercentageSizeValue -> SnyggPercentageSizeValue(size ?: 0f)
                         })
                     },
                     isError = when (value) {
                         is SnyggDpSizeValue -> value.dp.isUnspecified || value.dp.value < 0f
                         is SnyggSpSizeValue -> value.sp.isUnspecified || value.sp.value < 1f
-                        is SnyggPercentageSizeValue -> value.percentage < 0f || value.percentage > 1f
                     },
                 )
                 Text(
@@ -521,7 +513,6 @@ private fun PropertyValueEditor(
                     text = when (value) {
                         is SnyggDpSizeValue -> "dp"
                         is SnyggSpSizeValue -> "sp"
-                        is SnyggPercentageSizeValue -> "%"
                     },
                     fontFamily = FontFamily.Monospace,
                 )
@@ -736,7 +727,7 @@ private fun PaddingValueEditor(
         ) {
             FlorisChip(
                 onClick = { showDialogForPaddingValue = side },
-                text = stringRes(R.string.unit__display_pixel__symbol).curlyFormat("v" to size.value.toStringWithoutDotZero()),
+                text = stringRes(SizeUnit.DP.symbol).curlyFormat("v" to size.value.toStringWithoutDotZero()),
                 shape = MaterialTheme.shapes.medium,
             )
         }
@@ -772,9 +763,9 @@ private fun PaddingValueEditor(
     val dialogForPaddingValue = showDialogForPaddingValue
     if (dialogForPaddingValue != null) {
         ValidatedSizeDialog(
-            title = dialogForPaddingValue.label(),
+            title = dialogForPaddingValue.label,
             initialSize = sizeFor(dialogForPaddingValue).value.toStringWithoutDotZero(),
-            validationRule = ExtensionValidation.SnyggDpShapeValue,
+            unit = SizeUnit.DP,
             applyAllLabel = "Apply for all",
             onApply = { size ->
                 val sizeDp = size.toFloat().dp
@@ -802,24 +793,21 @@ private fun ShapeValueEditor(
     var selectedCorner by rememberSaveable(value.encoder()) {
         mutableStateOf<ShapeCorner?>(null)
     }
-    val unit: String
+    val unit: SizeUnit
     val cornerSize: (ShapeCorner) -> String
-    val validationRule: ValidationRule<String>
     val applySize: (String, ShapeCorner?) -> Unit
     when (value) {
         is SnyggDpShapeValue -> {
-            unit = stringRes(R.string.unit__display_pixel__symbol)
+            unit = SizeUnit.DP
             cornerSize = { value.cornerSize(it).value.toStringWithoutDotZero() }
-            validationRule = ExtensionValidation.SnyggDpShapeValue
             applySize = { size, corner ->
                 onValueChange(value.withCornerSize(size.toFloat().dp, corner))
             }
         }
 
         is SnyggPercentShapeValue -> {
-            unit = stringRes(R.string.unit__percent__symbol)
+            unit = SizeUnit.PERCENT
             cornerSize = { value.cornerSize(it).toString() }
-            validationRule = ExtensionValidation.SnyggPercentShapeValue
             applySize = { size, corner ->
                 onValueChange(value.withCornerSize(size.toInt(), corner))
             }
@@ -839,18 +827,19 @@ private fun ShapeValueEditor(
             return
         }
     }
+    val symbol = stringRes(unit.symbol)
     ShapeCornerPreview(
         shape = value.shape,
-        cornerText = { unit.curlyFormat("v" to cornerSize(it)) },
+        cornerText = { symbol.curlyFormat("v" to cornerSize(it)) },
         modifier = modifier,
         onCornerClick = { selectedCorner = it },
     )
     selectedCorner?.let { corner ->
         key(value.encoder(), corner) {
             ValidatedSizeDialog(
-                title = corner.label(),
+                title = stringRes(corner.label),
                 initialSize = cornerSize(corner),
-                validationRule = validationRule,
+                unit = unit,
                 applyAllLabel = stringRes(R.string.settings__theme_editor__property_value_shape_apply_for_all_corners),
                 onApply = { applySize(it, corner) },
                 onApplyToAll = { applySize(it, null) },
@@ -938,7 +927,7 @@ private fun ShapeCornerPreview(
 private fun ValidatedSizeDialog(
     title: String,
     initialSize: String,
-    validationRule: ValidationRule<String>,
+    unit: SizeUnit,
     applyAllLabel: String,
     onApply: (String) -> Unit,
     onApplyToAll: (String) -> Unit,
@@ -946,7 +935,7 @@ private fun ValidatedSizeDialog(
 ) {
     var showValidationErrors by rememberSaveable { mutableStateOf(false) }
     var size by rememberSaveable { mutableStateOf(initialSize) }
-    val sizeValidation = rememberValidationResult(validationRule, size)
+    val sizeValidation = rememberValidationResult(unit.validation, size)
 
     fun applySize(onValid: (String) -> Unit) {
         if (sizeValidation.isInvalid()) {
@@ -967,6 +956,7 @@ private fun ValidatedSizeDialog(
         Column {
             JetPrefTextField(
                 value = size,
+                labelText = stringRes(unit.label),
                 onValueChange = { size = it },
             )
             Validation(showValidationErrors, sizeValidation)
