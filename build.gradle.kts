@@ -515,27 +515,26 @@ val privacySourceCheck by tasks.registering {
             return null
         }
 
-        fun logCalls(source: String, code: String = codeMask(source)) =
-            logStart.findAll(code).mapNotNull { match ->
-                val name = match.groupValues[1]
-                val normalizedName = name.filterNot(Char::isWhitespace)
-                val previous = code.take(match.range.first).trimEnd().takeLastWhile {
-                    it.isLetterOrDigit() || it == '_'
-                }
-                if (previous == "fun") return@mapNotNull null
-                var cursor = match.range.last + 1
-                while (code.getOrNull(cursor)?.isWhitespace() == true) cursor++
-                if (code.getOrNull(cursor) == '(') {
-                    cursor = (balancedEnd(code, cursor) ?: return@mapNotNull null) + 1
-                    while (code.getOrNull(cursor)?.isWhitespace() == true) cursor++
-                } else if (!normalizedName.startsWith("flog")) {
-                    return@mapNotNull null
-                }
-                if (normalizedName.startsWith("flog") && code.getOrNull(cursor) == '{') {
-                    cursor = (balancedEnd(code, cursor) ?: return@mapNotNull null) + 1
-                }
-                Triple(normalizedName, match.range.first, source.substring(match.range.first, cursor))
+        fun logCalls(source: String, code: String = codeMask(source)) = logStart.findAll(code).mapNotNull { match ->
+            val name = match.groupValues[1]
+            val normalizedName = name.filterNot(Char::isWhitespace)
+            val previous = code.take(match.range.first).trimEnd().takeLastWhile {
+                it.isLetterOrDigit() || it == '_'
             }
+            if (previous == "fun") return@mapNotNull null
+            var cursor = match.range.last + 1
+            while (code.getOrNull(cursor)?.isWhitespace() == true) cursor++
+            if (code.getOrNull(cursor) == '(') {
+                cursor = (balancedEnd(code, cursor) ?: return@mapNotNull null) + 1
+                while (code.getOrNull(cursor)?.isWhitespace() == true) cursor++
+            } else if (!normalizedName.startsWith("flog")) {
+                return@mapNotNull null
+            }
+            if (normalizedName.startsWith("flog") && code.getOrNull(cursor) == '{') {
+                cursor = (balancedEnd(code, cursor) ?: return@mapNotNull null) + 1
+            }
+            Triple(normalizedName, match.range.first, source.substring(match.range.first, cursor))
+        }
 
         fun argumentsAt(source: String, offset: Int, code: String = codeMask(source)): List<String> {
             val open = code.indexOf('(', offset)
