@@ -52,6 +52,9 @@ five slots: `{light}`, `{medium-light}`, `{medium}`, `{medium-dark}`, and
 `{dark}`. Each row keeps only its active slots. Use this for all five single
 tones or all 25 ordered pairs when a tone’s position among the words varies.
 In English this marker derives the five single-tone glyphs from the base.
+For a different name order, append `;connector;part|{tones}|part` to the marker.
+The parts without `{tones}` must match the base name's ending. Use a connector
+such as `et` or `,`; equal tones appear once in the name.
 `@namedToneRoles;connector` takes two or four tab-indented
 `@role;untoned glyph;name;ordered keywords` rows using those same five slots.
 English derives five single tones from the base role. Each paired role joins

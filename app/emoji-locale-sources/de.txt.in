@@ -253,11 +253,7 @@
 	@namedToneVariantsByKeywordOrder;{dark}|Enkeltochter|Gesicht|{light}|jung|jünger|Kind|Mädchen|{medium-light}|{medium}|{medium-dark}|munter|strahlend|Tochter
 🧑;Person;erwachsen|erwachsene Person|Mensch|Person
 👱;Person: blondes Haar;blond|blondhaarig|Gesicht|Mensch|Person
-	👱🏻;Person: helle Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|Gesicht|helle Hautfarbe|Mensch|Person
-	👱🏼;Person: mittelhelle Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|Gesicht|Mensch|mittelhelle Hautfarbe|Person
-	👱🏽;Person: mittlere Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|Gesicht|Mensch|mittlere Hautfarbe|Person
-	👱🏾;Person: mitteldunkle Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|Gesicht|Mensch|mitteldunkle Hautfarbe|Person
-	👱🏿;Person: dunkle Hautfarbe, blondes Haar;blond|blondes Haar|blondhaarig|dunkle Hautfarbe|Gesicht|Mensch|Person
+	@namedToneVariantsByKeywordOrder;blond|blondes Haar|blondhaarig|{dark}|Gesicht|{light}|Mensch|{medium-light}|{medium}|{medium-dark}|Person;,;{tones}|blondes Haar
 👨;Mann;erwachsen|Gesicht|Mann
 🧔;Person: Bart;Bart|bärtig|Person|Schnurrbart
 🧔‍♂️;Mann: Bart;Bart|Mann|Mann mit Bart|Mann: Bart

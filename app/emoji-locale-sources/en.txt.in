@@ -261,11 +261,7 @@
 👧+tones;girl;bright-eyed|child|daughter|girl|granddaughter|kid|Virgo|young|younger|zodiac
 🧑+tones;person;adult|person
 👱;person: blond hair;blond|blond-haired|human|person
-	👱🏻;person: light skin tone, blond hair;blond|blond hair|blond-haired|human|light skin tone|person
-	👱🏼;person: medium-light skin tone, blond hair;blond|blond hair|blond-haired|human|medium-light skin tone|person
-	👱🏽;person: medium skin tone, blond hair;blond|blond hair|blond-haired|human|medium skin tone|person
-	👱🏾;person: medium-dark skin tone, blond hair;blond|blond hair|blond-haired|human|medium-dark skin tone|person
-	👱🏿;person: dark skin tone, blond hair;blond|blond hair|blond-haired|dark skin tone|human|person
+	@namedToneVariantsByKeywordOrder;blond|blond hair|blond-haired|{dark}|human|{light}|{medium-light}|{medium}|{medium-dark}|person;,;{tones}|blond hair
 👨+tones;man;adult|bro|man
 🧔+tones;person: beard;beard|bearded|person|whiskers
 🧔‍♂️+tones;man: beard;beard|bearded|man|whiskers
