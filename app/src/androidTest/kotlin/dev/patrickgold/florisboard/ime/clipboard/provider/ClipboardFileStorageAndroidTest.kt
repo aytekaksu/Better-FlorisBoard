@@ -13,11 +13,14 @@ import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardShareRequestFingerprint
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.security.SecureRandom
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,12 +28,23 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ClipboardFileStorageAndroidTest {
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val directory by lazy {
+        ClipboardFileStorage.initialize(context)
+        context.noBackupFilesDir.toPath().resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
+    }
+
+    @Before
+    fun awaitClipboardStartup(): Unit = runBlocking {
+        // Startup can trim the very roots these fixtures install.
+        withTimeout(10_000L) { context.clipboardManager().value.awaitInitialization() }
+    }
 
     @Test
     fun pendingShareSurvivesStartupStyleReconciliationOnlyUntilItsExpiry() {
@@ -744,9 +758,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun recoversMissingAndInvalidLegacyMetadataIdempotently() {
-        ClipboardFileStorage.initialize(context)
-        val directory = context.noBackupFilesDir.toPath()
-            .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
         val missingId = unusedMediaId(directory)
         val invalidId = unusedMediaId(directory, setOf(missingId))
         val missingFile = directory.resolve(missingId.toString())
@@ -816,9 +827,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun reconciliationSanitizesValidLegacyDisplayNames() {
-        ClipboardFileStorage.initialize(context)
-        val directory = context.noBackupFilesDir.toPath()
-            .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
         val mediaId = unusedMediaId(directory)
         val mediaFile = directory.resolve(mediaId.toString())
         val marker = "private-legacy-name"
@@ -906,9 +914,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun reconciliationStreamsLargeMediaHistoryAndKeepsStorageUsable() {
-        ClipboardFileStorage.initialize(context)
-        val directory = context.noBackupFilesDir.toPath()
-            .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
         val mediaIds = unusedMediaIdRange(context, directory, LARGE_HISTORY_ROW_COUNT)
         val deletableId = mediaIds.first
         val recoveredId = mediaIds.last
@@ -960,9 +965,6 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun quarantinesConflictsButRejectsNoncanonicalAndNonregularLegacyFiles() {
-        ClipboardFileStorage.initialize(context)
-        val directory = context.noBackupFilesDir.toPath()
-            .resolve(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
         val conflictId = unusedMediaId(directory)
         val userQualifiedId = unusedMediaId(directory, setOf(conflictId))
         val malformedId = unusedMediaId(directory, setOf(conflictId, userQualifiedId))
