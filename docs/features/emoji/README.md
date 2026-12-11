@@ -32,8 +32,14 @@ The palette's root list uses the glyphs and categories from `en.txt` but drops
 names and keywords as the old generated `root.txt` did. The root asset is no
 longer stored twice. A golden hash test guards the exact original root rows.
 
-All six sources live in `app/emoji-locale-sources`. Each declares five
-tone keywords in light-to-dark order. English owns the categories and base order.
+The [source directory](../../../app/emoji-locale-sources) has one TSV per
+category without variations, except flags. Each glyph has a name and ordered
+`|`-separated keywords for each locale. Edit as UTF-8 text: preserve empty cells,
+encoded punctuation and column order. Each locale includes the table once, e.g.
+`@annotations(objects)` under `[objects]` in English. English sets category order;
+rows in the table set glyph order.
+
+Each locale template declares five tone keywords in light-to-dark order.
 A glyph ending in `+tones` gets five variants after its first code point; an
 immediately following emoji variation selector is omitted only in the variants.
 Keep mixed and irregular glyph lists on tab-indented `@toneVariants([...])` rows.
