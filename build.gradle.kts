@@ -515,9 +515,8 @@ val privacySourceCheck by tasks.registering {
             return null
         }
 
-        fun logCalls(source: String): List<Triple<String, Int, String>> {
-            val code = codeMask(source)
-            return logStart.findAll(code).mapNotNull { match ->
+        fun logCalls(source: String, code: String = codeMask(source)) =
+            logStart.findAll(code).mapNotNull { match ->
                 val name = match.groupValues[1]
                 val normalizedName = name.filterNot(Char::isWhitespace)
                 val previous = code.take(match.range.first).trimEnd().takeLastWhile {
@@ -536,12 +535,10 @@ val privacySourceCheck by tasks.registering {
                     cursor = (balancedEnd(code, cursor) ?: return@mapNotNull null) + 1
                 }
                 Triple(normalizedName, match.range.first, source.substring(match.range.first, cursor))
-            }.toList()
-        }
+            }
 
-        fun topLevelArguments(call: String): List<String> {
-            val code = codeMask(call)
-            val open = code.indexOf('(')
+        fun argumentsAt(source: String, offset: Int, code: String = codeMask(source)): List<String> {
+            val open = code.indexOf('(', offset)
             if (open < 0) return emptyList()
             val close = balancedEnd(code, open) ?: return emptyList()
             val parts = mutableListOf<String>()
@@ -551,22 +548,14 @@ val privacySourceCheck by tasks.registering {
                 if (code[index] in "([{") {
                     index = (balancedEnd(code, index) ?: close - 1) + 1
                 } else if (code[index] == ',') {
-                    parts += call.substring(start, index)
+                    parts += source.substring(start, index)
                     start = ++index
                 } else {
                     index++
                 }
             }
-            if (start < close) parts += call.substring(start, close)
+            if (start < close) parts += source.substring(start, close)
             return parts
-        }
-
-        fun argumentsAt(source: String, start: Int): List<String> {
-            val tail = source.substring(start)
-            val code = codeMask(tail)
-            val open = code.indexOf('(')
-            val close = open.takeIf { it >= 0 }?.let { balancedEnd(code, it) } ?: return emptyList()
-            return topLevelArguments(tail.substring(0, close + 1))
         }
 
         fun templateExpressions(payload: String): List<String> = buildList {
@@ -631,12 +620,12 @@ val privacySourceCheck by tasks.registering {
         }
 
         fun isUnsafeLog(name: String, call: String): Boolean {
-            val arguments = topLevelArguments(call)
             if (name == "Flog.log") return true
+            val code = codeMask(call)
+            val arguments = argumentsAt(call, 0, code)
             if (name.startsWith("Log.")) {
                 return arguments.size >= 3 || arguments.getOrNull(1)?.let(::isUnsafePayload) == true
             }
-            val code = codeMask(call)
             val blockStart = code.indexOf('{')
             val payloads = buildList {
                 if (blockStart >= 0) {
@@ -733,33 +722,31 @@ val privacySourceCheck by tasks.registering {
                 "import dev.patrickgold.florisboard.lib.devtools.flogDebug as privateLog",
             ).all(forbiddenLogImport::matches),
         )
+        val forbiddenSourcePatterns = listOf(forbiddenLogImport, stackTraceOutput, consoleOutput)
         privacySources.files.sorted().forEach { source ->
             val contents = source.readText()
             val path = source.relativeTo(rootDir).invariantSeparatorsPath
             val code = codeMask(contents)
-            forbiddenLogImport.findAll(code).forEach {
-                violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
+            fun reportAt(offset: Int) {
+                violations += "$path:${contents.take(offset).count { it == '\n' } + 1}"
             }
-            logCalls(contents).forEach { (name, offset, call) ->
+            forbiddenSourcePatterns.forEach { pattern ->
+                pattern.findAll(code).forEach { reportAt(it.range.first) }
+            }
+            logCalls(contents, code).forEach { (name, offset, call) ->
                 if (!previousLineMatches(contents, offset, logMarker) && isUnsafeLog(name, call)) {
-                    violations += "$path:${contents.take(offset).count { it == '\n' } + 1}"
+                    reportAt(offset)
                 }
-            }
-            stackTraceOutput.findAll(code).forEach {
-                violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
-            }
-            consoleOutput.findAll(code).forEach {
-                violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
             }
             if (diagnosticExportDeclaration.containsMatchIn(code)) {
                 appendStart.findAll(code).forEach {
-                    val firstArgument = argumentsAt(contents, it.range.first).firstOrNull()
+                    val firstArgument = argumentsAt(contents, it.range.first, code).firstOrNull()
                     if (firstArgument?.let(::isUnsafePayload) == true) {
-                        violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
+                        reportAt(it.range.first)
                     }
                 }
                 exportRendering.findAll(code).forEach {
-                    violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
+                    reportAt(it.range.first)
                 }
                 templateExpressions(contents).filter { expression ->
                     !safeProjection.matches(expression) &&
@@ -768,11 +755,11 @@ val privacySourceCheck by tasks.registering {
             }
             if (path in backupRestoreScreens) {
                 throwableRendering.findAll(code).forEach {
-                    violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
+                    reportAt(it.range.first)
                 }
                 errorMessageArgument.findAll(contents).forEach {
                     if (isUnsafePayload(it.groupValues[1])) {
-                        violations += "$path:${contents.take(it.range.first).count { char -> char == '\n' } + 1}"
+                        reportAt(it.range.first)
                     }
                 }
             }
