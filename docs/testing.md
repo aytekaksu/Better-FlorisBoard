@@ -41,10 +41,13 @@ two-space-indented lines as `HSP method()V`, each with its own flags. The next
 unindented line ends the group. The first method may also use `**(**)**` or
 `<init>(**)**`; keep other wildcards and methods without a preceding class
 rule literal.
-An `@lambdas` block uses an exact class prefix,
-ordered suffixes (e.g. `ids 10,11`), a `class` row, and shared methods with their
-flags (e.g. `HSP invoke()V`), followed by `@end`. Indent the rows inside the
-block two spaces. Keep suffix and method order; leave exceptions as literal rules.
+
+`@lambda Lowner; 7,2 HSP <init>(I)V invoke/1` lists `$$ExternalSyntheticLambda`
+classes 7 then 2. Each gets the given constructor and an optional `invoke/N`
+(0–4 `Object` arguments, `Object` result) with the same flags. Keep the ID list
+within 64 characters and the row within 1,024. Use `@class` for other signatures
+or mixed flags. D8 can renumber these classes: check which callback each calls.
+
 `./gradlew :app:generateBaselineProfile` emits the native `baseline-prof.txt`
 used by Android packaging and the verifier. Keep only the source in Git.
 
