@@ -86,8 +86,8 @@ class SharedActionsControllerTest :
                 fixture.prefs.smartbar.sharedActionsExpanded.init(
                     false,
                     object : PreferenceData.ValuePersistHandler<Boolean> {
-                        override suspend fun onValueChanged(value: Boolean?): Result<Unit> {
-                            writes += requireNotNull(value)
+                        override suspend fun onValueChanged(newValue: Boolean?): Result<Unit> {
+                            writes += requireNotNull(newValue)
                             return Result.success(Unit)
                         }
                     },
@@ -135,12 +135,12 @@ class SharedActionsControllerTest :
                     fixture.prefs.smartbar.sharedActionsExpanded.init(
                         true,
                         object : PreferenceData.ValuePersistHandler<Boolean> {
-                            override suspend fun onValueChanged(value: Boolean?): Result<Unit> {
-                                if (value == false) {
+                            override suspend fun onValueChanged(newValue: Boolean?): Result<Unit> {
+                                if (newValue == false) {
                                     writeStarted.complete(Unit)
                                     resumeWrite.await()
                                 }
-                                stored = requireNotNull(value)
+                                stored = requireNotNull(newValue)
                                 return Result.success(Unit)
                             }
                         },
