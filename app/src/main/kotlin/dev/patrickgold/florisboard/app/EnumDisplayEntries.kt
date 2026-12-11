@@ -79,6 +79,11 @@ private fun <V : Any> describedResourceEntries(
     }
 }
 
+private fun skinTonePreview(tone: EmojiSkinTone, @StringRes labelRes: Int): Triple<EmojiSkinTone, Int, String> {
+    val modifier = if (tone == EmojiSkinTone.DEFAULT) "" else String(Character.toChars(tone.id))
+    return Triple(tone, labelRes, "👋$modifier")
+}
+
 private fun emojiSkinToneEntries(
     vararg entries: Triple<EmojiSkinTone, Int, String>,
 ): @Composable () -> List<ListPreferenceEntry<EmojiSkinTone>> = {
@@ -169,17 +174,12 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
             R.string.enum__emoji_history_update_strategy__manual_sort_append__description),
     ),
     EmojiSkinTone::class to DEFAULT to emojiSkinToneEntries(
-        Triple(EmojiSkinTone.DEFAULT, R.string.enum__emoji_skin_tone__default, "\uD83D\uDC4B"), // 👋
-        Triple(EmojiSkinTone.LIGHT_SKIN_TONE, R.string.enum__emoji_skin_tone__light_skin_tone,
-            "\uD83D\uDC4B\uD83C\uDFFB"), // 👋🏻
-        Triple(EmojiSkinTone.MEDIUM_LIGHT_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_light_skin_tone,
-            "\uD83D\uDC4B\uD83C\uDFFC"), // 👋🏼
-        Triple(EmojiSkinTone.MEDIUM_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_skin_tone,
-            "\uD83D\uDC4B\uD83C\uDFFD"), // 👋🏽
-        Triple(EmojiSkinTone.MEDIUM_DARK_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_dark_skin_tone,
-            "\uD83D\uDC4B\uD83C\uDFFE"), // 👋🏾
-        Triple(EmojiSkinTone.DARK_SKIN_TONE, R.string.enum__emoji_skin_tone__dark_skin_tone,
-            "\uD83D\uDC4B\uD83C\uDFFF"), // 👋🏿
+        skinTonePreview(EmojiSkinTone.DEFAULT, R.string.enum__emoji_skin_tone__default),
+        skinTonePreview(EmojiSkinTone.LIGHT_SKIN_TONE, R.string.enum__emoji_skin_tone__light_skin_tone),
+        skinTonePreview(EmojiSkinTone.MEDIUM_LIGHT_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_light_skin_tone),
+        skinTonePreview(EmojiSkinTone.MEDIUM_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_skin_tone),
+        skinTonePreview(EmojiSkinTone.MEDIUM_DARK_SKIN_TONE, R.string.enum__emoji_skin_tone__medium_dark_skin_tone),
+        skinTonePreview(EmojiSkinTone.DARK_SKIN_TONE, R.string.enum__emoji_skin_tone__dark_skin_tone),
     ),
     EmojiSuggestionType::class to DEFAULT to describedResourceEntries(
         Triple(EmojiSuggestionType.LEADING_COLON, R.string.enum__emoji_suggestion_type__leading_colon,
