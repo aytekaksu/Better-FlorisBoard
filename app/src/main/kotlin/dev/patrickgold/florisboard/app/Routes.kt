@@ -30,7 +30,6 @@ import dev.patrickgold.florisboard.app.devtools.AndroidLocalesScreen
 import dev.patrickgold.florisboard.app.devtools.AndroidSettingsScreen
 import dev.patrickgold.florisboard.app.devtools.DevtoolsScreen
 import dev.patrickgold.florisboard.app.devtools.ExportDebugLogScreen
-import dev.patrickgold.florisboard.app.ext.CheckUpdatesScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionEditScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionExportScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionHomeScreen
@@ -369,7 +368,7 @@ object Routes {
                 ExtensionViewScreen(id = extensionId, routeEntry = navBackStack)
             }
             composableWithDeepLink(Ext.CheckUpdates::class) {
-                CheckUpdatesScreen()
+                ExtensionHomeScreen(updatesOnly = true)
             }
         }
     }

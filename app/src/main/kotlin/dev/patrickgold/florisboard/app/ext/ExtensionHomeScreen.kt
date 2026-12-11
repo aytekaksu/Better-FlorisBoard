@@ -23,8 +23,8 @@ import dev.patrickgold.jetpref.datastore.ui.Preference
 import org.florisboard.lib.compose.stringRes
 
 @Composable
-fun ExtensionHomeScreen() = FlorisScreen {
-    title = stringRes(R.string.ext__home__title)
+fun ExtensionHomeScreen(updatesOnly: Boolean = false) = FlorisScreen {
+    title = stringRes(if (updatesOnly) R.string.ext__check_updates__title else R.string.ext__home__title)
     previewFieldVisible = false
 
     val context = LocalContext.current
@@ -33,9 +33,11 @@ fun ExtensionHomeScreen() = FlorisScreen {
     val extensionIndex by extensionManager.extensions.collectAsState()
 
     content {
-        ImportExtensionBox(navController)
-
+        if (!updatesOnly) {
+            ImportExtensionBox(navController)
+        }
         UpdateBox(extensionIndex = extensionIndex)
+        if (updatesOnly) return@content
 
         Preference(
             icon = Icons.Default.Palette,
