@@ -1631,8 +1631,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
         private val TONE_HEADER = Regex("""^@toneKeywords\((\[.*\])\)$""")
         private val VARIANTS_HEADER = Regex("""^\t@toneVariants\((\[.*\])\)$""")
-        private val REGIONAL_FLAGS_MARKER =
-            Regex("^@regionalFlags$", setOf(RegexOption.MULTILINE, RegexOption.UNIX_LINES))
+        private val annotationTable = Regex("[a-z_]+\\.tsv")
+        private val annotationEntity = Regex("&(?:amp|quot);")
         private val REGION_ID = Regex("[A-Z]{2}")
         private val FLAG_TERMS = mapOf(
             "de" to "Flagge",
@@ -1653,22 +1653,18 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             check(Files.isDirectory(sources.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 "Emoji locale source directory is missing or linked"
             }
-            val files = sources.listFiles()
+            val (tableFiles, files) = sources.listFiles()
                 ?.filterNot { it.name == REGIONAL_FLAGS_FILE }
-                ?.sortedBy(File::getName) ?: error("Cannot list emoji locale sources")
+                ?.sortedBy(File::getName)
+                ?.partition { annotationTable.matches(it.name) } ?: error("Cannot list emoji locale sources")
             check(files.map(File::getName).toSet() == FLAG_TERMS.keys.map { "$it.txt.in" }.toSet()) {
                 "Emoji locale sources must contain exactly the six bundled locales"
             }
-            val templates = files.associate { it.name.removeSuffix(".txt.in") to readSource(it) }
-            val flags = readRegionalFlags(sources.resolve(REGIONAL_FLAGS_FILE))
-            val texts = templates.mapValues { (locale, template) ->
-                val marker = REGIONAL_FLAGS_MARKER.findAll(template).singleOrNull()
-                check(marker != null) { "$locale.txt.in needs exactly one @regionalFlags marker" }
-                if (locale == "en") {
-                    val category = template.take(marker.range.first).lineSequence().lastOrNull { it.startsWith("[") }
-                    check(category == "[flags]") { "English @regionalFlags marker belongs in [flags]" }
-                }
-                template.replaceRange(marker.range, flags.getValue(locale))
+            val tables = tableFiles.associate { "@annotations(${it.nameWithoutExtension})" to readAnnotations(it) } +
+                ("@regionalFlags" to readRegionalFlags(sources.resolve(REGIONAL_FLAGS_FILE)))
+            val texts = files.associate { file ->
+                val locale = file.name.removeSuffix(".txt.in")
+                locale to expandTables(readSource(file), locale, tables)
             }
             val englishSource = expandEnglishToneRows(texts.getValue("en"))
             check(!englishSource.removeSuffix("\n").substringAfterLast('\n').isBlank()) {
@@ -1693,6 +1689,50 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 check(target.mkdirs()) { "Unable to create generated emoji locale directory" }
                 for ((locale, text) in rendered) target.resolve("$locale.txt").writeText(text, Charsets.UTF_8)
             }
+        }
+
+        private fun expandTables(template: String, locale: String, tables: Map<String, Map<String, String>>): String {
+            val remaining = tables.toMutableMap()
+            var category = ""
+            val text = template.lineSequence().joinToString("\n") { line ->
+                if (line.startsWith('[')) category = line
+                if (!line.startsWith("@annotations") && !line.startsWith("@regionalFlags")) return@joinToString line
+                check(line in tables) { "$locale.txt.in references an unknown emoji table" }
+                val rows = checkNotNull(remaining.remove(line)) { "$locale.txt.in needs exactly one $line marker" }
+                val expected = if (line == "@regionalFlags") "flags" else line.removeSurrounding("@annotations(", ")")
+                check(locale != "en" || category == "[$expected]") { "English $line marker belongs in [$expected]" }
+                rows.getValue(locale)
+            }
+            check(remaining.isEmpty()) { "$locale.txt.in needs exactly one ${remaining.keys.first()} marker" }
+            return text
+        }
+
+        private fun readAnnotations(file: File): Map<String, String> {
+            val columns = listOf("glyph") + FLAG_TERMS.keys.flatMap { listOf("$it.name", "$it.keywords") }
+            val lines = readSource(file, "Emoji annotations").removeSuffix("\n").split('\n')
+            check(lines.first() == columns.joinToString("\t")) { "${file.name} needs ordered name and keyword columns" }
+            check(lines.size > 1) { "${file.name} needs at least one emoji" }
+            val rows = lines.drop(1).mapIndexed { index, line ->
+                val cells = line.split('\t')
+                val glyph = cells.first()
+                check(cells.size == columns.size) { "${file.name}:${index + 2} needs all six name and keyword pairs" }
+                check(
+                    isPlainToken(glyph) && glyph.none(Char::isWhitespace) && glyph.first() !in "@[" &&
+                        ENGLISH_TONES !in glyph,
+                ) { "${file.name}:${index + 2} needs a plain glyph" }
+                // Empty fields and encoded punctuation are part of the original annotation stream.
+                check(
+                    cells.drop(1).all { cell ->
+                        cell == cell.trim() && cell.none(Char::isISOControl) &&
+                            ';' !in cell.replace(annotationEntity, "")
+                    },
+                ) { "${file.name}:${index + 2} has an invalid annotation field" }
+                cells
+            }
+            return FLAG_TERMS.keys.mapIndexed { index, locale ->
+                val name = 1 + index * 2
+                locale to rows.joinToString("\n") { "${it.first()};${it[name]};${it[name + 1]}" }
+            }.toMap()
         }
 
         private fun readRegionalFlags(file: File): Map<String, String> {
@@ -3075,15 +3115,22 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             "AG\tAntigua und Barbuda\tAntigua &amp; Barbuda\tAntigua y Barbuda\tAntigua-et-Barbuda\t" +
             "Antigua e Barbuda\tAntígua e Barbuda\n"
         val flagPath = "sources/regional-flags.tsv"
+        val objectsPath = "sources/objects.tsv"
+        val columns = "glyph\tde.name\tde.keywords\ten.name\ten.keywords\tes.name\tes.keywords\t" +
+            "fr.name\tfr.keywords\tit.name\tit.keywords\tpt.name\tpt.keywords\n"
+        val objects = columns +
+            "🔑\tSchlüssel\tTür\tKey\tlock|door\tLlave\tpuerta\tClé\tporte\tChiave\tporta\tChave\ttranca\n" +
+            "🖋️\t\t\tInk &amp; pen\t\tPluma\t\tStylo\t\tPenna\t\tCaneta\t\n"
         val english = "@toneKeywords([\"Light\",\"Medium-light\",\"Medium\",\"Medium-dark\",\"Dark\"])\n" +
-            "# fixture\n[flags]\n@regionalFlags\n[people_body]\n👐;Unused;unused\n" +
+            "# fixture\n[objects]\n@annotations(objects)\n[flags]\n@regionalFlags\n" +
+            "[people_body]\n👐;Unused;unused\n" +
             "\t👐🏻;Unused;unused;annotation\n\t👐🏿;Unused;unused\n" +
             "🤝;Unused;unused\n$englishVariants\n🌡️;Unused;unused\n" +
             "\t🌡️;Unused;unused;annotation\n\t🧊;Unused;unused\n" +
             "✋;Unused;unused\n$handVariants\n" +
             "#;English ignored;opaque\n"
         val template = "@toneKeywords([\"Light\",\"Medium-light\",\"Medium\",\"Medium-dark\",\"Dark\"])\n" +
-            "@inheritEnglishStructure\n@regionalFlags\n#;Localized ignored;opaque;exception\n" +
+            "@inheritEnglishStructure\n@regionalFlags\n@annotations(objects)\n#;Localized ignored;opaque;exception\n" +
             "🌡️;Literal;warm|temperature\n\t🌡️;literal;warm;broken\n\t🧊;Literal choice;Warm|cold\n" +
             "🤝;Handshake;pair|alpha\n👐;Hands;Zulu|alpha\n✋;Hand;base\n$namedVariants\n"
         val names = listOf("de", "en", "es", "fr", "it", "pt")
@@ -3094,6 +3141,7 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             names.forEach { sources.resolve("$it.txt.in").writeText(template, Charsets.UTF_8) }
             sources.resolve("en.txt.in").writeText(english, Charsets.UTF_8)
             root.writeFixture(flagPath, flagTable)
+            root.writeFixture(objectsPath, objects)
             val output = root.resolve("output")
             val generated = output.resolve("ime/media/emoji")
             prepare(root)
@@ -3113,7 +3161,8 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         check(generated.listFiles().orEmpty().map(File::getName).sorted() == names.map { "$it.txt" })
         check(
             generated.resolve("en.txt").readText() ==
-                "# fixture\n[flags]\n🇺🇸;flag: United States;flag\n🇦🇬;flag: Antigua &amp; Barbuda;flag\n" +
+                "# fixture\n[objects]\n🔑;Key;lock|door\n🖋️;Ink &amp; pen;\n" +
+                "[flags]\n🇺🇸;flag: United States;flag\n🇦🇬;flag: Antigua &amp; Barbuda;flag\n" +
                 "[people_body]\n👐;Unused;unused\n" +
                 "\t👐🏻;Unused;unused;annotation\n\t👐🏿;Unused;unused\n" +
                 "🤝;Unused;unused\n\t🫱🏻‍🫲🏿;;Dark|Light|unused\n\t🫱🏻‍🫲🏻;;Light|unused\n" +
@@ -3124,7 +3173,8 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
         )
         check(
             generated.resolve("de.txt").readText() ==
-                "# fixture\n[flags]\n🇺🇸;Flagge: Vereinigte Staaten;Flagge\n" +
+                "# fixture\n[objects]\n🔑;Schlüssel;Tür\n🖋️;;\n" +
+                "[flags]\n🇺🇸;Flagge: Vereinigte Staaten;Flagge\n" +
                 "🇦🇬;Flagge: Antigua und Barbuda;Flagge\n[people_body]\n👐;Hands;Zulu|alpha\n" +
                 "\t👐🏻;;alpha|Light|Zulu\n\t👐🏿;;alpha|Dark|Zulu\n" +
                 "🤝;Handshake;pair|alpha\n\t🫱🏻‍🫲🏿;;alpha|Dark|Light|pair\n" +
@@ -3136,14 +3186,18 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
                 "#;Localized ignored;opaque;exception\n",
         )
         for ((locale, expected) in mapOf(
-            "es" to "🇺🇸;Bandera: Estados Unidos;Bandera\n🇦🇬;Bandera: Antigua y Barbuda;Bandera",
-            "fr" to "🇺🇸;drapeau\u202f: États-Unis;drapeau\n🇦🇬;drapeau\u202f: Antigua-et-Barbuda;drapeau",
-            "it" to "🇺🇸;bandiera: Stati Uniti;bandiera\n🇦🇬;bandiera: Antigua e Barbuda;bandiera",
-            "pt" to "🇺🇸;bandeira: Estados Unidos;bandeira\n🇦🇬;bandeira: Antígua e Barbuda;bandeira",
+            "es" to "🔑;Llave;puerta\n🖋️;Pluma;\n[flags]\n" +
+                "🇺🇸;Bandera: Estados Unidos;Bandera\n🇦🇬;Bandera: Antigua y Barbuda;Bandera",
+            "fr" to "🔑;Clé;porte\n🖋️;Stylo;\n[flags]\n" +
+                "🇺🇸;drapeau\u202f: États-Unis;drapeau\n🇦🇬;drapeau\u202f: Antigua-et-Barbuda;drapeau",
+            "it" to "🔑;Chiave;porta\n🖋️;Penna;\n[flags]\n" +
+                "🇺🇸;bandiera: Stati Uniti;bandiera\n🇦🇬;bandiera: Antigua e Barbuda;bandiera",
+            "pt" to "🔑;Chave;tranca\n🖋️;Caneta;\n[flags]\n" +
+                "🇺🇸;bandeira: Estados Unidos;bandeira\n🇦🇬;bandeira: Antígua e Barbuda;bandeira",
         )) {
-            val flagRows = generated.resolve("$locale.txt").readText().substringAfter("[flags]\n")
+            val rows = generated.resolve("$locale.txt").readText().substringAfter("[objects]\n")
                 .substringBefore("[people_body]\n")
-            check(flagRows == "$expected\n") { "$locale flags changed names, order or punctuation" }
+            check(rows == "$expected\n") { "$locale tables changed names, keywords, order or punctuation" }
         }
         for ((table, reason) in listOf(
             flagTable.replaceFirst("region\tde\ten", "region\ten\tde") to "six locale columns in order",
@@ -3167,6 +3221,26 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
             template.replace("@regionalFlags", "@regionalFlags\n@regionalFlags")
         }
         rejectSource("en", "marker belongs in [flags]") { english.replace("[flags]", "[symbols]") }
+
+        for ((table, reason) in listOf(
+            columns to "needs at least one emoji",
+            objects.replace("de.name", "en.name") to "ordered name and keyword columns",
+            objects.replace("\ttranca", "") to "all six name and keyword pairs",
+            objects.replace("🖋️", "🔑") to "English emoji group is duplicated",
+            objects.replace("🔑", "[objects]") to "needs a plain glyph",
+            objects.replace("&amp;", ";") to "invalid annotation field",
+        )) {
+            exercise(reason) { root -> root.writeFixture(objectsPath, table) }
+        }
+        exercise("unknown emoji table") { root -> Files.delete(root.resolve(objectsPath).toPath()) }
+        exercise("Emoji annotations source is missing or linked") { root ->
+            val outside = root.writeFixture("outside.tsv", objects)
+            Files.delete(root.resolve(objectsPath).toPath())
+            root.linkFixture(objectsPath, outside)
+        }
+        rejectSource("en", "marker belongs in [objects]") { english.replace("[objects]", "[symbols]") }
+        rejectSource("fr", "exactly one @annotations(objects)") { template.replace("@annotations(objects)\n", "") }
+        rejectSource("fr", "exactly one @annotations(objects)") { template + "@annotations(objects)\n" }
 
         for ((replacement, failure) in listOf(
             "\t@namedToneVariants" to "Malformed localized named tone variant marker",
