@@ -37,7 +37,7 @@ class BackupArchiveStagerTest :
 
         test("stages only selected files and preserves an explicit empty component") {
             val preferences = "selected preferences".encodeToByteArray()
-            val snapshot = root.snapshot(
+            val snapshot = root.metadataFirstBackup(
                 "selected-only.zip",
                 BackupArchive.PREFERENCES_PATH to preferences,
                 fixtureDirectory(BackupArchive.KEYBOARD_ROOT),
@@ -62,7 +62,7 @@ class BackupArchiveStagerTest :
         test("creates safe implicit parents for nested selected files") {
             val keyboardPath = "${BackupArchive.KEYBOARD_ROOT}/nested/layout.flex"
             val contents = "keyboard".encodeToByteArray()
-            val snapshot = root.snapshot(
+            val snapshot = root.metadataFirstBackup(
                 "implicit-parents.zip",
                 keyboardPath to contents,
             )
@@ -314,7 +314,7 @@ class BackupArchiveStagerTest :
 
         test("does not stage media for an unselected clipboard component") {
             val textIndex = "[]".encodeToByteArray()
-            val snapshot = root.snapshot(
+            val snapshot = root.metadataFirstBackup(
                 "unselected-media.zip",
                 BackupArchive.CLIPBOARD_TEXT_PATH to textIndex,
                 BackupArchive.CLIPBOARD_IMAGES_PATH to "[]".encodeToByteArray(),
@@ -338,7 +338,7 @@ class BackupArchiveStagerTest :
             val imageIndex = mediaIndexJson(ItemType.IMAGE, sourceId = 42)
             val videoIndex = mediaIndexJson(ItemType.VIDEO, sourceId = 43)
             val selectedMedia = "image".encodeToByteArray()
-            val snapshot = root.snapshot(
+            val snapshot = root.metadataFirstBackup(
                 "selected-media-references.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to imageIndex,
                 BackupArchive.CLIPBOARD_VIDEO_PATH to videoIndex,
@@ -383,7 +383,7 @@ class BackupArchiveStagerTest :
         }
 
         test("returns typed failures for invalid or incomplete clipboard archives") {
-            val malformedSnapshot = root.snapshot(
+            val malformedSnapshot = root.metadataFirstBackup(
                 "malformed-selected-index.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
                 BackupArchive.CLIPBOARD_VIDEO_PATH to "[{ definitely not JSON".encodeToByteArray(),
@@ -406,7 +406,7 @@ class BackupArchiveStagerTest :
                 LinkOption.NOFOLLOW_LINKS,
             ) shouldBe true
 
-            val missingSnapshot = root.snapshot(
+            val missingSnapshot = root.metadataFirstBackup(
                 "missing-selected-media.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
             )
@@ -420,7 +420,7 @@ class BackupArchiveStagerTest :
             }
             missingParent.childCount() shouldBe 0L
 
-            val invalidSourceSnapshot = root.snapshot(
+            val invalidSourceSnapshot = root.metadataFirstBackup(
                 "invalid-source-package.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
                 "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42" to byteArrayOf(1),
@@ -438,7 +438,7 @@ class BackupArchiveStagerTest :
                 .decodeToString()
                 .replace("\"image/png\"", "\"video/mp4\"")
                 .encodeToByteArray()
-            val invalidMimeSnapshot = root.snapshot(
+            val invalidMimeSnapshot = root.metadataFirstBackup(
                 "invalid-mime-before-media.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to invalidMimeIndex,
                 mediaPath to "corrupt if copied".encodeToByteArray(),
@@ -453,7 +453,7 @@ class BackupArchiveStagerTest :
             }
             invalidMimeParent.childCount() shouldBe 0L
 
-            val crossTypeSnapshot = root.snapshot(
+            val crossTypeSnapshot = root.metadataFirstBackup(
                 "cross-type-before-media.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
                 BackupArchive.CLIPBOARD_VIDEO_PATH to mediaIndexJson(ItemType.VIDEO, sourceId = 42),
@@ -478,7 +478,7 @@ class BackupArchiveStagerTest :
             val mediaEntries = sourceIds.map { sourceId ->
                 "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/$sourceId" to byteArrayOf(1)
             }
-            var snapshot = root.snapshot(
+            var snapshot = root.metadataFirstBackup(
                 "aggregate-media-quota.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceIds),
                 *mediaEntries.toTypedArray(),
@@ -508,7 +508,7 @@ class BackupArchiveStagerTest :
         test("verifies referenced media before publishing the staged tree") {
             val imageIndex = mediaIndexJson(ItemType.IMAGE, sourceId = 42)
             val mediaPath = "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42"
-            val snapshot = root.snapshot(
+            val snapshot = root.metadataFirstBackup(
                 "selected-media-checksum.zip",
                 BackupArchive.CLIPBOARD_IMAGES_PATH to imageIndex,
                 mediaPath to "image".encodeToByteArray(),
@@ -548,20 +548,6 @@ private fun mediaIndexJson(type: ItemType, sourceIds: List<Long>): ByteArray {
         """.trimIndent()
     }.encodeToByteArray()
 }
-
-private fun Path.preferencesSnapshot(name: String, contents: ByteArray, stored: Boolean = false): ArchiveSnapshot =
-    snapshot(name, BackupArchive.PREFERENCES_PATH to contents, stored = stored)
-
-private fun Path.snapshot(
-    name: String,
-    vararg entries: Pair<String, ByteArray?>,
-    stored: Boolean = false,
-    packageName: String = "dev.patrickgold.florisboard",
-): ArchiveSnapshot = writeBackupSnapshot(
-    name,
-    listOf(BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(packageName)) + entries,
-    stored,
-)
 
 private fun ArchiveSnapshot.withWrongChecksum(path: String): ArchiveSnapshot = patchCentral(path) { bytes, offset ->
     val crc = bytes.u32(offset + CENTRAL_CRC_OFFSET)
