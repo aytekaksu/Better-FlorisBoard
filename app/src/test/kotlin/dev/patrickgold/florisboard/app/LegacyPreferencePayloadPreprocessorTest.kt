@@ -133,21 +133,16 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
 
         test("version hints distinguish combined and split stores") {
-            val combined = migratedConfig(
-                preferencePayload(
-                    """s;internal__version_last_use;"0.4.6"""",
+            for ((version, expectedMode) in mapOf(
+                "0.4.6" to ImeWindowMode.Fixed.COMPACT,
+                "0.5.2" to ImeWindowMode.Fixed.NORMAL,
+            )) {
+                val source = preferencePayload(
+                    """s;internal__version_last_use;"$version"""",
                     """s;keyboard__one_handed_mode;"END"""",
-                ),
-            )
-            combined.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
-
-            val split = migratedConfig(
-                preferencePayload(
-                    """s;internal__version_last_use;"0.5.2"""",
-                    """s;keyboard__one_handed_mode;"END"""",
-                ),
-            )
-            split.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
+                )
+                withClue("last-use version $version") { migratedPhone(source).fixedMode shouldBe expectedMode }
+            }
 
             val current = preferencePayload(
                 """s;internal__version_last_use;"0.6.0-alpha02"""",
@@ -158,48 +153,36 @@ class LegacyPreferencePayloadPreprocessorTest :
 
         test("version boundaries and semantic names select the intended schema") {
             val combined = preferencePayload("""s;keyboard__one_handed_mode;"END"""")
-            migratedConfig(combined, sourceVersionCode = 104)
-                .getValue(ImeFormFactor.Type.PHONE_PORTRAIT)
-                .fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
-            migratedConfig(combined, sourceVersionCode = 105)
-                .getValue(ImeFormFactor.Type.PHONE_PORTRAIT)
-                .fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
-            migratedConfig(combined, sourceVersionCode = 117)
-                .getValue(ImeFormFactor.Type.PHONE_PORTRAIT)
-                .fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
-            LegacyPreferencePayloadPreprocessor.process(
-                payload = combined,
-                sourceVersionCode = 118,
-            ) shouldBe combined
-
-            migratedConfig(
-                payload = combined,
-                sourceVersionCode = 118,
-                sourceVersionName = "0.5.2",
-            ).getValue(ImeFormFactor.Type.PHONE_PORTRAIT)
-                .fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
+            for ((code, expectedMode) in mapOf(
+                104 to ImeWindowMode.Fixed.COMPACT,
+                105 to ImeWindowMode.Fixed.NORMAL,
+                117 to ImeWindowMode.Fixed.NORMAL,
+            )) {
+                withClue("source version code $code") {
+                    migratedPhone(combined, sourceVersionCode = code).fixedMode shouldBe expectedMode
+                }
+            }
+            withClue("current source version code 118") {
+                LegacyPreferencePayloadPreprocessor.process(combined, sourceVersionCode = 118) shouldBe combined
+            }
+            withClue("source version name wins over code 118") {
+                migratedPhone(combined, sourceVersionCode = 118, sourceVersionName = "0.5.2").fixedMode shouldBe
+                    ImeWindowMode.Fixed.NORMAL
+            }
         }
 
         test("split stores recover combined intent only with an old install marker") {
-            val recovered = migratedConfig(
-                preferencePayload(
-                    """s;internal__version_on_install;"0.4.6"""",
+            for ((version, expectedMode) in mapOf(
+                "0.4.6" to ImeWindowMode.Fixed.COMPACT,
+                "0.5.0" to ImeWindowMode.Fixed.NORMAL,
+            )) {
+                val source = preferencePayload(
+                    """s;internal__version_on_install;"$version"""",
                     """s;internal__version_last_use;"0.5.2"""",
                     """s;keyboard__one_handed_mode;"START"""",
-                ),
-            )
-            recovered.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe
-                ImeWindowMode.Fixed.COMPACT
-
-            val nativeSplit = migratedConfig(
-                preferencePayload(
-                    """s;internal__version_on_install;"0.5.0"""",
-                    """s;internal__version_last_use;"0.5.2"""",
-                    """s;keyboard__one_handed_mode;"START"""",
-                ),
-            )
-            nativeSplit.getValue(ImeFormFactor.Type.PHONE_PORTRAIT).fixedMode shouldBe
-                ImeWindowMode.Fixed.NORMAL
+                )
+                withClue("install version $version") { migratedPhone(source).fixedMode shouldBe expectedMode }
+            }
         }
 
         test("landscape settings cover five legacy form factors but never desktop") {
@@ -337,15 +320,12 @@ class LegacyPreferencePayloadPreprocessorTest :
                     ),
                 ),
             )
-            val config = migratedConfig(
-                payload = preferencePayload(
-                    """s;keyboard__one_handed_mode;"START"""",
-                    """i;keyboard__one_handed_mode_scale_factor;70""",
-                ),
-                base = mapOf(type to current),
+            val migrated = mergePhone(
+                base = current,
                 sourceVersionCode = 104,
+                """s;keyboard__one_handed_mode;"START"""",
+                """i;keyboard__one_handed_mode_scale_factor;70""",
             )
-            val migrated = config.getValue(type)
             val compact = migrated.fixedProps.getValue(ImeWindowMode.Fixed.COMPACT)
 
             migrated.fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
@@ -356,18 +336,13 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
 
         test("split Merge preserves active state when the enabled field is absent") {
-            val type = ImeFormFactor.Type.PHONE_PORTRAIT
-            val current = ImeWindowConfig(
-                mode = ImeWindowMode.FIXED,
-                fixedMode = ImeWindowMode.Fixed.COMPACT,
-            )
-            val config = migratedConfig(
-                payload = preferencePayload("""s;keyboard__one_handed_mode;"START""""),
-                base = mapOf(type to current),
+            val config = mergePhone(
+                base = ImeWindowConfig(mode = ImeWindowMode.FIXED, fixedMode = ImeWindowMode.Fixed.COMPACT),
                 sourceVersionCode = 105,
+                """s;keyboard__one_handed_mode;"START"""",
             )
 
-            config.getValue(type).fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
+            config.fixedMode shouldBe ImeWindowMode.Fixed.COMPACT
         }
 
         test("partial Merge updates only represented Compact geometry") {
@@ -377,47 +352,32 @@ class LegacyPreferencePayloadPreprocessorTest :
             val compactConstraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.COMPACT)
             val current = ImeWindowConfig.Default
 
-            val heightOnly = migratedConfig(
-                payload = preferencePayload("""i;keyboard__height_factor_portrait;120"""),
-                base = mapOf(type to current),
-                sourceVersionCode = 104,
-            ).getValue(type)
+            val heightOnly = mergePhone(current, 104, """i;keyboard__height_factor_portrait;120""")
             val heightCompact = heightOnly.fixedProps.getValue(ImeWindowMode.Fixed.COMPACT)
             heightCompact shouldBe compactConstraints.defaultProps.copy(
                 keyboardHeight = normalConstraints.defKeyboardHeight * 1.2f * 0.8f,
             ).constrained(compactConstraints)
 
-            val offsetOnly = migratedConfig(
-                payload = preferencePayload("""i;keyboard__bottom_offset_portrait;12"""),
-                base = mapOf(type to current),
-                sourceVersionCode = 104,
-            ).getValue(type)
+            val offsetOnly = mergePhone(current, 104, """i;keyboard__bottom_offset_portrait;12""")
             offsetOnly.fixedProps.getValue(ImeWindowMode.Fixed.COMPACT) shouldBe
                 compactConstraints.defaultProps.copy(paddingBottom = 12.dp).constrained(compactConstraints)
 
-            val disabledOnly = migratedConfig(
-                payload = preferencePayload("""b;keyboard__one_handed_mode_enabled;false"""),
-                base = mapOf(type to current),
-                sourceVersionCode = 105,
-            ).getValue(type)
+            val disabledOnly = mergePhone(current, 105, """b;keyboard__one_handed_mode_enabled;false""")
             disabledOnly.fixedMode shouldBe ImeWindowMode.Fixed.NORMAL
             disabledOnly.fixedProps.getValue(ImeWindowMode.Fixed.COMPACT) shouldBe compactConstraints.defaultProps
         }
 
         test("Merge disables Compact without replacing newer fixed modes") {
-            val type = ImeFormFactor.Type.PHONE_PORTRAIT
-            val disabled = preferencePayload("""b;keyboard__one_handed_mode_enabled;false""")
-
             mapOf(
                 ImeWindowMode.Fixed.COMPACT to ImeWindowMode.Fixed.NORMAL,
                 ImeWindowMode.Fixed.THUMBS to ImeWindowMode.Fixed.THUMBS,
             ).forEach { (currentMode, expectedMode) ->
-                val config = migratedConfig(
-                    payload = disabled,
-                    base = mapOf(type to ImeWindowConfig.Default.copy(fixedMode = currentMode)),
+                val config = mergePhone(
+                    base = ImeWindowConfig.Default.copy(fixedMode = currentMode),
                     sourceVersionCode = 105,
+                    """b;keyboard__one_handed_mode_enabled;false""",
                 )
-                withClue(currentMode) { config.getValue(type).fixedMode shouldBe expectedMode }
+                withClue(currentMode) { config.fixedMode shouldBe expectedMode }
             }
         }
 
@@ -435,20 +395,32 @@ class LegacyPreferencePayloadPreprocessorTest :
         }
     })
 
+private fun mergePhone(base: ImeWindowConfig, sourceVersionCode: Int, vararg lines: String): ImeWindowConfig =
+    migratedPhone(preferencePayload(*lines), base, sourceVersionCode)
+
+private fun migratedPhone(
+    payload: String,
+    base: ImeWindowConfig? = null,
+    sourceVersionCode: Int? = null,
+    sourceVersionName: String? = null,
+): ImeWindowConfig {
+    val type = ImeFormFactor.Type.PHONE_PORTRAIT
+    return migratedConfig(payload, base?.let { mapOf(type to it) }, sourceVersionCode, sourceVersionName).getValue(type)
+}
+
 private fun migratedConfig(
     payload: String,
     base: ImeWindowConfigByType? = null,
     sourceVersionCode: Int? = null,
     sourceVersionName: String? = null,
-): ImeWindowConfigByType {
-    val processed = LegacyPreferencePayloadPreprocessor.process(
+): ImeWindowConfigByType = decodeWindowConfig(
+    LegacyPreferencePayloadPreprocessor.process(
         payload = payload,
         baseWindowConfig = base,
         sourceVersionCode = sourceVersionCode,
         sourceVersionName = sourceVersionName,
-    )
-    return decodeWindowConfig(processed)
-}
+    ),
+)
 
 private fun decodeWindowConfig(payload: String): ImeWindowConfigByType {
     val entry = payload.lineSequence()

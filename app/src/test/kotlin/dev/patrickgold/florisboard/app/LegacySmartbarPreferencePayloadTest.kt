@@ -25,12 +25,10 @@ import kotlinx.serialization.json.put
 class LegacySmartbarPreferencePayloadTest :
     FunSpec({
         test("fixed-row defaults become a shared arrangement") {
-            val processed = processSmartbar(
-                preferencePayload(
-                    """b;smartbar__secondary_row_enabled;true""",
-                    preferenceString("smartbar__actions", "[]"),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 63,
+                """b;smartbar__secondary_row_enabled;true""",
+                preferenceString("smartbar__actions", "[]"),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
@@ -48,12 +46,10 @@ class LegacySmartbarPreferencePayloadTest :
                 KeyCode.IME_UI_MODE_CLIPBOARD,
                 KeyCode.IME_UI_MODE_MEDIA,
             )
-            val processed = processSmartbar(
-                preferencePayload(
-                    """b;smartbar__secondary_row_expanded;true""",
-                    preferenceString("smartbar__actions", storedOrder),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 69,
+                """b;smartbar__secondary_row_expanded;true""",
+                preferenceString("smartbar__actions", storedOrder),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
@@ -68,17 +64,12 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("typed rows preserve row selection and disabled secondary tools") {
-            val processed = processSmartbar(
-                preferencePayload(
-                    preferenceString(
-                        "smartbar__primary_actions_row_type",
-                        "CLIPBOARD_CURSOR_TOOLS",
-                    ),
-                    preferenceString("smartbar__secondary_actions_row_type", "QUICK_ACTIONS"),
-                    """b;smartbar__secondary_actions_enabled;false""",
-                    preferenceString("smartbar__quick_actions", "[]"),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 70,
+                preferenceString("smartbar__primary_actions_row_type", "CLIPBOARD_CURSOR_TOOLS"),
+                preferenceString("smartbar__secondary_actions_row_type", "QUICK_ACTIONS"),
+                """b;smartbar__secondary_actions_enabled;false""",
+                preferenceString("smartbar__quick_actions", "[]"),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
@@ -90,18 +81,13 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("typed-row extended layout normalizes the retired compact action") {
-            val processed = processSmartbar(
-                preferencePayload(
-                    """b;smartbar__secondary_actions_expanded;true""",
-                    preferenceString(
-                        "smartbar__quick_actions",
-                        legacyActionList(
-                            KeyCode.COMPACT_LAYOUT_TO_RIGHT,
-                            KeyCode.SETTINGS,
-                        ),
-                    ),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 88,
+                """b;smartbar__secondary_actions_expanded;true""",
+                preferenceString(
+                    "smartbar__quick_actions",
+                    legacyActionList(KeyCode.COMPACT_LAYOUT_TO_RIGHT, KeyCode.SETTINGS),
+                ),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
@@ -164,41 +150,35 @@ class LegacySmartbarPreferencePayloadTest :
                 """b;smartbar__secondary_row_expanded;true""",
                 """b;smartbar__secondary_actions_enabled;false""",
             )
-            listOf(62, 89).forEach { versionCode ->
-                processSmartbar(mixed, sourceVersionCode = versionCode) shouldBe mixed
-            }
-            listOf(63, 69).forEach { versionCode ->
-                migratedLayout(
-                    processSmartbar(mixed, sourceVersionCode = versionCode),
-                ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
-            }
-            listOf(70, 88).forEach { versionCode ->
-                migratedLayout(
-                    processSmartbar(mixed, sourceVersionCode = versionCode),
-                ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
+            val extended = SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+            val shared = SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
+
+            // A missing layout expectation means the input must survive byte for byte.
+            fun checkVersion(expectedLayout: SmartbarLayout?, code: Int? = null, name: String? = null) {
+                withClue("source code $code, name $name") {
+                    val processed = processSmartbar(mixed, sourceVersionCode = code, sourceVersionName = name)
+                    when (expectedLayout) {
+                        null -> processed shouldBe mixed
+                        else -> migratedLayout(processed) shouldBe expectedLayout
+                    }
+                }
             }
 
-            listOf("0.3.14-beta06", "0.4.0-alpha03").forEach { versionName ->
-                processSmartbar(mixed, sourceVersionName = versionName) shouldBe mixed
+            val versionCodes = mapOf(62 to null, 63 to extended, 69 to extended, 70 to shared, 88 to shared, 89 to null)
+            for ((code, expected) in versionCodes) {
+                checkVersion(expected, code = code)
             }
-            listOf("0.3.14-beta07", "0.3.14-beta13").forEach { versionName ->
-                migratedLayout(
-                    processSmartbar(mixed, sourceVersionName = versionName),
-                ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+            for ((name, expected) in mapOf(
+                "0.3.14-beta06" to null,
+                "0.3.14-beta07" to extended,
+                "0.3.14-beta13" to extended,
+                "0.3.14-beta14" to shared,
+                "0.4.0-alpha02" to shared,
+                "0.4.0-alpha03" to null,
+            )) {
+                checkVersion(expected, name = name)
             }
-            listOf("0.3.14-beta14", "0.4.0-alpha02").forEach { versionName ->
-                migratedLayout(
-                    processSmartbar(mixed, sourceVersionName = versionName),
-                ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
-            }
-
-            migratedLayout(
-                processSmartbar(
-                    mixed,
-                    sourceVersionCode = 89,
-                    sourceVersionName = "0.3.14-beta13",
-                ),
-            ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+            checkVersion(extended, code = 89, name = "0.3.14-beta13")
         }
 
         test("install metadata only vetoes schemas which were already canonical") {
@@ -207,8 +187,10 @@ class LegacySmartbarPreferencePayloadTest :
                     preferenceString("internal__version_on_install", installVersion),
                     """b;smartbar__secondary_row_expanded;true""",
                 )
-                migratedLayout(processSmartbar(installedBeforeActionRows)) shouldBe
-                    SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+                withClue("install version $installVersion") {
+                    migratedLayout(processSmartbar(installedBeforeActionRows)) shouldBe
+                        SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+                }
             }
 
             val installedCanonical = preferencePayload(
@@ -219,25 +201,21 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("unrecognized debug version names fall back to structural markers") {
-            val fixedDebug = preferencePayload(
-                """b;smartbar__secondary_row_expanded;true""",
-            )
-            migratedLayout(
-                processSmartbar(
-                    fixedDebug,
-                    sourceVersionName = "0.3.14-debug-deadbeef",
+            for ((versionName, line, expectedLayout) in listOf(
+                Triple(
+                    "0.3.14-debug-deadbeef",
+                    """b;smartbar__secondary_row_expanded;true""",
+                    SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED,
                 ),
-            ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
-
-            val typedDebug = preferencePayload(
-                """b;smartbar__secondary_actions_enabled;false""",
-            )
-            migratedLayout(
-                processSmartbar(
-                    typedDebug,
-                    sourceVersionName = "0.4.0-debug-deadbeef",
+                Triple(
+                    "0.4.0-debug-deadbeef",
+                    """b;smartbar__secondary_actions_enabled;false""",
+                    SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED,
                 ),
-            ) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
+            )) {
+                val processed = processSmartbar(preferencePayload(line), sourceVersionName = versionName)
+                withClue("source version name $versionName") { migratedLayout(processed) shouldBe expectedLayout }
+            }
         }
 
         test("typed markers win without metadata and each schema reads only its own aliases") {
@@ -257,25 +235,14 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("last valid wire values survive malformed duplicates and old action fallback") {
-            val processed = processSmartbar(
-                preferencePayload(
-                    """b;smartbar__secondary_actions_enabled;false""",
-                    """b;smartbar__secondary_actions_enabled;malformed""",
-                    preferenceString(
-                        "smartbar__primary_actions_row_type",
-                        "CLIPBOARD_CURSOR_TOOLS",
-                    ),
-                    """s;smartbar__primary_actions_row_type;not-json""",
-                    preferenceString(
-                        "smartbar__quick_actions",
-                        "malformed-json",
-                    ),
-                    preferenceString(
-                        "smartbar__actions",
-                        legacyActionList(KeyCode.SETTINGS, KeyCode.UNDO),
-                    ),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 70,
+                """b;smartbar__secondary_actions_enabled;false""",
+                """b;smartbar__secondary_actions_enabled;malformed""",
+                preferenceString("smartbar__primary_actions_row_type", "CLIPBOARD_CURSOR_TOOLS"),
+                """s;smartbar__primary_actions_row_type;not-json""",
+                preferenceString("smartbar__quick_actions", "malformed-json"),
+                preferenceString("smartbar__actions", legacyActionList(KeyCode.SETTINGS, KeyCode.UNDO)),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
@@ -288,14 +255,12 @@ class LegacySmartbarPreferencePayloadTest :
         }
 
         test("malformed legacy values safely reconstruct historical defaults") {
-            val processed = processSmartbar(
-                preferencePayload(
-                    """b;smartbar__secondary_actions_enabled;maybe""",
-                    preferenceString("smartbar__primary_actions_row_type", "UNKNOWN"),
-                    preferenceString("smartbar__secondary_actions_row_type", "UNKNOWN"),
-                    preferenceString("smartbar__quick_actions", "not-json"),
-                ),
+            val processed = processSmartbarLines(
                 sourceVersionCode = 70,
+                """b;smartbar__secondary_actions_enabled;maybe""",
+                preferenceString("smartbar__primary_actions_row_type", "UNKNOWN"),
+                preferenceString("smartbar__secondary_actions_row_type", "UNKNOWN"),
+                preferenceString("smartbar__quick_actions", "not-json"),
             )
 
             migratedLayout(processed) shouldBe SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
@@ -415,6 +380,9 @@ class LegacySmartbarPreferencePayloadTest :
             LegacyPreferencePayload.parse(windowProcessed).hasKey("keyboard__window_config") shouldBe true
         }
     })
+
+private fun processSmartbarLines(sourceVersionCode: Int, vararg lines: String): String =
+    processSmartbar(preferencePayload(*lines), sourceVersionCode = sourceVersionCode)
 
 private fun processSmartbar(
     payload: String,
