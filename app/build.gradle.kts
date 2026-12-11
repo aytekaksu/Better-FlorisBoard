@@ -164,7 +164,7 @@ abstract class GenerateBuiltInThemeAssets : GeneratedAssetsTask() {
             |$themes
             |  ]
             |}
-            """.trimMargin() + "\n"
+        """.trimMargin() + "\n"
     }
 
     private fun writeStylesheet(
