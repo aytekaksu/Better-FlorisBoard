@@ -881,15 +881,16 @@ object ClipboardFileStorage {
                     externalCapabilityBootCount = observedBootCount,
                 )
             }
-            val durableRetained =
-                historyRoots +
-                    MetadataStore.systemRoots() +
-                    MetadataStore.pasteRoots(now) +
-                    MetadataStore.quarantinedRoots(observedBootCount)
+            // Snapshot caller-owned roots before running any deletion callbacks.
+            val retainedHistory = historyRoots.toSet()
             val failed = linkedSetOf<OwnedClipboardMediaUri>()
             for (info in MetadataStore.all()) {
                 val ownedUri = ownedUriFromInfo(info) ?: continue
-                if (ownedUri in durableRetained) {
+                val isRetained = ownedUri in retainedHistory ||
+                    info.isSystemRoot ||
+                    info.pasteRetainedUntilMs > now ||
+                    externalCapabilityIsQuarantined(info.externalCapabilityBootCount, observedBootCount)
+                if (isRetained) {
                     if (info.ownershipState != ClipboardMediaOwnershipState.ACTIVE) {
                         runCatching {
                             MetadataStore.update(info.withSettledOwnership(ClipboardMediaOwnershipState.ACTIVE))
@@ -1933,11 +1934,6 @@ object ClipboardFileStorage {
 
         fun systemRoots(): Set<OwnedClipboardMediaUri> =
             rootsMatching(ClipboardFileInfo::isSystemRoot)
-
-        fun quarantinedRoots(currentBootCount: Int): Set<OwnedClipboardMediaUri> =
-            rootsMatching {
-                externalCapabilityIsQuarantined(it.externalCapabilityBootCount, currentBootCount)
-            }
 
         fun pasteRoots(now: Long): Set<OwnedClipboardMediaUri> =
             rootsMatching { it.pasteRetainedUntilMs > now }
