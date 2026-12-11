@@ -24,7 +24,7 @@ class BackupArchiveSessionTest :
         }
 
         test("valid legacy sessions retain exact entries and create plans") {
-            val snapshot = root.preferencesZip("legacy.zip", "preferences".encodeToByteArray())
+            val snapshot = root.preferencesSnapshot("legacy.zip", "preferences".encodeToByteArray())
 
             BackupArchiveSession.open(snapshot).validSession().use { session ->
                 session.archive.availableComponents shouldBe setOf(BackupComponent.PREFERENCES)
@@ -79,7 +79,7 @@ class BackupArchiveSessionTest :
         }
 
         test("entry and plan provenance uses identity rather than matching paths") {
-            val snapshot = root.preferencesZip("provenance.zip", "preferences".encodeToByteArray())
+            val snapshot = root.preferencesSnapshot("provenance.zip", "preferences".encodeToByteArray())
             val first = BackupArchiveSession.open(snapshot).validSession()
             val second = BackupArchiveSession.open(snapshot).validSession()
             try {
@@ -113,13 +113,13 @@ class BackupArchiveSessionTest :
         }
 
         test("encrypted and unsupported compression entries fail before control decoding") {
-            val encrypted = root.preferencesZip("encrypted.zip")
+            val encrypted = root.preferencesSnapshot("encrypted.zip")
                 .patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(offset + CENTRAL_FLAGS_OFFSET, bytes.u16(offset + CENTRAL_FLAGS_OFFSET) or 1)
                 }
             BackupArchiveSession.open(encrypted) shouldRejectArchiveWith ArchiveFailure.UNSUPPORTED_ENTRY
 
-            val unsupported = root.preferencesZip("unsupported-method.zip")
+            val unsupported = root.preferencesSnapshot("unsupported-method.zip")
                 .patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(offset + CENTRAL_METHOD_OFFSET, 12)
                 }
@@ -127,13 +127,13 @@ class BackupArchiveSessionTest :
         }
 
         test("local headers must match retained central directory facts and bounds") {
-            val methodMismatch = root.preferencesZip("local-method.zip")
+            val methodMismatch = root.preferencesSnapshot("local-method.zip")
                 .patchLocal(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(offset + LOCAL_METHOD_OFFSET, ZipEntry.STORED)
                 }
             BackupArchiveSession.open(methodMismatch) shouldRejectArchiveWith ArchiveFailure.INVALID_ENTRY
 
-            val flagMismatch = root.preferencesZip("local-flags.zip")
+            val flagMismatch = root.preferencesSnapshot("local-flags.zip")
                 .patchLocal(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(
                         offset + LOCAL_FLAGS_OFFSET,
@@ -142,7 +142,7 @@ class BackupArchiveSessionTest :
                 }
             BackupArchiveSession.open(flagMismatch) shouldRejectArchiveWith ArchiveFailure.INVALID_ENTRY
 
-            val unsupportedFlags = root.preferencesZip("unsupported-local-flags.zip")
+            val unsupportedFlags = root.preferencesSnapshot("unsupported-local-flags.zip")
                 .patchCentral(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(
                         offset + CENTRAL_FLAGS_OFFSET,
@@ -156,13 +156,13 @@ class BackupArchiveSessionTest :
                 }
             BackupArchiveSession.open(unsupportedFlags) shouldRejectArchiveWith ArchiveFailure.INVALID_ENTRY
 
-            val nameMismatch = root.preferencesZip("local-name.zip")
+            val nameMismatch = root.preferencesSnapshot("local-name.zip")
                 .patchLocal(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes[offset + LOCAL_HEADER_BYTES] = 'x'.code.toByte()
                 }
             BackupArchiveSession.open(nameMismatch) shouldRejectArchiveWith ArchiveFailure.INVALID_ENTRY
 
-            val boundsMismatch = root.preferencesZip("local-bounds.zip")
+            val boundsMismatch = root.preferencesSnapshot("local-bounds.zip")
                 .patchLocal(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     bytes.putU16(offset + LOCAL_EXTRA_LENGTH_OFFSET, UShort.MAX_VALUE.toInt())
                 }
@@ -170,7 +170,7 @@ class BackupArchiveSessionTest :
         }
 
         test("data descriptor local sizes are not trusted") {
-            val snapshot = root.preferencesZip("descriptor-local-sizes.zip")
+            val snapshot = root.preferencesSnapshot("descriptor-local-sizes.zip")
                 .patchLocal(BackupArchive.PREFERENCES_PATH) { bytes, offset ->
                     check(bytes.u16(offset + LOCAL_FLAGS_OFFSET) and DATA_DESCRIPTOR_FLAG != 0)
                     bytes.putU32(offset + LOCAL_COMPRESSED_SIZE_OFFSET, UInt.MAX_VALUE.toLong())
@@ -181,26 +181,26 @@ class BackupArchiveSessionTest :
         }
 
         test("Unix links and special files fail while absent type bits use compatible fallback") {
-            val symlink = root.preferencesZip("symlink.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0xa1ff)
+            val symlink = root.preferencesSnapshot("symlink.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0xa1ff)
             BackupArchiveSession.open(symlink) shouldRejectArchiveWith ArchiveFailure.UNSUPPORTED_ENTRY
 
-            val special = root.preferencesZip("special.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0x11a4)
+            val special = root.preferencesSnapshot("special.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0x11a4)
             BackupArchiveSession.open(special) shouldRejectArchiveWith ArchiveFailure.UNSUPPORTED_ENTRY
 
-            val fallback = root.preferencesZip("unix-fallback.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0)
+            val fallback = root.preferencesSnapshot("unix-fallback.zip").withUnixMode(BackupArchive.PREFERENCES_PATH, 0)
             BackupArchiveSession.open(fallback).validSession().use { session ->
                 session.archive.availableComponents shouldBe setOf(BackupComponent.PREFERENCES)
             }
         }
 
         test("snapshot size and control CRC must match the exact captured bytes") {
-            val regular = root.preferencesZip("size.zip")
+            val regular = root.preferencesSnapshot("size.zip")
             val wrongSize = ArchiveSnapshot(regular.path, regular.size + 1)
             BackupArchiveSession.open(wrongSize) shouldBe BackupArchiveSessionResult.Invalid(
                 BackupArchiveSessionFailure.SnapshotSizeMismatch,
             )
 
-            val wrongCrc = root.preferencesZip("crc.zip")
+            val wrongCrc = root.preferencesSnapshot("crc.zip")
                 .patchCentral(BackupArchive.METADATA_JSON_NAME) { bytes, offset ->
                     bytes.putU32(offset + CENTRAL_CRC_OFFSET, 0)
                 }
@@ -240,7 +240,7 @@ class BackupArchiveSessionTest :
         }
 
         test("close is idempotent and removes all exact-entry authority") {
-            val snapshot = root.preferencesZip("close.zip")
+            val snapshot = root.preferencesSnapshot("close.zip")
             val session = BackupArchiveSession.open(snapshot).validSession()
             val plan = session.createPlan(setOf(BackupComponent.PREFERENCES)).validPlan()
             val entry = plan.componentsToStage.single().entries.single()
@@ -266,15 +266,8 @@ private infix fun BackupArchiveSessionResult.shouldRejectArchiveWith(failure: Ar
     )
 }
 
-private fun Path.preferencesZip(name: String, preferences: ByteArray = byteArrayOf(1)): ArchiveSnapshot = snapshot(
+private fun Path.emptyKeyboardZip(name: String): ArchiveSnapshot = metadataFirstBackup(
     name,
-    BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
-    BackupArchive.PREFERENCES_PATH to preferences,
-)
-
-private fun Path.emptyKeyboardZip(name: String): ArchiveSnapshot = snapshot(
-    name,
-    BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(),
     BackupArchive.MANIFEST_JSON_NAME to manifestJson(BackupComponent.KEYBOARD_EXTENSIONS),
     "${BackupArchive.KEYBOARD_ROOT}/" to byteArrayOf(),
 )
@@ -291,14 +284,10 @@ private fun ArchiveSnapshot.withUnixMode(entryName: String, mode: Int): ArchiveS
 private fun ArchiveSnapshot.patchLocal(
     entryName: String,
     patch: (bytes: ByteArray, offset: Int) -> Unit,
-): ArchiveSnapshot {
-    val bytes = Files.readAllBytes(path)
-    val centralOffset = bytes.findCentralEntry(entryName)
+): ArchiveSnapshot = patchCentral(entryName) { bytes, centralOffset ->
     val localOffset = bytes.u32(centralOffset + CENTRAL_LOCAL_HEADER_OFFSET)
     check(localOffset <= Int.MAX_VALUE.toLong()) { "Fixture local header is too large." }
     patch(bytes, localOffset.toInt())
-    Files.write(path, bytes)
-    return ArchiveSnapshot(path, Files.size(path))
 }
 
 private fun manifestJson(vararg components: BackupComponent): ByteArray =

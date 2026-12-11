@@ -39,7 +39,21 @@ internal fun Path.writeBackupSnapshot(
     return ArchiveSnapshot(archive, Files.size(archive))
 }
 
-internal fun backupFixtureMetadata(packageName: String = "dev.patrickgold.florisboard"): ByteArray =
+internal fun Path.metadataFirstBackup(
+    name: String,
+    vararg entries: Pair<String, ByteArray?>,
+    stored: Boolean = false,
+    packageName: String = FIXTURE_PACKAGE,
+): ArchiveSnapshot = writeBackupSnapshot(
+    name,
+    listOf(BackupArchive.METADATA_JSON_NAME to backupFixtureMetadata(packageName)) + entries,
+    stored,
+)
+
+internal fun Path.preferencesSnapshot(name: String, contents: ByteArray = byteArrayOf(1), stored: Boolean = false) =
+    metadataFirstBackup(name, BackupArchive.PREFERENCES_PATH to contents, stored = stored)
+
+internal fun backupFixtureMetadata(packageName: String = FIXTURE_PACKAGE): ByteArray =
     """{"package":"$packageName","versionCode":64,"versionName":"test","timestamp":1}"""
         .encodeToByteArray()
 
@@ -88,6 +102,7 @@ internal fun ByteArray.putU32(offset: Int, value: Long) {
     putU16(offset + 2, (value ushr 16).toInt())
 }
 
+private const val FIXTURE_PACKAGE = "dev.patrickgold.florisboard"
 private const val CENTRAL_SIGNATURE = 0x02014b50L
 private const val CENTRAL_HEADER_BYTES = 46
 private const val CENTRAL_NAME_LENGTH_OFFSET = 28
