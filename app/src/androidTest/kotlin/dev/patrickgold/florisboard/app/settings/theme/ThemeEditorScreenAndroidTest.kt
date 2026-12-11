@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -64,6 +65,9 @@ import org.florisboard.lib.snygg.SnyggSinglePropertySetEditor
 import org.florisboard.lib.snygg.SnyggStylesheetEditor
 import org.florisboard.lib.snygg.value.SnyggDpSizeValue
 import org.florisboard.lib.snygg.value.SnyggPaddingValue
+import org.florisboard.lib.snygg.value.SnyggRoundedCornerDpShapeValue
+import org.florisboard.lib.snygg.value.SnyggRoundedCornerPercentShapeValue
+import org.florisboard.lib.snygg.value.SnyggShapeValue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -146,6 +150,41 @@ class ThemeEditorScreenAndroidTest {
             composeRule.runOnIdle {
                 assertEquals(SnyggPaddingValue(PaddingValues(0.dp)), properties.properties[Snygg.Padding])
             }
+        }
+    }
+
+    @Test
+    fun cornerSizeFieldLabelsMatchTheCommittedUnits(): Unit = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<FlorisApplication>()
+        val stylesheet = newEmptyThemeStylesheetEditor()
+        val properties = SnyggSinglePropertySetEditor()
+        stylesheet.rules[SnyggElementRule("root")] = properties
+        val shape = context.getString(R.string.snygg__property_name__shape)
+        val applyAll = context.getString(R.string.settings__theme_editor__property_value_shape_apply_for_all_corners)
+        withThemeEditor(stylesheet) { workspace, _ ->
+            fun edit(initial: SnyggShapeValue, chip: String, label: Int, expected: SnyggShapeValue) {
+                composeRule.runOnIdle { workspace.update { properties.properties[Snygg.Shape] = initial } }
+                composeRule.onNode(hasText(shape) and hasClickAction()).performClick()
+                composeRule.onNodeWithText(chip).performClick()
+                composeRule.onNode(hasSetTextAction() and hasText("3")).assertIsDisplayed()
+                    .assert(hasText(context.getString(label)))
+                    .performTextReplacement("12")
+                composeRule.onNodeWithText(applyAll).performClick()
+                composeRule.onNodeWithText(context.getString(R.string.action__apply)).performClick()
+                composeRule.runOnIdle { assertEquals(expected, properties.properties[Snygg.Shape]) }
+            }
+            edit(
+                SnyggRoundedCornerPercentShapeValue(3, 5, 7, 9),
+                "3%",
+                R.string.snygg__property_value__percentage_size,
+                SnyggRoundedCornerPercentShapeValue(12, 12, 12, 12),
+            )
+            edit(
+                SnyggRoundedCornerDpShapeValue(3.dp, 5.dp, 7.dp, 9.dp),
+                "3 dp",
+                R.string.snygg__property_value__dp_size,
+                SnyggRoundedCornerDpShapeValue(12.dp, 12.dp, 12.dp, 12.dp),
+            )
         }
     }
 

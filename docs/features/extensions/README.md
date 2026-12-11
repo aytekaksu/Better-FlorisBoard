@@ -181,9 +181,10 @@ or collisions leave files alone.
 [Property drafts](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/theme/EditPropertyDialog.kt) belong to the theme action: rotation retains target/value/unfinished size input,
 not an unsaved workspace after process death. Apply/Delete require the original
 property set still attached to its rule. Duplicate Add leaves value/workspace
-unchanged; Edit may replace it. Shape corners/padding chips read the current draft;
-type resets and one/all-side edits update it before Apply. Committed changes refresh
-rows/variable previews without reopening the component.
+unchanged; Edit may replace it. Standalone sizes use dp or sp, not percentages.
+The editor labels corner sizes in dp or % and padding in dp. Changing type or
+editing one or all sides refreshes the draft chips before Apply. Saving updates
+rows and variable previews without reopening the component.
 
 ## Verification
 
