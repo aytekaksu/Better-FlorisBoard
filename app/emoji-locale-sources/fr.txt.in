@@ -468,39 +468,19 @@
 🧎‍♀️;femme à genoux;à genoux|femme|femme à genoux
 	@namedToneVariantsInOrder;à genoux|femme|femme à genoux|{tone}
 🧎‍➡️;personne à genoux : vers la droite;à genoux|droite|la|personne à genoux|prière|religion|vers
-	🧎🏻‍➡️;personne à genoux : peau claire et vers la droite;à genoux|droite|la|peau claire|personne à genoux|prière|religion|vers
-	🧎🏼‍➡️;personne à genoux : peau moyennement claire et vers la droite;à genoux|droite|la|peau moyennement claire|personne à genoux|prière|religion|vers
-	🧎🏽‍➡️;personne à genoux : peau légèrement mate et vers la droite;à genoux|droite|la|peau légèrement mate|personne à genoux|prière|religion|vers
-	🧎🏾‍➡️;personne à genoux : peau mate et vers la droite;à genoux|droite|la|peau mate|personne à genoux|prière|religion|vers
-	🧎🏿‍➡️;personne à genoux : peau foncée et vers la droite;à genoux|droite|la|peau foncée|personne à genoux|prière|religion|vers
+	@namedToneVariantsByKeywordOrder;à genoux|droite|la|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|personne à genoux|prière|religion|vers;et;{tones}|vers la droite
 🧎‍♀️‍➡️;femme à genoux : vers la droite;à genoux|droite|femme|femme à genoux|la|vers
-	🧎🏻‍♀️‍➡️;femme à genoux : peau claire et vers la droite;à genoux|droite|femme|femme à genoux|la|peau claire|vers
-	🧎🏼‍♀️‍➡️;femme à genoux : peau moyennement claire et vers la droite;à genoux|droite|femme|femme à genoux|la|peau moyennement claire|vers
-	🧎🏽‍♀️‍➡️;femme à genoux : peau légèrement mate et vers la droite;à genoux|droite|femme|femme à genoux|la|peau légèrement mate|vers
-	🧎🏾‍♀️‍➡️;femme à genoux : peau mate et vers la droite;à genoux|droite|femme|femme à genoux|la|peau mate|vers
-	🧎🏿‍♀️‍➡️;femme à genoux : peau foncée et vers la droite;à genoux|droite|femme|femme à genoux|la|peau foncée|vers
+	@namedToneVariantsByKeywordOrder;à genoux|droite|femme|femme à genoux|la|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|vers;et;{tones}|vers la droite
 🧎‍♂️‍➡️;homme à genoux : vers la droite;à genoux|droite|homme|homme à genoux|la|vers
-	🧎🏻‍♂️‍➡️;homme à genoux : peau claire et vers la droite;à genoux|droite|homme|homme à genoux|la|peau claire|vers
-	🧎🏼‍♂️‍➡️;homme à genoux : peau moyennement claire et vers la droite;à genoux|droite|homme|homme à genoux|la|peau moyennement claire|vers
-	🧎🏽‍♂️‍➡️;homme à genoux : peau légèrement mate et vers la droite;à genoux|droite|homme|homme à genoux|la|peau légèrement mate|vers
-	🧎🏾‍♂️‍➡️;homme à genoux : peau mate et vers la droite;à genoux|droite|homme|homme à genoux|la|peau mate|vers
-	🧎🏿‍♂️‍➡️;homme à genoux : peau foncée et vers la droite;à genoux|droite|homme|homme à genoux|la|peau foncée|vers
+	@namedToneVariantsByKeywordOrder;à genoux|droite|homme|homme à genoux|la|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|vers;et;{tones}|vers la droite
 🧑‍🦯;personne avec une canne blanche;accessibilité|aveugle|personne avec une canne blanche
 🧑‍🦯‍➡️;personne avec une canne blanche : vers la droite;accessibilité|aveugle|droite|la|personne avec une canne blanche|vers
 👨‍🦯;homme avec canne blanche;accessibilité|aveugle|déficient visuel|handicap|handicap visuel|homme|homme avec canne blanche|malvoyant
 👨‍🦯‍➡️;homme avec canne blanche : vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|vers
-	👨🏻‍🦯‍➡️;homme avec canne blanche : peau claire et vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|peau claire|vers
-	👨🏼‍🦯‍➡️;homme avec canne blanche : peau moyennement claire et vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|peau moyennement claire|vers
-	👨🏽‍🦯‍➡️;homme avec canne blanche : peau légèrement mate et vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|peau légèrement mate|vers
-	👨🏾‍🦯‍➡️;homme avec canne blanche : peau mate et vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|peau mate|vers
-	👨🏿‍🦯‍➡️;homme avec canne blanche : peau foncée et vers la droite;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|peau foncée|vers
+	@namedToneVariantsByKeywordOrder;accessibilité|aveugle|déficient visuel|droite|handicap|handicap visuel|homme|homme avec canne blanche|la|malvoyant|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|vers;et;{tones}|vers la droite
 👩‍🦯;femme avec canne blanche;accessibilité|aveugle|déficiente visuelle|femme|femme avec canne blanche|handicap|malvoyante
 👩‍🦯‍➡️;femme avec canne blanche : vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|vers
-	👩🏻‍🦯‍➡️;femme avec canne blanche : peau claire et vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|peau claire|vers
-	👩🏼‍🦯‍➡️;femme avec canne blanche : peau moyennement claire et vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|peau moyennement claire|vers
-	👩🏽‍🦯‍➡️;femme avec canne blanche : peau légèrement mate et vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|peau légèrement mate|vers
-	👩🏾‍🦯‍➡️;femme avec canne blanche : peau mate et vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|peau mate|vers
-	👩🏿‍🦯‍➡️;femme avec canne blanche : peau foncée et vers la droite;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|peau foncée|vers
+	@namedToneVariantsByKeywordOrder;accessibilité|aveugle|déficiente visuelle|droite|femme|femme avec canne blanche|handicap|la|malvoyante|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|vers;et;{tones}|vers la droite
 🧑‍🦼;personne en fauteuil motorisé;accessibilité|fauteuil roulant|personne en fauteuil motorisé
 🧑‍🦼‍➡️;personne en fauteuil motorisé : vers la droite;accessibilité|droite|fauteuil roulant|la|personne en fauteuil motorisé|vers
 👨‍🦼;homme en fauteuil motorisé;accessibilité|fauteuil roulant|handicap|homme|homme en fauteuil motorisé
@@ -615,83 +595,11 @@
 	@role;💑;couple avec cœur;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{medium-light}|{medium}|{medium-dark}|{dark}|rendez-vous
 	@role;🧑‍❤️‍🧑;couple avec cœur : adulte, adulte, {tones};adulte|amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|rendez-vous
 👩‍❤️‍👨;couple avec cœur : femme et homme;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|rendez-vous
-	👩🏻‍❤️‍👨🏻;couple avec cœur : femme, homme et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|rendez-vous
-	👩🏻‍❤️‍👨🏼;couple avec cœur : femme, homme, peau claire et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👩🏻‍❤️‍👨🏽;couple avec cœur : femme, homme, peau claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👩🏻‍❤️‍👨🏾;couple avec cœur : femme, homme, peau claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👩🏻‍❤️‍👨🏿;couple avec cœur : femme, homme, peau claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👩🏼‍❤️‍👨🏻;couple avec cœur : femme, homme, peau moyennement claire et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👨🏼;couple avec cœur : femme, homme et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👨🏽;couple avec cœur : femme, homme, peau moyennement claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👨🏾;couple avec cœur : femme, homme, peau moyennement claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👨🏿;couple avec cœur : femme, homme, peau moyennement claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👩🏽‍❤️‍👨🏻;couple avec cœur : femme, homme, peau légèrement mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👩🏽‍❤️‍👨🏼;couple avec cœur : femme, homme, peau légèrement mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👩🏽‍❤️‍👨🏽;couple avec cœur : femme, homme et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|rendez-vous
-	👩🏽‍❤️‍👨🏾;couple avec cœur : femme, homme, peau légèrement mate et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👩🏽‍❤️‍👨🏿;couple avec cœur : femme, homme, peau légèrement mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👩🏾‍❤️‍👨🏻;couple avec cœur : femme, homme, peau mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👩🏾‍❤️‍👨🏼;couple avec cœur : femme, homme, peau mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👩🏾‍❤️‍👨🏽;couple avec cœur : femme, homme, peau mate et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👩🏾‍❤️‍👨🏾;couple avec cœur : femme, homme et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|rendez-vous
-	👩🏾‍❤️‍👨🏿;couple avec cœur : femme, homme, peau mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👩🏿‍❤️‍👨🏻;couple avec cœur : femme, homme, peau foncée et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👩🏿‍❤️‍👨🏼;couple avec cœur : femme, homme, peau foncée et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👩🏿‍❤️‍👨🏽;couple avec cœur : femme, homme, peau foncée et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👩🏿‍❤️‍👨🏾;couple avec cœur : femme, homme, peau foncée et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👩🏿‍❤️‍👨🏿;couple avec cœur : femme, homme et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|rendez-vous
+	@namedToneVariantsByKeywordOrder;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|rendez-vous;et;femme|homme|{tones}
 👨‍❤️‍👨;couple avec cœur : homme et homme;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|rendez-vous
-	👨🏻‍❤️‍👨🏻;couple avec cœur : homme, homme et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|rendez-vous
-	👨🏻‍❤️‍👨🏼;couple avec cœur : homme, homme, peau claire et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👨🏻‍❤️‍👨🏽;couple avec cœur : homme, homme, peau claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👨🏻‍❤️‍👨🏾;couple avec cœur : homme, homme, peau claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👨🏻‍❤️‍👨🏿;couple avec cœur : homme, homme, peau claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👨🏼‍❤️‍👨🏻;couple avec cœur : homme, homme, peau moyennement claire et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👨🏼‍❤️‍👨🏼;couple avec cœur : homme, homme et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau moyennement claire|rendez-vous
-	👨🏼‍❤️‍👨🏽;couple avec cœur : homme, homme, peau moyennement claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👨🏼‍❤️‍👨🏾;couple avec cœur : homme, homme, peau moyennement claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👨🏼‍❤️‍👨🏿;couple avec cœur : homme, homme, peau moyennement claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👨🏽‍❤️‍👨🏻;couple avec cœur : homme, homme, peau légèrement mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👨🏽‍❤️‍👨🏼;couple avec cœur : homme, homme, peau légèrement mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👨🏽‍❤️‍👨🏽;couple avec cœur : homme, homme et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|rendez-vous
-	👨🏽‍❤️‍👨🏾;couple avec cœur : homme, homme, peau légèrement mate et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👨🏽‍❤️‍👨🏿;couple avec cœur : homme, homme, peau légèrement mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👨🏾‍❤️‍👨🏻;couple avec cœur : homme, homme, peau mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👨🏾‍❤️‍👨🏼;couple avec cœur : homme, homme, peau mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👨🏾‍❤️‍👨🏽;couple avec cœur : homme, homme, peau mate et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👨🏾‍❤️‍👨🏾;couple avec cœur : homme, homme et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|rendez-vous
-	👨🏾‍❤️‍👨🏿;couple avec cœur : homme, homme, peau mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👨🏿‍❤️‍👨🏻;couple avec cœur : homme, homme, peau foncée et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👨🏿‍❤️‍👨🏼;couple avec cœur : homme, homme, peau foncée et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👨🏿‍❤️‍👨🏽;couple avec cœur : homme, homme, peau foncée et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👨🏿‍❤️‍👨🏾;couple avec cœur : homme, homme, peau foncée et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👨🏿‍❤️‍👨🏿;couple avec cœur : homme, homme et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|rendez-vous
+	@namedToneVariantsByKeywordOrder;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|rendez-vous;et;homme|homme|{tones}
 👩‍❤️‍👩;couple avec cœur : femme et femme;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|rendez-vous
-	👩🏻‍❤️‍👩🏻;couple avec cœur : femme, femme et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|rendez-vous
-	👩🏻‍❤️‍👩🏼;couple avec cœur : femme, femme, peau claire et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👩🏻‍❤️‍👩🏽;couple avec cœur : femme, femme, peau claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👩🏻‍❤️‍👩🏾;couple avec cœur : femme, femme, peau claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👩🏻‍❤️‍👩🏿;couple avec cœur : femme, femme, peau claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👩🏼‍❤️‍👩🏻;couple avec cœur : femme, femme, peau moyennement claire et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👩🏼;couple avec cœur : femme, femme et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👩🏽;couple avec cœur : femme, femme, peau moyennement claire et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👩🏾;couple avec cœur : femme, femme, peau moyennement claire et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👩🏼‍❤️‍👩🏿;couple avec cœur : femme, femme, peau moyennement claire et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👩🏽‍❤️‍👩🏻;couple avec cœur : femme, femme, peau légèrement mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau légèrement mate|rendez-vous
-	👩🏽‍❤️‍👩🏼;couple avec cœur : femme, femme, peau légèrement mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau moyennement claire|rendez-vous
-	👩🏽‍❤️‍👩🏽;couple avec cœur : femme, femme et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|rendez-vous
-	👩🏽‍❤️‍👩🏾;couple avec cœur : femme, femme, peau légèrement mate et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👩🏽‍❤️‍👩🏿;couple avec cœur : femme, femme, peau légèrement mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👩🏾‍❤️‍👩🏻;couple avec cœur : femme, femme, peau mate et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau mate|rendez-vous
-	👩🏾‍❤️‍👩🏼;couple avec cœur : femme, femme, peau mate et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|peau moyennement claire|rendez-vous
-	👩🏾‍❤️‍👩🏽;couple avec cœur : femme, femme, peau mate et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau légèrement mate|peau mate|rendez-vous
-	👩🏾‍❤️‍👩🏾;couple avec cœur : femme, femme et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau mate|rendez-vous
-	👩🏾‍❤️‍👩🏿;couple avec cœur : femme, femme, peau mate et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👩🏿‍❤️‍👩🏻;couple avec cœur : femme, femme, peau foncée et peau claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau claire|peau foncée|rendez-vous
-	👩🏿‍❤️‍👩🏼;couple avec cœur : femme, femme, peau foncée et peau moyennement claire;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau moyennement claire|rendez-vous
-	👩🏿‍❤️‍👩🏽;couple avec cœur : femme, femme, peau foncée et peau légèrement mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau légèrement mate|rendez-vous
-	👩🏿‍❤️‍👩🏾;couple avec cœur : femme, femme, peau foncée et peau mate;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|peau mate|rendez-vous
-	👩🏿‍❤️‍👩🏿;couple avec cœur : femme, femme et peau foncée;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|peau foncée|rendez-vous
+	@namedToneVariantsByKeywordOrder;amour|anniversaire|cœur|couple|couple avec cœur|femme|homme|{light}|{dark}|{medium}|{medium-dark}|{medium-light}|rendez-vous;et;femme|femme|{tones}
 👨‍👩‍👦;famille : homme, femme et garçon;enfant|famille|famille avec un père, une mère et un fils|femme|fils|garçon|homme|mère|père
 👨‍👩‍👧;famille : homme, femme et fille;enfant|famille|famille avec un père, une mère et un fils|femme|fille|fils|garçon|homme|mère|père
 👨‍👩‍👧‍👦;famille : homme, femme, fille et garçon;enfant|famille|famille avec un père, une mère et un fils|femme|fille|fils|garçon|homme|mère|père

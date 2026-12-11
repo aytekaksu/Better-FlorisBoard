@@ -270,11 +270,7 @@
 👨;homem;adulto|amigo|homem|irmão|marido|namorado
 🧔;homem: barba;barba|barbudo|homem|pessoa
 🧔‍♂️;homem: barbudo;barba|homem|homem: barba|homem: barbudo
-	🧔🏻‍♂️;homem: pele clara e barbudo;barba|barbudo|homem|homem: barba|homem: barbudo|pele clara
-	🧔🏼‍♂️;homem: pele morena clara e barbudo;barba|barbudo|homem|homem: barba|homem: barbudo|pele morena clara
-	🧔🏽‍♂️;homem: pele morena e barbudo;barba|barbudo|homem|homem: barba|homem: barbudo|pele morena
-	🧔🏾‍♂️;homem: pele morena escura e barbudo;barba|barbudo|homem|homem: barba|homem: barbudo|pele morena escura
-	🧔🏿‍♂️;homem: pele escura e barbudo;barba|barbudo|homem|homem: barba|homem: barbudo|pele escura
+	@namedToneVariantsByKeywordOrder;barba|barbudo|homem|homem: barba|homem: barbudo|{light}|{medium-light}|{medium}|{medium-dark}|{dark};e;{tones}|barbudo
 🧔‍♀️;mulher: barba;barba|mulher|mulher: barba
 👨‍🦰;homem: cabelo vermelho;adulto|amigo|cabelo vermelho|homem|irmão|marido|namorado
 👨‍🦱;homem: cabelo cacheado;adulto|amigo|cabelo cacheado|homem|irmão|marido|namorado
@@ -290,11 +286,7 @@
 👩‍🦲;mulher: careca;adulta|careca|garota|guria|loira|menina|mina|mulher
 🧑‍🦲;pessoa: careca;adulta|adulto|careca|pessoa
 👱‍♀️;mulher: cabelo loiro;garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro
-	👱🏻‍♀️;mulher: pele clara e cabelo loiro;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|pele clara
-	👱🏼‍♀️;mulher: pele morena clara e cabelo loiro;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|pele morena clara
-	👱🏽‍♀️;mulher: pele morena e cabelo loiro;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|pele morena
-	👱🏾‍♀️;mulher: pele morena escura e cabelo loiro;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|pele morena escura
-	👱🏿‍♀️;mulher: pele escura e cabelo loiro;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|pele escura
+	@namedToneVariantsByKeywordOrder;cabelo loiro|garota|guria|loira|loura|menina|mulher|mulher: cabelo loiro|{light}|{medium-light}|{medium}|{medium-dark}|{dark};e;{tones}|cabelo loiro
 👱‍♂️;homem: cabelo loiro;cabelo|homem|homem: cabelo loiro|loiro|louro
 🧓;idoso;adulto|avô|idoso|sábio|velho|vovó
 👴;homem idoso;adulto|avô|careca|homem|idoso|pessoas|vovô
@@ -595,31 +587,7 @@
 🧑‍🤝‍🧑;pessoas de mãos dadas;amigos|casal|dadas|gêmeos|mãos|parceiros|parceria|pessoa
 👭;duas mulheres de mãos dadas;amigas|casal|dadas|gêmeas|mãos|parceiras|parceria|pessoa
 👫;homem e mulher de mãos dadas;amigos|casal|homem|mãos dadas|mulher|pessoas
-	👫🏻;homem e mulher de mãos dadas: pele clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pessoas
-	👩🏻‍🤝‍👨🏼;homem e mulher de mãos dadas: pele clara e pele morena clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena clara|pessoas
-	👩🏻‍🤝‍👨🏽;homem e mulher de mãos dadas: pele clara e pele morena;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena|pessoas
-	👩🏻‍🤝‍👨🏾;homem e mulher de mãos dadas: pele clara e pele morena escura;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena escura|pessoas
-	👩🏻‍🤝‍👨🏿;homem e mulher de mãos dadas: pele clara e pele escura;amigos|casal|homem|mãos dadas|mulher|pele clara|pele escura|pessoas
-	👩🏼‍🤝‍👨🏻;homem e mulher de mãos dadas: pele morena clara e pele clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena clara|pessoas
-	👫🏼;homem e mulher de mãos dadas: pele morena clara;amigos|casal|homem|mãos dadas|mulher|pele morena clara|pessoas
-	👩🏼‍🤝‍👨🏽;homem e mulher de mãos dadas: pele morena clara e pele morena;amigos|casal|homem|mãos dadas|mulher|pele morena|pele morena clara|pessoas
-	👩🏼‍🤝‍👨🏾;homem e mulher de mãos dadas: pele morena clara e pele morena escura;amigos|casal|homem|mãos dadas|mulher|pele morena clara|pele morena escura|pessoas
-	👩🏼‍🤝‍👨🏿;homem e mulher de mãos dadas: pele morena clara e pele escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena clara|pessoas
-	👩🏽‍🤝‍👨🏻;homem e mulher de mãos dadas: pele morena e pele clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena|pessoas
-	👩🏽‍🤝‍👨🏼;homem e mulher de mãos dadas: pele morena e pele morena clara;amigos|casal|homem|mãos dadas|mulher|pele morena|pele morena clara|pessoas
-	👫🏽;homem e mulher de mãos dadas: pele morena;amigos|casal|homem|mãos dadas|mulher|pele morena|pessoas
-	👩🏽‍🤝‍👨🏾;homem e mulher de mãos dadas: pele morena e pele morena escura;amigos|casal|homem|mãos dadas|mulher|pele morena|pele morena escura|pessoas
-	👩🏽‍🤝‍👨🏿;homem e mulher de mãos dadas: pele morena e pele escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena|pessoas
-	👩🏾‍🤝‍👨🏻;homem e mulher de mãos dadas: pele morena escura e pele clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pele morena escura|pessoas
-	👩🏾‍🤝‍👨🏼;homem e mulher de mãos dadas: pele morena escura e pele morena clara;amigos|casal|homem|mãos dadas|mulher|pele morena clara|pele morena escura|pessoas
-	👩🏾‍🤝‍👨🏽;homem e mulher de mãos dadas: pele morena escura e pele morena;amigos|casal|homem|mãos dadas|mulher|pele morena|pele morena escura|pessoas
-	👫🏾;homem e mulher de mãos dadas: pele morena escura;amigos|casal|homem|mãos dadas|mulher|pele morena escura|pessoas
-	👩🏾‍🤝‍👨🏿;homem e mulher de mãos dadas: pele morena escura e pele escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena escura|pessoas
-	👩🏿‍🤝‍👨🏻;homem e mulher de mãos dadas: pele escura e pele clara;amigos|casal|homem|mãos dadas|mulher|pele clara|pele escura|pessoas
-	👩🏿‍🤝‍👨🏼;homem e mulher de mãos dadas: pele escura e pele morena clara;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena clara|pessoas
-	👩🏿‍🤝‍👨🏽;homem e mulher de mãos dadas: pele escura e pele morena;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena|pessoas
-	👩🏿‍🤝‍👨🏾;homem e mulher de mãos dadas: pele escura e pele morena escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pele morena escura|pessoas
-	👫🏿;homem e mulher de mãos dadas: pele escura;amigos|casal|homem|mãos dadas|mulher|pele escura|pessoas
+	@namedToneVariantsByKeywordOrder;amigos|casal|homem|mãos dadas|mulher|{light}|{dark}|{medium}|{medium-light}|{medium-dark}|pessoas;e;{tones}
 👬;dois homens de mãos dadas;amigos|casal|dois homens|gêmeos|homem|irmãos|mãos dadas|namorados|pessoas
 💏;beijo;amor|beijar|beijo|casal|coração|pessoas|romance
 	@namedToneRoles;e
