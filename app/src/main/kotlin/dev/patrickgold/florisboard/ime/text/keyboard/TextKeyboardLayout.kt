@@ -106,6 +106,10 @@ import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
 import kotlin.math.abs
 import kotlin.math.sqrt
 
+private const val GLIDE_TRAIL_RADIUS = 20f
+private const val GLIDE_TRAIL_STEP = 3f
+private const val GLIDE_TRAIL_DECAY = 0.99f
+
 private enum class KeyActivationSource(
     val emitsPressFeedback: Boolean,
 ) {
@@ -195,24 +199,14 @@ fun TextKeyboardLayout(
             .drawWithContent {
                 drawContent()
                 if (glideEnabled && glideShowTrail) {
-                    val targetDist = 3.0f
-                    val radius = 20.0f
-
-                    val radiusReductionFactor = 0.99f
                     if (controller.fadingGlideRadius > 0) {
                         controller.drawGlideTrail(
-                            this,
-                            controller.fadingGlide,
-                            targetDist,
-                            controller.fadingGlideRadius,
-                            radiusReductionFactor,
-                            glideTrailColor,
+                            this, controller.fadingGlide, controller.fadingGlideRadius, glideTrailColor,
                         )
                     }
-                    if (controller.isGliding && controller.glideDataForDrawing.isNotEmpty()) {
+                    if (controller.isGliding) {
                         controller.drawGlideTrail(
-                            this, controller.glideDataForDrawing, targetDist, radius,
-                            radiusReductionFactor, glideTrailColor,
+                            this, controller.glideDataForDrawing, GLIDE_TRAIL_RADIUS, glideTrailColor,
                         )
                     }
                 }
@@ -225,12 +219,12 @@ fun TextKeyboardLayout(
 
         val windowController = LocalWindowController.current
         val windowSpec by windowController.activeWindowSpec.collectAsState()
-        val keyMarginH by remember { derivedStateOf { windowSpec.keyMarginH.toPx() } }
-        val keyMarginV by remember { derivedStateOf { windowSpec.keyMarginV.toPx() } }
+        val keyMarginH by remember(density) { derivedStateOf { windowSpec.keyMarginH.toPx() } }
+        val keyMarginV by remember(density) { derivedStateOf { windowSpec.keyMarginV.toPx() } }
 
         val desiredKey = remember(
             keyboard, keyboardWidth, keyboardHeight, keyMarginH, keyMarginV,
-            keyboardRowBaseHeight, evaluator.version,
+            keyboardRowBaseHeight, density, evaluator.version,
         ) {
             TextKey(data = TextKeyData.UNSPECIFIED).also { desiredKey ->
                 desiredKey.touchBounds.apply {
@@ -353,7 +347,7 @@ private fun TextKeyButton(
         key.isPressed -> SnyggSelector.PRESSED
         else -> SnyggSelector.NONE
     }
-    val size = remember(key, desiredKey) {
+    val size = remember(key, desiredKey, density) {
         key.visibleBounds.size.toDpSize()
     }
     SnyggBox(
@@ -457,7 +451,6 @@ private class TextKeyboardLayoutController(
     private val prefs by FlorisPreferenceStore
     private val autocorrectPluginManager by context.autocorrectPluginManager()
     private val editorInstance by context.editorInstance()
-    private val glideTypingManager by context.glideTypingManager()
     private val keyboardManager by context.keyboardManager()
 
     private val inputEventDispatcher get() = keyboardManager.inputEventDispatcher
@@ -1188,7 +1181,7 @@ private class TextKeyboardLayoutController(
             fadingPoints = fadingGlide,
         )
         if (shouldAnimate) {
-            val animator = ValueAnimator.ofFloat(20.0f, 0.0f)
+            val animator = ValueAnimator.ofFloat(GLIDE_TRAIL_RADIUS, 0f)
             animator.interpolator = AccelerateInterpolator()
             animator.duration = prefs.glide.trailDuration.get().toLong()
             animator.addUpdateListener {
@@ -1205,36 +1198,31 @@ private class TextKeyboardLayoutController(
 
     fun drawGlideTrail(
         drawScope: ContentDrawScope,
-        gestureData: MutableList<Pair<GlideTypingGesture.Detector.Position, Long>>,
-        targetDist: Float,
+        gestureData: List<Pair<GlideTypingGesture.Detector.Position, Long>>,
         initialRadius: Float,
-        radiusReductionFactor: Float,
         color: Color,
     ) {
+        if (gestureData.size < 2) return
+        val latest = gestureData.last().first
+        var prevX = latest.x
+        var prevY = latest.y
         var radius = initialRadius
-        var drawnPoints = 0
-        var prevX = gestureData.lastOrNull()?.first?.x ?: 0.0f
-        var prevY = gestureData.lastOrNull()?.first?.y ?: 0.0f
         val time = SystemClock.uptimeMillis()
-
-        outer@ for (i in gestureData.size - 1 downTo 1) {
-            if (time - gestureData[i - 1].second > prefs.glide.trailDuration.get()) break
-
-            val dx = prevX - gestureData[i - 1].first.x
-            val dy = prevY - gestureData[i - 1].first.y
-            val dist = sqrt(dx * dx + dy * dy)
-
-            val numPoints = (dist / targetDist).toInt()
+        val duration = prefs.glide.trailDuration.get()
+        for (i in gestureData.lastIndex downTo 1) {
+            val (end, timestamp) = gestureData[i - 1]
+            if (time - timestamp > duration) break
+            val start = gestureData[i].first
+            // Measure from the last circle, even across segments too short to draw.
+            val dx = prevX - end.x
+            val dy = prevY - end.y
+            val numPoints = (sqrt(dx * dx + dy * dy) / GLIDE_TRAIL_STEP).toInt()
             for (j in 0 until numPoints) {
-                radius *= radiusReductionFactor
-                val intermediateX =
-                    gestureData[i].first.x * (1 - j.toFloat() / numPoints) + gestureData[i - 1].first.x * (j.toFloat() / numPoints)
-                val intermediateY =
-                    gestureData[i].first.y * (1 - j.toFloat() / numPoints) + gestureData[i - 1].first.y * (j.toFloat() / numPoints)
-                drawScope.drawCircle(color, radius, center = Offset(intermediateX, intermediateY))
-                drawnPoints += 1
-                prevX = intermediateX
-                prevY = intermediateY
+                radius *= GLIDE_TRAIL_DECAY
+                val fraction = j.toFloat() / numPoints
+                prevX = start.x * (1 - fraction) + end.x * fraction
+                prevY = start.y * (1 - fraction) + end.y * fraction
+                drawScope.drawCircle(color, radius, center = Offset(prevX, prevY))
             }
         }
     }
