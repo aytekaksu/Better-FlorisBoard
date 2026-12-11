@@ -39,10 +39,17 @@ metadata and mappings. Do not take expected hashes from the output being
 checked. The gate does not measure startup speed.
 The startup benchmark selects the IME once per test, before its per-iteration
 setup, so cold launches are not disrupted by repeatedly selecting the service.
-Before replacing `app/src/main/baseline-prof.txt`, keep older rules that still
-refer to live code but were missed by the new capture. Remove dependency
-duplicates only when their class and method flags survive beta's actual
-wildcard expansion. Compare the full and reduced profiles' packaged contents,
+
+Edit `app/baseline-prof.txt.in`. An `@lambdas` block uses an exact class prefix,
+ordered suffixes (e.g. `ids 10,11`), a `class` row, and shared methods with their
+flags (e.g. `HSP invoke()V`), followed by `@end`. Indent the rows inside the
+block two spaces. Keep suffix and method order; leave exceptions as literal rules.
+`./gradlew :app:generateBaselineProfile` emits the native `baseline-prof.txt`
+used by Android packaging and the verifier. Keep only the source in Git.
+
+When updating the profile, retain live rules missed by the new capture. Remove
+dependency duplicates only when their class and method flags survive beta's
+actual wildcard expansion. Compare the full and reduced profiles' packaged contents,
 API-routed profile metadata, and mappings in both profile and minified beta
 builds. Building the test APK alone does not refresh the checked-in file.
 The platform-neutral host core additionally enforces minimum coverage of 85%
