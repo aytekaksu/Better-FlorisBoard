@@ -37,36 +37,31 @@ class AutocorrectPublicApiCompatibilityTest {
 
     private fun discoverApiClasses(): List<Class<*>> {
         val packagePath = API_PACKAGE.replace('.', '/')
-        val classNames = linkedSetOf<String>()
         val protectionDomain = requireNotNull(
             AutocorrectPluginContract::class.java.protectionDomain,
         )
         val location = requireNotNull(protectionDomain.codeSource).location
-        when (location.protocol) {
+        val fileNames = when (location.protocol) {
             "file" -> {
                 val locationFile = File(location.toURI())
-                if (locationFile.isDirectory) {
-                    val packageDir = File(locationFile, packagePath)
-                    packageDir.listFiles()
+                when {
+                    locationFile.isDirectory -> File(locationFile, packagePath).listFiles()
                         .orEmpty()
                         .filter(File::isFile)
                         .map(File::getName)
-                        .filter(::isApiClassFile)
-                        .mapTo(classNames) { "$API_PACKAGE.${it.removeSuffix(".class")}" }
-                } else if (locationFile.extension == "jar") {
-                    JarFile(locationFile).use { jar ->
-                        collectApiClassNames(jar, packagePath, classNames)
-                    }
+                    locationFile.extension == "jar" -> JarFile(locationFile).use { it.packageFileNames(packagePath) }
+                    else -> emptyList()
                 }
             }
-            "jar" -> {
-                val connection = location.openConnection() as JarURLConnection
-                connection.jarFile.use { jar ->
-                    collectApiClassNames(jar, packagePath, classNames)
-                }
+            "jar" -> (location.openConnection() as JarURLConnection).jarFile.use {
+                it.packageFileNames(packagePath)
             }
             else -> error("Unsupported API code-source URL: $location")
         }
+        val classNames = fileNames.asSequence()
+            .filter(::isApiClassFile)
+            .map { "$API_PACKAGE.${it.removeSuffix(".class")}" }
+            .toCollection(linkedSetOf())
         check(classNames.isNotEmpty()) {
             "Could not discover autocorrect API classes from $location"
         }
@@ -79,19 +74,12 @@ class AutocorrectPublicApiCompatibilityTest {
             .toList()
     }
 
-    private fun collectApiClassNames(
-        jar: JarFile,
-        packagePath: String,
-        destination: MutableSet<String>,
-    ) {
-        jar.entries().asSequence()
-            .filterNot { it.isDirectory }
-            .map { it.name }
-            .filter { it.substringBeforeLast('/', "") == packagePath }
-            .map { it.substringAfterLast('/') }
-            .filter(::isApiClassFile)
-            .mapTo(destination) { "$API_PACKAGE.${it.removeSuffix(".class")}" }
-    }
+    private fun JarFile.packageFileNames(packagePath: String) = entries().asSequence()
+        .filterNot { it.isDirectory }
+        .map { it.name }
+        .filter { it.substringBeforeLast('/', "") == packagePath }
+        .map { it.substringAfterLast('/') }
+        .toList()
 
     private fun isApiClassFile(fileName: String): Boolean {
         if (!fileName.startsWith("Autocorrect") || !fileName.endsWith(".class")) return false
@@ -101,7 +89,7 @@ class AutocorrectPublicApiCompatibilityTest {
     }
 
     private fun classSignature(type: Class<*>): String = buildString {
-        append(classModifiers(type.modifiers))
+        append(signatureModifiers(type.modifiers))
         append(' ')
         append(
             when {
@@ -115,10 +103,10 @@ class AutocorrectPublicApiCompatibilityTest {
         appendLine(type.name)
         val superclass = type.superclass
         if (superclass != null && superclass != Any::class.java && !type.isEnum) {
-            appendLine("  extends ${superclass.descriptor()}")
+            appendLine("  extends ${superclass.descriptorString()}")
         }
         type.interfaces
-            .map { it.descriptor() }
+            .map(Class<*>::descriptorString)
             .sorted()
             .forEach { appendLine("  implements $it") }
         type.declaredFields
@@ -127,11 +115,11 @@ class AutocorrectPublicApiCompatibilityTest {
             .filterNot { field ->
                 field.name in INTERNAL_FIELDS[type.name].orEmpty()
             }
-            .sortedWith(compareBy({ it.name }, { it.type.descriptor() }))
+            .sortedWith(compareBy({ it.name }, { it.type.descriptorString() }))
             .forEach { field ->
                 appendLine(
-                    "  ${memberModifiers(field.modifiers)} field " +
-                        "${field.name}:${field.type.descriptor()}",
+                    "  ${signatureModifiers(field.modifiers, includeStatic = true)} field " +
+                        "${field.name}:${field.type.descriptorString()}",
                 )
             }
         type.declaredConstructors
@@ -145,7 +133,7 @@ class AutocorrectPublicApiCompatibilityTest {
             .sortedBy { it.parameterTypes.methodArgumentsDescriptor() }
             .forEach { constructor ->
                 appendLine(
-                    "  ${memberModifiers(constructor.modifiers)} constructor" +
+                    "  ${signatureModifiers(constructor.modifiers, includeStatic = true)} constructor" +
                         constructor.parameterTypes.methodArgumentsDescriptor() +
                         "V",
                 )
@@ -171,14 +159,14 @@ class AutocorrectPublicApiCompatibilityTest {
                 compareBy(
                     { it.name },
                     { it.parameterTypes.methodArgumentsDescriptor() },
-                    { it.returnType.descriptor() },
+                    { it.returnType.descriptorString() },
                 ),
             )
             .forEach { method ->
                 appendLine(
-                    "  ${memberModifiers(method.modifiers)} method ${method.name}" +
+                    "  ${signatureModifiers(method.modifiers, includeStatic = true)} method ${method.name}" +
                         method.parameterTypes.methodArgumentsDescriptor() +
-                        method.returnType.descriptor(),
+                        method.returnType.descriptorString(),
                 )
             }
     }.trimEnd()
@@ -188,36 +176,16 @@ class AutocorrectPublicApiCompatibilityTest {
         return accessible && !member.isSynthetic
     }
 
-    private fun classModifiers(modifiers: Int) = buildList {
+    private fun signatureModifiers(modifiers: Int, includeStatic: Boolean = false) = buildList {
         if (Modifier.isPublic(modifiers)) add("public")
         if (Modifier.isProtected(modifiers)) add("protected")
-        if (Modifier.isAbstract(modifiers)) add("abstract")
-        if (Modifier.isFinal(modifiers)) add("final")
-    }.joinToString(" ")
-
-    private fun memberModifiers(modifiers: Int) = buildList {
-        if (Modifier.isPublic(modifiers)) add("public")
-        if (Modifier.isProtected(modifiers)) add("protected")
-        if (Modifier.isStatic(modifiers)) add("static")
+        if (includeStatic && Modifier.isStatic(modifiers)) add("static")
         if (Modifier.isAbstract(modifiers)) add("abstract")
         if (Modifier.isFinal(modifiers)) add("final")
     }.joinToString(" ")
 
     private fun Array<Class<*>>.methodArgumentsDescriptor() =
-        joinToString(prefix = "(", postfix = ")") { it.descriptor() }
-
-    private fun Class<*>.descriptor(): String = when (this) {
-        java.lang.Void.TYPE -> "V"
-        java.lang.Boolean.TYPE -> "Z"
-        java.lang.Byte.TYPE -> "B"
-        java.lang.Character.TYPE -> "C"
-        java.lang.Short.TYPE -> "S"
-        java.lang.Integer.TYPE -> "I"
-        java.lang.Long.TYPE -> "J"
-        java.lang.Float.TYPE -> "F"
-        java.lang.Double.TYPE -> "D"
-        else -> if (isArray) name.replace('.', '/') else "L${name.replace('.', '/')};"
-    }
+        joinToString(prefix = "(", postfix = ")", transform = Class<*>::descriptorString)
 
     companion object {
         private const val API_PACKAGE = "org.florisboard.autocorrect.api"
