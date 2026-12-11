@@ -66,20 +66,21 @@ abstract class GenerateBaselineProfile : DefaultTask() {
 
 private object CompactArtProfile {
     private const val CLASS_NAME = "[A-Za-z0-9_$-]+"
+    private const val OWNER = "L(?:$CLASS_NAME/)*$CLASS_NAME"
     private const val METHOD_FLAGS = "((?=[HSP])H?S?P?)"
-    private val ownerPrefix = Regex("""L[A-Za-z0-9_/$-]+[$][$]ExternalSyntheticLambda""")
-    private val suffix = Regex("0|[1-9][0-9]*")
-    private val fieldType = """\[*(?:[ZBCSIJFD]|L[A-Za-z0-9_/$-]+;)"""
+    private val fieldType = """\[*(?:[ZBCSIJFD]|$OWNER;)"""
     private val literalSignature = """(?:[A-Za-z0-9_$-]+|<init>|<clinit>)\((?:$fieldType)*\)(?:V|$fieldType)"""
     private val firstSignature = """($literalSignature|(?:\*\*|<init>)\(\*\*\)\*\*)"""
     private val indentedMethod = Regex("  $METHOD_FLAGS ($literalSignature)")
-    private val classDirective = Regex("""@class (L(?:$CLASS_NAME/)*$CLASS_NAME;) $METHOD_FLAGS $firstSignature""")
+    private val classDirective = Regex("""@class ($OWNER;) $METHOD_FLAGS $firstSignature""")
+    private val lambdaDirective = Regex(
+        """@lambda ($OWNER); ([0-9,]{1,64}) $METHOD_FLAGS (<init>\((?:$fieldType)*+\)V)(?: invoke/([0-4]))?""",
+    )
 
     fun expand(source: String): String = buildString {
         check(source.endsWith('\n') && '\r' !in source) { "ART profile needs LF-terminated lines" }
-        val lines = source.removeSuffix("\n").lineSequence().iterator()
         var classOwner: String? = null
-        for (line in lines) {
+        for (line in source.removeSuffix("\n").lineSequence()) {
             if (line.startsWith(' ') || line.startsWith('\t')) {
                 val owner = checkNotNull(classOwner) { "Misplaced ART profile method" }
                 val (flags, signature) = indentedMethod.matchEntire(line)?.destructured
@@ -97,43 +98,26 @@ private object CompactArtProfile {
                 appendLine("$flags$owner->$signature")
                 continue
             }
-            if (!line.startsWith("@lambdas ")) {
+            if (!line.startsWith("@lambda ")) {
                 check(!line.startsWith('@')) { "Misplaced ART profile directive" }
                 appendLine(line)
                 continue
             }
-            val prefix = line.removePrefix("@lambdas ")
-            check(ownerPrefix.matches(prefix)) { "Invalid synthetic class prefix" }
-            val ids = linkedSetOf<String>()
-            var row = lines.nextProfileLine()
-            while (row.startsWith("  ids ")) {
-                for (id in row.removePrefix("  ids ").split(',')) {
-                    check(suffix.matches(id) && ids.add(id)) { "Invalid or duplicate synthetic class suffix" }
-                }
-                row = lines.nextProfileLine()
-            }
-            check(ids.size >= 2 && row == "  class") { "Synthetic profile block needs suffixes and a class rule" }
-            val methods = buildList {
-                row = lines.nextProfileLine()
-                while (row != "@end") {
-                    val (flags, signature) = indentedMethod.matchEntire(row)?.destructured
-                        ?: error("Synthetic profile block needs literal method rules")
-                    add(flags to signature)
-                    row = lines.nextProfileLine()
-                }
-            }
-            check(methods.isNotEmpty()) { "Synthetic profile block needs at least one method" }
-            for (id in ids) {
-                val owner = "$prefix$id;"
+            check(line.length <= 1_024) { "ART lambda directive is too long" }
+            val (prefix, suffixes, flags, constructor, arity) = lambdaDirective.matchEntire(line)?.destructured
+                ?: error("ART lambda needs an owner, suffixes, flags, constructor and optional invoke arity")
+            val ids = mutableSetOf<String>()
+            for (id in suffixes.split(',')) {
+                check(id.toIntOrNull()?.toString() == id && ids.add(id)) { "Invalid or duplicate lambda suffix" }
+                val owner = "$prefix\$\$ExternalSyntheticLambda$id;"
                 appendLine(owner)
-                for ((flags, signature) in methods) appendLine("$flags$owner->$signature")
+                appendLine("$flags$owner->$constructor")
+                if (arity.isNotEmpty()) {
+                    val parameters = "Ljava/lang/Object;".repeat(arity.toInt())
+                    appendLine("$flags$owner->invoke($parameters)Ljava/lang/Object;")
+                }
             }
         }
-    }
-
-    private fun Iterator<String>.nextProfileLine(): String {
-        check(hasNext()) { "Unterminated synthetic profile block" }
-        return next()
     }
 }
 
