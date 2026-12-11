@@ -29,9 +29,9 @@ for classification and [autocorrect](../autocorrect-plugins/README.md) for provi
 
 ## Data, state, and lifecycle
 
-`TextKey` and `TextKeyboard` directly own computed keys and layouts. Popups,
-sizing, and evaluators use those models; serialized layout entries remain
-separate through `AbstractKeyData` and `KeyData`.
+`TextKey` and `TextKeyboard` own computed keys and layouts, separate from the
+serialized `AbstractKeyData` and `KeyData`. A density change refreshes key
+spacing and sizes even when the keyboard's pixel bounds stay the same.
 `PopupSet` holds the serialized choices; `MutablePopupSet` resolves and caches them per key.
 
 ```text
@@ -61,9 +61,9 @@ spacing but do not hide the keys after them.
 
 ## Concurrency and ordering
 
-Pointer mutation and drawing state are main-thread owned. Expensive suggestion
-or glide work is handed to feature managers. Long-press callbacks and delayed
-work must re-check that their pointer and key are still active.
+Main owns pointers and drawing. Each trail reads its duration once per draw.
+Managers handle expensive suggestion and glide work. Long-press callbacks and
+delayed work must re-check that their pointer and key are still active.
 
 `FlorisImeService` owns the feedback scope. Audio and haptics run asynchronously on
 `Dispatchers.Default`. Each accepted window show starts one settings read on
