@@ -372,25 +372,26 @@ private fun EmojiKey(
     onEmojiInput: (Emoji) -> Unit,
     onHistoryAction: () -> Unit,
 ) {
-    val inputFeedbackController = LocalInputFeedbackController.current
-    val base by rememberUpdatedState(emojiSet.base(withSkinTone = preferredSkinTone))
-    val variations = emojiSet.variations(excluding = base)
+    val inputFeedbackController by rememberUpdatedState(LocalInputFeedbackController.current)
+    val base = remember(emojiSet, preferredSkinTone) { emojiSet.base(preferredSkinTone) }
+    val variations = remember(emojiSet, base) { emojiSet.variations(excluding = base) }
+    val hasPopup = isPinned || isRecent || variations.isNotEmpty()
+    // Keep an in-flight tap alive when the displayed tone changes.
+    val commitBase by rememberUpdatedState { onEmojiInput(base) }
     var showVariantsBox by remember { mutableStateOf(false) }
 
     SnyggBox(elementName = FlorisImeUi.MediaEmojiKey.elementName,
         modifier = Modifier
             .aspectRatio(1f)
-            .pointerInput(Unit) {
+            .pointerInput(hasPopup) {
                 detectTapGestures(
                     onPress = {
                         inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
                     },
-                    onTap = { onEmojiInput(base) },
+                    onTap = { commitBase() },
                     onLongPress = {
                         inputFeedbackController.keyLongPress(TextKeyData.UNSPECIFIED)
-                        if (variations.isNotEmpty() || isPinned || isRecent) {
-                            showVariantsBox = true
-                        }
+                        showVariantsBox = hasPopup
                     },
                 )
             },
@@ -401,7 +402,7 @@ private fun EmojiKey(
             loadedEmojiCompat = loadedEmojiCompat,
             replaceAll = replaceAll,
         )
-        if (variations.isNotEmpty() || isPinned || isRecent) {
+        if (hasPopup) {
             val style = rememberSnyggThemeQuery(FlorisImeUi.MediaEmojiKeyPopupExtendedIndicator.elementName)
             val shape = when (LocalLayoutDirection.current) {
                 LayoutDirection.Ltr -> VariantsTriangleShapeLtr
@@ -429,10 +430,9 @@ private fun EmojiKey(
                     showVariantsBox = false
                 },
             )
-        } else {
+        } else if (showVariantsBox) {
             EmojiVariationsPopup(
                 variations = variations,
-                visible = showVariantsBox,
                 loadedEmojiCompat = loadedEmojiCompat,
                 replaceAll = replaceAll,
                 onEmojiTap = { emoji ->
@@ -466,7 +466,6 @@ private object EmojiVariationsPopupPosition : PopupPositionProvider {
 @Composable
 private fun EmojiVariationsPopup(
     variations: List<Emoji>,
-    visible: Boolean,
     loadedEmojiCompat: EmojiCompat?,
     replaceAll: Boolean,
     onEmojiTap: (Emoji) -> Unit,
@@ -474,36 +473,34 @@ private fun EmojiVariationsPopup(
 ) {
     val emojiKeyHeight = FlorisImeSizing.smartbarHeight
 
-    if (visible) {
-        Popup(
-            popupPositionProvider = EmojiVariationsPopupPosition,
-            onDismissRequest = onDismiss,
+    Popup(
+        popupPositionProvider = EmojiVariationsPopupPosition,
+        onDismissRequest = onDismiss,
+    ) {
+        SnyggBox(
+            elementName = FlorisImeUi.MediaEmojiKeyPopupBox.elementName,
+            modifier = Modifier.widthIn(max = EmojiBaseWidth * 6),
         ) {
-            SnyggBox(
-                elementName = FlorisImeUi.MediaEmojiKeyPopupBox.elementName,
-                modifier = Modifier.widthIn(max = EmojiBaseWidth * 6),
+            FlowRow(
+                modifier = Modifier
+                    .heightIn(max = emojiKeyHeight * 4)
+                    .verticalScroll(rememberScrollState()),
+                maxItemsInEachRow = 6,
             ) {
-                FlowRow(
-                    modifier = Modifier
-                        .heightIn(max = emojiKeyHeight * 4)
-                        .verticalScroll(rememberScrollState()),
-                    maxItemsInEachRow = 6,
-                ) {
-                    for (emoji in variations) {
-                        SnyggBox(
-                            elementName = FlorisImeUi.MediaEmojiKeyPopupElement.elementName,
-                            modifier = Modifier
-                                .clickable(interactionSource = null, indication = null) { onEmojiTap(emoji) }
-                                .width(EmojiBaseWidth)
-                                .height(emojiKeyHeight),
-                        ) {
-                            EmojiText(
-                                modifier = Modifier.align(Alignment.Center),
-                                text = emoji.value,
-                                loadedEmojiCompat = loadedEmojiCompat,
-                                replaceAll = replaceAll,
-                            )
-                        }
+                for (emoji in variations) {
+                    SnyggBox(
+                        elementName = FlorisImeUi.MediaEmojiKeyPopupElement.elementName,
+                        modifier = Modifier
+                            .clickable(interactionSource = null, indication = null) { onEmojiTap(emoji) }
+                            .width(EmojiBaseWidth)
+                            .height(emojiKeyHeight),
+                    ) {
+                        EmojiText(
+                            modifier = Modifier.align(Alignment.Center),
+                            text = emoji.value,
+                            loadedEmojiCompat = loadedEmojiCompat,
+                            replaceAll = replaceAll,
+                        )
                     }
                 }
             }
