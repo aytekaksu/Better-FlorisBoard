@@ -241,8 +241,10 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         preflight: ArchivePreflight,
         bindings: List<BoundZipEntry>,
     ): SessionInspection {
-        val boundEntries = bindValidatedEntries(preflight, bindings)
-            ?: return SessionInspection.Invalid(BackupArchiveSessionFailure.ZipReaderFailure)
+        // Preflight records positions in these bindings before filtering or sorting.
+        val boundEntries = preflight.retainedEntries().associateWithTo(IdentityHashMap()) {
+            bindings[it.sourceOrdinal].entry
+        }
         if (!validateRetainedLocalHeaders(channel, zipFile, layout.centralDirectoryOffset, preflight, boundEntries)) {
             return SessionInspection.Invalid(
                 BackupArchiveSessionFailure.ArchiveRejected(ArchiveFailure.INVALID_ENTRY),
@@ -437,23 +439,6 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         readCount.toLong() <= maxBytes - actualBytes &&
         readCount.toLong() <= expectedBytes - actualBytes
 
-    private fun bindValidatedEntries(
-        preflight: ArchivePreflight,
-        bindings: List<BoundZipEntry>,
-    ): IdentityHashMap<ValidatedArchiveEntry, ZipArchiveEntry>? {
-        val byKey = HashMap<ZipEntryKey, ZipArchiveEntry>(bindings.size)
-        bindings.forEach { binding ->
-            if (byKey.put(binding.key, binding.entry) != null) return null
-        }
-        return IdentityHashMap<ValidatedArchiveEntry, ZipArchiveEntry>().also { result ->
-            for (validatedEntry in preflight.retainedEntries()) {
-                val key = ZipEntryKey(validatedEntry.archivePath, validatedEntry.kind)
-                val zipEntry = byKey[key] ?: return null
-                result[validatedEntry] = zipEntry
-            }
-        }
-    }
-
     private fun channelSize(channel: FileChannel): Long? = try {
         channel.size()
     } catch (_: Exception) {
@@ -487,14 +472,7 @@ private sealed interface SessionInspection {
     data class Invalid(val failure: BackupArchiveSessionFailure) : SessionInspection
 }
 
-private data class BoundZipEntry(val entry: ZipArchiveEntry, val fact: ArchiveEntryFact) {
-    val key = ZipEntryKey(
-        path = if (fact.kind == ArchiveEntryKind.DIRECTORY) fact.path.dropLast(1) else fact.path,
-        kind = fact.kind,
-    )
-}
-
-private data class ZipEntryKey(val path: String, val kind: ArchiveEntryKind)
+private data class BoundZipEntry(val entry: ZipArchiveEntry, val fact: ArchiveEntryFact)
 
 private fun ZipArchiveEntry.toFact(zipFile: ZipFile): ArchiveEntryFact {
     val isEncrypted = generalPurposeBit.usesEncryption() || method == ZipMethod.AES_ENCRYPTED.code

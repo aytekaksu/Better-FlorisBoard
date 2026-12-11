@@ -39,7 +39,7 @@ class BackupArchiveAuthorityTest :
             )!!
 
             shouldThrow<IllegalStateException> {
-                ValidatedArchiveEntry.create(Any(), payloadPath, payloadFact)
+                ValidatedArchiveEntry.create(Any(), payloadPath, payloadFact, ordinal = 0)
             }
             shouldThrow<IllegalStateException> {
                 ValidatedComponent.create(Any(), component.component, component.entries)

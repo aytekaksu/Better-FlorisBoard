@@ -432,6 +432,7 @@ internal class SafeArchivePath private constructor(internal val value: String) {
 
 internal class ValidatedArchiveEntry private constructor(
     private val path: SafeArchivePath,
+    internal val sourceOrdinal: Int,
     val kind: ArchiveEntryKind,
     val compressedSize: Long,
     val uncompressedSize: Long,
@@ -445,10 +446,11 @@ internal class ValidatedArchiveEntry private constructor(
         "uncompressedSize=$uncompressedSize, compression=$compression)"
 
     companion object {
-        fun create(authority: Any, path: SafeArchivePath, fact: ArchiveEntryFact): ValidatedArchiveEntry {
+        fun create(authority: Any, path: SafeArchivePath, fact: ArchiveEntryFact, ordinal: Int): ValidatedArchiveEntry {
             authority.requireArchiveValidationAuthority()
             return ValidatedArchiveEntry(
                 path = path,
+                sourceOrdinal = ordinal,
                 kind = fact.kind,
                 compressedSize = fact.compressedSize,
                 uncompressedSize = fact.uncompressedSize,
@@ -518,14 +520,14 @@ private class ArchivePreflightInspector(
         val iterator = factSequence.iterator()
         while (iterator.hasNext()) {
             if (entryCount >= limits.maxEntries) return null
-            entryCount++
+            val sourceOrdinal = entryCount++
             val fact = iterator.next()
             val path = SafeArchivePath.parse(fact.path, fact.kind, limits)
             if (path == null) {
                 failures += ArchiveFailure.UNSAFE_ENTRY
                 continue
             }
-            val entry = ValidatedArchiveEntry.create(ArchiveValidationAuthority, path, fact)
+            val entry = ValidatedArchiveEntry.create(ArchiveValidationAuthority, path, fact, sourceOrdinal)
             entries += entry
             when {
                 fact.isUnsupported() -> failures += ArchiveFailure.UNSUPPORTED_ENTRY
