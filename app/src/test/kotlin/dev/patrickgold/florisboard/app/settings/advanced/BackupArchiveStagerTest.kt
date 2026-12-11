@@ -39,9 +39,9 @@ class BackupArchiveStagerTest :
             val preferences = "selected preferences".encodeToByteArray()
             val snapshot = root.snapshot(
                 "selected-only.zip",
-                fixtureFile(BackupArchive.PREFERENCES_PATH, preferences),
+                BackupArchive.PREFERENCES_PATH to preferences,
                 fixtureDirectory(BackupArchive.KEYBOARD_ROOT),
-                fixtureFile("${BackupArchive.THEME_ROOT}/theme.flex", "unselected".encodeToByteArray()),
+                "${BackupArchive.THEME_ROOT}/theme.flex" to "unselected".encodeToByteArray(),
             )
             val stagingParent = root.stagingParent("selected-only")
 
@@ -49,15 +49,12 @@ class BackupArchiveStagerTest :
                 BackupComponent.PREFERENCES,
                 BackupComponent.KEYBOARD_EXTENSIONS,
             ) { session, plan ->
-                val staged = session.stageValid(plan, stagingParent)
-                try {
+                session.stageValid(plan, stagingParent).use { staged ->
                     Files.readAllBytes(staged.root.resolve(BackupArchive.PREFERENCES_PATH))
                         .contentEquals(preferences) shouldBe true
                     Files.isDirectory(staged.root.resolve(BackupArchive.KEYBOARD_ROOT)) shouldBe true
                     Files.notExists(staged.root.resolve(BackupArchive.THEME_ROOT)) shouldBe true
                     staged.entryCount shouldBe 2
-                } finally {
-                    staged.close()
                 }
             }
         }
@@ -67,16 +64,13 @@ class BackupArchiveStagerTest :
             val contents = "keyboard".encodeToByteArray()
             val snapshot = root.snapshot(
                 "implicit-parents.zip",
-                fixtureFile(keyboardPath, contents),
+                keyboardPath to contents,
             )
             val stagingParent = root.stagingParent("implicit-parents")
 
             snapshot.withPlan(BackupComponent.KEYBOARD_EXTENSIONS) { session, plan ->
-                val staged = session.stageValid(plan, stagingParent)
-                try {
+                session.stageValid(plan, stagingParent).use { staged ->
                     Files.readAllBytes(staged.root.resolve(keyboardPath)).contentEquals(contents) shouldBe true
-                } finally {
-                    staged.close()
                 }
             }
         }
@@ -221,12 +215,9 @@ class BackupArchiveStagerTest :
                     StandardCopyOption.REPLACE_EXISTING,
                 )
 
-                val staged = session.stageValid(plan, stagingParent)
-                try {
+                session.stageValid(plan, stagingParent).use { staged ->
                     Files.readAllBytes(staged.root.resolve(BackupArchive.PREFERENCES_PATH))
                         .contentEquals(originalPreferences) shouldBe true
-                } finally {
-                    staged.close()
                 }
             }
         }
@@ -325,23 +316,20 @@ class BackupArchiveStagerTest :
             val textIndex = "[]".encodeToByteArray()
             val snapshot = root.snapshot(
                 "unselected-media.zip",
-                fixtureFile(BackupArchive.CLIPBOARD_TEXT_PATH, textIndex),
-                fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, "[]".encodeToByteArray()),
-                fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", "media".encodeToByteArray()),
+                BackupArchive.CLIPBOARD_TEXT_PATH to textIndex,
+                BackupArchive.CLIPBOARD_IMAGES_PATH to "[]".encodeToByteArray(),
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42" to "media".encodeToByteArray(),
             )
             val stagingParent = root.stagingParent("unselected-media")
 
             snapshot.withPlan(BackupComponent.CLIPBOARD_TEXT) { session, plan ->
                 plan.clipboardMediaCandidatesToStage shouldBe emptyList()
-                val staged = session.stageValid(plan, stagingParent)
-                try {
+                session.stageValid(plan, stagingParent).use { staged ->
                     Files.readAllBytes(staged.root.resolve(BackupArchive.CLIPBOARD_TEXT_PATH))
                         .contentEquals(textIndex) shouldBe true
                     Files.notExists(staged.root.resolve(BackupArchive.CLIPBOARD_IMAGES_PATH)) shouldBe true
                     Files.notExists(staged.root.resolve(BackupArchive.CLIPBOARD_MEDIA_ROOT)) shouldBe true
                     staged.entryCount shouldBe 1
-                } finally {
-                    staged.close()
                 }
             }
         }
@@ -352,17 +340,11 @@ class BackupArchiveStagerTest :
             val selectedMedia = "image".encodeToByteArray()
             val snapshot = root.snapshot(
                 "selected-media-references.zip",
-                fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, imageIndex),
-                fixtureFile(BackupArchive.CLIPBOARD_VIDEO_PATH, videoIndex),
-                fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", selectedMedia),
-                fixtureFile(
-                    "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/43",
-                    "unselected video".encodeToByteArray(),
-                ),
-                fixtureFile(
-                    "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44",
-                    "orphan".encodeToByteArray(),
-                ),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to imageIndex,
+                BackupArchive.CLIPBOARD_VIDEO_PATH to videoIndex,
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42" to selectedMedia,
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/43" to "unselected video".encodeToByteArray(),
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44" to "orphan".encodeToByteArray(),
             ).withWrongChecksum("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/44")
             val stagingParent = root.stagingParent("selected-media-references")
 
@@ -370,12 +352,11 @@ class BackupArchiveStagerTest :
                 plan.declaredComponentBytes shouldBe imageIndex.size.toLong()
                 plan.clipboardMediaCandidatesToStage.size shouldBe 3
 
-                val staged = session.stageValid(
+                session.stageValid(
                     plan = plan,
                     stagingParent = stagingParent,
                     budget = testBudget(imageIndex.size + selectedMedia.size.toLong()),
-                )
-                try {
+                ).use { staged ->
                     Files.readAllBytes(staged.root.resolve(BackupArchive.CLIPBOARD_IMAGES_PATH))
                         .contentEquals(imageIndex) shouldBe true
                     Files.readAllBytes(
@@ -397,8 +378,6 @@ class BackupArchiveStagerTest :
                         selectedTypes = setOf(ItemType.IMAGE),
                     ) as ClipboardRestorePayloadResult.Valid
                     payload.payload.media.single().ref.sourceId shouldBe 42L
-                } finally {
-                    staged.close()
                 }
             }
         }
@@ -406,15 +385,9 @@ class BackupArchiveStagerTest :
         test("returns typed failures for invalid or incomplete clipboard archives") {
             val malformedSnapshot = root.snapshot(
                 "malformed-selected-index.zip",
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_IMAGES_PATH,
-                    mediaIndexJson(ItemType.IMAGE, sourceId = 42),
-                ),
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_VIDEO_PATH,
-                    "[{ definitely not JSON".encodeToByteArray(),
-                ),
-                fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", byteArrayOf(1)),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
+                BackupArchive.CLIPBOARD_VIDEO_PATH to "[{ definitely not JSON".encodeToByteArray(),
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42" to byteArrayOf(1),
             )
             val malformedParent = root.stagingParent("malformed-selected-index")
             val malformedStageId = UUID(0L, 8L)
@@ -435,10 +408,7 @@ class BackupArchiveStagerTest :
 
             val missingSnapshot = root.snapshot(
                 "missing-selected-media.zip",
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_IMAGES_PATH,
-                    mediaIndexJson(ItemType.IMAGE, sourceId = 42),
-                ),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
             )
             val missingParent = root.stagingParent("missing-selected-media")
             missingSnapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
@@ -452,11 +422,8 @@ class BackupArchiveStagerTest :
 
             val invalidSourceSnapshot = root.snapshot(
                 "invalid-source-package.zip",
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_IMAGES_PATH,
-                    mediaIndexJson(ItemType.IMAGE, sourceId = 42),
-                ),
-                fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42", byteArrayOf(1)),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42" to byteArrayOf(1),
                 packageName = "keyboard",
             )
             BackupArchiveSession.open(invalidSourceSnapshot) shouldBe
@@ -473,8 +440,8 @@ class BackupArchiveStagerTest :
                 .encodeToByteArray()
             val invalidMimeSnapshot = root.snapshot(
                 "invalid-mime-before-media.zip",
-                fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, invalidMimeIndex),
-                fixtureFile(mediaPath, "corrupt if copied".encodeToByteArray()),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to invalidMimeIndex,
+                mediaPath to "corrupt if copied".encodeToByteArray(),
             ).withWrongChecksum(mediaPath)
             val invalidMimeParent = root.stagingParent("invalid-mime-before-media")
             invalidMimeSnapshot.withPlan(BackupComponent.CLIPBOARD_IMAGES) { session, plan ->
@@ -488,15 +455,9 @@ class BackupArchiveStagerTest :
 
             val crossTypeSnapshot = root.snapshot(
                 "cross-type-before-media.zip",
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_IMAGES_PATH,
-                    mediaIndexJson(ItemType.IMAGE, sourceId = 42),
-                ),
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_VIDEO_PATH,
-                    mediaIndexJson(ItemType.VIDEO, sourceId = 42),
-                ),
-                fixtureFile(mediaPath, "corrupt if copied".encodeToByteArray()),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceId = 42),
+                BackupArchive.CLIPBOARD_VIDEO_PATH to mediaIndexJson(ItemType.VIDEO, sourceId = 42),
+                mediaPath to "corrupt if copied".encodeToByteArray(),
             ).withWrongChecksum(mediaPath)
             val crossTypeParent = root.stagingParent("cross-type-before-media")
             crossTypeSnapshot.withPlan(
@@ -515,14 +476,11 @@ class BackupArchiveStagerTest :
         test("rejects aggregate referenced media above the clipboard quota before copying") {
             val sourceIds = (1L..6L).toList()
             val mediaEntries = sourceIds.map { sourceId ->
-                fixtureFile("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/$sourceId", byteArrayOf(1))
+                "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/$sourceId" to byteArrayOf(1)
             }
             var snapshot = root.snapshot(
                 "aggregate-media-quota.zip",
-                fixtureFile(
-                    BackupArchive.CLIPBOARD_IMAGES_PATH,
-                    mediaIndexJson(ItemType.IMAGE, sourceIds),
-                ),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to mediaIndexJson(ItemType.IMAGE, sourceIds),
                 *mediaEntries.toTypedArray(),
             )
             sourceIds.forEach { sourceId ->
@@ -552,8 +510,8 @@ class BackupArchiveStagerTest :
             val mediaPath = "${BackupArchive.CLIPBOARD_MEDIA_ROOT}/42"
             val snapshot = root.snapshot(
                 "selected-media-checksum.zip",
-                fixtureFile(BackupArchive.CLIPBOARD_IMAGES_PATH, imageIndex),
-                fixtureFile(mediaPath, "image".encodeToByteArray()),
+                BackupArchive.CLIPBOARD_IMAGES_PATH to imageIndex,
+                mediaPath to "image".encodeToByteArray(),
             ).withWrongChecksum(mediaPath)
             val stagingParent = root.stagingParent("selected-media-checksum")
             val stageId = UUID(0L, 7L)
@@ -565,8 +523,6 @@ class BackupArchiveStagerTest :
             }
         }
     })
-
-private fun fixtureFile(path: String, contents: ByteArray) = path to contents
 
 private fun fixtureDirectory(path: String) = "${path.trimEnd('/')}/" to null
 
@@ -594,7 +550,7 @@ private fun mediaIndexJson(type: ItemType, sourceIds: List<Long>): ByteArray {
 }
 
 private fun Path.preferencesSnapshot(name: String, contents: ByteArray, stored: Boolean = false): ArchiveSnapshot =
-    snapshot(name, fixtureFile(BackupArchive.PREFERENCES_PATH, contents), stored = stored)
+    snapshot(name, BackupArchive.PREFERENCES_PATH to contents, stored = stored)
 
 private fun Path.snapshot(
     name: String,
