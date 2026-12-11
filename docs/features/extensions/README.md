@@ -125,7 +125,8 @@ output paths and never follows nested links.
   exceptions literal. [Themes](../../../app/theme-overlays) use one variant list for
   manifests and overlays. Layer Material You, night, and borderless over the static day
   base. Apply shared borderless before family overrides. Replace whole selector rules;
-  merge `@defines` by name.
+  merge `@defines` by name. Theme element enum names determine saved selectors:
+  `WindowInner` becomes `window-inner`. Treat an enum rename as a stylesheet format change.
 - [Telex](../../../app/composer-extension.json.in) lists stems, vowel positions, and
   tone keys; shape rules name both stems and the shape key. Keep exceptions literal.
   Generation preserves rule order and manifest path; only export formatting changes.
