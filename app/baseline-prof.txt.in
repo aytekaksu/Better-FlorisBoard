@@ -573,20 +573,11 @@ HSPLandroidx/compose/animation/core/TransitionKt;->$r8$lambda$x2eM6c-orMRPRTLBbN
 Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda0;-><init>()V
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda10;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda10;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda11;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda11;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda12;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda12;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda13;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda13;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda14;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda14;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda15;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda15;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda16;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda16;-><init>()V
+@lambdas Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda
+  ids 10,11,12,13,14,15,16
+  class
+  HSP <init>()V
+@end
 Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda17;
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda17;-><init>()V
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda17;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -597,18 +588,11 @@ HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda2
 Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda3;
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda3;-><init>()V
 HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda4;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda4;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda5;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda5;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda6;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda6;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda7;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda7;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda8;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda8;-><init>()V
-Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda9;
-HSPLandroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda9;-><init>()V
+@lambdas Landroidx/compose/animation/core/VectorConvertersKt$$ExternalSyntheticLambda
+  ids 4,5,6,7,8,9
+  class
+  HSP <init>()V
+@end
 Landroidx/compose/foundation/AbstractClickableNode$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/foundation/AbstractClickableNode$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/foundation/AbstractClickableNode;)V
 HSPLandroidx/compose/foundation/AbstractClickableNode$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
@@ -654,12 +638,11 @@ HSPLandroidx/compose/foundation/ScrollNode$$ExternalSyntheticLambda2;-><init>(La
 Landroidx/compose/foundation/ScrollNode$$ExternalSyntheticLambda3;
 HSPLandroidx/compose/foundation/ScrollNode$$ExternalSyntheticLambda3;-><init>(Landroidx/compose/foundation/ScrollNode;)V
 HSPLandroidx/compose/foundation/ScrollNode;->$r8$lambda$qfP45ywNvrYHUcu7PsfDl2M4bK8(Landroidx/compose/ui/layout/Placeable;IILandroidx/compose/ui/layout/Placeable$PlacementScope;)Lkotlin/Unit;
-Landroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda0;
-HSPLandroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/foundation/ScrollState;)V
-Landroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda1;
-HSPLandroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda1;-><init>(Landroidx/compose/foundation/ScrollState;)V
-Landroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda2;
-HSPLandroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda2;-><init>(Landroidx/compose/foundation/ScrollState;)V
+@lambdas Landroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>(Landroidx/compose/foundation/ScrollState;)V
+@end
 Landroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda3;
 HSPLandroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda3;-><init>()V
 HSPLandroidx/compose/foundation/ScrollState$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -756,15 +739,12 @@ Landroidx/compose/foundation/layout/WindowInsetsHolder$Companion$$ExternalSynthe
 HSPLandroidx/compose/foundation/layout/WindowInsetsHolder$Companion$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/foundation/layout/WindowInsetsHolder;Landroid/view/View;)V
 HSPLandroidx/compose/foundation/layout/WindowInsetsHolder$Companion$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 HSPLandroidx/compose/foundation/layout/WindowInsetsHolder$Companion;->$r8$lambda$yqmEbBIkZ6fFW2ULnWGsR44QoF8(Landroidx/compose/foundation/layout/WindowInsetsHolder;Landroid/view/View;Landroidx/compose/runtime/DisposableEffectScope;)Landroidx/compose/runtime/DisposableEffectResult;
-Landroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda5;
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda5;-><init>()V
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda5;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda7;
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda7;-><init>()V
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda7;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda8;
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda8;-><init>()V
-HSPLandroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda8;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Landroidx/compose/foundation/layout/WindowInsetsPadding_androidKt$$ExternalSyntheticLambda
+  ids 5,7,8
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Landroidx/compose/foundation/layout/WrapContentElement$Companion$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/foundation/layout/WrapContentElement$Companion$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/ui/Alignment$Horizontal;)V
 Landroidx/compose/foundation/layout/WrapContentElement$Companion$$ExternalSyntheticLambda1;
@@ -785,14 +765,11 @@ HSPLandroidx/compose/foundation/text/BasicText_androidKt$$ExternalSyntheticLambd
 Landroidx/compose/foundation/text/EmptyMeasurePolicy$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/foundation/text/EmptyMeasurePolicy$$ExternalSyntheticLambda0;-><init>()V
 HSPLandroidx/compose/foundation/text/EmptyMeasurePolicy$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda0;
-HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode;)V
-Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda1;
-HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda1;-><init>(Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode;)V
-Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda2;
-HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda2;-><init>(Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode;)V
-Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda3;
-HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda3;-><init>(Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode;)V
+@lambdas Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda
+  ids 0,1,2,3
+  class
+  HSP <init>(Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode;)V
+@end
 Landroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda4;
 HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda4;-><init>(Landroidx/compose/ui/layout/Placeable;)V
 HSPLandroidx/compose/foundation/text/modifiers/TextStringSimpleNode$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -1130,15 +1107,12 @@ HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda3;-><init>(Lan
 Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda4;
 HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda4;-><init>(Landroidx/compose/ui/layout/Placeable;Landroidx/compose/ui/layout/Placeable;Landroidx/compose/ui/layout/Placeable;ILandroidx/compose/foundation/layout/WindowInsets;Landroidx/compose/ui/layout/SubcomposeMeasureScope;IILandroidx/compose/ui/layout/Placeable;Landroidx/compose/material3/FabPlacement;Landroidx/compose/ui/layout/Placeable;Ljava/lang/Integer;)V
 HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda5;
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda5;-><init>(Lkotlin/jvm/functions/Function2;)V
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda5;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda6;
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda6;-><init>(Lkotlin/jvm/functions/Function2;)V
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda6;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda7;
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda7;-><init>(Lkotlin/jvm/functions/Function2;)V
-HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda7;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda
+  ids 5,6,7
+  class
+  HSP <init>(Lkotlin/jvm/functions/Function2;)V
+  HSP invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Landroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda8;
 HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda8;-><init>(Lkotlin/jvm/functions/Function3;Landroidx/compose/material3/ScaffoldKt$ScaffoldLayout$contentPadding$1$1;)V
 HSPLandroidx/compose/material3/ScaffoldKt$$ExternalSyntheticLambda8;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -2203,18 +2177,11 @@ Landroidx/compose/ui/graphics/colorspace/ColorModel;
 Landroidx/compose/ui/graphics/colorspace/ColorSpace$Companion;
 Landroidx/compose/ui/graphics/colorspace/ColorSpace;
 Landroidx/compose/ui/graphics/colorspace/ColorSpaceKt;
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda0;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda0;-><init>()V
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda1;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda1;-><init>()V
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda2;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda2;-><init>()V
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda3;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda3;-><init>()V
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda4;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda4;-><init>()V
-Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda5;
-HSPLandroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda5;-><init>()V
+@lambdas Landroidx/compose/ui/graphics/colorspace/ColorSpaces$$ExternalSyntheticLambda
+  ids 0,1,2,3,4,5
+  class
+  HSP <init>()V
+@end
 Landroidx/compose/ui/graphics/colorspace/ColorSpaces;
 Landroidx/compose/ui/graphics/colorspace/Connector$Companion$identity$1;
 Landroidx/compose/ui/graphics/colorspace/Connector$Companion;
@@ -2850,130 +2817,15 @@ HSPLandroidx/compose/ui/text/EmojiSupportMatch$Companion;->**(**)**
 HSPLandroidx/compose/ui/text/Paragraph;->paint-LG529CI$default(Landroidx/compose/ui/text/Paragraph;Landroidx/compose/ui/graphics/Canvas;JLandroidx/compose/ui/graphics/Shadow;Landroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/graphics/drawscope/DrawStyle;IILjava/lang/Object;)V
 HSPLandroidx/compose/ui/text/ParagraphIntrinsicsKt;->ParagraphIntrinsics(Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Ljava/util/List;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/text/font/FontFamily$Resolver;Ljava/util/List;)Landroidx/compose/ui/text/ParagraphIntrinsics;
 HSPLandroidx/compose/ui/text/PlatformParagraphStyle$Companion;-><init>(**)**
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda0;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda0;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda10;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda10;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda11;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda11;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda12;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda12;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda13;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda13;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda14;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda14;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda15;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda15;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda16;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda16;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda17;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda17;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda18;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda18;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda19;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda19;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda1;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda1;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda20;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda20;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda21;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda21;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda22;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda22;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda23;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda23;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda24;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda24;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda25;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda25;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda26;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda26;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda27;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda27;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda28;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda28;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda29;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda29;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda2;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda2;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda30;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda30;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda31;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda31;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda32;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda32;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda33;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda33;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda34;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda34;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda35;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda35;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda36;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda36;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda37;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda37;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda38;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda38;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda39;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda39;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda3;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda3;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda40;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda40;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda41;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda41;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda42;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda42;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda43;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda43;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda44;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda44;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda45;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda45;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda46;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda46;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda47;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda47;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda48;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda48;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda49;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda49;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda4;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda4;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda50;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda50;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda51;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda51;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda52;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda52;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda53;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda53;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda54;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda54;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda55;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda55;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda56;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda56;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda57;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda57;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda58;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda58;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda59;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda59;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda5;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda5;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda60;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda60;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda61;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda61;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda6;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda6;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda7;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda7;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda8;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda8;-><init>()V
-Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda9;
-HSPLandroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda9;-><init>()V
+@lambdas Landroidx/compose/ui/text/SaversKt$$ExternalSyntheticLambda
+  ids 0,10,11,12,13,14,15,16,17,18,19,1,20,21,22
+  ids 23,24,25,26,27,28,29,2,30,31,32,33,34,35,36
+  ids 37,38,39,3,40,41,42,43,44,45,46,47,48,49,4
+  ids 50,51,52,53,54,55,56,57,58,59,5,60,61,6,7
+  ids 8,9
+  class
+  HSP <init>()V
+@end
 HSPLandroidx/compose/ui/text/SaversKt$ColorSaver$*;-><clinit>()V
 HSPLandroidx/compose/ui/text/SaversKt$ColorSaver$*;-><init>()V
 HSPLandroidx/compose/ui/text/SaversKt$NonNullValueClassSaver$1;-><init>(Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
@@ -4025,27 +3877,17 @@ HSPLandroidx/navigation/NavControllerViewModelKt$$ExternalSyntheticLambda0;-><in
 HSPLandroidx/navigation/NavControllerViewModelKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Landroidx/navigation/NavControllerViewModelKt;
 HSPLandroidx/navigation/NavControllerViewModelKt;->**(**)**
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda0;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda0;-><init>(Landroidx/navigation/NavDeepLink;)V
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda1;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda1;-><init>(Landroidx/navigation/NavDeepLink;)V
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda2;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda2;-><init>(Landroidx/navigation/NavDeepLink;)V
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda3;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda3;-><init>(Landroidx/navigation/NavDeepLink;)V
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda4;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda4;-><init>(Landroidx/navigation/NavDeepLink;)V
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda5;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda5;-><init>(Landroidx/navigation/NavDeepLink;)V
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda6;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda6;-><init>(Landroidx/navigation/NavDeepLink;)V
-Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda7;
-HSPLandroidx/navigation/NavDeepLink$$ExternalSyntheticLambda7;-><init>(Landroidx/navigation/NavDeepLink;)V
+@lambdas Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda
+  ids 0,1,2,3,4
+  class
+  HSP <init>(Landroidx/navigation/NavDeepLink;)V
+  HSP invoke()Ljava/lang/Object;
+@end
+@lambdas Landroidx/navigation/NavDeepLink$$ExternalSyntheticLambda
+  ids 5,6,7
+  class
+  HSP <init>(Landroidx/navigation/NavDeepLink;)V
+@end
 Landroidx/navigation/NavDeepLink$Builder$Companion;
 HSPLandroidx/navigation/NavDeepLink$Builder$Companion;-><init>(**)**
 Landroidx/navigation/NavDeepLink$Builder;
@@ -4650,15 +4492,12 @@ Landroidx/room/EntityInsertionAdapter;
 HSPLandroidx/room/EntityInsertionAdapter;-><init>(Landroidx/room/RoomDatabase;)V
 Landroidx/room/InvalidationLiveDataContainer;
 HSPLandroidx/room/InvalidationLiveDataContainer;-><init>(Landroidx/room/RoomDatabase;)V
-Landroidx/room/InvalidationTracker$$ExternalSyntheticLambda0;
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda0;-><init>(Landroidx/room/InvalidationTracker;)V
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Landroidx/room/InvalidationTracker$$ExternalSyntheticLambda1;
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda1;-><init>(Landroidx/room/InvalidationTracker;)V
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Landroidx/room/InvalidationTracker$$ExternalSyntheticLambda2;
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda2;-><init>(Landroidx/room/InvalidationTracker;)V
-HSPLandroidx/room/InvalidationTracker$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
+@lambdas Landroidx/room/InvalidationTracker$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>(Landroidx/room/InvalidationTracker;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Landroidx/room/InvalidationTracker$Companion;
 HSPLandroidx/room/InvalidationTracker$Companion;->**(**)**
 Landroidx/room/InvalidationTracker$Observer;
@@ -5226,78 +5065,42 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda107;->i
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda108;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda108;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda108;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda109;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda109;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda109;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda10;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda10;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda10;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda110;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda110;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda110;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda111;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda111;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda111;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda112;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda112;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda112;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda113;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda113;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda113;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda114;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda114;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda114;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 109,10,110,111,112,113,114
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda115;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda115;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda115;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda11;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda11;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda11;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda121;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda121;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda121;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda122;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda122;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda122;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda123;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda123;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda123;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 11,121,122,123
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda124;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda124;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda124;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda125;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda125;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda125;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda126;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda126;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda126;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda127;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda127;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda127;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda128;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda128;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda128;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 126,127,128
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda129;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda129;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda129;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda12;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda12;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda12;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda130;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda130;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda130;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda131;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda131;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda131;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda132;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda132;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda132;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda133;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda133;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda133;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda134;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda134;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda134;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 12,130,131,132,133,134
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda135;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda135;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda135;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5316,51 +5119,33 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda140;->i
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda141;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda141;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda141;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda142;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda142;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda142;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda144;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda144;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda144;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda145;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda145;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda145;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda146;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda146;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda146;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda147;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda147;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda147;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda148;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda148;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda148;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 142,144,145,146,147,148
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda149;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda149;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda149;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda14;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda14;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda14;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda150;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda150;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda150;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda153;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda153;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda153;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 14,150,153
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda155;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda155;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda155;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda156;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda156;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda156;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda157;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda157;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda157;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda158;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda158;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda158;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda159;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda159;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda159;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 157,158,159
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda15;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda15;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda15;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5373,33 +5158,21 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda161;->i
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda162;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda162;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda162;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda163;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda163;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda163;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda164;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda164;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda164;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda165;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda165;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda165;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda166;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda166;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda166;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda167;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda167;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda167;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 163,164,165,166,167
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda168;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda168;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda168;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda16;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda16;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda16;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda171;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda171;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda171;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda172;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda172;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda172;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 16,171,172
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda173;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda173;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda173;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5412,45 +5185,21 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda175;->i
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda176;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda176;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda176;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda177;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda177;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda177;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda178;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda178;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda178;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda179;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda179;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda179;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda17;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda17;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda17;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda180;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda180;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda180;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda181;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda181;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda181;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda182;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda182;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda182;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda183;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda183;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda183;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 177,178,179,17,180,181,182,183
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda184;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda184;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda184;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda185;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda185;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda185;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda186;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda186;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda186;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda187;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda187;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda187;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda188;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda188;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda188;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 185,186,187,188
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda189;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda189;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda189;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5466,15 +5215,12 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda191;->i
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda192;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda192;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda192;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda193;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda193;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda193;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda196;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda196;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda196;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda197;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda197;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda197;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 193,196,197
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda198;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda198;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda198;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5484,15 +5230,12 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda19;->in
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda1;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda1;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda20;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda20;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda20;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda21;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda21;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda21;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda22;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda22;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda22;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 20,21,22
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda23;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda23;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda23;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5508,84 +5251,45 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda26;->in
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda27;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda27;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda27;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda28;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda28;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda28;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda29;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda29;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda29;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda2;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda2;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda30;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda30;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda30;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 28,29,2,30
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda31;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda31;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda31;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda32;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda32;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda32;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda33;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda33;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda33;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda34;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda34;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda34;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda35;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda35;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda35;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda36;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda36;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda36;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda37;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda37;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda37;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 33,34,35,36,37
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda38;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda38;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda38;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda3;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda3;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda41;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda41;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda41;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda42;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda42;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda42;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda43;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda43;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda43;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 3,41,42,43
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda44;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda44;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda44;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda45;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda45;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda45;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda46;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda46;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda46;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda47;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda47;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda47;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda48;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda48;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda48;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda49;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda49;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda49;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda4;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda4;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda50;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda50;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda50;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda51;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda51;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda51;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda52;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda52;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda52;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 46,47,48,49,4,50,51,52
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda53;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda53;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda53;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5622,90 +5326,42 @@ HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda66;->in
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda67;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda67;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda67;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda68;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda68;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda68;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda69;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda69;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda69;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda6;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda6;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda6;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda70;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda70;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda70;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 68,69,6,70
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda71;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda71;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda71;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda72;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda72;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda72;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda73;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda73;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda73;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda74;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda74;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda74;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda75;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda75;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda75;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda76;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda76;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda76;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda77;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda77;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda77;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 72,73,74,75,76,77
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda78;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda78;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda78;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda79;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda79;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda79;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda7;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda7;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda7;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda80;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda80;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda80;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda81;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda81;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda81;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda82;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda82;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda82;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 7,80,81,82
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda83;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda83;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2021;)V
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda83;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda84;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda84;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda84;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda88;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda88;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda88;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda8;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda8;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda8;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda92;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda92;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda92;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda93;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda93;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda93;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda94;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda94;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda94;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda97;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda97;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda97;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda98;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda98;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda98;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda99;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda99;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda99;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda9;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda9;-><init>()V
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda9;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2021$$ExternalSyntheticLambda
+  ids 84,88,8,92,93,94,97,98,99,9
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2021$Companion;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$Companion;-><init>(**)**
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2021$Companion;->access$isMonochrome(Lcom/materialkolor/dynamiccolor/ColorSpec2021$Companion;Lcom/materialkolor/scheme/DynamicScheme;)Z
@@ -5785,12 +5441,11 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda102;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda102;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda103;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda103;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda104;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda104;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda105;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda105;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda106;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda106;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 104,105,106
+  class
+  HSP <init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda107;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda107;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda108;
@@ -5803,24 +5458,18 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda110;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda110;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda111;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda111;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda112;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda112;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda113;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda113;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda114;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda114;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda115;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda115;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 112,113,114,115
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda116;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda116;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda117;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda117;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda118;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda118;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda119;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda119;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda11;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda11;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 117,118,119,11
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda120;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda120;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda121;
@@ -5837,76 +5486,38 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda126;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda126;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda127;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda127;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda128;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda128;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda129;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda129;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda12;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda12;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda135;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda135;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda136;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda136;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 128,129,12,135,136
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda137;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda137;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda138;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda138;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda139;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda139;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda13;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda13;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda140;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda140;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda141;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda141;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda142;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda142;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda143;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda143;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda144;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda144;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda145;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda145;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda146;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda146;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda147;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda147;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda148;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda148;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda149;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda149;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda14;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda14;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 139,13,140,141,142,143,144,145,146,147,148,149,14
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda150;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda150;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda151;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda151;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda152;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda152;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda153;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda153;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda154;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda154;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda155;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda155;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda156;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda156;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 153,154,155,156
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda15;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda15;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda161;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda161;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda163;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda163;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda164;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda164;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda165;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda165;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda166;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda166;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda167;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda167;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda168;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda168;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 161,163,164,165,166,167,168
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda169;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda169;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda16;
@@ -5933,22 +5544,18 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda27;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda27;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda28;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda28;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda29;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda29;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda2;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda2;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda30;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda30;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 29,2,30
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda31;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda31;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda32;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda32;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda33;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda33;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda34;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda34;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda35;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda35;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 32,33,34,35
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda36;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda36;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda37;
@@ -5995,38 +5602,33 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda57;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda57;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda58;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda58;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda59;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda59;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda5;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda5;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda60;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda60;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 59,5,60
+  class
+  HSP <init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda61;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda61;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda62;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda62;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda63;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda63;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda64;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda64;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda65;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda65;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda67;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda67;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 64,65,67
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda68;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda68;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda69;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda69;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda6;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda6;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda70;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda70;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda71;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda71;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda72;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda72;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda74;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda74;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 70,71,72,74
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda75;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda75;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda76;
@@ -6035,22 +5637,18 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda78;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda78;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda79;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda79;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda7;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda7;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda80;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda80;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda82;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda82;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 7,80,82
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda83;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda83;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda84;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda84;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda85;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda85;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda86;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda86;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda87;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda87;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 84,85,86,87
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda88;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda88;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda89;
@@ -6059,14 +5657,11 @@ Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda8;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda8;-><init>()V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda90;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda90;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda91;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda91;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda92;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda92;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda93;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda93;-><init>()V
-Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda94;
-HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda94;-><init>()V
+@lambdas Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda
+  ids 91,92,93,94
+  class
+  HSP <init>()V
+@end
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda95;
 HSPLcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda95;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec2025;)V
 Lcom/materialkolor/dynamiccolor/ColorSpec2025$$ExternalSyntheticLambda96;
@@ -6147,15 +5742,12 @@ HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSynth
 HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda2;
 HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda2;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
-Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda3;
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda3;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda4;
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda4;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda5;
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda5;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
-HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda5;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda
+  ids 3,4,5
+  class
+  HSP <init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda6;
 HPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda6;-><init>(Lcom/materialkolor/dynamiccolor/ColorSpec$SpecVersion;Lcom/materialkolor/dynamiccolor/DynamicColor;Lcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder;)V
 HSPLcom/materialkolor/dynamiccolor/DynamicColor$Companion$Builder$$ExternalSyntheticLambda6;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -6426,15 +6018,12 @@ HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda13;->i
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda14;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda14;-><init>()V
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda14;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda15;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda15;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda15;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda16;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda16;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda16;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda17;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda17;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda17;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda
+  ids 15,16,17
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda18;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda18;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda19;
@@ -6450,18 +6039,12 @@ HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda21;->i
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda22;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda22;-><init>(I)V
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda22;->applyAsInt(I)I
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda23;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda23;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda23;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda24;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda24;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda24;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda25;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda25;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda25;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda26;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda26;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda26;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda
+  ids 23,24,25,26
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda27;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda27;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda28;
@@ -6488,33 +6071,12 @@ HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda34;->i
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda35;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda35;-><init>()V
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda35;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda36;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda36;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda36;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda37;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda37;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda37;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda38;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda38;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda38;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda39;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda39;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda39;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda3;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda40;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda40;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda40;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda41;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda41;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda41;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda42;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda42;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda42;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda4;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
-HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda
+  ids 36,37,38,39,3,40,41,42,4
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda5;
 HSPLdev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/FlorisApplication;)V
 Ldev/patrickgold/florisboard/FlorisApplication$$ExternalSyntheticLambda6;
@@ -6695,80 +6257,13 @@ HSPLdev/patrickgold/florisboard/app/AppTheme;->values()[Ldev/patrickgold/florisb
 Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda0;
 HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda0;-><init>()V
 HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda10;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda11;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda11;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda12;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda12;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda13;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda13;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda14;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda14;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda15;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda15;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda16;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda16;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda17;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda17;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda18;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda18;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda19;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda19;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda1;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda20;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda20;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda21;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda21;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda22;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda22;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda23;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda23;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda24;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda24;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda25;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda25;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda26;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda26;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda27;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda27;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda28;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda28;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda29;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda29;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda2;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda30;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda30;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda31;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda31;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda32;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda32;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda33;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda33;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda34;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda34;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda35;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda35;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda36;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda36;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda37;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda37;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda3;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda4;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda5;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda6;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda7;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda7;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda8;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda8;-><init>()V
-Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda9;
-HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda9;-><init>()V
+@lambdas Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt$$ExternalSyntheticLambda
+  ids 10,11,12,13,14,15,16,17,18,19,1,20,21,22,23
+  ids 24,25,26,27,28,29,2,30,31,32,33,34,35,36,37
+  ids 3,4,5,6,7,8,9
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt;
 HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt;-><clinit>()V
 HSPLdev/patrickgold/florisboard/app/ComposableSingletons$RoutesKt;-><init>()V
@@ -6796,18 +6291,12 @@ Ldev/patrickgold/florisboard/app/FlorisAppActivity$observePreferences$1;
 HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$observePreferences$1;->**(**)**
 Ldev/patrickgold/florisboard/app/FlorisAppActivity$observePreferences$2;
 HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$observePreferences$2;->**(**)**
-Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/app/FlorisAppActivity;)V
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda2;-><init>(Ldev/patrickgold/florisboard/app/FlorisAppActivity;)V
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda3;-><init>(Ldev/patrickgold/florisboard/app/FlorisAppActivity;)V
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda4;-><init>(Ldev/patrickgold/florisboard/app/FlorisAppActivity;)V
-HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$$ExternalSyntheticLambda
+  ids 1,2,3,4
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/app/FlorisAppActivity;)V
+  HSP invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$emit$1;
 HSPLdev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2$emit$1;->**(**)**
 Ldev/patrickgold/florisboard/app/FlorisAppActivity$onCreate$2;
@@ -7289,12 +6778,11 @@ HSPLdev/patrickgold/florisboard/app/ext/ExtensionImportScreenType;->$values()[Ld
 HSPLdev/patrickgold/florisboard/app/ext/ExtensionImportScreenType;-><clinit>()V
 HSPLdev/patrickgold/florisboard/app/ext/ExtensionImportScreenType;-><init>(Ljava/lang/String;II)V
 HSPLdev/patrickgold/florisboard/app/ext/ExtensionImportScreenType;->values()[Ldev/patrickgold/florisboard/app/ext/ExtensionImportScreenType;
-Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda0;-><init>()V
-Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda1;-><init>()V
-Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda2;-><init>()V
+@lambdas Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType;
 HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType;->$values()[Ldev/patrickgold/florisboard/app/ext/ExtensionListScreenType;
 HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType;-><clinit>()V
@@ -7338,18 +6826,12 @@ HSPLdev/patrickgold/florisboard/app/settings/theme/ThemeManagerScreenAction;->$v
 HSPLdev/patrickgold/florisboard/app/settings/theme/ThemeManagerScreenAction;-><clinit>()V
 HSPLdev/patrickgold/florisboard/app/settings/theme/ThemeManagerScreenAction;-><init>(Ljava/lang/String;I)V
 HSPLdev/patrickgold/florisboard/app/settings/theme/ThemeManagerScreenAction;->values()[Ldev/patrickgold/florisboard/app/settings/theme/ThemeManagerScreenAction;
-Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda
+  ids 0,1,2,3
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda4;
 HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda4;-><init>(Landroid/content/Context;)V
 HSPLdev/patrickgold/florisboard/app/setup/ComposableSingletons$SetupScreenKt$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -7478,15 +6960,12 @@ Ldev/patrickgold/florisboard/ime/clipboard/BoundedCoalescingDrain;
 HSPLdev/patrickgold/florisboard/ime/clipboard/BoundedCoalescingDrain;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/BoundedCoalescingDrain;-><init>(Ljava/lang/Object;I)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/BoundedCoalescingDrain;->isIdle()Z
-Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda10;-><init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda10;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda3;-><init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda
+  ids 10,3,5
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda6;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda6;-><init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;ZLkotlin/jvm/internal/Ref$BooleanRef;)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$$ExternalSyntheticLambda6;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -8223,27 +7702,12 @@ Ldev/patrickgold/florisboard/ime/keyboard/KeyDataKt;
 HSPLdev/patrickgold/florisboard/ime/keyboard/KeyDataKt;->isAutocorrectTraceInput(Ldev/patrickgold/florisboard/ime/keyboard/KeyData;Ldev/patrickgold/florisboard/ime/keyboard/KeyboardMode;)Z
 HSPLdev/patrickgold/florisboard/ime/keyboard/KeyDataKt;->isWordSeparatorSpace(Ldev/patrickgold/florisboard/ime/keyboard/KeyData;)Z
 HSPLdev/patrickgold/florisboard/ime/keyboard/KeyDataKt;->primaryCodePoint(Ldev/patrickgold/florisboard/ime/keyboard/KeyData;)Ljava/lang/Integer;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda4;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda5;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda6;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda6;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$ExternalSyntheticLambda
+  ids 0,1,2,3,4,5,6
+  class
+  HSP <init>()V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$serializer;
 HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$serializer;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/keyboard/KeyboardExtension$$serializer;-><init>()V
@@ -8504,24 +7968,12 @@ HSPLdev/patrickgold/florisboard/ime/keyboard/ObservableKeyboardState;->endBatchE
 HSPLdev/patrickgold/florisboard/ime/keyboard/ObservableKeyboardState;->get*(**)**
 Ldev/patrickgold/florisboard/ime/keyboard/PredefinedKeyboardsKt;
 HSPLdev/patrickgold/florisboard/ime/keyboard/PredefinedKeyboardsKt;->**(**)**
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda4;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda5;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$ExternalSyntheticLambda
+  ids 0,1,2,3,4,5
+  class
+  HSP <init>()V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$serializer;
 HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$*;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/keyboard/ShiftStateSelector$$serializer;-><init>()V
@@ -8552,21 +8004,12 @@ Ldev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;
 HSPLdev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;->$values()[Ldev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;
 HSPLdev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;->values()[Ldev/patrickgold/florisboard/ime/keyboard/SpaceBarMode;
-Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda4;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$ExternalSyntheticLambda
+  ids 0,1,2,3,4
+  class
+  HSP <init>()V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/keyboard/VariationSelector$$serializer;
 HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$*;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/keyboard/VariationSelector$$serializer;-><init>()V
@@ -9275,12 +8718,11 @@ Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickAction;
 HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickAction;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickAction;-><init>()V
 HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickAction;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda0;-><init>()V
-Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda1;-><init>()V
-Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda2;-><init>()V
+@lambdas Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$Companion;
 HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$Companion;-><init>(**)**
 HSPLdev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement$Companion;->getDefault()Ldev/patrickgold/florisboard/ime/smartbar/quickaction/QuickActionArrangement;
@@ -9395,18 +8837,12 @@ HSPLdev/patrickgold/florisboard/ime/text/composing/Appender;->getId()Ljava/lang/
 HSPLdev/patrickgold/florisboard/ime/text/composing/Appender;->getLabel()Ljava/lang/String;
 HSPLdev/patrickgold/florisboard/ime/text/composing/Appender;->serializer()Lkotlinx/serialization/KSerializer;
 Ldev/patrickgold/florisboard/ime/text/composing/Composer;
-Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$ExternalSyntheticLambda
+  ids 0,1,2,3
+  class
+  HSP <init>()V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$serializer;
 HSPLdev/patrickgold/florisboard/ime/text/composing/HangulUnicode$$serializer;-><init>()V
 HSPLdev/patrickgold/florisboard/ime/text/composing/*;->childSerializers()[Lkotlinx/serialization/KSerializer;
@@ -9881,204 +9317,16 @@ HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyboardLayoutKt;->TextKey
 Ldev/patrickgold/florisboard/ime/theme/FlorisAssetResolver;
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisAssetResolver;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisAssetResolver;-><init>(Ljava/io/File;)V
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda10;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda10;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda11;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda11;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda11;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda12;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda12;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda12;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda13;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda13;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda13;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda14;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda14;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda14;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda15;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda15;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda15;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda16;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda16;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda16;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda17;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda17;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda17;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda18;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda18;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda18;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda19;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda19;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda19;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda20;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda20;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda20;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda21;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda21;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda21;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda22;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda22;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda22;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda23;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda23;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda23;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda24;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda24;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda24;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda25;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda25;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda25;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda26;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda26;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda26;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda27;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda27;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda27;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda28;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda28;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda28;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda29;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda29;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda29;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda30;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda30;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda30;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda31;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda31;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda31;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda32;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda32;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda32;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda33;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda33;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda33;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda34;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda34;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda34;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda35;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda35;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda35;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda36;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda36;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda36;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda37;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda37;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda37;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda38;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda38;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda38;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda39;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda39;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda39;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda40;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda40;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda40;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda41;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda41;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda41;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda42;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda42;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda42;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda43;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda43;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda43;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda44;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda44;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda44;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda45;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda45;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda45;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda46;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda46;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda46;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda47;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda47;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda47;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda48;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda48;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda48;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda49;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda49;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda49;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda4;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda50;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda50;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda50;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda51;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda51;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda51;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda52;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda52;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda52;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda53;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda53;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda53;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda54;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda54;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda54;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda55;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda55;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda55;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda56;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda56;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda56;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda57;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda57;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda57;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda58;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda58;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda58;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda59;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda59;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda59;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda5;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda5;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda60;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda60;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda60;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda61;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda61;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda61;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda62;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda62;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda62;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda63;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda63;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda63;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda64;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda64;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda64;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda65;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda65;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda65;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda6;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda6;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda7;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda7;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda7;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda8;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda8;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda8;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda9;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda9;-><init>()V
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda9;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt$$ExternalSyntheticLambda
+  ids 0,10,11,12,13,14,15,16,17,18,19,1,20,21,22
+  ids 23,24,25,26,27,28,29,2,30,31,32,33,34,35,36
+  ids 37,38,39,3,40,41,42,43,44,45,46,47,48,49,4
+  ids 50,51,52,53,54,55,56,57,58,59,5,60,61,62,63
+  ids 64,65,6,7,8,9
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt;
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt;->$r8$lambda$05LNoZoL5ZKn4blgnuUbnY9tMaU(Lorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeBaseStyleKt;->$r8$lambda$2_ndQRQ2NAzPj7rHW6tUaLl0f7M(Lorg/florisboard/lib/snygg/SnyggSinglePropertySetEditor;)Lkotlin/Unit;
@@ -10165,12 +9413,11 @@ HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeKt;->$r8$lambda$GOw_JZe3
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeKt;->$r8$lambda$WDRIi9q1D7-qAbkMtyy9fTBEgxk(Ldev/patrickgold/florisboard/ime/theme/ThemeManager$ThemeInfo;Ldev/patrickgold/florisboard/ime/theme/FlorisAssetResolver;Ljava/util/Map;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeKt;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeKt;->FlorisImeTheme*(**)**
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda0;-><init>()V
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda1;-><init>()V
-Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda2;-><init>()V
+@lambdas Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$Companion;
 HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeUi$Companion;-><init>(**)**
 Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi;
@@ -10415,16 +9662,11 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeSystemUiKt;->ImeSystemUiFloating$l
 HSPLdev/patrickgold/florisboard/ime/window/ImeSystemUiKt;->ImeSystemUiFloating$lambda$4(Landroidx/compose/runtime/State;)Z
 HSPLdev/patrickgold/florisboard/ime/window/ImeSystemUiKt;->access$ImeSystemUi$lambda$2(Landroidx/compose/runtime/State;)Z
 HSPLdev/patrickgold/florisboard/ime/window/ImeSystemUiKt;->findWindow(Landroid/content/Context;)Landroid/view/Window;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda0;-><init>()V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda1;-><init>()V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda2;-><init>()V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda3;-><init>()V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda4;-><init>()V
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$$ExternalSyntheticLambda
+  ids 0,1,2,3,4
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConfig$ByTypeSerializer;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$ByTypeSerializer;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$ByTypeSerializer;-><init>()V
@@ -10446,12 +9688,11 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSynthet
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda1;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda2;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda3;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda4;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda
+  ids 2,3,4
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda5;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
@@ -10460,44 +9701,20 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion$WhenMa
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion;-><init>(**)**
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion;->of(Ldev/patrickgold/florisboard/ime/window/ImeInsets$Root;Ldev/patrickgold/florisboard/ime/window/ImeWindowMode$Fixed;)Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda0;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda10;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda10;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda11;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda12;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda
+  ids 0,10,11,12
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda13;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda13;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda14;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda2;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda3;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda3;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda4;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda4;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda5;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda7;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda8;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda
+  ids 14,1,2,3,4,5,7,8
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda9;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$$ExternalSyntheticLambda9;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$WhenMappings;
@@ -10597,15 +9814,12 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowController;->onConfiguration
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowController;->onWindowShown()Z
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowController;->updateRootInsets(Ldev/patrickgold/florisboard/ime/window/ImeInsets$Root;)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowController;->updateWindowInsets(Ldev/patrickgold/florisboard/ime/window/ImeInsets$Window;)V
-Ldev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda10;-><init>(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda10;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda12;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda12;-><init>(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda12;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda
+  ids 0,10,12
+  class
+  HSP <init>(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda13;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda13;-><init>(Landroidx/compose/foundation/layout/BoxScope;I)V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowEditorHandlesKt$$ExternalSyntheticLambda13;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -10746,15 +9960,12 @@ Ldev/patrickgold/florisboard/ime/window/ImeWindowResizeHandle;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowResizeHandle;->$values()[Ldev/patrickgold/florisboard/ime/window/ImeWindowResizeHandle;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowResizeHandle;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowResizeHandle;-><init>(**)**
-Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda0;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda1;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda2;-><init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec;)V
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$Companion;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec$Companion;->**(**)**
 Ldev/patrickgold/florisboard/ime/window/ImeWindowSpec$Fixed;
@@ -11010,18 +10221,12 @@ HSPLdev/patrickgold/florisboard/lib/ext/ExtensionComponentName;->equals(Ljava/la
 HSPLdev/patrickgold/florisboard/lib/ext/ExtensionComponentName;->get*(**)**
 HSPLdev/patrickgold/florisboard/lib/ext/ExtensionComponentName;->hashCode()I
 HSPLdev/patrickgold/florisboard/lib/ext/ExtensionComponentName;->toString()Ljava/lang/String;
-Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda0;-><init>()V
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda1;-><init>()V
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda2;-><init>()V
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda3;-><init>()V
-HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$$ExternalSyntheticLambda
+  ids 0,1,2,3
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Ldev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$validateComponentGroup$*;
 HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$validateComponentGroup$1;->**(**)**
 HSPLdev/patrickgold/florisboard/lib/ext/ExtensionImportValidationKt$validateComponentGroup$2;->**(**)**
@@ -11465,12 +10670,11 @@ HSPLdev/patrickgold/jetpref/datastore/ui/DialogPrefStringsKt;->ProvideDefaultDia
 Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda10;
 HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda10;-><init>(Landroidx/compose/ui/Modifier;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;Lkotlin/jvm/functions/Function3;)V
 HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda10;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda3;
-HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda3;-><init>()V
-Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda4;
-HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda4;-><init>()V
-Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda5;-><init>()V
+@lambdas Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda
+  ids 3,4,5
+  class
+  HSP <init>()V
+@end
 Ldev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda8;
 HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda8;-><init>()V
 HSPLdev/patrickgold/jetpref/datastore/ui/PreferenceUiKt$$ExternalSyntheticLambda8;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -13890,15 +13094,12 @@ Lkotlinx/serialization/internal/Platform_commonKt;
 HSPLkotlinx/serialization/internal/Platform_commonKt;-><clinit>()V
 HSPLkotlinx/serialization/internal/Platform_commonKt;->cachedSerialNames(Lkotlinx/serialization/descriptors/SerialDescriptor;)Ljava/util/Set;
 HSPLkotlinx/serialization/internal/Platform_commonKt;->compactArray(Ljava/util/List;)[Lkotlinx/serialization/descriptors/SerialDescriptor;
-Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda0;
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda0;-><init>(Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;)V
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda1;
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda1;-><init>(Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;)V
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
-Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda2;
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda2;-><init>(Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;)V
-HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
+@lambdas Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>(Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;)V
+  HSP invoke()Ljava/lang/Object;
+@end
 Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;
 HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;-><init>(**)**
 HSPLkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;->_hashCode_delegate$lambda$0(Lkotlinx/serialization/internal/PluginGeneratedSerialDescriptor;)I
@@ -14082,16 +13283,11 @@ HSPLkotlinx/serialization/json/JsonElementKt;->parseLongImpl(Lkotlinx/serializat
 Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda0;
 HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda0;-><init>()V
 HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda1;
-HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda1;-><init>()V
-Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda2;
-HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda2;-><init>()V
-Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda3;
-HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda3;-><init>()V
-Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda4;
-HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda4;-><init>()V
-Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda5;
-HSPLkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda5;-><init>()V
+@lambdas Lkotlinx/serialization/json/JsonElementSerializer$$ExternalSyntheticLambda
+  ids 1,2,3,4,5
+  class
+  HSP <init>()V
+@end
 Lkotlinx/serialization/json/JsonElementSerializer;
 HSPLkotlinx/serialization/json/JsonElementSerializer;-><clinit>()V
 HSPLkotlinx/serialization/json/JsonElementSerializer;-><init>()V
@@ -14499,12 +13695,11 @@ HSPLorg/florisboard/lib/color/ColorPalette;-><init>(Ljava/lang/String;ILjava/lan
 HSPLorg/florisboard/lib/color/ColorPalette;->access$getColorNames$cp()Ljava/util/List;
 HSPLorg/florisboard/lib/color/ColorPalette;->getEntries()Lkotlin/enums/EnumEntries;
 Lorg/florisboard/lib/color/ColorPaletteKt;
-Lorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda0;
-HSPLorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda0;-><init>()V
-Lorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda1;
-HSPLorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda1;-><init>()V
-Lorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda2;
-HSPLorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda2;-><init>()V
+@lambdas Lorg/florisboard/lib/color/MaterialYouFlags$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+@end
 Lorg/florisboard/lib/color/MaterialYouFlags$Companion;
 HSPLorg/florisboard/lib/color/MaterialYouFlags$Companion;-><init>(**)**
 Lorg/florisboard/lib/color/MaterialYouFlags;
@@ -14522,16 +13717,11 @@ Lorg/florisboard/lib/compose/FlorisBulletSpacerKt;
 HSPLorg/florisboard/lib/compose/FlorisBulletSpacerKt;->FlorisBulletSpacer(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 Lorg/florisboard/lib/compose/ModifierKt;
 HSPLorg/florisboard/lib/compose/ModifierKt;->conditional(Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
-Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda0;
-HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda0;-><init>()V
-Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda1;
-HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda1;-><init>()V
-Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda2;
-HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda2;-><init>()V
-Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda3;
-HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda3;-><init>()V
-Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda4;
-HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda4;-><init>()V
+@lambdas Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda
+  ids 0,1,2,3,4
+  class
+  HSP <init>()V
+@end
 Lorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda5;
 HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda5;-><init>(Lkotlin/jvm/functions/Function2;)V
 HSPLorg/florisboard/lib/compose/ResourcesKt$$ExternalSyntheticLambda5;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -15098,15 +14288,12 @@ HSPLorg/florisboard/lib/snygg/value/SnyggNothingValueSpec;-><clinit>()V
 HSPLorg/florisboard/lib/snygg/value/SnyggNothingValueSpec;-><init>()V
 HSPLorg/florisboard/lib/snygg/value/SnyggNothingValueSpec;->getPackTemplate()Ljava/lang/String;
 HSPLorg/florisboard/lib/snygg/value/SnyggNothingValueSpec;->getParsePattern()Lkotlin/text/Regex;
-Lorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda0;
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda0;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda1;
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda1;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda2;
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda2;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lorg/florisboard/lib/snygg/value/SnyggPaddingValue$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lorg/florisboard/lib/snygg/value/SnyggPaddingValue$Companion;
 HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$Companion;-><init>(**)**
 HSPLorg/florisboard/lib/snygg/value/SnyggPaddingValue$Companion;->deserialize-IoAF18A(Ljava/lang/String;)Ljava/lang/Object;
@@ -15208,15 +14395,12 @@ HSPLorg/florisboard/lib/snygg/value/SnyggSpSizeValue;->access$getSpec$cp()Lorg/f
 HSPLorg/florisboard/lib/snygg/value/SnyggSpSizeValue;->equals(Ljava/lang/Object;)Z
 HSPLorg/florisboard/lib/snygg/value/SnyggSpSizeValue;->getSp-XSAIIZE()J
 HSPLorg/florisboard/lib/snygg/value/SnyggSpSizeValue;->spec$lambda$0(Lorg/florisboard/lib/snygg/value/SnyggValueSpecBuilder;)Lorg/florisboard/lib/snygg/value/SnyggValueSpec;
-Lorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda0;
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda0;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda1;
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda1;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Lorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda2;
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda2;-><init>()V
-HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@lambdas Lorg/florisboard/lib/snygg/value/SnyggStaticColorValue$$ExternalSyntheticLambda
+  ids 0,1,2
+  class
+  HSP <init>()V
+  HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
+@end
 Lorg/florisboard/lib/snygg/value/SnyggStaticColorValue$Companion;
 HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$Companion;-><init>(**)**
 HSPLorg/florisboard/lib/snygg/value/SnyggStaticColorValue$Companion;->deserialize-IoAF18A(Ljava/lang/String;)Ljava/lang/Object;

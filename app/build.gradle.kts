@@ -45,6 +45,78 @@ abstract class GeneratedAssetsTask : DefaultTask() {
 }
 
 @CacheableTask
+abstract class GenerateBaselineProfile : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val sourceFile: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val profile = CompactArtProfile.expand(GeneratedAssetSafety.readSource(sourceFile.get().asFile, "ART profile"))
+        val output = GeneratedAssetSafety.clearOutputRoot(outputDirectory.get().asFile, "ART profile")
+        GeneratedAssetSafety.writeWithCleanup(output) {
+            check(output.mkdirs()) { "Unable to create generated ART profile directory" }
+            output.resolve("baseline-prof.txt").writeText(profile, Charsets.UTF_8)
+        }
+    }
+}
+
+private object CompactArtProfile {
+    private val ownerPrefix = Regex("""L[A-Za-z0-9_/$-]+[$][$]ExternalSyntheticLambda""")
+    private val suffix = Regex("0|[1-9][0-9]*")
+    private val fieldType = """\[*(?:[ZBCSIJFD]|L[A-Za-z0-9_/$-]+;)"""
+    private val method = Regex(
+        """  ((?=[HSP])H?S?P?) ((?:[A-Za-z0-9_$-]+|<init>|<clinit>)\((?:$fieldType)*\)(?:V|$fieldType))""",
+    )
+
+    fun expand(source: String): String = buildString {
+        check(source.endsWith('\n') && '\r' !in source) { "ART profile needs LF-terminated lines" }
+        val lines = source.removeSuffix("\n").lineSequence().iterator()
+        for (line in lines) {
+            if (!line.startsWith("@lambdas ")) {
+                check(!line.startsWith('@') && !line.startsWith("  ")) { "Misplaced ART profile directive" }
+                appendLine(line)
+                continue
+            }
+            val prefix = line.removePrefix("@lambdas ")
+            check(ownerPrefix.matches(prefix)) { "Invalid synthetic class prefix" }
+            val ids = linkedSetOf<String>()
+            var row = lines.nextProfileLine()
+            while (row.startsWith("  ids ")) {
+                for (id in row.removePrefix("  ids ").split(',')) {
+                    check(suffix.matches(id) && ids.add(id)) { "Invalid or duplicate synthetic class suffix" }
+                }
+                row = lines.nextProfileLine()
+            }
+            check(ids.size >= 2 && row == "  class") { "Synthetic profile block needs suffixes and a class rule" }
+            val methods = buildList {
+                row = lines.nextProfileLine()
+                while (row != "@end") {
+                    val (flags, signature) = method.matchEntire(row)?.destructured
+                        ?: error("Synthetic profile block needs literal method rules")
+                    add(flags to signature)
+                    row = lines.nextProfileLine()
+                }
+            }
+            check(methods.isNotEmpty()) { "Synthetic profile block needs at least one method" }
+            for (id in ids) {
+                val owner = "$prefix$id;"
+                appendLine(owner)
+                for ((flags, signature) in methods) appendLine("$flags$owner->$signature")
+            }
+        }
+    }
+
+    private fun Iterator<String>.nextProfileLine(): String {
+        check(hasNext()) { "Unterminated synthetic profile block" }
+        return next()
+    }
+}
+
+@CacheableTask
 abstract class GenerateProjectLicenseAsset : GeneratedAssetsTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
@@ -3276,6 +3348,11 @@ val testEmojiLocaleAssetGenerator by tasks.registering {
     }
 }
 
+val generateBaselineProfile by tasks.registering(GenerateBaselineProfile::class) {
+    sourceFile.set(layout.projectDirectory.file("baseline-prof.txt.in"))
+    outputDirectory.set(layout.buildDirectory.dir("generated/baselineProfile/shared"))
+}
+
 val generateProjectLicenseAsset by tasks.registering(GenerateProjectLicenseAsset::class) {
     licenseFile.set(rootProject.layout.projectDirectory.file("LICENSE"))
     outputDirectory.set(layout.buildDirectory.dir("generated/projectLicenseAssets/shared"))
@@ -3334,6 +3411,10 @@ val generateEmojiLocaleAssets by tasks.registering(GenerateEmojiLocaleAssets::cl
 androidComponents {
     onVariants(selector().all()) { variant ->
         val variantName = variant.name.replaceFirstChar { it.titlecase() }
+        checkNotNull(variant.sources.baselineProfiles).addGeneratedSourceDirectory(
+            generateBaselineProfile,
+            GenerateBaselineProfile::outputDirectory,
+        )
         for (generator in listOf(
             generateProjectLicenseAsset,
             generateBuiltInThemeAssets,

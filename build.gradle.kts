@@ -959,9 +959,8 @@ val verifyBaselineProfile by tasks.registering(Exec::class) {
 
     val profileApk = layout.projectDirectory.file("app/build/outputs/apk/profile/app-profile.apk")
     val betaApk = layout.projectDirectory.file("app/build/outputs/apk/beta/app-beta-unsigned.apk")
-    val profile = layout.projectDirectory.file("app/src/main/baseline-prof.txt")
     val checker = layout.projectDirectory.file("config/quality/verify-baseline-profile.py")
-    inputs.files(profileApk, betaApk, profile, checker)
+    inputs.files(profileApk, betaApk, checker)
     commandLine(
         "python3",
         checker.asFile.absolutePath,
@@ -969,8 +968,6 @@ val verifyBaselineProfile by tasks.registering(Exec::class) {
         profileApk.asFile.absolutePath,
         "--apk",
         betaApk.asFile.absolutePath,
-        "--profile",
-        profile.asFile.absolutePath,
     )
 }
 
@@ -1000,12 +997,18 @@ tasks.register("qualityGate") {
  * the gate current when another Android or pure Kotlin module is added.
  */
 gradle.projectsEvaluated {
-    val profileExpansion = project(":app").tasks.named<ExpandArtProfileWildcardsTask>("expandBetaArtProfileWildcards")
+    val appTasks = project(":app").tasks
+    val profileSource = appTasks.named("generateBaselineProfile")
+    val profile = profileSource.map { it.outputs.files.singleFile.resolve("baseline-prof.txt") }
+    val profileExpansion = appTasks.named<ExpandArtProfileWildcardsTask>("expandBetaArtProfileWildcards")
     val expandedProfile = profileExpansion.flatMap { it.expandedArtProfile }
     verifyBaselineProfile.configure {
-        dependsOn(profileExpansion)
-        inputs.file(expandedProfile)
-        doFirst { args("--expanded-profile", expandedProfile.get().asFile.absolutePath) }
+        dependsOn(profileSource, profileExpansion)
+        inputs.files(profile, expandedProfile)
+        doFirst {
+            args("--profile", profile.get().absolutePath)
+            args("--expanded-profile", expandedProfile.get().asFile.absolutePath)
+        }
     }
     for ((gate, candidates) in listOf(
         ciUnitTest to listOf("testDebugUnitTest", "test"),
