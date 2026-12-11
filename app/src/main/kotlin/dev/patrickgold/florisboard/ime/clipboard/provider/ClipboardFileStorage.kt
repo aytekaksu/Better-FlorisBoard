@@ -399,6 +399,10 @@ object ClipboardFileStorage {
     private var cachedBootCount = UNREAD_BOOT_COUNT
     private var nextPasteAdmissionToken = 0L
 
+    // Published with the initial DAO, then guarded by mutationLock. Null means a
+    // copy or sweep may be incomplete: rescan before publishing another file.
+    private var cleanStoredBytes: Long? = null
+
     internal fun initialize(context: Context) {
         try {
             MetadataStore.initialize(
@@ -503,36 +507,27 @@ object ClipboardFileStorage {
     }
 
     internal fun canInstallBatch(context: Context, byteCount: Long): Boolean {
-        if (byteCount < 0L || byteCount > MAX_TOTAL_MEDIA_BYTES) return false
-        return synchronized(mutationLock) {
-            try {
-                initialize(context)
-                val storedBytes = MetadataStore.totalBytes()
-                val quotaAvailable = storedBytes <= MAX_TOTAL_MEDIA_BYTES - byteCount
-                val diskAvailable = StatFs(context.noBackupFilesDir.path).availableBytes >=
-                    byteCount + MIN_FREE_SPACE_RESERVE_BYTES
-                quotaAvailable && diskAvailable
-            } catch (_: Exception) {
-                false
-            }
+        if (byteCount !in 0L..MAX_TOTAL_MEDIA_BYTES) return false
+        return try {
+            withStorage(context) { byteCount <= availableBytes(context.noBackupFilesDir) }
+        } catch (_: Exception) {
+            false
         }
     }
 
-    internal fun externalStageCapacity(context: Context): Long {
-        return synchronized(mutationLock) {
-            try {
-                initialize(context)
-                val quotaAvailable =
-                    (MAX_TOTAL_MEDIA_BYTES - MetadataStore.totalBytes()).coerceAtLeast(0L)
-                val diskAvailable = (
-                    StatFs(context.cacheDir.path).availableBytes -
-                        MIN_FREE_SPACE_RESERVE_BYTES
-                    ).coerceAtLeast(0L) / 2L
-                minOf(MAX_MEDIA_BYTES, quotaAvailable, diskAvailable)
-            } catch (_: Exception) {
-                0L
-            }
+    internal fun externalStageCapacity(context: Context): Long = try {
+        withStorage(context) {
+            // Both the external stage and the private copy must fit on disk.
+            availableBytes(context.cacheDir, copies = 2L).coerceIn(0L, MAX_MEDIA_BYTES)
         }
+    } catch (_: Exception) {
+        0L
+    }
+
+    private fun availableBytes(directory: FsFile, copies: Long = 1L): Long {
+        val quota = MAX_TOTAL_MEDIA_BYTES - (cleanStoredBytes ?: MetadataStore.totalBytes())
+        val disk = StatFs(directory.path).availableBytes - MIN_FREE_SPACE_RESERVE_BYTES
+        return minOf(quota, disk / copies)
     }
 
     internal fun fileInfo(
@@ -1041,19 +1036,17 @@ object ClipboardFileStorage {
                     )
             }
             val directory = storageDirectory(context)
-            MetadataStore.cleanupOrphanedFiles(directory)
-            val availableQuota = MAX_TOTAL_MEDIA_BYTES - MetadataStore.totalBytes()
-            val availableDisk = (
-                StatFs(context.noBackupFilesDir.path).availableBytes -
-                    MIN_FREE_SPACE_RESERVE_BYTES
-                ).coerceAtLeast(0L)
-            val availableBytes = minOf(availableQuota, availableDisk)
-            if (expectedBytes > availableBytes) {
+            if (cleanStoredBytes == null) {
+                MetadataStore.cleanupOrphanedFiles(directory, alreadyChanged = true)
+            }
+            if (expectedBytes > availableBytes(context.noBackupFilesDir)) {
                 throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
             }
             val ownedUri = allocateOwnedUri(directory, type)
             val destination = directory.resolve(ownedUri.id.toString())
             val partial = allocatePartialPath(directory, ownedUri.id)
+            val storedBytes = checkNotNull(cleanStoredBytes)
+            cleanStoredBytes = null
             var published = false
             try {
                 val copiedBytes = openStagedSource(source, checkActive).use { input ->
@@ -1096,8 +1089,9 @@ object ClipboardFileStorage {
                     throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.METADATA_UNAVAILABLE)
                 }
                 liveInstalls += ownedUri
-                val appContext = context.applicationContext
-                installReceipt(appContext, ownedUri, fileInfo)
+                val receipt = installReceipt(context.applicationContext, ownedUri, fileInfo)
+                cleanStoredBytes = Math.addExact(storedBytes, copiedBytes)
+                receipt
             } catch (error: Exception) {
                 if (published) {
                     deleteBestEffort(destination)
@@ -1709,6 +1703,7 @@ object ClipboardFileStorage {
                     initializedDao.insert(*inserts.toTypedArray())
                 }
             }
+            cleanStoredBytes = null
             entries.clear()
             entries.putAll(nextEntries)
             shareOperations.clear()
@@ -1949,7 +1944,10 @@ object ClipboardFileStorage {
         fun delete(id: Long) {
             blockingDatabaseIo {
                 requireNotNull(dao) { "Clipboard metadata is unavailable." }.delete(id)
-                entries.remove(id)?.shareOperationToken?.let(shareOperations::remove)
+                entries.remove(id)?.let { removed ->
+                    cleanStoredBytes = cleanStoredBytes?.let { Math.subtractExact(it, removed.size) }
+                    removed.shareOperationToken?.let(shareOperations::remove)
+                }
             }
         }
 
@@ -1982,6 +1980,7 @@ object ClipboardFileStorage {
                 }
             }
             if (changed) forceDirectory(directory)
+            cleanStoredBytes = totalBytes()
         }
     }
 }

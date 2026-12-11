@@ -66,8 +66,12 @@ A media file moves through these rules:
 4. Keep any capability exposed during the current or an unknown device boot.
    A later known boot may retire it after fresh reconciliation.
 
-When Android hides or cannot read clipboard state, storage fails closed and
-retains the media. Quarantined media still counts toward the storage budget.
+Storage counts pending, active, retiring and quarantined media. A batch check
+doesn't reserve space: each install checks the quota and current free disk
+space under the storage lock. Recovery and interrupted writes require a full
+sweep before the next install. Only a committed deletion frees quota.
+
+When Android hides or cannot read clipboard state, storage retains the media.
 Storage owns physical retirement and reports failed deletes or ownership repairs
 to the actor. The actor replaces its retry list only after a complete,
 generation-current reconciliation; a failed read or stale callback keeps it.
