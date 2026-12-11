@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1023 methods=6103 sha256=10d8a98505576bd6387b892a2de1385c2935137889c41697be3e7850dab1b26e
+# wildcard-coverage-v1 classes=1023 methods=6104 sha256=7643dee6c9f74a7a7fe7eda355d10dcc5888a40851e2aae46840ab9bc968b646
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;->**(**)**
 Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10;
@@ -7108,29 +7108,26 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardDatabaseKt;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardDatabaseKt;->forEachLegacyClipboardMediaHistoryRef(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda0;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda0;-><init>(I)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda0;-><init>(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda0;->run()V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10;-><init>(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10;-><init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10;->run()V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda12;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda12;-><init>(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda12;->run()V
-Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda1;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda1;-><init>(Ljava/util/Set;JLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;IJ)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda12;-><init>(J)V
+Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda13;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda13;-><init>(Landroid/content/Context;Ljava/nio/file/Path;I)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda13;->invoke()Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2;-><init>(Ljava/util/Set;ZI)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2;->invoke()Ljava/lang/Object;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2;-><init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;IJJ)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda3;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda3;-><init>(Ljava/util/Set;IZ)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda3;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda5;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda5;-><init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
-Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda6;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda6;-><init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda6;->run()V
-Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda8;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda8;-><init>(J)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda5;-><init>(I)V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda9;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda9;-><init>(Landroid/content/Context;Ljava/nio/file/Path;I)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda9;->invoke()Ljava/lang/Object;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda9;-><init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate;-><init>(ZLjava/util/Set;)V
@@ -7145,8 +7142,7 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$Metadat
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$systemRoots$1;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$systemRoots$1;-><init>()V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->$r8$lambda$AvH9gq8VOdbgUrYaQ0S-TUKgxVY(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
-HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->$r8$lambda$vng8XYUrNI8j6L1MBxe2yG75Us8(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->$r8$lambda$uuNJNvG-Pri7RpJub4FentWJdes(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;-><clinit>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;-><init>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->access$getLock$p()Ljava/lang/Object;
@@ -7154,6 +7150,9 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$Meta
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->blockingDatabaseIo(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->cleanupOrphanedFiles(Ljava/nio/file/Path;Z)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->cleanupOrphanedFiles$default(Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;Ljava/nio/file/Path;ZILjava/lang/Object;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->commitRootUpdates$lambda$0$2(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->commitRootUpdates$lambda$0(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->commitRootUpdates(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->expirePasteRoots(JLjava/util/Set;)Ljava/util/Set;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->initialize(Landroid/content/Context;Ljava/nio/file/Path;I)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->initialize$lambda$0(Landroid/content/Context;Ljava/nio/file/Path;I)Lkotlin/Unit;
