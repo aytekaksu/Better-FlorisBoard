@@ -40,7 +40,13 @@ checked. The gate does not measure startup speed.
 The startup benchmark selects the IME once per test, before its per-iteration
 setup, so cold launches are not disrupted by repeatedly selecting the service.
 
-Edit `app/baseline-prof.txt.in`. An `@lambdas` block uses an exact class prefix,
+Edit `app/baseline-prof.txt.in`. `@class Lowner; HSP <init>()V` emits one exact
+class and its first method. Add more literal methods for that class on
+two-space-indented lines as `HSP method()V`, each with its own flags. The next
+unindented line ends the group. The first method may also use `**(**)**` or
+`<init>(**)**`; keep other wildcards and methods without a preceding class
+rule literal.
+An `@lambdas` block uses an exact class prefix,
 ordered suffixes (e.g. `ids 10,11`), a `class` row, and shared methods with their
 flags (e.g. `HSP invoke()V`), followed by `@end`. Indent the rows inside the
 block two spaces. Keep suffix and method order; leave exceptions as literal rules.
