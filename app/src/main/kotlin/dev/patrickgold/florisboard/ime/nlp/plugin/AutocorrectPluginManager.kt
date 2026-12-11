@@ -44,9 +44,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionSeparatorBehavior
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.keyboard.codePointCaseAndBaseVariants
-import dev.patrickgold.florisboard.ime.keyboard.isAutocorrectTraceInput
 import dev.patrickgold.florisboard.ime.text.keyboard.AutocorrectInputLayoutSnapshot
-import dev.patrickgold.florisboard.ime.text.keyboard.isTraceCompatibleWith
 import dev.patrickgold.florisboard.lib.lowercase
 import dev.patrickgold.florisboard.lib.uppercase
 import dev.patrickgold.florisboard.subtypeManager
@@ -82,7 +80,6 @@ import org.florisboard.autocorrect.api.AutocorrectRequest
 import org.florisboard.autocorrect.api.AutocorrectSeparatorBehavior
 import org.florisboard.autocorrect.api.AutocorrectSession
 import org.florisboard.autocorrect.api.AutocorrectSuggestionResult
-import org.florisboard.autocorrect.api.AutocorrectTouchPoint
 import org.florisboard.autocorrect.api.AutocorrectTextEvent
 import org.florisboard.autocorrect.api.AutocorrectTextEventKind
 import org.florisboard.autocorrect.api.AutocorrectUserDictionaryOperation
@@ -396,8 +393,7 @@ class AutocorrectPluginManager internal constructor(
         val descriptor: AutocorrectPluginDescriptor? = null,
         val session: AutocorrectSession? = null,
     )
-    private val tracePoints = mutableListOf<AutocorrectTouchPoint>()
-    private var traceInputLayout: AutocorrectInputLayoutSnapshot? = null
+    private val tapTrace = AutocorrectTapTrace()
     private var isInputTraceInvalid = false
     private val providerPackageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -815,10 +811,7 @@ class AutocorrectPluginManager internal constructor(
         val isEligible =
             accessibility?.isTouchExplorationEnabled != true &&
                 prefs.suggestion.enabled.get() &&
-                editorInfo.inputAttributes.allowsAutocorrectPluginSession(
-                    isPrivateSession = keyboardTraits().isPrivateSession,
-                    isRawInputEditor = editorInfo.isRawInputEditor,
-                ) &&
+                editorInfo.allowsAutocorrectPluginSession(keyboardTraits().isPrivateSession) &&
                 sessionId != null &&
                 admittedSessionId == sessionId &&
                 selectedProviderId == activeProviderId &&
@@ -1013,48 +1006,20 @@ class AutocorrectPluginManager internal constructor(
         y: Float,
         isPrivateSession: Boolean,
     ) {
-        if (isInputTraceInvalid) return
-        val width = inputLayout.width
-        val height = inputLayout.height
         if (
+            isInputTraceInvalid ||
             !prefs.suggestion.enabled.get() ||
             prefs.suggestion.autocorrectPluginComponent.get().isBlank()
         ) {
             return
         }
-        val editorInfo = currentEditorInfo()
-        if (
-            !editorInfo.inputAttributes.allowsAutocorrectPluginSession(
-                isPrivateSession = isPrivateSession,
-                isRawInputEditor = editorInfo.isRawInputEditor,
-            ) ||
-            !data.isAutocorrectTraceInput(inputLayout.mode) ||
-            width <= 0f ||
-            height <= 0f
-        ) {
-            return
-        }
-        val text = data.asString(isForDisplay = false).takeIf { it.isNotBlank() } ?: return
-        val previousLayout = traceInputLayout
-        if (previousLayout != null && !previousLayout.isTraceCompatibleWith(inputLayout)) {
-            invalidateInputTrace()
-            return
-        }
-        if (previousLayout == null) traceInputLayout = inputLayout
-        if (tracePoints.size < AutocorrectPluginContract.MAX_TRACE_POINT_COUNT) {
-            tracePoints.add(AutocorrectTouchPoint(text, x / width, y / height))
-        }
+        if (!currentEditorInfo().allowsAutocorrectPluginSession(isPrivateSession)) return
+        if (!tapTrace.appendIfCompatible(data, inputLayout, x, y)) invalidateInputTrace()
     }
 
     @Synchronized
     internal fun onInputLayoutChanged(inputLayout: AutocorrectInputLayoutSnapshot) {
-        traceInputLayout?.let { previousLayout ->
-            if (previousLayout.isTraceCompatibleWith(inputLayout)) {
-                traceInputLayout = inputLayout
-            } else {
-                invalidateInputTrace()
-            }
-        }
+        if (!tapTrace.updateLayout(inputLayout)) invalidateInputTrace()
     }
 
     @Synchronized
@@ -1070,20 +1035,17 @@ class AutocorrectPluginManager internal constructor(
     }
 
     private fun resetInputTrace() {
-        tracePoints.clear()
-        traceInputLayout = null
+        tapTrace.clear()
         consumePredictionHints()
     }
 
     @Synchronized
     private fun inputTraceFor(content: EditorContent): AutocorrectInputTrace {
         if (isInputTraceInvalid) return AutocorrectInputTrace.Empty
-        val points = tracePoints.toList()
-        if (!traceTextMatches(points, content.currentWordText)) {
+        return tapTrace.snapshot(content.currentWordText) ?: run {
             clearInputTrace()
-            return AutocorrectInputTrace.Empty
+            AutocorrectInputTrace.Empty
         }
-        return AutocorrectInputTrace(traceInputLayout?.keys.orEmpty(), points)
     }
 
     @Synchronized
@@ -1100,10 +1062,7 @@ class AutocorrectPluginManager internal constructor(
         if (
             !prefs.suggestion.enabled.get() ||
             selectedProviderId.isBlank() ||
-            !editorInfo.inputAttributes.allowsAutocorrectPluginSession(
-                isPrivateSession = isPrivateSession,
-                isRawInputEditor = editorInfo.isRawInputEditor,
-            )
+            !editorInfo.allowsAutocorrectPluginSession(isPrivateSession)
         ) {
             finishCurrentSession()
             return null
@@ -1210,10 +1169,7 @@ class AutocorrectPluginManager internal constructor(
         return editorInfo.inputAttributes.raw == session.inputType &&
             editorInfo.imeOptions.flagNoPersonalizedLearning == !session.allowPersonalizedLearning &&
             editorInfo.autocorrectEditorFlags() == session.editorFlags &&
-            editorInfo.inputAttributes.allowsAutocorrectPluginSession(
-                isPrivateSession = keyboardTraits().isPrivateSession,
-                isRawInputEditor = editorInfo.isRawInputEditor,
-            )
+            editorInfo.allowsAutocorrectPluginSession(keyboardTraits().isPrivateSession)
     }
 
     @Synchronized
@@ -2389,6 +2345,9 @@ internal suspend fun <T> awaitProviderResult(result: Deferred<T>): T? {
         null
     }
 }
+
+private fun FlorisEditorInfo.allowsAutocorrectPluginSession(isPrivateSession: Boolean) =
+    inputAttributes.allowsAutocorrectPluginSession(isPrivateSession, isRawInputEditor)
 
 internal fun InputAttributes.allowsAutocorrectPluginSession(
     isPrivateSession: Boolean,
