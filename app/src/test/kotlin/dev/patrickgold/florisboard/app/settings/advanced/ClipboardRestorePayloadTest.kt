@@ -391,12 +391,10 @@ class ClipboardRestorePayloadTest :
                 """["image/png;private=value"]""",
                 """["image"]""",
             ).forEachIndexed { index, mimeTypes ->
-                val result = testRoot.prepareIndexFixture(
-                    "bad-media-mime-$index",
-                    ItemType.IMAGE,
-                    imageItemJson(IMAGE_42, mimeTypes),
-                )
-                result shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
+                withClue("invalid MIME case $index") {
+                    testRoot.prepareMimeIndex("bad-media-mime-$index", mimeTypes, stagedMedia = false) shouldFailWith
+                        ClipboardRestorePayloadFailure.INVALID_ITEM
+                }
             }
         }
 
@@ -411,118 +409,78 @@ class ClipboardRestorePayloadTest :
                 Triple(ItemType.VIDEO, """["video/*"]""", listOf("video/unknown")),
             )
             cases.forEachIndexed { index, (type, mimeTypes, expected) ->
-                val root = testRoot.workspace("legacy-wildcard-$index")
-                val uri = if (type == ItemType.IMAGE) IMAGE_42 else VIDEO_42
-                root.writeIndex(type, mediaItemJson(type, uri, mimeTypes))
-                root.writeMedia(42, byteArrayOf(1))
-
-                val result = root.prepare(type) as ClipboardRestorePayloadResult.Valid
-
-                result.payload.items.single().mimeTypes shouldBe expected
-                result.payload.media.single().mimeTypes shouldBe expected
+                withClue("$type wildcard case $index") {
+                    val result = testRoot.prepareMimeIndex(
+                        "legacy-wildcard-$index", mimeTypes, stagedMedia = true, type = type,
+                    ) as ClipboardRestorePayloadResult.Valid
+                    result.payload.items.single().mimeTypes shouldBe expected
+                    result.payload.media.single().mimeTypes shouldBe expected
+                }
             }
         }
 
         test("preserves bounded mixed media MIME metadata") {
-            val result = testRoot.prepareIndexFixture(
+            val result = testRoot.prepareMimeIndex(
                 "mixed-media-mime",
-                ItemType.IMAGE,
-                imageItemJson(
-                    uri = IMAGE_42,
-                    mimeTypes = """["image/png","application/octet-stream"]""",
-                ),
-                media42 = byteArrayOf(1),
+                """["image/png","application/octet-stream"]""",
+                stagedMedia = true,
             ) as ClipboardRestorePayloadResult.Valid
 
-            result.payload.items.single().mimeTypes shouldBe
-                listOf("image/png", "application/octet-stream")
-            result.payload.media.single().mimeTypes shouldBe
-                listOf("image/png", "application/octet-stream")
+            val expected = listOf("image/png", "application/octet-stream")
+            result.payload.items.single().mimeTypes shouldBe expected
+            result.payload.media.single().mimeTypes shouldBe expected
         }
 
         test("reduces legacy MIME metadata to installer boundaries") {
-            val sixteenMimeTypes = (0 until 16)
-                .joinToString(prefix = "[", postfix = "]") { index -> "\"image/type$index\"" }
-            testRoot.prepareImageMedia(
-                "mime-count-16",
-                imageItemJson(IMAGE_42, sixteenMimeTypes),
-            ).mimeTypes.size shouldBe 16
+            val sixteenMimeTypes = mimeArray(List(16) { "image/type$it" })
+            testRoot.prepareMimeIndex("mime-count-16", sixteenMimeTypes, stagedMedia = true)
+                .preparedMediaMimeTypes().size shouldBe 16
 
-            val seventeenMimeTypes = (0 until 17)
-                .joinToString(prefix = "[", postfix = "]") { index -> "\"image/type$index\"" }
-            testRoot.prepareImageMedia(
-                "mime-count-17",
-                imageItemJson(IMAGE_42, seventeenMimeTypes),
-            ).mimeTypes shouldBe
-                (0 until 16).map { index -> "image/type$index" }
+            val seventeenMimeTypes = mimeArray(List(17) { "image/type$it" })
+            testRoot.prepareMimeIndex("mime-count-17", seventeenMimeTypes, stagedMedia = true)
+                .preparedMediaMimeTypes() shouldBe (0 until 16).map { index -> "image/type$index" }
 
-            val familyAfterBoundary = buildList {
-                repeat(16) { index -> add("\"application/x-$index\"") }
-                add("\"image/png\"")
-            }.joinToString(prefix = "[", postfix = "]")
-            val lateFamily = testRoot.prepareImageMedia(
-                "mime-family-after-boundary",
-                imageItemJson(IMAGE_42, familyAfterBoundary),
-            ).mimeTypes
+            val familyAfterBoundary = mimeArray(List(16) { "application/x-$it" } + "image/png")
+            val lateFamily = testRoot.prepareMimeIndex(
+                "mime-family-after-boundary", familyAfterBoundary, stagedMedia = true,
+            ).preparedMediaMimeTypes()
             lateFamily.size shouldBe 16
             lateFamily.contains("image/png") shouldBe true
 
-            val mixedFamilyAfterBoundary = buildList {
-                repeat(16) { index -> add("\"image/type$index\"") }
-                add("\"video/mp4\"")
-            }.joinToString(prefix = "[", postfix = "]")
-            testRoot.prepareIndexFixture(
-                "mime-mixed-family-after-boundary",
-                ItemType.IMAGE,
-                imageItemJson(IMAGE_42, mixedFamilyAfterBoundary),
+            val mixedFamilyAfterBoundary = mimeArray(List(16) { "image/type$it" } + "video/mp4")
+            testRoot.prepareMimeIndex(
+                "mime-mixed-family-after-boundary", mixedFamilyAfterBoundary, stagedMedia = false,
             ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
 
             val mimeAtLimit = "image/" + "a".repeat(121)
-            testRoot.prepareImageMedia(
-                "mime-length-127",
-                imageItemJson(IMAGE_42, """["$mimeAtLimit"]"""),
-            ).mimeTypes shouldBe listOf(mimeAtLimit)
+            testRoot.prepareMimeIndex("mime-length-127", """["$mimeAtLimit"]""", stagedMedia = true)
+                .preparedMediaMimeTypes() shouldBe listOf(mimeAtLimit)
 
             val mimeOverLimit = "image/" + "a".repeat(122)
-            testRoot.prepareIndexFixture(
-                "mime-length-128",
-                ItemType.IMAGE,
-                imageItemJson(IMAGE_42, """["$mimeOverLimit"]"""),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
+            testRoot.prepareMimeIndex("mime-length-128", """["$mimeOverLimit"]""", stagedMedia = false) shouldFailWith
+                ClipboardRestorePayloadFailure.INVALID_ITEM
 
             val overlongAncillary = "application/" + "a".repeat(200)
-            testRoot.prepareImageMedia(
-                "mime-overlong-ancillary",
-                imageItemJson(
-                    IMAGE_42,
-                    """["$overlongAncillary","image/png"]""",
-                ),
-            ).mimeTypes shouldBe listOf("image/png")
+            testRoot.prepareMimeIndex(
+                "mime-overlong-ancillary", """["$overlongAncillary","image/png"]""", stagedMedia = true,
+            ).preparedMediaMimeTypes() shouldBe listOf("image/png")
         }
 
         test("bounds absurd legacy MIME metadata before validation") {
-            val tooManyMimeTypes = List(MAX_ARCHIVE_MEDIA_MIME_CANDIDATES + 1) { "\"image/png\"" }
-                .joinToString(prefix = "[", postfix = "]")
-            testRoot.prepareIndexFixture(
-                "mime-absurd-count",
-                ItemType.IMAGE,
-                imageItemJson(IMAGE_42, tooManyMimeTypes),
-            ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
+            val tooManyMimeTypes = mimeArray(List(MAX_ARCHIVE_MEDIA_MIME_CANDIDATES + 1) { "image/png" })
+            testRoot.prepareMimeIndex("mime-absurd-count", tooManyMimeTypes, stagedMedia = false) shouldFailWith
+                ClipboardRestorePayloadFailure.INVALID_ITEM
 
             val tooLongMimeType = "image/" +
                 "a".repeat(MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH)
-            testRoot.prepareIndexFixture(
-                "mime-absurd-length",
-                ItemType.IMAGE,
-                imageItemJson(IMAGE_42, """["$tooLongMimeType"]"""),
+            testRoot.prepareMimeIndex(
+                "mime-absurd-length", """["$tooLongMimeType"]""", stagedMedia = false,
             ) shouldFailWith ClipboardRestorePayloadFailure.INVALID_ITEM
         }
 
         test("rejects an oversized MIME union for shared media before construction") {
-            val firstMimeTypes = (0 until 9)
-                .joinToString(prefix = "[", postfix = "]") { index -> "\"image/a$index\"" }
-            val secondMimeTypes = (8 until 17)
-                .joinToString(prefix = "[", postfix = "]") { index -> "\"image/a$index\"" }
+            val firstMimeTypes = mimeArray((0 until 9).map { "image/a$it" })
+            val secondMimeTypes = mimeArray((8 until 17).map { "image/a$it" })
             testRoot.prepareIndexFixture(
                 "shared-mime-union",
                 ItemType.IMAGE,
@@ -776,6 +734,30 @@ private fun preparedItemWithoutText(
     isRemoteDevice = false,
     mediaRef = mediaRef,
 )
+
+private fun ClipboardRestorePayloadResult.preparedMediaMimeTypes(): List<String> =
+    (this as ClipboardRestorePayloadResult.Valid).payload.media.single().mimeTypes
+
+private fun Path.prepareMimeIndex(
+    name: String,
+    rawMimeArray: String,
+    stagedMedia: Boolean,
+    type: ItemType = ItemType.IMAGE,
+): ClipboardRestorePayloadResult {
+    val uri = when (type) {
+        ItemType.IMAGE -> IMAGE_42
+        ItemType.VIDEO -> VIDEO_42
+        ItemType.TEXT -> error("MIME fixture requires a media type.")
+    }
+    return prepareIndexFixture(
+        name, type, mediaItemJson(type, uri, rawMimeArray),
+        media42 = if (stagedMedia) byteArrayOf(1) else null,
+    )
+}
+
+// Only generated MIME tokens use this; malformed inputs remain literal JSON.
+private fun mimeArray(tokens: Iterable<String>): String =
+    tokens.joinToString(prefix = "[", postfix = "]") { "\"$it\"" }
 
 private fun Path.prepareImageMedia(name: String, json: String): PreparedClipboardMedia =
     (prepareIndexFixture(name, ItemType.IMAGE, json, media42 = byteArrayOf(1)) as ClipboardRestorePayloadResult.Valid)
