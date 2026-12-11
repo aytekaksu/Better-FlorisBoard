@@ -84,22 +84,23 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
         ) {
             ext.meta.description?.let { Text(it) }
             Spacer(modifier = Modifier.height(16.dp))
-            ExtensionMetaRowScrollableChips(
+            ExtensionMetaRow(
                 label = stringRes(R.string.ext__meta__maintainers),
+                scrollable = true,
                 showDividerAbove = false,
             ) {
                 for (maintainer in ext.meta.maintainers) {
                     ExtensionMaintainerChip(maintainer)
                 }
             }
-            ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__id)) {
+            ExtensionMetaRow(label = stringRes(R.string.ext__meta__id)) {
                 Text(text = ext.meta.id)
             }
-            ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__version)) {
+            ExtensionMetaRow(label = stringRes(R.string.ext__meta__version)) {
                 Text(text = ext.meta.version)
             }
             ext.meta.keywords?.takeIf { it.isNotEmpty() }?.let { keywords ->
-                ExtensionMetaRowScrollableChips(label = stringRes(R.string.ext__meta__keywords)) {
+                ExtensionMetaRow(label = stringRes(R.string.ext__meta__keywords), scrollable = true) {
                     for (keyword in keywords) {
                         FlorisChip(
                             text = keyword,
@@ -110,7 +111,7 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
                 }
             }
             ext.meta.homepage?.takeIf { it.isNotBlank() }?.let { homepage ->
-                ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__homepage)) {
+                ExtensionMetaRow(label = stringRes(R.string.ext__meta__homepage)) {
                     FlorisHyperlinkText(
                         text = FlorisRef.fromUrl(homepage).authority,
                         url = homepage,
@@ -118,14 +119,14 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
                 }
             }
             ext.meta.issueTracker?.takeIf { it.isNotBlank() }?.let { issueTracker ->
-                ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__issue_tracker)) {
+                ExtensionMetaRow(label = stringRes(R.string.ext__meta__issue_tracker)) {
                     FlorisHyperlinkText(
                         text = FlorisRef.fromUrl(issueTracker).authority,
                         url = issueTracker,
                     )
                 }
             }
-            ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__license)) {
+            ExtensionMetaRow(label = stringRes(R.string.ext__meta__license)) {
                 // TODO: display human-readable License name instead of
                 //  SPDX identifier
                 Text(text = ext.meta.license)
@@ -195,50 +196,32 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
 }
 
 @Composable
-private fun ExtensionMetaRowSimpleText(
+private fun ExtensionMetaRow(
     label: String,
-    modifier: Modifier = Modifier,
+    scrollable: Boolean = false,
     showDividerAbove: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (showDividerAbove) {
         HorizontalDivider()
     }
+    val width = Modifier.fillMaxWidth()
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
+        modifier = if (scrollable) width else width.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(modifier = Modifier.padding(end = 24.dp), text = label)
-        content()
-    }
-}
-
-@Composable
-private fun ExtensionMetaRowScrollableChips(
-    label: String,
-    modifier: Modifier = Modifier,
-    showDividerAbove: Boolean = true,
-    content: @Composable RowScope.() -> Unit,
-) {
-    if (showDividerAbove) {
-        HorizontalDivider()
-    }
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(modifier = Modifier.padding(end = 24.dp), text = label)
+        if (!scrollable) {
+            content()
+            return@Row
+        }
         Row(
             modifier = Modifier
                 .weight(1.0f, fill = false)
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            content()
-        }
+            content = content,
+        )
     }
 }
