@@ -1,9 +1,6 @@
 name: Contribution governance
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
   pull_request_review:
     branches: [main]
     types: [submitted, dismissed]
@@ -32,7 +29,7 @@ jobs:
     timeout-minutes: 3
 
     steps:
-      # pull_request_target must never check out or execute the untrusted PR head.
+      # The privileged evaluator only runs policy from main, never PR code.
       - name: Checkout trusted base policy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
