@@ -158,7 +158,7 @@ internal class ThemePropertyEditSession(
     }
 }
 
-private enum class ShapeCorner(@StringRes val label: Int) {
+private enum class ShapeCorner(@param:StringRes val label: Int) {
     TOP_START(R.string.enum__shape_corner__top_start),
     TOP_END(R.string.enum__shape_corner__top_end),
     BOTTOM_END(R.string.enum__shape_corner__bottom_end),
@@ -173,8 +173,8 @@ private enum class PaddingValue(val label: String) {
 }
 
 private enum class SizeUnit(
-    @StringRes val symbol: Int,
-    @StringRes val label: Int,
+    @param:StringRes val symbol: Int,
+    @param:StringRes val label: Int,
     val validation: ValidationRule<String>,
 ) {
     DP(
