@@ -413,14 +413,18 @@ object ClipboardFileStorage {
         }
     }
 
+    private inline fun <T> withStorage(context: Context, block: () -> T): T = synchronized(mutationLock) {
+        initialize(context)
+        block()
+    }
+
     /**
      * Re-runs legacy history recovery after initialization. This is useful
      * when a history database becomes available after an earlier provider
      * startup and keeps the recovery operation directly testable.
      */
     internal fun recoverLegacyHistoryMedia(context: Context) {
-        synchronized(mutationLock) {
-            initialize(context)
+        withStorage(context) {
             try {
                 MetadataStore.recoverLegacyHistoryMedia(
                     context = context.applicationContext,
@@ -450,8 +454,7 @@ object ClipboardFileStorage {
         requestFingerprint: ClipboardShareRequestFingerprint,
         type: ItemType = ItemType.IMAGE,
     ): InstalledClipboardMedia? {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             existingShareInstall(context, token, requestFingerprint, type)
         }
     }
@@ -468,11 +471,10 @@ object ClipboardFileStorage {
         token: ClipboardShareOperationToken,
         requestFingerprint: ClipboardShareRequestFingerprint,
     ): ClipboardFileInfo? {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             val observedBootCount = currentBootCount(context)
-            if (observedBootCount < 0) return@synchronized null
-            val info = MetadataStore.getShareOperation(token) ?: return@synchronized null
+            if (observedBootCount < 0) return@withStorage null
+            val info = MetadataStore.getShareOperation(token) ?: return@withStorage null
             if (info.id != ownedUri.id ||
                 info.ownershipState != ClipboardMediaOwnershipState.PENDING ||
                 info.shareRequestFingerprint != requestFingerprint.value ||
@@ -484,7 +486,7 @@ object ClipboardFileStorage {
                 ) ||
                 !regularFileMatches(context, ownedUri.id, info.size)
             ) {
-                return@synchronized null
+                return@withStorage null
             }
             MetadataStore.setSystemRoots(
                 ownedUris = setOf(ownedUri),
@@ -552,9 +554,8 @@ object ClipboardFileStorage {
         ownedUri: OwnedClipboardMediaUri,
     ): ClipboardFileInfo? {
         val observedBootCount = currentBootCount(context)
-        return synchronized(mutationLock) {
-            initialize(context)
-            val info = MetadataStore.get(ownedUri) ?: return@synchronized null
+        return withStorage(context) {
+            val info = MetadataStore.get(ownedUri) ?: return@withStorage null
             info.takeIf {
                 it.isSystemRoot &&
                     externalCapabilityIsCurrent(
@@ -583,9 +584,8 @@ object ClipboardFileStorage {
         observedBootCount: Int = currentBootCount(context),
         isSafeToDelete: () -> Boolean = { true },
     ): Boolean {
-        synchronized(mutationLock) {
-            initialize(context)
-            val info = MetadataStore.get(ownedUri) ?: return false
+        return withStorage(context) {
+            val info = MetadataStore.get(ownedUri) ?: return@withStorage false
             if (info.isSystemRoot ||
                 info.pasteRetainedUntilMs > System.currentTimeMillis().coerceAtLeast(0L) ||
                 externalCapabilityIsQuarantined(
@@ -593,9 +593,9 @@ object ClipboardFileStorage {
                     observedBootCount,
                 )
             ) {
-                return false
+                return@withStorage false
             }
-            if (!isSafeToDelete()) return false
+            if (!isSafeToDelete()) return@withStorage false
             try {
                 Files.deleteIfExists(filePath(context, ownedUri.id))
                 forceDirectory(storageDirectory(context))
@@ -614,7 +614,7 @@ object ClipboardFileStorage {
             runCatching {
                 context.revokeUriPermission(ownedUri.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            return true
+            true
         }
     }
 
@@ -622,8 +622,7 @@ object ClipboardFileStorage {
         context: Context,
         ownedUri: OwnedClipboardMediaUri,
     ): Boolean {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             MetadataStore.get(ownedUri)?.let { info ->
                 externalCapabilityIsQuarantined(
                     info.externalCapabilityBootCount,
@@ -674,8 +673,7 @@ object ClipboardFileStorage {
         observedBootCount: Int,
         retainExisting: Boolean,
     ) {
-        synchronized(mutationLock) {
-            initialize(context)
+        withStorage(context) {
             if (ownedUris.any { fileInfo(context, it) == null }) {
                 throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
             }
@@ -687,12 +685,8 @@ object ClipboardFileStorage {
         }
     }
 
-    internal fun systemRoots(context: Context): Set<OwnedClipboardMediaUri> {
-        return synchronized(mutationLock) {
-            initialize(context)
-            MetadataStore.systemRoots()
-        }
-    }
+    internal fun systemRoots(context: Context): Set<OwnedClipboardMediaUri> =
+        withStorage(context) { MetadataStore.systemRoots() }
 
     internal fun markPasteRoot(
         context: Context,
@@ -700,8 +694,7 @@ object ClipboardFileStorage {
         protectedRoots: Set<OwnedClipboardMediaUri> = emptySet(),
         observedBootCount: Int = currentBootCount(context),
     ): ClipboardPasteAdmission {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             val info = fileInfo(context, ownedUri)
                 ?: throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
             val now = System.currentTimeMillis().coerceAtLeast(0L)
@@ -711,12 +704,10 @@ object ClipboardFileStorage {
                 now + PASTE_RETENTION_MS
             }
             val admission = MetadataStore.admitPasteRoot(
-                info.copy(
-                    ownershipState = ClipboardMediaOwnershipState.ACTIVE,
+                info.withSettledOwnership(
+                    state = ClipboardMediaOwnershipState.ACTIVE,
                     pasteRetainedUntilMs = retainedUntilMs,
                     externalCapabilityBootCount = observedBootCount,
-                    sharePendingBootCount = null,
-                    sharePendingDeadlineElapsedRealtimeMs = 0L,
                 ),
                 now = now,
                 maxRoots = MAX_PASTE_ROOTS,
@@ -809,8 +800,7 @@ object ClipboardFileStorage {
         protectedRoots: Set<OwnedClipboardMediaUri> = emptySet(),
         now: Long = System.currentTimeMillis().coerceAtLeast(0L),
     ): Set<OwnedClipboardMediaUri> {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             MetadataStore.expirePasteRoots(
                 now = now.coerceAtLeast(0L),
                 protectedRoots = protectedRoots,
@@ -822,8 +812,7 @@ object ClipboardFileStorage {
         context: Context,
         now: Long? = null,
     ): Set<OwnedClipboardMediaUri> {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             MetadataStore.pasteRoots((now ?: System.currentTimeMillis()).coerceAtLeast(0L))
         }
     }
@@ -832,8 +821,7 @@ object ClipboardFileStorage {
         context: Context,
         knownRoots: Set<OwnedClipboardMediaUri>,
     ): Boolean {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             val now = System.currentTimeMillis().coerceAtLeast(0L)
             val observedBootCount = currentBootCount(context)
             MetadataStore.all().any { info ->
@@ -853,8 +841,7 @@ object ClipboardFileStorage {
     }
 
     internal fun hasPendingOwnership(context: Context): Boolean {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             MetadataStore.all().any {
                 it.ownershipState == ClipboardMediaOwnershipState.PENDING
             }
@@ -877,13 +864,12 @@ object ClipboardFileStorage {
         nowMs: Long = System.currentTimeMillis().coerceAtLeast(0L),
         shareElapsedRealtimeMs: Long? = null,
     ): Set<OwnedClipboardMediaUri> {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             val now = nowMs.coerceAtLeast(0L)
             // A waiting caller must not compare a new install against an older clock sample.
             val shareNow = shareElapsedRealtimeMs ?: SystemClock.elapsedRealtime()
             if (systemClipboardObserved) {
-                if (!isSystemStateCurrent()) return@synchronized emptySet()
+                if (!isSystemStateCurrent()) return@withStorage emptySet()
                 val validObservedRoots = observedSystemRoots.takeIf { candidates ->
                     candidates.all { fileInfo(context, it) != null }
                 } ?: throw ClipboardMediaStorageException(
@@ -906,13 +892,7 @@ object ClipboardFileStorage {
                 if (ownedUri in durableRetained) {
                     if (info.ownershipState != ClipboardMediaOwnershipState.ACTIVE) {
                         runCatching {
-                            MetadataStore.update(
-                                info.copy(
-                                    ownershipState = ClipboardMediaOwnershipState.ACTIVE,
-                                    sharePendingBootCount = null,
-                                    sharePendingDeadlineElapsedRealtimeMs = 0L,
-                                ),
-                            )
+                            MetadataStore.update(info.withSettledOwnership(ClipboardMediaOwnershipState.ACTIVE))
                         }.onFailure { failed += ownedUri }
                     }
                     liveInstalls.remove(ownedUri)
@@ -985,31 +965,31 @@ object ClipboardFileStorage {
         ownedUris: Iterable<OwnedClipboardMediaUri>,
         state: ClipboardMediaOwnershipState,
     ) {
-        synchronized(mutationLock) {
-            initialize(context)
+        withStorage(context) {
             for (ownedUri in ownedUris.toSet()) {
                 val info = MetadataStore.get(ownedUri) ?: continue
-                val updated = info.copy(
-                    ownershipState = state,
-                    sharePendingBootCount =
-                        if (state == ClipboardMediaOwnershipState.PENDING) {
-                            info.sharePendingBootCount
-                        } else {
-                            null
-                        },
-                    sharePendingDeadlineElapsedRealtimeMs =
-                        if (state == ClipboardMediaOwnershipState.PENDING) {
-                            info.sharePendingDeadlineElapsedRealtimeMs
-                        } else {
-                            0L
-                        },
-                )
+                val updated = info.withSettledOwnership(state)
                 if (updated != info) {
                     MetadataStore.update(updated)
                 }
             }
         }
     }
+
+    // Keep the operation identity for replay prevention, but clear its pending deadline.
+    private fun ClipboardFileInfo.withSettledOwnership(
+        state: ClipboardMediaOwnershipState,
+        isSystemRoot: Boolean = this.isSystemRoot,
+        pasteRetainedUntilMs: Long = this.pasteRetainedUntilMs,
+        externalCapabilityBootCount: Int? = this.externalCapabilityBootCount,
+    ): ClipboardFileInfo = copy(
+        ownershipState = state,
+        isSystemRoot = isSystemRoot,
+        pasteRetainedUntilMs = pasteRetainedUntilMs,
+        externalCapabilityBootCount = externalCapabilityBootCount,
+        sharePendingBootCount = null,
+        sharePendingDeadlineElapsedRealtimeMs = 0L,
+    )
 
     private fun fileForId(context: Context, id: Long): FsFile {
         require(id > 0L) { "Clipboard media ID must be positive." }
@@ -1044,15 +1024,14 @@ object ClipboardFileStorage {
         checkActive()
         val normalizedMimeTypes = normalizeMimeTypes(type, mimeTypes)
         val normalizedDisplayName = normalizeDisplayName(type, displayName)
-        synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             shareOperationToken?.let { token ->
                 existingShareInstall(
                     context = context,
                     token = token,
                     requestFingerprint = requireNotNull(shareRequestFingerprint),
                     expectedType = type,
-                )?.let { return it }
+                )?.let { return@withStorage it }
             }
             val pendingShareBootCount = shareOperationToken?.let {
                 currentBootCount(context).takeIf { bootCount -> bootCount >= 0 }
@@ -1117,7 +1096,7 @@ object ClipboardFileStorage {
                 }
                 liveInstalls += ownedUri
                 val appContext = context.applicationContext
-                return installReceipt(appContext, ownedUri, fileInfo)
+                installReceipt(appContext, ownedUri, fileInfo)
             } catch (error: Exception) {
                 if (published) {
                     deleteBestEffort(destination)
@@ -1229,11 +1208,10 @@ object ClipboardFileStorage {
         ownedUri: OwnedClipboardMediaUri,
         installedInfo: ClipboardFileInfo,
     ): Boolean {
-        return synchronized(mutationLock) {
-            initialize(context)
+        return withStorage(context) {
             val currentInfo = MetadataStore.get(ownedUri) ?: run {
                 liveInstalls.remove(ownedUri)
-                return@synchronized true
+                return@withStorage true
             }
             if (currentInfo != installedInfo ||
                 currentInfo.ownershipState != ClipboardMediaOwnershipState.PENDING ||
@@ -1241,7 +1219,7 @@ object ClipboardFileStorage {
                 currentInfo.pasteRetainedUntilMs >
                 System.currentTimeMillis().coerceAtLeast(0L)
             ) {
-                return@synchronized false
+                return@withStorage false
             }
             deleteOwned(context, ownedUri)
         }
@@ -1892,55 +1870,33 @@ object ClipboardFileStorage {
             maxRoots: Int,
             maxBytes: Long,
             protectedRoots: Set<OwnedClipboardMediaUri>,
-        ): PasteRootUpdate {
-            return blockingDatabaseIo {
-                val initializedDao = requireNotNull(dao) {
-                    "Clipboard metadata is unavailable."
+        ): PasteRootUpdate = commitRootUpdates { updates ->
+            val protectedIds = protectedRoots.mapTo(mutableSetOf()) { it.id }
+            val activeRootSizes = entries.values.asSequence()
+                .filter { it.pasteRetainedUntilMs > now }
+                .associate { it.id to it.size }
+            val admitted = root == null || pasteAdmissionFits(
+                activeRootSizes = activeRootSizes,
+                candidateId = root.id,
+                candidateBytes = root.size,
+                maxRoots = maxRoots,
+                maxBytes = maxBytes,
+            )
+            val expiredRoots = linkedSetOf<OwnedClipboardMediaUri>()
+            for (info in entries.values) {
+                val expired = info.pasteRetainedUntilMs in 1..now && info.id !in protectedIds
+                if (expired) ownedUriFromInfo(info)?.let(expiredRoots::add)
+                val updated = when {
+                    admitted && root != null && root.id == info.id -> root
+                    expired -> info.withSettledOwnership(
+                        state = ClipboardMediaOwnershipState.RETIRING,
+                        pasteRetainedUntilMs = 0L,
+                    )
+                    else -> continue
                 }
-                val initializedDatabase = requireNotNull(database) {
-                    "Clipboard metadata is unavailable."
-                }
-                val protectedIds = protectedRoots.mapTo(mutableSetOf()) { it.id }
-                val sourceEntries = entries.values.associateByTo(linkedMapOf()) { it.id }
-                val expiredRoots = linkedSetOf<OwnedClipboardMediaUri>()
-                for ((id, info) in sourceEntries.toMap()) {
-                    if (info.pasteRetainedUntilMs in 1..now &&
-                        id !in protectedIds
-                    ) {
-                        ownedUriFromInfo(info)?.let(expiredRoots::add)
-                        sourceEntries[id] = info.copy(
-                            ownershipState = ClipboardMediaOwnershipState.RETIRING,
-                            pasteRetainedUntilMs = 0L,
-                            sharePendingBootCount = null,
-                            sharePendingDeadlineElapsedRealtimeMs = 0L,
-                        )
-                    }
-                }
-                val activeRootSizes = sourceEntries.values
-                    .filter { it.pasteRetainedUntilMs > now }
-                    .associate { it.id to it.size }
-                val admitted = root == null || pasteAdmissionFits(
-                    activeRootSizes = activeRootSizes,
-                    candidateId = root.id,
-                    candidateBytes = root.size,
-                    maxRoots = maxRoots,
-                    maxBytes = maxBytes,
-                )
-                if (root != null && admitted) {
-                    sourceEntries[root.id] = root
-                }
-                val updates = entries.values.mapNotNull { current ->
-                    sourceEntries.getValue(current.id).takeIf { it != current }
-                }
-                initializedDatabase.runInTransaction {
-                    updates.forEach(initializedDao::update)
-                }
-                updates.forEach { entries[it.id] = it }
-                PasteRootUpdate(
-                    admitted = admitted,
-                    expiredRoots = expiredRoots,
-                )
+                if (updated != info) updates += updated
             }
+            PasteRootUpdate(admitted, expiredRoots)
         }
 
         fun setSystemRoots(
@@ -1948,45 +1904,31 @@ object ClipboardFileStorage {
             retainExisting: Boolean,
             externalCapabilityBootCount: Int,
         ) {
-            blockingDatabaseIo {
-                val initializedDao = requireNotNull(dao) {
-                    "Clipboard metadata is unavailable."
-                }
-                val initializedDatabase = requireNotNull(database) {
-                    "Clipboard metadata is unavailable."
-                }
-                val updates = entries.values.mapNotNull { info ->
-                    val shouldBeRoot = ownedUriFromInfo(info) in ownedUris
-                    val targetState = if (shouldBeRoot) {
-                        ClipboardMediaOwnershipState.ACTIVE
-                    } else {
-                        info.ownershipState
+            commitRootUpdates { updates ->
+                for (info in entries.values) {
+                    val updated = when {
+                        ownedUriFromInfo(info) in ownedUris -> info.withSettledOwnership(
+                            state = ClipboardMediaOwnershipState.ACTIVE,
+                            isSystemRoot = true,
+                            externalCapabilityBootCount = externalCapabilityBootCount,
+                        )
+                        info.isSystemRoot && !retainExisting -> info.copy(isSystemRoot = false)
+                        else -> continue
                     }
-                    info.copy(
-                        ownershipState = targetState,
-                        isSystemRoot = shouldBeRoot || retainExisting && info.isSystemRoot,
-                        externalCapabilityBootCount = if (shouldBeRoot) {
-                            externalCapabilityBootCount
-                        } else {
-                            info.externalCapabilityBootCount
-                        },
-                        sharePendingBootCount = if (shouldBeRoot) {
-                            null
-                        } else {
-                            info.sharePendingBootCount
-                        },
-                        sharePendingDeadlineElapsedRealtimeMs = if (shouldBeRoot) {
-                            0L
-                        } else {
-                            info.sharePendingDeadlineElapsedRealtimeMs
-                        },
-                    ).takeIf { it != info }
+                    if (updated != info) updates += updated
                 }
-                initializedDatabase.runInTransaction {
-                    updates.forEach(initializedDao::update)
-                }
-                updates.forEach { entries[it.id] = it }
             }
+        }
+
+        private fun <T> commitRootUpdates(plan: (MutableList<ClipboardFileInfo>) -> T): T = blockingDatabaseIo {
+            val initializedDao = requireNotNull(dao) { "Clipboard metadata is unavailable." }
+            val initializedDatabase = requireNotNull(database) { "Clipboard metadata is unavailable." }
+            val updates = mutableListOf<ClipboardFileInfo>()
+            val result = plan(updates)
+            initializedDatabase.runInTransaction { updates.forEach(initializedDao::update) }
+            // Publish the in-memory view only after the complete Room transaction succeeds.
+            updates.forEach { entries[it.id] = it }
+            result
         }
 
         fun systemRoots(): Set<OwnedClipboardMediaUri> =
