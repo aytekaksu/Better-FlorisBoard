@@ -178,12 +178,7 @@ class ClipboardRestoreCommitAndroidTest {
 
             assertEquals(
                 ClipboardRestoreCommitResult.Committed,
-                ClipboardRestoreCommit.commit(
-                    context = context,
-                    clipboardManager = manager,
-                    payload = payload,
-                    replaceSelected = true,
-                ),
+                commitPreparedRestore(payload, replaceSelected = true),
             )
 
             val restored = manager.currentHistory.all.single { it.type == ItemType.IMAGE }
@@ -237,11 +232,7 @@ class ClipboardRestoreCommitAndroidTest {
             assertEquals(retainedText, storedHistoryItems().single { it.type == ItemType.TEXT })
             assertArrayEquals(sourceBytes, requireNotNull(liveFile).readBytes())
 
-            manager.commitHistoryRestore(
-                items = emptyList(),
-                selectedTypes = setOf(ItemType.IMAGE),
-                replaceSelected = true,
-            )
+            clearImageHistory()
             val retiredInfo = ClipboardFileStorage.fileInfo(context, owned)
             assertTrue(
                 retiredInfo == null ||
@@ -268,7 +259,7 @@ class ClipboardRestoreCommitAndroidTest {
             }
         }
         val historyCleanup = runCatching {
-            manager.commitHistoryRestore(emptyList(), setOf(ItemType.IMAGE), replaceSelected = true)
+            clearImageHistory()
         }
         val mediaCleanup = runCatching {
             if (historyCleanup.isSuccess && systemRestore.isSuccess) {
@@ -321,26 +312,8 @@ class ClipboardRestoreCommitAndroidTest {
             val payload = PreparedClipboardRestore(
                 selectedTypes = setOf(ItemType.IMAGE),
                 items = listOf(
-                    PreparedClipboardItem(
-                        type = ItemType.IMAGE,
-                        text = null,
-                        creationTimestampMs = now,
-                        isPinned = false,
-                        mimeTypes = listOf("image/png"),
-                        isSensitive = false,
-                        isRemoteDevice = false,
-                        mediaRef = ref,
-                    ),
-                    PreparedClipboardItem(
-                        type = ItemType.IMAGE,
-                        text = null,
-                        creationTimestampMs = now - 1L,
-                        isPinned = false,
-                        mimeTypes = listOf("image/jpeg"),
-                        isSensitive = false,
-                        isRemoteDevice = false,
-                        mediaRef = ref,
-                    ),
+                    preparedImageItem(ref, listOf("image/png"), now),
+                    preparedImageItem(ref, listOf("image/jpeg"), now - 1L),
                 ),
                 media = listOf(
                     PreparedClipboardMedia(
@@ -354,12 +327,7 @@ class ClipboardRestoreCommitAndroidTest {
 
             assertEquals(
                 ClipboardRestoreCommitResult.Committed,
-                ClipboardRestoreCommit.commit(
-                    context = context,
-                    clipboardManager = manager,
-                    payload = payload,
-                    replaceSelected = true,
-                ),
+                commitPreparedRestore(payload, replaceSelected = true),
             )
 
             val restored = manager.currentHistory.all.filter { it.type == ItemType.IMAGE }
@@ -379,11 +347,7 @@ class ClipboardRestoreCommitAndroidTest {
                 ClipboardFileStorage.fileInfo(context, requireNotNull(restoredOwned))?.displayName,
             )
         } finally {
-            manager.commitHistoryRestore(
-                items = emptyList(),
-                selectedTypes = setOf(ItemType.IMAGE),
-                replaceSelected = true,
-            )
+            clearImageHistory()
             restoredOwned?.let { owned ->
                 runCatching { ClipboardFileStorage.deleteOwned(context, owned) }
             }
@@ -423,12 +387,7 @@ class ClipboardRestoreCommitAndroidTest {
 
         assertEquals(
             ClipboardRestoreCommitResult.Committed,
-            ClipboardRestoreCommit.commit(
-                context = context,
-                clipboardManager = manager,
-                payload = payload,
-                replaceSelected = false,
-            ),
+            commitPreparedRestore(payload, replaceSelected = false),
         )
         assertEquals(2, manager.currentHistory.all.count { it.type == ItemType.TEXT })
         val storedText = storedHistoryItems().filter { it.type == ItemType.TEXT }
@@ -459,12 +418,7 @@ class ClipboardRestoreCommitAndroidTest {
             SourceMedia(42L, second, Files.size(second)),
         )
         val operation = async(Dispatchers.IO) {
-            ClipboardRestoreCommit.commit(
-                context = context,
-                clipboardManager = manager,
-                payload = preparedImagePayload(sources),
-                replaceSelected = true,
-            )
+            commitPreparedRestore(preparedImagePayload(sources), replaceSelected = true)
         }
         try {
             withTimeout(CANCELLATION_TIMEOUT_MS) {
@@ -486,11 +440,7 @@ class ClipboardRestoreCommitAndroidTest {
             if (!operation.isCompleted) {
                 operation.cancelAndJoin()
             }
-            manager.commitHistoryRestore(
-                items = emptyList(),
-                selectedTypes = setOf(ItemType.IMAGE),
-                replaceSelected = true,
-            )
+            clearImageHistory()
             deleteNewImageMedia(before)
             sources.forEach { Files.deleteIfExists(it.path) }
         }
@@ -509,12 +459,7 @@ class ClipboardRestoreCommitAndroidTest {
             )
         }
         try {
-            val result = ClipboardRestoreCommit.commit(
-                context = context,
-                clipboardManager = manager,
-                payload = preparedImagePayload(sources),
-                replaceSelected = true,
-            )
+            val result = commitPreparedRestore(preparedImagePayload(sources), replaceSelected = true)
 
             assertEquals(
                 ClipboardRestoreCommitResult.Failed(
@@ -570,12 +515,8 @@ class ClipboardRestoreCommitAndroidTest {
             before = storedMediaNames()
             installHistoryInsertFailureTrigger()
 
-            val result = ClipboardRestoreCommit.commit(
-                context = context,
-                clipboardManager = manager,
-                payload = preparedImagePayload(
-                    listOf(SourceMedia(42L, source, Files.size(source))),
-                ),
+            val result = commitPreparedRestore(
+                preparedImagePayload(listOf(SourceMedia(42L, source, Files.size(source)))),
                 replaceSelected = true,
             )
 
@@ -590,11 +531,7 @@ class ClipboardRestoreCommitAndroidTest {
         } finally {
             dropFailureTriggers()
             runCatching {
-                manager.commitHistoryRestore(
-                    items = emptyList(),
-                    selectedTypes = setOf(ItemType.IMAGE),
-                    replaceSelected = true,
-                )
+                clearImageHistory()
             }
             before?.let(::deleteNewImageMedia)
             retainedInstall?.ownedUri?.let { owned ->
@@ -624,10 +561,8 @@ class ClipboardRestoreCommitAndroidTest {
             prefs.clipboard.historySizeLimit.set(0).getOrThrow()
             prefs.clipboard.historySizeLimitEnabled.set(true).getOrThrow()
 
-            val result = ClipboardRestoreCommit.commit(
-                context = context,
-                clipboardManager = manager,
-                payload = preparedImagePayload(listOf(SourceMedia(42L, source, 1L))),
+            val result = commitPreparedRestore(
+                preparedImagePayload(listOf(SourceMedia(42L, source, 1L))),
                 replaceSelected = true,
             )
 
@@ -645,6 +580,14 @@ class ClipboardRestoreCommitAndroidTest {
             Files.deleteIfExists(source)
         }
     }
+
+    private suspend fun clearImageHistory() =
+        manager.commitHistoryRestore(emptyList(), setOf(ItemType.IMAGE), replaceSelected = true)
+
+    private suspend fun commitPreparedRestore(
+        payload: PreparedClipboardRestore,
+        replaceSelected: Boolean,
+    ) = ClipboardRestoreCommit.commit(context, manager, payload, replaceSelected)
 
     private suspend fun roundTripImageArchive(
         sourceDisplayName: String?,
@@ -767,12 +710,7 @@ class ClipboardRestoreCommitAndroidTest {
                     }
                     assertEquals(
                         ClipboardRestoreCommitResult.Committed,
-                        ClipboardRestoreCommit.commit(
-                            context = context,
-                            clipboardManager = manager,
-                            payload = payloadResult.payload,
-                            replaceSelected = true,
-                        ),
+                        commitPreparedRestore(payloadResult.payload, replaceSelected = true),
                     )
                 }
             }
@@ -788,11 +726,7 @@ class ClipboardRestoreCommitAndroidTest {
                     ?.displayName,
             )
         } finally {
-            manager.commitHistoryRestore(
-                items = emptyList(),
-                selectedTypes = setOf(ItemType.IMAGE),
-                replaceSelected = true,
-            )
+            clearImageHistory()
             restoredOwned?.let { owned ->
                 runCatching { ClipboardFileStorage.deleteOwned(context, owned) }
             }
@@ -904,6 +838,21 @@ class ClipboardRestoreCommitAndroidTest {
         }
     }
 
+    private fun preparedImageItem(
+        ref: ArchiveClipboardMediaRef,
+        mimeTypes: List<String>,
+        timestamp: Long,
+    ) = PreparedClipboardItem(
+        type = ItemType.IMAGE,
+        text = null,
+        creationTimestampMs = timestamp,
+        isPinned = false,
+        mimeTypes = mimeTypes,
+        isSensitive = false,
+        isRemoteDevice = false,
+        mediaRef = ref,
+    )
+
     private fun preparedImagePayload(sources: List<SourceMedia>): PreparedClipboardRestore {
         val authority = "dev.example.source.provider.clipboard"
         val media = sources.map { source ->
@@ -925,16 +874,7 @@ class ClipboardRestoreCommitAndroidTest {
         return PreparedClipboardRestore(
             selectedTypes = setOf(ItemType.IMAGE),
             items = media.mapIndexed { index, value ->
-                PreparedClipboardItem(
-                    type = ItemType.IMAGE,
-                    text = null,
-                    creationTimestampMs = System.currentTimeMillis() - index,
-                    isPinned = false,
-                    mimeTypes = listOf("image/png"),
-                    isSensitive = false,
-                    isRemoteDevice = false,
-                    mediaRef = value.ref,
-                )
+                preparedImageItem(value.ref, listOf("image/png"), System.currentTimeMillis() - index)
             },
             media = media,
         )
