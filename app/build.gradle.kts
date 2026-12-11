@@ -3693,6 +3693,7 @@ dependencies {
     implementation(projects.lib.kotlin)
     implementation(projects.lib.snygg)
 
+    testImplementation(kotlin("reflect"))
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotest.runner.junit5)

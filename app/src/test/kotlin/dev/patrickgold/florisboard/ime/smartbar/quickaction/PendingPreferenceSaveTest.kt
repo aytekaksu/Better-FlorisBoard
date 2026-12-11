@@ -19,12 +19,14 @@ import dev.patrickgold.jetpref.datastore.runtime.PersistStrategy
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PendingPreferenceSaveTest : FunSpec({
     test("reopen reads the newest pending edit before disk catches up") {
         runTest {
