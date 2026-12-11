@@ -177,8 +177,6 @@ internal object BackupArchiveStager {
         if (!session.owns(plan)) {
             return invalid(BackupArchiveStagingFailure.PLAN_SESSION_MISMATCH)
         }
-        val componentEntries = plan.componentsToStage.flatMap { it.entries }
-
         val locations = StageLocations(stagingParent, stageId)
         val activeCopy = AtomicReference<Closeable?>()
         val operationContext = coroutineContext
@@ -194,11 +192,7 @@ internal object BackupArchiveStager {
             val outcome = withContext(Dispatchers.IO) {
                 stageBlocking(
                     session = session,
-                    componentEntries = componentEntries,
-                    mediaCandidates = plan.clipboardMediaCandidatesToStage,
-                    selectedComponents = plan.componentsToStage,
-                    sourcePackageName = session.archive.metadata.packageName,
-                    declaredComponentBytes = plan.declaredComponentBytes,
+                    plan = plan,
                     locations = locations,
                     budget = budget,
                     operationContext = operationContext,
@@ -212,7 +206,7 @@ internal object BackupArchiveStager {
                 is BlockingStageResult.Valid -> {
                     val stagedRestore = StagedRestore(
                         authority = StagedRestoreAuthority,
-                        root = outcome.root,
+                        root = locations.ready,
                         components = plan.componentsToStage.map { it.component },
                         entryCount = outcome.entryCount,
                         stagedBytes = outcome.stagedBytes,
@@ -241,11 +235,7 @@ internal object BackupArchiveStager {
 
     private fun stageBlocking(
         session: BackupArchiveSession,
-        componentEntries: List<ValidatedArchiveEntry>,
-        mediaCandidates: List<ValidatedArchiveEntry>,
-        selectedComponents: List<ValidatedComponent>,
-        sourcePackageName: String,
-        declaredComponentBytes: Long,
+        plan: RestorePlan,
         locations: StageLocations,
         budget: RestoreStagingBudget,
         operationContext: CoroutineContext,
@@ -253,6 +243,8 @@ internal object BackupArchiveStager {
         onPartialRootCreated: (Path) -> Unit,
     ): BlockingStageResult = try {
         operationContext.ensureActive()
+        val componentEntries = plan.componentsToStage.flatMap { it.entries }
+        val declaredComponentBytes = plan.declaredComponentBytes
         enforceRuntimeBudget(
             stagingParent = locations.parent,
             budget = budget,
@@ -268,12 +260,11 @@ internal object BackupArchiveStager {
         }
         val referencedMedia = referencedClipboardMediaEntries(
             stagedRoot = tree.root,
-            selectedComponents = selectedComponents,
-            mediaCandidates = mediaCandidates,
-            sourcePackageName = sourcePackageName,
+            plan = plan,
+            sourcePackageName = session.archive.metadata.packageName,
             operationContext = operationContext,
         )
-        val declaredMediaBytes = declaredSize(referencedMedia)
+        val declaredMediaBytes = referencedMedia.asSequence().checkedUncompressedBytes()
             ?: failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         if (declaredMediaBytes > ClipboardRestorePayloadLimits.Default.maxTotalMediaBytes) {
             failClipboardPayload(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
@@ -296,7 +287,6 @@ internal object BackupArchiveStager {
         operationContext.ensureActive()
         publish(locations)
         BlockingStageResult.Valid(
-            root = locations.ready,
             stagedBytes = counter.total,
             entryCount = componentEntries.size + referencedMedia.size,
         )
@@ -518,28 +508,16 @@ internal object BackupArchiveStager {
             deleteTreeNoFollow(locations.container)
         }
 
-    private fun declaredSize(entries: List<ValidatedArchiveEntry>): Long? {
-        var total = 0L
-        entries.forEach { entry ->
-            if (entry.uncompressedSize < 0L || entry.uncompressedSize > Long.MAX_VALUE - total) {
-                return null
-            }
-            total += entry.uncompressedSize
-        }
-        return total
-    }
-
     private fun checkedAdd(first: Long, second: Long): Long? =
         first.takeIf { it >= 0L && second >= 0L && it <= Long.MAX_VALUE - second }?.plus(second)
 
     private fun referencedClipboardMediaEntries(
         stagedRoot: Path,
-        selectedComponents: List<ValidatedComponent>,
-        mediaCandidates: List<ValidatedArchiveEntry>,
+        plan: RestorePlan,
         sourcePackageName: String,
         operationContext: CoroutineContext,
     ): List<ValidatedArchiveEntry> {
-        val selectedTypes = selectedComponents
+        val selectedTypes = plan.componentsToStage
             .mapNotNullTo(linkedSetOf()) { it.component.clipboardMediaType }
         if (selectedTypes.isEmpty()) return emptyList()
 
@@ -558,7 +536,7 @@ internal object BackupArchiveStager {
         if (sourceIds.size != references.size) {
             failClipboardPayload(ClipboardRestorePayloadFailure.CONFLICTING_MEDIA_REFERENCE)
         }
-        val entries = mediaCandidates.filter { candidate ->
+        val entries = plan.clipboardMediaCandidatesToStage.filter { candidate ->
             candidate.clipboardMediaId() in sourceIds
         }
         if (entries.size != sourceIds.size) failClipboardPayload(ClipboardRestorePayloadFailure.MEDIA_UNAVAILABLE)
@@ -771,7 +749,7 @@ private class StageLocations(parent: Path, stageId: UUID) {
 }
 
 private sealed interface BlockingStageResult {
-    data class Valid(val root: Path, val stagedBytes: Long, val entryCount: Int) : BlockingStageResult
+    data class Valid(val stagedBytes: Long, val entryCount: Int) : BlockingStageResult
 
     data class Invalid(
         val failure: BackupArchiveStagingFailure,

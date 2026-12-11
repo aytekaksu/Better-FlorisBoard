@@ -44,7 +44,7 @@ archive even if its paths would have passed legacy validation.
    a ZIP reader. The latest end record decides which central directory to read.
    A malformed trailing record rejects the archive.
 3. The [ZIP session](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/advanced/BackupArchiveSession.kt)
-   ties every plan to the exact validated entries and declared sizes. Decode
+   binds the stager's plan to exact validated entries and declared sizes. Decode
    metadata and the manifest as strict UTF-8 with bounded reads and CRC checks.
 4. Enable only available components and require a nonempty selection. Plans
    stage preferences, keyboard extensions, themes, then clipboard text, images,
