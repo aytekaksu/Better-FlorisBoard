@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1023 methods=6104 sha256=7643dee6c9f74a7a7fe7eda355d10dcc5888a40851e2aae46840ab9bc968b646
+# wildcard-coverage-v1 classes=1023 methods=6103 sha256=302cbccb512ffe5e3a95fc23e7c00d46e1e07e8ffdcc857b3691bc4909e008b5
 @class Landroidx/activity/ActivityFlags; HSP **(**)**
 @class Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda10; HSP <init>(Landroidx/activity/ComponentActivity;)V
 @class Landroidx/activity/ComponentActivity$$ExternalSyntheticLambda11; HSP <init>(Landroidx/activity/ComponentActivity;)V
@@ -5805,17 +5805,16 @@ Ldev/patrickgold/florisboard/ime/clipboard/SystemClipboardEvent;
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda0; HSP <init>(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
   HSP run()V
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10; HSP <init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
-  HSP run()V
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda12; HSP <init>(J)V
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda13; HSP <init>(Landroid/content/Context;Ljava/nio/file/Path;I)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda10; HSP <init>(J)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda11; HSP <init>(Landroid/content/Context;Ljava/nio/file/Path;I)V
   HSP invoke()Ljava/lang/Object;
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2; HSP <init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;IJJ)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda1; HSP <init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;IJJ)V
   HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda3; HSP <init>(Ljava/util/Set;IZ)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda2; HSP <init>(Ljava/util/Set;IZ)V
   HSP invoke(Ljava/lang/Object;)Ljava/lang/Object;
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda5; HSP <init>(I)V
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda9; HSP <init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda7; HSP <init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda8; HSP <init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
+  HSP run()V
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate; HSP <clinit>()V
   HSP <init>(ZLjava/util/Set;)V
   HSP getExpiredRoots()Ljava/util/Set;
