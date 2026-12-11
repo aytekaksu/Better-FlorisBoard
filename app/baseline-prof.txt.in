@@ -7643,7 +7643,7 @@ HSPLdev/patrickgold/florisboard/ime/theme/FlorisImeThemeKt;->FlorisImeTheme*(**)
 @class Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi$Companion; HSP <init>(**)**
 @class Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi; HSP $values()[Ldev/patrickgold/florisboard/ime/theme/FlorisImeUi;
   HSP <clinit>()V
-  HSP <init>(Ljava/lang/String;ILjava/lang/String;I)V
+  HSP <init>(Ljava/lang/String;II)V
   HSP getElementName()Ljava/lang/String;
 @class Ldev/patrickgold/florisboard/ime/theme/ThemeExtension$$ExternalSyntheticLambda0; HSP <init>()V
   HSP invoke()Ljava/lang/Object;
