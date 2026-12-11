@@ -130,8 +130,9 @@ selector without a manual shift key. Neo2's currency popup stays literal.
 
 Generators also expand ordered subtype presets (Han/Bengali exceptions stay
 literal), shared punctuation popups, and themes from
-the static day base plus Material You/night/borderless overlays. Both theme families
-apply the shared borderless layer before family overrides. Selectors replace whole
+the static day base plus Material You/night/borderless overlays. One variant list
+defines both families' manifest entries and their overlay order. Both families apply
+the shared borderless layer before family overrides. Selectors replace whole
 rules; `@defines` merge by name. Generation preserves layout IDs/popups, theme
 manifest paths, preset order, and JSON Unicode code points; malformed/missing input
 fails before packaging. Output replacement rejects task-owned path links and never

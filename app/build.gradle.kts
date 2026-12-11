@@ -76,62 +76,115 @@ abstract class GenerateBuiltInThemeAssets : GeneratedAssetsTask() {
         val parsedOverlays = mutableMapOf<String, Map<String, Any?>>()
         fun readOverlay(layer: String) = parsedOverlays.getOrPut(layer) { readObject(overlays.resolve("$layer.json")) }
 
-        val night = listOf("night")
-        val pureNight = night + "pure-night"
-        val staticBorderless = listOf("borderless", "static-borderless")
-        generateFamily(
-            base,
-            ::readOverlay,
-            targetRoot.resolve("org.florisboard.themes/stylesheets"),
-            mapOf(
-                "floris_night" to night,
-                "floris_pure_night" to pureNight,
-                "floris_day_borderless" to staticBorderless + "day-borderless",
-                "floris_night_borderless" to night + staticBorderless,
-                "floris_pure_night_borderless" to pureNight + staticBorderless,
-            ),
-        )
-        val materialDay = listOf("material-you/day")
-        val materialNight = materialDay + "material-you/night"
-        val materialPureNight = materialNight + "material-you/pure-night"
-        val materialBorderless = listOf("borderless", "material-you/borderless")
-        generateFamily(
-            base,
-            ::readOverlay,
-            targetRoot.resolve("org.florisboard.themes.my/stylesheets"),
-            mapOf(
-                "floris_day_my" to materialDay,
-                "floris_night_my" to materialNight,
-                "floris_pure_night_my" to materialPureNight,
-                "floris_day_my_borderless" to materialDay + materialBorderless,
-                "floris_night_my_borderless" to materialNight + materialBorderless,
-                "floris_pure_night_my_borderless" to materialPureNight + materialBorderless,
-            ),
+        for (materialYou in listOf(false, true)) {
+            val extensionId = if (materialYou) "org.florisboard.themes.my" else "org.florisboard.themes"
+            val variants = Tone.entries.flatMap { tone ->
+                listOf(variant(tone, materialYou, borderless = false), variant(tone, materialYou, borderless = true))
+            }
+            val target = targetRoot.resolve(extensionId)
+            val stylesheets = target.resolve("stylesheets")
+            check(stylesheets.mkdirs()) { "Unable to create generated theme directory" }
+            target.resolve("extension.json").writeText(renderManifest(extensionId, materialYou, variants))
+            // Classic Day has no overlays: the base stylesheet is already in the static assets.
+            for (variant in variants.filter { it.layers.isNotEmpty() }) {
+                writeStylesheet(base, ::readOverlay, stylesheets.resolve("${variant.id}.json"), variant.layers)
+            }
+        }
+    }
+
+    private enum class Tone(val id: String, val label: String, val author: String, val layers: List<String>) {
+        DAY("day", "Day", "patrickgold", emptyList()),
+        NIGHT("night", "Night", "patrickgold", listOf("night")),
+        PURE_NIGHT("pure_night", "Pure Night", "serebit", listOf("night", "pure-night")),
+    }
+
+    private data class Variant(
+        val id: String,
+        val label: String,
+        val author: String,
+        val isNight: Boolean,
+        val layers: List<String>,
+    )
+
+    private fun variant(tone: Tone, materialYou: Boolean, borderless: Boolean): Variant {
+        val familyId = if (materialYou) "_my" else ""
+        val borderId = if (borderless) "_borderless" else ""
+        val labelSuffix = when {
+            materialYou && borderless -> " Borderless (Material You)"
+            materialYou -> " (Material You)"
+            borderless -> " (Borderless)"
+            else -> ""
+        }
+        val toneLayers = if (materialYou) {
+            listOf("material-you/day") + tone.layers.map { "material-you/$it" }
+        } else {
+            tone.layers
+        }
+        val borderLayers = when {
+            !borderless -> emptyList()
+            materialYou -> listOf("borderless", "material-you/borderless")
+            tone == Tone.DAY -> listOf("borderless", "static-borderless", "day-borderless")
+            else -> listOf("borderless", "static-borderless")
+        }
+        return Variant(
+            id = "floris_${tone.id}$familyId$borderId",
+            label = "Floris ${tone.label}$labelSuffix",
+            author = if (materialYou) "lm41" else tone.author,
+            isNight = tone != Tone.DAY,
+            layers = toneLayers + borderLayers,
         )
     }
 
-    private fun generateFamily(
+    private fun renderManifest(extensionId: String, materialYou: Boolean, variants: List<Variant>): String {
+        val title = "FlorisBoard default themes" + if (materialYou) " (Material You)" else ""
+        val edition = if (materialYou) "Material You " else ""
+        val description = "Default ${edition}themes (both day and night) for the keyboard UI"
+        val themes = variants.joinToString(",\n") { variant ->
+            """
+            |    {
+            |      "id": ${JsonOutput.toJson(variant.id)},
+            |      "label": ${JsonOutput.toJson(variant.label)},
+            |      "authors": [ ${JsonOutput.toJson(variant.author)} ],
+            |      "isNight": ${variant.isNight}
+            |    }
+            """.trimMargin()
+        }
+        return """
+            |{
+            |  "${'$'}": "ime.extension.theme",
+            |  "meta": {
+            |    "id": ${JsonOutput.toJson(extensionId)},
+            |    "version": "0.2.0",
+            |    "title": ${JsonOutput.toJson(title)},
+            |    "description": ${JsonOutput.toJson(description)},
+            |    "maintainers": [ "patrickgold <patrick@patrickgold.dev>", "lm41 <lm41@lm41.xyz>" ],
+            |    "license": "apache-2.0"
+            |  },
+            |  "themes": [
+            |$themes
+            |  ]
+            |}
+            """.trimMargin() + "\n"
+    }
+
+    private fun writeStylesheet(
         base: Map<String, Any?>,
         readOverlay: (String) -> Map<String, Any?>,
         target: File,
-        stylesheets: Map<String, List<String>>,
+        layers: List<String>,
     ) {
-        check(target.mkdirs()) { "Unable to create generated theme directory" }
-
-        for ((name, layers) in stylesheets) {
-            val result = base.toMutableMap()
-            for (layer in layers) {
-                for ((rule, value) in readOverlay(layer)) {
-                    result[rule] = if (rule == "@defines") {
-                        readObject(result[rule], "base @defines") + readObject(value, "$layer @defines")
-                    } else {
-                        // A selector overlay replaces the rule, including properties it removes.
-                        value
-                    }
+        val result = base.toMutableMap()
+        for (layer in layers) {
+            for ((rule, value) in readOverlay(layer)) {
+                result[rule] = if (rule == "@defines") {
+                    readObject(result[rule], "base @defines") + readObject(value, "$layer @defines")
+                } else {
+                    // A selector overlay replaces the rule, including properties it removes.
+                    value
                 }
             }
-            target.resolve("$name.json").writeText(JsonOutput.prettyPrint(JsonOutput.toJson(result)) + "\n")
         }
+        target.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(result)) + "\n")
     }
 
     private fun readObject(file: File) = readObject(JsonSlurper().parse(file), file.name)
