@@ -20,9 +20,10 @@ during composition before publishing it to the shared field; a read only inside
   equivalent. Privacy settings must never become less strict during migration.
 - Migration is entry-local and input order is unspecified. A rule must map
   directly to the final key, type, and value; migration chains do not run twice.
-- Unknown or retired keys are ignored. Stored keys and types are reviewed in
-  `floris-preference-schema.txt`; legacy and retired names remain as permanent
-  tombstones.
+- Only declared typed keys enter the live model. Ignore unknown or retired keys
+  and keep all legacy and retired names reserved. Update the reviewed
+  `floris-preference-schema.txt` contract when stored keys or types change.
+- Malformed legacy values must not block unrelated valid settings.
 - Multi-key conversions run on the full payload before JetPref loads it.
   Startup and backup restore share this path. A current compound key always
   wins over legacy inputs, while Merge keeps unrelated current fields.
@@ -47,25 +48,19 @@ actions and unrelated layout state. Either current structural key blocks the
 whole conversion, and correctly typed current scalar entries win over aliases
 regardless of line order.
 
-Broader import validation and rollback belong to the backup/restore
-coordinator because JetPref live import is not transactional.
+[Backup and restore](../backup-restore/README.md#commit-and-rollback) owns broader
+import validation and rollback because JetPref live import is not transactional.
 
 ## Privacy and threat model
 
 Preference data can reveal language choices, enabled integrations, incognito
 behavior, and emoji history. Treat local stores and backup payloads as private.
 Never log, attach, or commit a real store, and never include raw values in test
-failure messages.
+failure messages. Use fixed synthetic values in fixtures.
 
-The main risks are a crafted or corrupt payload, a renamed key silently
-resetting behavior, a retired key being reused, and a partial live import.
-Required invariants are:
-
-- only declared typed keys enter the live model;
-- supported legacy values map to the same current behavior;
-- malformed legacy values do not block unrelated valid settings;
-- schema changes require an explicit contract update;
-- fixtures use fixed synthetic values only.
+The compatibility rules guard against crafted or corrupt payloads, settings
+reset by a rename, and reuse of retired keys. The backup guide explains what
+rollback can and cannot recover.
 
 ## Verification
 
@@ -73,14 +68,10 @@ Run the focused contracts with:
 
 ```shell
 ./gradlew :app:testDebugUnitTest \
-  --tests 'dev.patrickgold.florisboard.app.FlorisPreferenceMigrationTest'
-./gradlew :app:testDebugUnitTest \
-  --tests 'dev.patrickgold.florisboard.app.FlorisPreferenceSchemaContractTest'
-./gradlew :app:testDebugUnitTest \
-  --tests 'dev.patrickgold.florisboard.app.LegacyPreferencePayloadPreprocessorTest'
-./gradlew :app:testDebugUnitTest \
-  --tests 'dev.patrickgold.florisboard.app.LegacySmartbarPreferencePayloadTest'
-./gradlew :app:testDebugUnitTest \
+  --tests 'dev.patrickgold.florisboard.app.FlorisPreferenceMigrationTest' \
+  --tests 'dev.patrickgold.florisboard.app.FlorisPreferenceSchemaContractTest' \
+  --tests 'dev.patrickgold.florisboard.app.LegacyPreferencePayloadPreprocessorTest' \
+  --tests 'dev.patrickgold.florisboard.app.LegacySmartbarPreferencePayloadTest' \
   --tests 'dev.patrickgold.florisboard.app.FlorisPreferencePersistenceTest'
 ```
 
