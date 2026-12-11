@@ -122,15 +122,7 @@ data class AutocorrectPluginDocument(
 
 fun pluginUiRequestBundle(requestId: Long, languageTags: List<String> = emptyList()) = Bundle().apply {
     putLong(UiKeys.REQUEST_ID, requestId)
-    putStringArrayList(
-        UiKeys.LANGUAGE_TAGS,
-        ArrayList(
-            languageTags
-                .map { it.takeWireChars(UiLimits.LANGUAGE_TAG_CHARS) }
-                .distinct()
-                .take(UiLimits.LANGUAGES),
-        ),
-    )
+    putStringArrayList(UiKeys.LANGUAGE_TAGS, ArrayList(languageTags.boundedUiLanguageTags()))
 }
 
 fun pluginUiMutationBundle(requestId: Long, itemId: String, value: String? = null) = Bundle().apply {
@@ -179,11 +171,10 @@ fun pluginUiResultFromBundle(bundle: Bundle): AutocorrectPluginUiResult {
 internal fun Bundle.pluginUiRequestId() = getLong(UiKeys.REQUEST_ID)
 
 internal fun Bundle.pluginUiLanguageTags() =
-    getStringArrayList(UiKeys.LANGUAGE_TAGS)
-        .orEmpty()
-        .map { it.takeWireChars(UiLimits.LANGUAGE_TAG_CHARS) }
-        .distinct()
-        .take(UiLimits.LANGUAGES)
+    getStringArrayList(UiKeys.LANGUAGE_TAGS).orEmpty().boundedUiLanguageTags()
+
+private fun List<String>.boundedUiLanguageTags() =
+    map { it.takeWireChars(UiLimits.LANGUAGE_TAG_CHARS) }.distinct().take(UiLimits.LANGUAGES)
 
 internal fun Bundle.pluginUiItemId() =
     getString(UiKeys.ITEM_ID).orEmpty().takeWireChars(UiLimits.ID_CHARS)
@@ -270,10 +261,9 @@ private fun AutocorrectPluginUiOption.toBundle() = Bundle().apply {
     putString(UiKeys.TITLE, label.takeWireChars(UiLimits.TEXT_CHARS))
 }
 
-@Suppress("DEPRECATION")
 private fun Bundle.toPluginUi(): AutocorrectPluginUi {
     val budget = UiBudget()
-    val pages = boundedBundleList(UiKeys.PAGES, UiLimits.PAGES, required = true)
+    val pages = boundedUiList<Bundle>(UiKeys.PAGES, UiLimits.PAGES, required = true)
         .mapNotNull { it.toPluginUiPage(budget) }
         .distinctBy(AutocorrectPluginUiPage::id)
     return AutocorrectPluginUi(
@@ -284,17 +274,10 @@ private fun Bundle.toPluginUi(): AutocorrectPluginUi {
     )
 }
 
-@Suppress("DEPRECATION")
 private fun Bundle.toPluginUiPage(budget: UiBudget): AutocorrectPluginUiPage? {
-    val id = getString(UiKeys.ID)
-        ?.takeWireChars(UiLimits.ID_CHARS)
-        ?.takeIf(String::isNotBlank)
-        ?: return null
-    val title = getString(UiKeys.TITLE)
-        ?.takeWireChars(UiLimits.TEXT_CHARS)
-        ?.takeIf(String::isNotBlank)
-        ?: return null
-    val itemBundles = boundedBundleList(UiKeys.ITEMS, minOf(UiLimits.ITEMS_PER_PAGE, budget.items))
+    val id = nonBlankUiText(UiKeys.ID, UiLimits.ID_CHARS) ?: return null
+    val title = nonBlankUiText(UiKeys.TITLE, UiLimits.TEXT_CHARS) ?: return null
+    val itemBundles = boundedUiList<Bundle>(UiKeys.ITEMS, minOf(UiLimits.ITEMS_PER_PAGE, budget.items))
     budget.items -= itemBundles.size
     val pageItems = itemBundles
         .mapNotNull { it.toPluginUiItem(budget) }
@@ -311,16 +294,9 @@ private fun Bundle.toPluginUiPage(budget: UiBudget): AutocorrectPluginUiPage? {
     )
 }
 
-@Suppress("DEPRECATION")
 private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
-    val id = getString(UiKeys.ID)
-        ?.takeWireChars(UiLimits.ID_CHARS)
-        ?.takeIf(String::isNotBlank)
-        ?: return null
-    val title = getString(UiKeys.TITLE)
-        ?.takeWireChars(UiLimits.TEXT_CHARS)
-        ?.takeIf(String::isNotBlank)
-        ?: return null
+    val id = nonBlankUiText(UiKeys.ID, UiLimits.ID_CHARS) ?: return null
+    val title = nonBlankUiText(UiKeys.TITLE, UiLimits.TEXT_CHARS) ?: return null
     val rawMinimum = getDouble(UiKeys.MINIMUM)
     val rawMaximum = getDouble(UiKeys.MAXIMUM, 1.0)
     val validRange = rawMinimum.isFloatRepresentable() &&
@@ -330,7 +306,7 @@ private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
     val minimum = if (validRange) rawMinimum else 0.0
     val maximum = if (validRange) rawMaximum else 1.0
     val floatSpan = maximum.toFloat() - minimum.toFloat()
-    val optionBundles = boundedBundleList(UiKeys.OPTIONS, minOf(UiLimits.OPTIONS_PER_ITEM, budget.options))
+    val optionBundles = boundedUiList<Bundle>(UiKeys.OPTIONS, minOf(UiLimits.OPTIONS_PER_ITEM, budget.options))
     budget.options -= optionBundles.size
     val itemOptions = optionBundles
         .map {
@@ -364,7 +340,7 @@ private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
         icon = enumValueOrDefault(getString(UiKeys.ICON), AutocorrectPluginUiIcon.NONE),
         enabled = getBoolean(UiKeys.ENABLED, true),
         confirmation = getString(UiKeys.CONFIRMATION)?.takeWireChars(UiLimits.TEXT_CHARS),
-        documentMimeTypes = boundedStringList(UiKeys.DOCUMENT_MIME_TYPES, UiLimits.MIME_TYPES)
+        documentMimeTypes = boundedUiList<String>(UiKeys.DOCUMENT_MIME_TYPES, UiLimits.MIME_TYPES)
             .asSequence()
             .map { it.takeWireChars(UiLimits.MIME_TYPE_CHARS) }
             .distinct()
@@ -382,29 +358,26 @@ private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
     )
 }
 
+private fun Bundle.nonBlankUiText(key: String, limit: Int): String? =
+    getString(key)?.takeWireChars(limit)?.takeIf(String::isNotBlank)
+
 @Suppress("DEPRECATION")
-private fun Bundle.boundedBundleList(key: String, limit: Int, required: Boolean = false): List<Bundle> {
+private inline fun <reified T : Any> Bundle.boundedUiList(
+    key: String,
+    limit: Int,
+    required: Boolean = false,
+): List<T> {
     if (!containsKey(key)) {
         require(!required) { "Missing UI $key list" }
         return emptyList()
     }
-    val raw = requireNotNull(get(key)) { "Null UI $key list" }
-    require(raw is ArrayList<*>) { "Invalid UI $key list" }
-    val values = raw
-    return values.asSequence().take(limit).map {
-        require(it is Bundle) { "Invalid UI $key item" }
-        it
-    }.toList()
-}
-
-@Suppress("DEPRECATION")
-private fun Bundle.boundedStringList(key: String, limit: Int): List<String> {
-    if (!containsKey(key)) return emptyList()
     val raw = get(key)
-    require(raw is ArrayList<*>) { "Invalid UI $key list" }
-    val values = raw
-    return values.asSequence().take(limit).map {
-        require(it is String) { "Invalid UI $key item" }
+    require(raw is ArrayList<*>) {
+        val reason = if (raw == null && T::class == Bundle::class) "Null" else "Invalid"
+        "$reason UI $key list"
+    }
+    return raw.asSequence().take(limit).map {
+        require(it is T) { "Invalid UI $key item" }
         it
     }.toList()
 }
