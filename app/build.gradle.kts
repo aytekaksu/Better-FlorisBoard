@@ -1554,8 +1554,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
             }
             // Keep the historical root stream, including its final blank row.
             val english = expand(englishSource, emptyMap(), isEnglish = true) + "\n"
-            val glyphs = englishGroups(english)
-            val structure = englishStructure(englishSource, glyphs)
+            val structure = englishStructure(english)
             val rendered = texts.mapValues { (locale, text) ->
                 if (locale == "en") {
                     english
@@ -1563,7 +1562,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                     val separator = annotationSeparator(locale)
                     expand(
                         inheritEnglishStructure(text, englishSource, structure, separator),
-                        glyphs,
+                        structure,
                         namedToneSeparator = separator,
                     )
                 }
@@ -1669,29 +1668,37 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 }
             }
 
-        private fun englishStructure(
-            text: String,
-            glyphs: Map<Pair<String, String>, List<String>>,
-        ): Map<String, List<String>> {
-            val groups = linkedMapOf<String, List<String>>()
+        private fun englishStructure(text: String): Map<String, List<String>> {
+            val groups = linkedMapOf<String, Pair<String?, List<String>>>()
             var category: String? = null
-            for (line in text.removeSuffix("\n").split('\n')) {
-                when {
-                    line.startsWith("[") -> category = line
-
-                    line.startsWith("@toneKeywords") || line.startsWith("\t") || line.isBlank() ||
-                        (line.startsWith("#") && ';' !in line) -> Unit
-
-                    else -> {
-                        val key = line.substringBefore(';').trim()
-                        check(';' in line && key.isNotEmpty()) { "English emoji structure row is malformed" }
-                        // Comment-like glyph rows are skipped by the loader, but remain locale-owned bytes.
-                        val variations = if (line.startsWith("#")) emptyList() else glyphs.getValue(category!! to key)
-                        check(groups.put(key, variations) == null) { "English emoji key is duplicated" }
-                    }
+            var current: MutableList<String>? = null
+            for (line in text.lineSequence()) {
+                if (line.startsWith('[')) {
+                    category = line
+                    current = null
+                    continue
+                }
+                val comment = line.startsWith('#')
+                if (line.isBlank() || (comment && ';' !in line)) continue
+                // Only the glyph column is shared; annotations can contain semicolons.
+                val glyph = line.substringBefore(';').trim()
+                check(glyph.isNotEmpty() && ';' in line && (comment || category != null)) {
+                    "English emoji glyph row is malformed"
+                }
+                if (line.startsWith('\t')) {
+                    checkNotNull(current) { "English emoji variation has no base" }.add(glyph)
+                    continue
+                }
+                // Comment-like glyph rows are locale-owned bytes, not new variation groups.
+                val owner = category.takeUnless { comment }
+                val variations = if (comment) emptyList() else mutableListOf<String>().also { current = it }
+                val old = groups.put(glyph, owner to variations)
+                check(old == null) {
+                    if (owner != null && old?.first == owner) "English emoji group is duplicated"
+                    else "English emoji key is duplicated"
                 }
             }
-            return groups
+            return groups.mapValues { (_, group) -> group.second }
         }
 
         private fun inheritEnglishStructure(
@@ -1760,39 +1767,6 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                     }
                 }
             }.joinToString("\n", postfix = "\n")
-        }
-
-        private fun englishGroups(text: String): Map<Pair<String, String>, List<String>> {
-            val groups = linkedMapOf<Pair<String, String>, MutableList<String>>()
-            var category: String? = null
-            var current: MutableList<String>? = null
-            for (line in text.removeSuffix("\n").split('\n')) {
-                when {
-                    line.startsWith("#") || line.isBlank() -> Unit
-
-                    line.startsWith("[") -> {
-                        category = line
-                        current = null
-                    }
-
-                    else -> {
-                        // English annotations may contain semicolons; share only their ordered glyph column.
-                        val glyph = line.substringBefore(';').trim()
-                        check(glyph.isNotEmpty() && ';' in line && category != null) {
-                            "English emoji glyph row is malformed"
-                        }
-                        if (!line.startsWith("\t")) {
-                            current = mutableListOf()
-                            check(groups.put(category!! to glyph, current) == null) {
-                                "English emoji group is duplicated"
-                            }
-                        } else {
-                            checkNotNull(current) { "English emoji variation has no base" }.add(glyph)
-                        }
-                    }
-                }
-            }
-            return groups
         }
 
         private fun toneCodes(glyph: String) = glyph.codePoints().toArray().filter { it in toneRange }
@@ -1893,7 +1867,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
 
         private fun expand(
             text: String,
-            glyphs: Map<Pair<String, String>, List<String>>,
+            glyphs: Map<String, List<String>>,
             isEnglish: Boolean = false,
             namedToneSeparator: String = ": ",
         ): String {
@@ -1965,7 +1939,7 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                                 check(named || line == "\t@toneVariants") {
                                     "Only English may declare explicit emoji glyphs"
                                 }
-                                glyphs[category!! to fields[0].trim()]
+                                glyphs[fields[0].trim()]
                             }
                             check(!variations.isNullOrEmpty()) { "Tone variants have no English glyph group" }
                             if (byKeywordOrder) {
