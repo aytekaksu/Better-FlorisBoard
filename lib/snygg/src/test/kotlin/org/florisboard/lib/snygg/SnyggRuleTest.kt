@@ -163,47 +163,36 @@ class SnyggRuleTest {
     inner class Semantics {
         @Test
         fun `rule ordering`() {
+            val plain = SnyggElementRule("test")
+            val pressed = SnyggElementRule("test", selector = SnyggSelector.PRESSED)
+            val focus = SnyggElementRule("test", selector = SnyggSelector.FOCUS)
+            val hover = SnyggElementRule("test", selector = SnyggSelector.HOVER)
+            val disabled = SnyggElementRule("test", selector = SnyggSelector.DISABLED)
+            val code10 = SnyggElementRule("test", SnyggAttributes.of("code" to listOf(10)))
+            val comicSans = SnyggAnnotationRule.Font(fontName = "Comic Sans")
+
             val ruleList = listOf(
-                SnyggAnnotationRule.Defines to
-                    SnyggElementRule("test"),
-                SnyggAnnotationRule.Font(fontName = "Comic Sans") to
-                    SnyggElementRule("test"),
-                SnyggAnnotationRule.Defines to
-                    SnyggAnnotationRule.Font(fontName = "Comic Sans"),
-                SnyggAnnotationRule.Font(fontName = "Arial") to
-                    SnyggAnnotationRule.Font(fontName = "Comic Sans"),
+                SnyggAnnotationRule.Defines to plain,
+                comicSans to plain,
+                SnyggAnnotationRule.Defines to comicSans,
+                SnyggAnnotationRule.Font(fontName = "Arial") to comicSans,
                 SnyggElementRule(elementName = "a-test") to
                     SnyggElementRule(elementName = "b-test"),
-                SnyggElementRule(elementName = "test") to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.PRESSED),
-                SnyggElementRule(elementName = "test") to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.FOCUS),
-                SnyggElementRule(elementName = "test") to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.HOVER),
-                SnyggElementRule(elementName = "test") to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.DISABLED),
-                SnyggElementRule(elementName = "test", selector = SnyggSelector.PRESSED) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.FOCUS),
-                SnyggElementRule(elementName = "test", selector = SnyggSelector.FOCUS) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.HOVER),
-                SnyggElementRule(elementName = "test", selector = SnyggSelector.HOVER) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.DISABLED),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.PRESSED),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.FOCUS),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.HOVER),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", selector = SnyggSelector.DISABLED),
-                SnyggElementRule(elementName = "test") to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(11))),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10, 11))),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("group" to listOf(10))),
+                plain to pressed,
+                plain to focus,
+                plain to hover,
+                plain to disabled,
+                pressed to focus,
+                focus to hover,
+                hover to disabled,
+                code10 to pressed,
+                code10 to focus,
+                code10 to hover,
+                code10 to disabled,
+                plain to code10,
+                code10 to SnyggElementRule("test", SnyggAttributes.of("code" to listOf(11))),
+                code10 to SnyggElementRule("test", SnyggAttributes.of("code" to listOf(10, 11))),
+                code10 to SnyggElementRule("test", SnyggAttributes.of("group" to listOf(10))),
                 SnyggElementRule(elementName = "test", SnyggAttributes.of("groups" to listOf(10))) to
                     SnyggElementRule(elementName = "test", SnyggAttributes.of("groups" to listOf(11))),
                 SnyggElementRule(elementName = "test", SnyggAttributes.of("shiftStates" to listOf(0))) to
@@ -213,10 +202,8 @@ class SnyggRuleTest {
                         elementName = "test",
                         SnyggAttributes.of("code" to listOf(32), "shiftStates" to listOf(1))
                     ),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10), "group" to listOf(10)),),
-                SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10))) to
-                    SnyggElementRule(elementName = "test", SnyggAttributes.of("code" to listOf(10)), SnyggSelector.PRESSED),
+                code10 to SnyggElementRule("test", SnyggAttributes.of("code" to listOf(10), "group" to listOf(10))),
+                code10 to SnyggElementRule("test", SnyggAttributes.of("code" to listOf(10)), SnyggSelector.PRESSED),
             )
             assertAll(ruleList.map { (lowerRule, upperRule) ->
                 {

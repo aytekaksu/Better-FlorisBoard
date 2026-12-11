@@ -300,42 +300,44 @@ class SnyggThemeTest {
         assertIs<SnyggCircleShapeValue>(shape, "$scenario shape")
     }
 
+    private inner class InheritanceFixture(private val fontSizeMultiplier: Float = 1f) {
+        private val theme = SnyggTheme.compileFrom(inheritanceStylesheet)
+        private val parentStyle = theme.helperQuery("parent", fontSizeMultiplier = fontSizeMultiplier)
+
+        fun child(name: String, through: String? = null): SnyggSinglePropertySet {
+            val inheritedParent = through?.let {
+                theme.helperQuery(it, parentStyle = parentStyle, fontSizeMultiplier = fontSizeMultiplier)
+            } ?: parentStyle
+            return theme.helperQuery(name, parentStyle = inheritedParent, fontSizeMultiplier = fontSizeMultiplier)
+        }
+    }
+
     @Nested
     inner class InheritTests {
         @Test
         fun `single-level inherit behavior`() {
-            val theme = SnyggTheme.compileFrom(inheritanceStylesheet)
-            val parentStyle = theme.helperQuery("parent")
+            val fixture = InheritanceFixture()
 
-            val childImplicit = theme.helperQuery("child-inherits-implicitly", parentStyle = parentStyle)
+            val childImplicit = fixture.child("child-inherits-implicitly")
             assertImplicitInheritance(childImplicit, "direct implicit")
 
-            val childExplicit = theme.helperQuery("child-inherits-explicitly", parentStyle = parentStyle)
+            val childExplicit = fixture.child("child-inherits-explicitly")
             assertExplicitInheritance(childExplicit, "direct explicit")
         }
 
         @Test
         fun `multi-level inherit behavior`() {
-            val theme = SnyggTheme.compileFrom(inheritanceStylesheet)
-            val parentStyle = theme.helperQuery("parent")
-            val middleOneInheritsImplicitly = theme.helperQuery("middle-inherits-implicitly", parentStyle = parentStyle)
-            val childImplicit = theme.helperQuery(
-                "child-inherits-implicitly",
-                parentStyle = middleOneInheritsImplicitly,
-            )
+            val fixture = InheritanceFixture()
+
+            val childImplicit = fixture.child("child-inherits-implicitly", through = "middle-inherits-implicitly")
             assertImplicitInheritance(childImplicit, "two-level implicit")
 
-            val middleOneInheritsExplicitly = theme.helperQuery("middle-inherits-explicitly", parentStyle = parentStyle)
-            val childExplicit = theme.helperQuery(
-                "child-inherits-explicitly",
-                parentStyle = middleOneInheritsExplicitly,
-            )
+            val childExplicit = fixture.child("child-inherits-explicitly", through = "middle-inherits-explicitly")
             assertExplicitInheritance(childExplicit, "two-level explicit")
 
-            val middleOneWithoutDefault = theme.helperQuery("middle-without-middle", parentStyle = parentStyle)
-            val childImplicitWithoutDefault = theme.helperQuery(
+            val childImplicitWithoutDefault = fixture.child(
                 "child-inherits-without-middle",
-                parentStyle = middleOneWithoutDefault,
+                through = "middle-without-middle",
             )
             assertImplicitInheritance(childImplicitWithoutDefault, "absent intermediate")
         }
@@ -372,69 +374,32 @@ class SnyggThemeTest {
     inner class FontSizeMultiplierTests {
         @Test
         fun `multiplier in single-level inheritance`() {
-            val theme = SnyggTheme.compileFrom(inheritanceStylesheet)
-            val fontSizeMultiplier = 0.75f
+            val fixture = InheritanceFixture(fontSizeMultiplier = 0.75f)
 
-            val parentStyle = theme.helperQuery("parent", fontSizeMultiplier = fontSizeMultiplier)
-
-            val childImplicit = theme.helperQuery(
-                "child-inherits-implicitly",
-                parentStyle = parentStyle,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
+            val childImplicit = fixture.child("child-inherits-implicitly")
             val implicitFontSize = assertIs<SnyggSpSizeValue>(childImplicit.fontSize)
             assertEquals(9.sp, implicitFontSize.sp)
 
-            val childExplicit = theme.helperQuery(
-                "child-inherits-explicitly",
-                parentStyle = parentStyle,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
+            val childExplicit = fixture.child("child-inherits-explicitly")
             val explicitFontSize = assertIs<SnyggSpSizeValue>(childExplicit.fontSize)
             assertEquals(9.sp, explicitFontSize.sp)
         }
 
         @Test
         fun `multiplier in multi-level inheritance`() {
-            val theme = SnyggTheme.compileFrom(inheritanceStylesheet)
-            val fontSizeMultiplier = 0.75f
+            val fixture = InheritanceFixture(fontSizeMultiplier = 0.75f)
 
-            val parentStyle = theme.helperQuery("parent", fontSizeMultiplier = fontSizeMultiplier)
-            val middleOneInheritsImplicitly = theme.helperQuery(
-                "middle-inherits-implicitly",
-                parentStyle = parentStyle,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
-            val childImplicit = theme.helperQuery(
-                "child-inherits-implicitly",
-                parentStyle = middleOneInheritsImplicitly,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
+            val childImplicit = fixture.child("child-inherits-implicitly", through = "middle-inherits-implicitly")
             val implicitFontSize = assertIs<SnyggSpSizeValue>(childImplicit.fontSize)
             assertEquals(9.sp, implicitFontSize.sp)
 
-            val middleOneInheritsExplicitly = theme.helperQuery(
-                "middle-inherits-explicitly",
-                parentStyle = parentStyle,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
-            val childExplicit = theme.helperQuery(
-                "child-inherits-explicitly",
-                parentStyle = middleOneInheritsExplicitly,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
+            val childExplicit = fixture.child("child-inherits-explicitly", through = "middle-inherits-explicitly")
             val explicitFontSize = assertIs<SnyggSpSizeValue>(childExplicit.fontSize)
             assertEquals(9.sp, explicitFontSize.sp)
 
-            val middleOneWithoutDefault = theme.helperQuery(
-                "middle-without-middle",
-                parentStyle = parentStyle,
-                fontSizeMultiplier = fontSizeMultiplier,
-            )
-            val childImplicitWithoutDefault = theme.helperQuery(
+            val childImplicitWithoutDefault = fixture.child(
                 "child-inherits-without-middle",
-                parentStyle = middleOneWithoutDefault,
-                fontSizeMultiplier = fontSizeMultiplier,
+                through = "middle-without-middle",
             )
             val explicitWithoutDefaultFontSize = assertIs<SnyggSpSizeValue>(childImplicitWithoutDefault.fontSize)
             assertEquals(9.sp, explicitWithoutDefaultFontSize.sp)
