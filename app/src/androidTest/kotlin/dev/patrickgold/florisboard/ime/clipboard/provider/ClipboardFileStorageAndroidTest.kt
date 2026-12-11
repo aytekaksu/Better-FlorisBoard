@@ -15,10 +15,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardShareRequestFingerprint
+import java.io.RandomAccessFile
+import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.security.SecureRandom
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
@@ -27,6 +34,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -44,6 +52,99 @@ class ClipboardFileStorageAndroidTest {
     fun awaitClipboardStartup(): Unit = runBlocking {
         // Startup can trim the very roots these fixtures install.
         withTimeout(10_000L) { context.clipboardManager().value.awaitInitialization() }
+    }
+
+    @Test
+    fun admissionCountsQuarantineAndChargesMediaUntilDeletionCommits() {
+        val id = unusedMediaId(directory)
+        val conflict = directory.resolve(id.toString())
+        val rows = mutableListOf<Long>()
+        val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-quota-", ".bin")
+        val installs = mutableListOf<InstalledClipboardMedia>()
+        try {
+            Files.write(source, byteArrayOf(1))
+            val existing = withFilesDatabase(context) { db -> db.clipboardFilesDao().getAll() }
+            assertTrue(ClipboardFileStorage.canInstallBatch(context, 2L))
+            // Conflicting history quarantines this sparse file without a metadata row.
+            RandomAccessFile(conflict.toFile(), "rw").use {
+                it.setLength(ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES - existing.sumOf { row -> row.size } - 1L)
+            }
+            rows += insertHistoryRef(context, id, ItemType.IMAGE)
+            rows += insertHistoryRef(context, id, ItemType.VIDEO)
+            ClipboardFileStorage.recoverLegacyHistoryMedia(context)
+            assertFalse(ClipboardFileStorage.canInstallBatch(context, 2L))
+            assertEquals(1L, ClipboardFileStorage.externalStageCapacity(context))
+
+            val ready = CyclicBarrier(2)
+            val results = runBlocking {
+                List(2) {
+                    async(Dispatchers.IO) {
+                        assertTrue(ClipboardFileStorage.canInstallBatch(context, 1L))
+                        ready.await(10, TimeUnit.SECONDS)
+                        runCatching { installMedia(source, 1L) }
+                    }
+                }.awaitAll()
+            }
+            results.mapNotNullTo(installs) { it.getOrNull() }
+            val denied = results.mapNotNull { it.exceptionOrNull() }.single() as ClipboardMediaStorageException
+            assertEquals(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE, denied.failure)
+            val owned = installs.single().ownedUri
+            assertEquals(0L, ClipboardFileStorage.externalStageCapacity(context))
+            ClipboardFileStorage.markActive(context, listOf(owned))
+            ClipboardFileStorage.markRetiring(context, listOf(owned))
+            assertFalse(ClipboardFileStorage.canInstallBatch(context, 1L))
+
+            rejectMetadataWrite("DELETE", "OLD._id = ${owned.id}") {
+                ClipboardFileStorage.deleteOwned(context, owned)
+            }
+            assertFalse(Files.exists(directory.resolve(owned.id.toString())))
+            val retained = withFilesDatabase(context) { db -> db.clipboardFilesDao().getAll() }
+            assertEquals(1L, retained.single { it.id == owned.id }.size)
+            assertFalse(ClipboardFileStorage.canInstallBatch(context, 1L))
+            assertTrue(ClipboardFileStorage.deleteOwned(context, owned))
+            assertEquals(1L, ClipboardFileStorage.externalStageCapacity(context))
+            rejectMetadataWrite("INSERT", "NEW._display_name = 'quota-control'") {
+                installs += ClipboardFileStorage.installFromBackup(
+                    context, source, 1L, ItemType.IMAGE, listOf("image/png"), displayName = "quota-control",
+                )
+            }
+            installs += installMedia(source, 1L)
+            assertTrue(installs.last().cleanup())
+            assertEquals(1L, ClipboardFileStorage.externalStageCapacity(context))
+        } finally {
+            installs.forEach { runCatching { ClipboardFileStorage.deleteOwned(context, it.ownedUri) } }
+            deleteHistoryRows(context, rows)
+            deleteIfPresent(conflict)
+            deleteIfPresent(source)
+            ClipboardFileStorage.recoverLegacyHistoryMedia(context)
+        }
+        assertTrue(ClipboardFileStorage.canInstallBatch(context, 2L))
+    }
+
+    @Test
+    fun incompleteOrphanSweepBlocksPublicationUntilRetry() {
+        val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-retry-", ".bin")
+        val partial = directory.resolve(".clipboard-media-${unusedMediaId(directory)}.partial")
+        val blocker = partial.resolve("blocker")
+        var installed: InstalledClipboardMedia? = null
+        try {
+            Files.write(source, byteArrayOf(1))
+            Files.createDirectory(partial)
+            Files.createFile(blocker)
+            val failed = assertThrows(ClipboardMediaStorageException::class.java) {
+                ClipboardFileStorage.recoverLegacyHistoryMedia(context)
+            }
+            assertEquals(ClipboardMediaStorageFailure.METADATA_UNAVAILABLE, failed.failure)
+            assertThrows(DirectoryNotEmptyException::class.java) { installed = installMedia(source, 1L) }
+            Files.delete(blocker)
+            installed = installMedia(source, 1L)
+            assertFalse(Files.exists(partial))
+        } finally {
+            deleteIfPresent(blocker)
+            deleteIfPresent(partial)
+            deleteIfPresent(source)
+            installed?.cleanup()
+        }
     }
 
     @Test
@@ -1155,6 +1256,22 @@ class ClipboardFileStorageAndroidTest {
             block(database)
         } finally {
             database.close()
+        }
+    }
+
+    private fun rejectMetadataWrite(event: String, condition: String, write: () -> Unit) {
+        withFilesDatabase(context) { db ->
+            val sql = db.openHelper.writableDatabase
+            sql.execSQL(
+                "CREATE TRIGGER quota_abort BEFORE $event ON clipboard_files WHEN $condition " +
+                    "BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END",
+            )
+            try {
+                val failure = assertThrows(ClipboardMediaStorageException::class.java) { write() }
+                assertEquals(ClipboardMediaStorageFailure.METADATA_UNAVAILABLE, failure.failure)
+            } finally {
+                sql.execSQL("DROP TRIGGER quota_abort")
+            }
         }
     }
 
