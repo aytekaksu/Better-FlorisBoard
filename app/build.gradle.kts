@@ -1694,8 +1694,8 @@ abstract class GenerateEmojiLocaleAssets : GeneratedAssetsTask() {
                 val variations = if (comment) emptyList() else mutableListOf<String>().also { current = it }
                 val old = groups.put(glyph, owner to variations)
                 check(old == null) {
-                    if (owner != null && old?.first == owner) "English emoji group is duplicated"
-                    else "English emoji key is duplicated"
+                    val entry = if (owner != null && old?.first == owner) "group" else "key"
+                    "English emoji $entry is duplicated"
                 }
             }
             return groups.mapValues { (_, group) -> group.second }
