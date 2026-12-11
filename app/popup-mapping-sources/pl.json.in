@@ -1,32 +1,16 @@
 {
   "all": {
-    "a": {
-      "relevant": { "auto": ["ą", "à"] }
-    },
-    "c": {
-      "relevant": { "auto": ["ć"] }
-    },
-    "e": {
-      "relevant": { "auto": ["ę"] }
-    },
-    "l": {
-      "relevant": { "auto": ["ł"] }
-    },
-    "n": {
-      "relevant": { "auto": ["ń"] }
-    },
-    "o": {
-      "relevant": { "auto": ["ó"] }
-    },
-    "s": {
-      "relevant": { "auto": ["ś"] }
-    },
-    "x": {
-      "relevant": { "auto": ["ź"] }
-    },
-    "z": {
-      "relevant": { "auto": ["ż", "ź"] }
-    },
+    @autoRelevant(
+      "a": ["ą", "à"],
+      "c": ["ć"],
+      "e": ["ę"],
+      "l": ["ł"],
+      "n": ["ń"],
+      "o": ["ó"],
+      "s": ["ś"],
+      "x": ["ź"],
+      "z": ["ż", "ź"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".pl", ".gov", ".edu", ".org", ".net"]

@@ -818,9 +818,13 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
         private const val MARKER = "@@COMMON_RIGHT_POPUP@@"
         private const val ASSET_PATH = "ime/keyboard/org.florisboard.localization"
         private const val JSON_STRING = """"(?:[^"\\\r\n]|\\.)*""""
-        private const val GLYPH_CHOICES = """\{ "(?:auto|text)": \[(?:$JSON_STRING(?:, $JSON_STRING)*)?] \}"""
+        private const val GLYPH_LIST = """\[(?:$JSON_STRING(?:, $JSON_STRING)*)?]"""
+        private const val GLYPH_CHOICES = """\{ "(?:auto|text)": $GLYPH_LIST \}"""
         private val URI_SUFFIX_LIST = Regex("""(?m)^  "uri": (\[[^\r\n]*\])(?=,?$)""")
         private val GLYPH_POPUP = Regex("""(?m)^( *)($JSON_STRING): ($GLYPH_CHOICES)(,?)$""")
+        private val RELEVANT_GROUP = Regex("""(?m)^    @(auto|text)Relevant\(\n((?:      [^\r\n]+\n)+)    \)(,?)$""")
+        private val RELEVANT_ROW = Regex("""      ($JSON_STRING): ($GLYPH_LIST)(,?)""")
+        private val RELEVANT_MARKER = Regex("""(?m)^[ \t]*@(?:auto|text)Relevant\b""")
         private val GLYPH_KINDS = setOf("auto", "text")
         private val glyphJson = JsonGenerator.Options().disableUnicodeEscaping().build()
 
@@ -877,7 +881,7 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                 check(markerCount == if (template) 1 else 0) {
                     "${file.name} must contain ${if (template) "one" else "no"} shared popup marker"
                 }
-                val source = if (template) input.replace(MARKER, fragment) else input
+                val source = expandRelevantGroups(if (template) input.replace(MARKER, fragment) else input, file.name)
                 val mapping = jsonObject(source, file.name)
                 if (template) {
                     val all = mapping["all"] as? Map<*, *>
@@ -904,6 +908,31 @@ abstract class GenerateLocalizationAssets : GeneratedAssetsTask() {
                     popupTarget.resolve(name).writeText(text, Charsets.UTF_8)
                 }
             }
+        }
+
+        // Reconstruct the existing shorthand so one path still validates and emits glyphs.
+        private fun expandRelevantGroups(source: String, name: String): String {
+            val expanded = RELEVANT_GROUP.replace(source) { group ->
+                val (kind, body, trailingComma) = group.destructured
+                val rows = body.removeSuffix("\n").split('\n')
+                check(rows.size >= 2) { "$name popup relevance group needs at least two rows" }
+                val entries = rows.mapIndexed { index, row ->
+                    val entry = RELEVANT_ROW.matchEntire(row)
+                    val comma = if (index == rows.lastIndex) "" else ","
+                    check(entry != null && entry.groupValues[3] == comma) {
+                        "$name contains a malformed popup relevance row"
+                    }
+                    val (key, glyphs) = entry.destructured
+                    val emittedComma = comma.ifEmpty { trailingComma }
+                    "    $key: {\n      \"relevant\": { \"$kind\": $glyphs }\n    }$emittedComma"
+                }
+                check(jsonObject("{\n$body}", name).size == rows.size) {
+                    "$name contains a repeated popup relevance key"
+                }
+                entries.joinToString("\n")
+            }
+            check(!RELEVANT_MARKER.containsMatchIn(expanded)) { "$name contains a malformed popup relevance group" }
+            return expanded
         }
 
         private fun expandUriSuffixes(source: String, mapping: Map<*, *>, name: String): String {
@@ -2393,8 +2422,23 @@ val testLocalizationAssetGenerator by tasks.registering {
         val generated = exercise(
             listOf("en", "fr", "ar"),
             mapOf(
-                "en.json.in" to
-                    "{\n  \"uri\": [\".example-9\", \".gov.uk\", \".net\"],\n  \"all\": {\n$marker\n  }\n}\n",
+                "en.json.in" to """
+                    |{
+                    |  "uri": [".example-9", ".gov.uk", ".net"],
+                    |  "all": {
+                    |    @autoRelevant(
+                    |      "a": ["à", "á"],
+                    |      "b": ["ɓ"]
+                    |    ),
+                    |    "literal": {"main":{"code":44}},
+                    |    @textRelevant(
+                    |      "c": ["𛅐"],
+                    |      "d": ["ð"]
+                    |    ),
+                    |$marker
+                    |  }
+                    |}
+                """.trimMargin() + "\n",
                 "fr.json.in" to "{\"all\":{\n$marker\n},\"uri\":{}}\n",
                 "ar.json" to "{\"all\":{\"a\":{}}}\n",
             ),
@@ -2424,6 +2468,28 @@ val testLocalizationAssetGenerator by tasks.registering {
                 |    }
                 |  },
                 |  "all": {
+                |    "a": {
+                |      "relevant": [
+                |        { "$": "auto_text_key", "code": 224, "label": "à" },
+                |        { "$": "auto_text_key", "code": 225, "label": "á" }
+                |      ]
+                |    },
+                |    "b": {
+                |      "relevant": [
+                |        { "$": "auto_text_key", "code": 595, "label": "ɓ" }
+                |      ]
+                |    },
+                |    "literal": {"main":{"code":44}},
+                |    "c": {
+                |      "relevant": [
+                |        { "code": 110928, "label": "𛅐" }
+                |      ]
+                |    },
+                |    "d": {
+                |      "relevant": [
+                |        { "code": 240, "label": "ð" }
+                |      ]
+                |    },
                 |$fragment
                 |  }
                 |}
@@ -2478,6 +2544,14 @@ val testLocalizationAssetGenerator by tasks.registering {
             """{ "auto": ["a"], "auto": ["b"] }""" to "on its own line",
         )) {
             val popup = "{\n  \"all\": {\n    \"x\": {\n      \"relevant\": $glyphs\n    }\n  }\n}\n"
+            exercise(listOf("en"), mapOf("en.json" to popup), failure = failure)
+        }
+        for ((body, failure) in listOf(
+            "      \"a\": [\"a\"]\n      \"b\": [\"b\"]\n    )\n" to "malformed popup relevance row",
+            "      \"a\": [\"a\"],\n      \"\\u0061\": [\"b\"]\n    )\n" to "repeated popup relevance key",
+            "      \"a\": [\"a\"],\n      \"b\": [\"b\"]\n" to "malformed popup relevance group",
+        )) {
+            val popup = "{\n  \"all\": {\n    @autoRelevant(\n$body  }\n}\n"
             exercise(listOf("en"), mapOf("en.json" to popup), failure = failure)
         }
 

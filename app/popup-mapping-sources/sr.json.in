@@ -1,14 +1,10 @@
 {
   "all": {
-    "c": {
-      "relevant": { "auto": ["č", "ć"] }
-    },
-    "d": {
-      "relevant": { "auto": ["đ"] }
-    },
-    "s": {
-      "relevant": { "auto": ["š"] }
-    },
+    @autoRelevant(
+      "c": ["č", "ć"],
+      "d": ["đ"],
+      "s": ["š"]
+    ),
     "z": { "auto": ["ž"] },
 @@COMMON_RIGHT_POPUP@@
   },

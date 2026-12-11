@@ -3,21 +3,15 @@
     "a": {
       "relevant": { "auto": ["ă", "â"] }
     },
-    "c": {
-      "relevant": { "text": ["’"] }
-    },
-    "h": {
-      "relevant": { "text": ["‑", "–", "—"] }
-    },
-    "i": {
-      "relevant": { "auto": ["î"] }
-    },
-    "s": {
-      "relevant": { "auto": ["ș"] }
-    },
-    "t": {
-      "relevant": { "auto": ["ț"] }
-    },
+    @textRelevant(
+      "c": ["’"],
+      "h": ["‑", "–", "—"]
+    ),
+    @autoRelevant(
+      "i": ["î"],
+      "s": ["ș"],
+      "t": ["ț"]
+    ),
     "x": {
       "relevant": { "text": ["„", "”"] }
     },

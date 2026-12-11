@@ -1,14 +1,10 @@
 {
   "all": {
-    "c": {
-      "relevant": { "auto": ["č"] }
-    },
-    "s": {
-      "relevant": { "auto": ["š"] }
-    },
-    "z": {
-      "relevant": { "auto": ["ž"] }
-    },
+    @autoRelevant(
+      "c": ["č"],
+      "s": ["š"],
+      "z": ["ž"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".eu", ".si", ".org", ".net"]

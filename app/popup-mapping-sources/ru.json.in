@@ -1,11 +1,9 @@
 {
   "all": {
-    "е": {
-      "relevant": { "auto": ["ё"] }
-    },
-    "ь": {
-      "relevant": { "auto": ["ъ"] }
-    },
+    @autoRelevant(
+      "е": ["ё"],
+      "ь": ["ъ"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".ru", ".edu", ".org", ".net"]
