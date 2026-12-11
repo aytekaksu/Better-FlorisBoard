@@ -14516,8 +14516,6 @@ HSPLorg/florisboard/lib/color/MaterialYouFlags;->equals(Ljava/lang/Object;)Z
 Lorg/florisboard/lib/color/PaletteColor;
 Lorg/florisboard/lib/compose/DpSpSizeFunsKt;
 HSPLorg/florisboard/lib/compose/DpSpSizeFunsKt;->toDpRect(Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/IntRect;)Landroidx/compose/ui/unit/DpRect;
-Lorg/florisboard/lib/compose/DrawScopeKt;
-HSPLorg/florisboard/lib/compose/DrawScopeKt;->**(**)**
 Lorg/florisboard/lib/compose/FlorisAnimationKt;
 HSPLorg/florisboard/lib/compose/FlorisAnimationKt;->**(**)**
 Lorg/florisboard/lib/compose/FlorisBulletSpacerKt;
