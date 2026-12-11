@@ -65,19 +65,40 @@ abstract class GenerateBaselineProfile : DefaultTask() {
 }
 
 private object CompactArtProfile {
+    private const val CLASS_NAME = "[A-Za-z0-9_$-]+"
+    private const val METHOD_FLAGS = "((?=[HSP])H?S?P?)"
     private val ownerPrefix = Regex("""L[A-Za-z0-9_/$-]+[$][$]ExternalSyntheticLambda""")
     private val suffix = Regex("0|[1-9][0-9]*")
     private val fieldType = """\[*(?:[ZBCSIJFD]|L[A-Za-z0-9_/$-]+;)"""
-    private val method = Regex(
-        """  ((?=[HSP])H?S?P?) ((?:[A-Za-z0-9_$-]+|<init>|<clinit>)\((?:$fieldType)*\)(?:V|$fieldType))""",
-    )
+    private val literalSignature = """(?:[A-Za-z0-9_$-]+|<init>|<clinit>)\((?:$fieldType)*\)(?:V|$fieldType)"""
+    private val firstSignature = """($literalSignature|(?:\*\*|<init>)\(\*\*\)\*\*)"""
+    private val indentedMethod = Regex("  $METHOD_FLAGS ($literalSignature)")
+    private val classDirective = Regex("""@class (L(?:$CLASS_NAME/)*$CLASS_NAME;) $METHOD_FLAGS $firstSignature""")
 
     fun expand(source: String): String = buildString {
         check(source.endsWith('\n') && '\r' !in source) { "ART profile needs LF-terminated lines" }
         val lines = source.removeSuffix("\n").lineSequence().iterator()
+        var classOwner: String? = null
         for (line in lines) {
+            if (line.startsWith(' ') || line.startsWith('\t')) {
+                val owner = checkNotNull(classOwner) { "Misplaced ART profile method" }
+                val (flags, signature) = indentedMethod.matchEntire(line)?.destructured
+                    ?: error("ART class methods need two-space indentation and literal method rules")
+                appendLine("$flags$owner->$signature")
+                continue
+            }
+            classOwner = null
+            if (line.startsWith("@class ")) {
+                val (owner, flags, signature) = classDirective.matchEntire(line)?.destructured
+                    ?: error("ART class directive needs an exact class, method flags, and a supported first method")
+                check('*' !in signature || '-' !in owner) { "ART class wildcard needs a native wildcard owner" }
+                classOwner = owner
+                appendLine(owner)
+                appendLine("$flags$owner->$signature")
+                continue
+            }
             if (!line.startsWith("@lambdas ")) {
-                check(!line.startsWith('@') && !line.startsWith("  ")) { "Misplaced ART profile directive" }
+                check(!line.startsWith('@')) { "Misplaced ART profile directive" }
                 appendLine(line)
                 continue
             }
@@ -95,7 +116,7 @@ private object CompactArtProfile {
             val methods = buildList {
                 row = lines.nextProfileLine()
                 while (row != "@end") {
-                    val (flags, signature) = method.matchEntire(row)?.destructured
+                    val (flags, signature) = indentedMethod.matchEntire(row)?.destructured
                         ?: error("Synthetic profile block needs literal method rules")
                     add(flags to signature)
                     row = lines.nextProfileLine()
