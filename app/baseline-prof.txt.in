@@ -5841,7 +5841,6 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/provider/*;-><init>(Ljava/lang/Obj
   HSP initialize(Landroid/content/Context;Ljava/nio/file/Path;I)V
   HSP initialize$lambda$0(Landroid/content/Context;Ljava/nio/file/Path;I)Lkotlin/Unit;
   HSP pasteRoots(J)Ljava/util/Set;
-  HSP quarantinedRoots(I)Ljava/util/Set;
   HSP reconcileLegacyHistory(Landroid/content/Context;Ljava/nio/file/Path;ILdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDatabase;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
   HSP reconcileLegacyHistory$lambda$8(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
   HSP rootsMatching(Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
