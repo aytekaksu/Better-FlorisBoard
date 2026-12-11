@@ -377,9 +377,10 @@ internal object RestorePlanner {
 
         val needsClipboardMedia = selection.any { it.clipboardMediaType != null }
         val mediaEntries = if (needsClipboardMedia) archive.clipboardMediaEntries else emptyList()
-        val declaredComponentBytes = checkedSizeSum(
-            components.asSequence().flatMap { it.entries.asSequence() },
-        ) ?: return RestorePlanResult.Invalid(RestorePlanFailure.PAYLOAD_SIZE_OVERFLOW)
+        val declaredComponentBytes = components.asSequence()
+            .flatMap { it.entries.asSequence() }
+            .checkedUncompressedBytes()
+            ?: return RestorePlanResult.Invalid(RestorePlanFailure.PAYLOAD_SIZE_OVERFLOW)
         return RestorePlanResult.Valid(
             RestorePlan.create(
                 authority = ArchiveValidationAuthority,
@@ -390,15 +391,6 @@ internal object RestorePlanner {
         )
     }
 
-    private fun checkedSizeSum(entries: Sequence<ValidatedArchiveEntry>): Long? {
-        var total = 0L
-        for (entry in entries) {
-            if (entry.uncompressedSize < 0L || entry.uncompressedSize > Long.MAX_VALUE - total) return null
-            total += entry.uncompressedSize
-        }
-        return total
-    }
-
     private val STAGING_ORDER = listOf(
         BackupComponent.PREFERENCES,
         BackupComponent.KEYBOARD_EXTENSIONS,
@@ -407,6 +399,15 @@ internal object RestorePlanner {
         BackupComponent.CLIPBOARD_IMAGES,
         BackupComponent.CLIPBOARD_VIDEOS,
     )
+}
+
+internal fun Sequence<ValidatedArchiveEntry>.checkedUncompressedBytes(): Long? {
+    var total = 0L
+    for (entry in this) {
+        if (entry.uncompressedSize < 0L || entry.uncompressedSize > Long.MAX_VALUE - total) return null
+        total += entry.uncompressedSize
+    }
+    return total
 }
 
 internal class SafeArchivePath private constructor(internal val value: String) {
