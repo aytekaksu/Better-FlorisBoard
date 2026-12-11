@@ -116,8 +116,11 @@ output paths and never follows nested links.
   without a manual shift. Neo2's currency popup stays literal.
 - [Popup maps](../../../app/popup-mapping-sources) share punctuation. In compact arrays,
   put the main URI suffix or glyph first, then alternatives; `relevant` is alternatives
-  only. Use a single line and one code point per glyph: `auto` for case-aware input,
-  `text` for literal input. Keep mixed lists and special keys explicit.
+  only. Use one line per glyph list and one code point per glyph: `auto` is case-aware,
+  `text` is literal. Group consecutive alternatives-only entries with
+  `@autoRelevant(` or `@textRelevant(`, one `"key": ["glyph", ...]` row per key, then
+  `)`. Indent the group four spaces and its rows six. Keep mixed lists and special
+  keys explicit.
 - [Subtype presets](../../../app/subtype-preset-manifest.json.in) keep Han and Bengali
   exceptions literal. [Themes](../../../app/theme-overlays) use one variant list for
   manifests and overlays. Layer Material You, night, and borderless over the static day

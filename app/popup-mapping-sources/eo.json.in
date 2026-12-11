@@ -1,35 +1,17 @@
 {
   "all": {
-    "c": {
-      "relevant": { "auto": ["ĉ"] }
-    },
-    "g": {
-      "relevant": { "auto": ["ĝ"] }
-    },
-    "h": {
-      "relevant": { "auto": ["ĥ"] }
-    },
-    "j": {
-      "relevant": { "auto": ["ĵ"] }
-    },
-    "s": {
-      "relevant": { "auto": ["ŝ"] }
-    },
-    "u": {
-      "relevant": { "auto": ["ŭ"] }
-    },
-    "q": {
-      "relevant": { "auto": ["ŝ"] }
-    },
-    "w": {
-      "relevant": { "auto": ["ĝ"] }
-    },
-    "x": {
-      "relevant": { "auto": ["ĉ"] }
-    },
-    "y": {
-      "relevant": { "auto": ["ŭ"] }
-    },
+    @autoRelevant(
+      "c": ["ĉ"],
+      "g": ["ĝ"],
+      "h": ["ĥ"],
+      "j": ["ĵ"],
+      "s": ["ŝ"],
+      "u": ["ŭ"],
+      "q": ["ŝ"],
+      "w": ["ĝ"],
+      "x": ["ĉ"],
+      "y": ["ŭ"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".gov", ".edu", ".org", ".net"]

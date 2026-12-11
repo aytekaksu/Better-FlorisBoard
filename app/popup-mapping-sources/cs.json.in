@@ -1,47 +1,21 @@
 {
   "all": {
-    "e": {
-      "relevant": { "auto": ["ě", "é"] }
-    },
-    "r": {
-      "relevant": { "auto": ["ř", "ŕ"] }
-    },
-    "t": {
-      "relevant": { "auto": ["ť"] }
-    },
-    "y": {
-      "relevant": { "auto": ["ý"] }
-    },
-    "u": {
-      "relevant": { "auto": ["ů", "ú"] }
-    },
-    "i": {
-      "relevant": { "auto": ["í"] }
-    },
-    "o": {
-      "relevant": { "auto": ["ó"] }
-    },
-    "a": {
-      "relevant": { "auto": ["á"] }
-    },
-    "s": {
-      "relevant": { "auto": ["š"] }
-    },
-    "d": {
-      "relevant": { "auto": ["ď"] }
-    },
-    "l": {
-      "relevant": { "auto": ["ľ", "ĺ"] }
-    },
-    "z": {
-      "relevant": { "auto": ["ž"] }
-    },
-    "c": {
-      "relevant": { "auto": ["č"] }
-    },
-    "n": {
-      "relevant": { "auto": ["ň"] }
-    },
+    @autoRelevant(
+      "e": ["ě", "é"],
+      "r": ["ř", "ŕ"],
+      "t": ["ť"],
+      "y": ["ý"],
+      "u": ["ů", "ú"],
+      "i": ["í"],
+      "o": ["ó"],
+      "a": ["á"],
+      "s": ["š"],
+      "d": ["ď"],
+      "l": ["ľ", "ĺ"],
+      "z": ["ž"],
+      "c": ["č"],
+      "n": ["ň"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".cz", ".eu", ".org", ".net"]

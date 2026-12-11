@@ -1,20 +1,12 @@
 {
   "all": {
-    "a": {
-      "relevant": { "auto": ["â", "ă"] }
-    },
-    "e": {
-      "relevant": { "auto": ["ê"] }
-    },
-    "o": {
-      "relevant": { "auto": ["ô", "ơ"] }
-    },
-    "u": {
-      "relevant": { "auto": ["ư"] }
-    },
-    "d": {
-      "relevant": { "auto": ["đ"] }
-    },
+    @autoRelevant(
+      "a": ["â", "ă"],
+      "e": ["ê"],
+      "o": ["ô", "ơ"],
+      "u": ["ư"],
+      "d": ["đ"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".gov", ".edu", ".org", ".net"]

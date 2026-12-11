@@ -1,44 +1,20 @@
 {
   "all": {
-    "a": {
-      "relevant": { "auto": ["ā"] }
-    },
-    "c": {
-      "relevant": { "auto": ["č"] }
-    },
-    "e": {
-      "relevant": { "auto": ["ē", "€"] }
-    },
-    "g": {
-      "relevant": { "auto": ["ģ"] }
-    },
-    "i": {
-      "relevant": { "auto": ["ī"] }
-    },
-    "k": {
-      "relevant": { "auto": ["ķ"] }
-    },
-    "l": {
-      "relevant": { "auto": ["ļ"] }
-    },
-    "n": {
-      "relevant": { "auto": ["ņ"] }
-    },
-    "o": {
-      "relevant": { "auto": ["ō"] }
-    },
-    "r": {
-      "relevant": { "auto": ["ŗ"] }
-    },
-    "s": {
-      "relevant": { "auto": ["š"] }
-    },
-    "u": {
-      "relevant": { "auto": ["ū"] }
-    },
-    "z": {
-      "relevant": { "auto": ["ž"] }
-    },
+    @autoRelevant(
+      "a": ["ā"],
+      "c": ["č"],
+      "e": ["ē", "€"],
+      "g": ["ģ"],
+      "i": ["ī"],
+      "k": ["ķ"],
+      "l": ["ļ"],
+      "n": ["ņ"],
+      "o": ["ō"],
+      "r": ["ŗ"],
+      "s": ["š"],
+      "u": ["ū"],
+      "z": ["ž"]
+    ),
     "~right": {
       "main": { "code":   44, "label": "," },
       "relevant": [

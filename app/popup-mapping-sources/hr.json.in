@@ -1,17 +1,11 @@
 {
   "all": {
-    "c": {
-      "relevant": { "auto": ["č", "ć"] }
-    },
-    "d": {
-      "relevant": { "auto": ["đ"] }
-    },
-    "s": {
-      "relevant": { "auto": ["š"] }
-    },
-    "z": {
-      "relevant": { "auto": ["ž"] }
-    },
+    @autoRelevant(
+      "c": ["č", "ć"],
+      "d": ["đ"],
+      "s": ["š"],
+      "z": ["ž"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".eu", ".hr", ".org", ".net"]

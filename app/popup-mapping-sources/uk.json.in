@@ -1,17 +1,11 @@
 {
   "all": {
-    "г": {
-      "relevant": { "auto": ["ґ"] }
-    },
-    "і": {
-      "relevant": { "auto": ["ї"] }
-    },
-    "є": {
-      "relevant": { "auto": ["—"] }
-    },
-    "ь": {
-      "relevant": { "auto": ["ʼ", "'"] }
-    },
+    @autoRelevant(
+      "г": ["ґ"],
+      "і": ["ї"],
+      "є": ["—"],
+      "ь": ["ʼ", "'"]
+    ),
 @@COMMON_RIGHT_POPUP@@
   },
   "uri": [".com", ".ua", ".org", ".net"]

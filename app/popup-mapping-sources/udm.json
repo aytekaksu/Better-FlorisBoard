@@ -1,26 +1,14 @@
 {
   "all": {
-    "о": {
-      "relevant": { "auto": ["ӧ"] }
-    },
-    "з": {
-      "relevant": { "auto": ["ӟ"] }
-    },
-    "ж": {
-      "relevant": { "auto": ["ӝ"] }
-    },
-    "ч": {
-      "relevant": { "auto": ["ӵ"] }
-    },
-    "и": {
-      "relevant": { "auto": ["ӥ"] }
-    },
-    "е": {
-      "relevant": { "auto": ["ё"] }
-    },
-    "ь": {
-      "relevant": { "auto": ["ъ"] }
-    },
+    @autoRelevant(
+      "о": ["ӧ"],
+      "з": ["ӟ"],
+      "ж": ["ӝ"],
+      "ч": ["ӵ"],
+      "и": ["ӥ"],
+      "е": ["ё"],
+      "ь": ["ъ"]
+    ),
     "~right": {
       "main": { "code":   44, "label": "," },
       "relevant": [
