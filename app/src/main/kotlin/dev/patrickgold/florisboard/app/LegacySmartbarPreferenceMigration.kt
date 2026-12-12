@@ -81,73 +81,40 @@ internal object LegacySmartbarPreferenceMigration {
     }
 
     private fun preserveCanonicalScalars(wire: LegacyPreferencePayload): List<String> =
-        scalarAliases.mapNotNull { (canonicalKey, aliases) ->
-            val canonicalIndex = wire.entries.indexOfLast {
-                it.type == canonicalScalarTypes.getValue(canonicalKey) &&
-                    it.key == canonicalKey
+        scalarAliases.mapNotNull { (type, key, aliases) ->
+            val index = wire.entries.indexOfLast { it.type == type && it.key == key }
+            wire.entries.getOrNull(index)?.rawLine?.takeIf {
+                wire.entries.asSequence().drop(index + 1).any { it.key in aliases }
             }
-            val aliasFollowsCanonical = wire.entries
-                .asSequence()
-                .drop(canonicalIndex + 1)
-                .any { it.key in aliases }
-            wire.entries.getOrNull(canonicalIndex)
-                ?.rawLine
-                ?.takeIf { aliasFollowsCanonical }
         }
 
     private fun readState(wire: LegacyPreferencePayload, schema: Schema): LegacySmartbarState {
-        val storedPrimaryType = if (schema == Schema.TYPED_ROWS) {
-            wire.lastValidString(PRIMARY_ROW_TYPE_KEY)?.toRowType()
-        } else {
-            null
+        val typedRows = schema == Schema.TYPED_ROWS
+        fun rowType(key: String): RowType? {
+            if (!typedRows) return null
+            return wire.lastDecoded("s", key, LegacyPreferencePayload.Entry::stringValue)?.toRowType()
         }
-        val storedSecondaryType = if (schema == Schema.TYPED_ROWS) {
-            wire.lastValidString(SECONDARY_ROW_TYPE_KEY)?.toRowType()
-        } else {
-            null
-        }
-        val enabledKey = if (schema == Schema.TYPED_ROWS) {
-            SECONDARY_ACTIONS_ENABLED_KEY
-        } else {
-            SECONDARY_ROW_ENABLED_KEY
-        }
-        val expandedKey = if (schema == Schema.TYPED_ROWS) {
-            SECONDARY_ACTIONS_EXPANDED_KEY
-        } else {
-            SECONDARY_ROW_EXPANDED_KEY
-        }
+        fun flag(typedKey: String, fixedKey: String) =
+            wire.lastDecoded("b", if (typedRows) typedKey else fixedKey, LegacyPreferencePayload.Entry::booleanValue)
+
+        val primary = rowType(PRIMARY_ROW_TYPE_KEY)
+        val secondary = rowType(SECONDARY_ROW_TYPE_KEY)
         val actions = readLegacyActions(wire, schema)
-        val secondaryEnabled = wire.lastValidBoolean(enabledKey)
-        val secondaryExpanded = wire.lastValidBoolean(expandedKey)
         return LegacySmartbarState(
-            primaryType = storedPrimaryType ?: RowType.QUICK_ACTIONS,
-            secondaryType = storedSecondaryType ?: RowType.CLIPBOARD_TOOLS,
-            secondaryEnabled = secondaryEnabled,
-            secondaryExpanded = secondaryExpanded,
+            primaryType = primary ?: RowType.QUICK_ACTIONS,
+            secondaryType = secondary ?: RowType.CLIPBOARD_TOOLS,
+            secondaryEnabled = flag(SECONDARY_ACTIONS_ENABLED_KEY, SECONDARY_ROW_ENABLED_KEY),
+            secondaryExpanded = flag(SECONDARY_ACTIONS_EXPANDED_KEY, SECONDARY_ROW_EXPANDED_KEY),
             quickActions = actions,
-            hasArrangementSignal = actions != null ||
-                storedPrimaryType != null ||
-                storedSecondaryType != null,
+            hasArrangementSignal = actions != null || primary != null || secondary != null,
         )
     }
 
-    private fun resolveLayout(state: LegacySmartbarState, base: LegacySmartbarMigrationBase?): SmartbarLayout {
-        if (base != null) {
-            return when {
-                state.secondaryEnabled == false -> SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
-                state.secondaryExpanded == true -> SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
-                state.secondaryExpanded == false -> SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
-                else -> base.layout
-            }
-        }
-        return if (
-            (state.secondaryEnabled ?: true) &&
-            (state.secondaryExpanded ?: false)
-        ) {
-            SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
-        } else {
-            SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
-        }
+    private fun resolveLayout(state: LegacySmartbarState, base: LegacySmartbarMigrationBase?): SmartbarLayout = when {
+        state.secondaryEnabled == false -> SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
+        state.secondaryExpanded == true -> SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED
+        state.secondaryExpanded == false -> SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
+        else -> base?.layout ?: SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED
     }
 
     private fun resolveArrangement(
@@ -169,47 +136,23 @@ internal object LegacySmartbarPreferenceMigration {
             .filterNot { it.code == KeyCode.VOICE_INPUT }
         val hidden = (quickActions + legacyClipboardActions)
             .stableDistinct()
-            .filterNot { action -> dynamic.any { it.code == action.code } }
-            .filterNot { it.code == KeyCode.VOICE_INPUT }
-        val reconstructed = QuickActionArrangement(
-            stickyAction = QuickAction.InsertKey(TextKeyData.VOICE_INPUT),
-            dynamicActions = dynamic.asQuickActions(),
-            hiddenActions = hidden.asQuickActions(),
-        )
-        return if (base == null) {
-            reconstructed.distinct().withAvailableActions()
-        } else {
-            overlayBaseArrangement(reconstructed, base.actionArrangement)
-        }
-    }
-
-    private fun overlayBaseArrangement(
-        reconstructed: QuickActionArrangement,
-        base: QuickActionArrangement,
-    ): QuickActionArrangement {
-        val currentOnlyDynamic = base.dynamicActions.filterNot(::isLegacyUniverseAction)
-        val currentOnlyHidden = base.hiddenActions.filterNot(::isLegacyUniverseAction)
+            .filterNot { action -> action.code == KeyCode.VOICE_INPUT || dynamic.any { it.code == action.code } }
+        val current = base?.actionArrangement
+        val sticky = if (current == null) QuickAction.InsertKey(TextKeyData.VOICE_INPUT) else current.stickyAction
+        fun currentOnly(actions: List<QuickAction>?) = actions.orEmpty().filterNot(::isLegacyUniverseAction)
         return QuickActionArrangement(
-            stickyAction = base.stickyAction,
-            dynamicActions = reconstructed.dynamicActions + currentOnlyDynamic,
-            hiddenActions = reconstructed.hiddenActions + currentOnlyHidden,
+            stickyAction = sticky,
+            dynamicActions = dynamic.asQuickActions() + currentOnly(current?.dynamicActions),
+            hiddenActions = hidden.asQuickActions() + currentOnly(current?.hiddenActions),
         ).distinct().withAvailableActions()
     }
 
     private fun readLegacyActions(wire: LegacyPreferencePayload, schema: Schema): List<TextKeyData>? {
-        val keys = if (schema == Schema.TYPED_ROWS) {
-            listOf(QUICK_ACTIONS_KEY, LEGACY_ACTIONS_KEY)
-        } else {
-            listOf(LEGACY_ACTIONS_KEY)
+        fun fromKey(key: String) = wire.lastDecoded("s", key) { entry ->
+            entry.stringValue()?.let(::parseLegacyActions)
         }
-        return keys.firstNotNullOfOrNull { key ->
-            wire.entries.asReversed()
-                .asSequence()
-                .filter { it.type == "s" && it.key == key }
-                .mapNotNull(LegacyPreferencePayload.Entry::stringValue)
-                .mapNotNull(::parseLegacyActions)
-                .firstOrNull()
-        }
+        return (if (schema == Schema.TYPED_ROWS) fromKey(QUICK_ACTIONS_KEY) else null)
+            ?: fromKey(LEGACY_ACTIONS_KEY)
     }
 
     private fun parseLegacyActions(raw: String): List<TextKeyData>? {
@@ -414,28 +357,25 @@ internal object LegacySmartbarPreferenceMigration {
     )
     private val legacyMarkerKeys = fixedRowMarkerKeys + typedRowMarkerKeys
     private val legacySchemas = setOf(Schema.FIXED_ROWS, Schema.TYPED_ROWS)
-    private val scalarAliases = mapOf(
-        "smartbar__flip_toggles" to setOf(
-            "smartbar__primary_row_flip_toggles",
+    private data class ScalarAlias(val type: String, val key: String, val aliases: Set<String>)
+
+    private val scalarAliases = listOf(
+        ScalarAlias("b", "smartbar__flip_toggles", setOf("smartbar__primary_row_flip_toggles")),
+        ScalarAlias(
+            "b",
+            "smartbar__shared_actions_expanded",
+            setOf("smartbar__action_row_expanded", "smartbar__primary_actions_expanded"),
         ),
-        "smartbar__shared_actions_expanded" to setOf(
-            "smartbar__action_row_expanded",
-            "smartbar__primary_actions_expanded",
+        ScalarAlias(
+            "b",
+            "smartbar__extended_actions_expanded",
+            setOf(SECONDARY_ROW_EXPANDED_KEY, SECONDARY_ACTIONS_EXPANDED_KEY),
         ),
-        "smartbar__extended_actions_expanded" to setOf(
-            "smartbar__secondary_row_expanded",
-            "smartbar__secondary_actions_expanded",
+        ScalarAlias(
+            "s",
+            "smartbar__extended_actions_placement",
+            setOf("smartbar__secondary_row_placement", "smartbar__secondary_actions_placement"),
         ),
-        "smartbar__extended_actions_placement" to setOf(
-            "smartbar__secondary_row_placement",
-            "smartbar__secondary_actions_placement",
-        ),
-    )
-    private val canonicalScalarTypes = mapOf(
-        "smartbar__flip_toggles" to "b",
-        "smartbar__shared_actions_expanded" to "b",
-        "smartbar__extended_actions_expanded" to "b",
-        "smartbar__extended_actions_placement" to "s",
     )
     private val semanticVersion = Regex(
         pattern = """v?(\d+)\.(\d+)\.(\d+)(?:-([A-Za-z]+)(\d+))?""",
@@ -443,14 +383,10 @@ internal object LegacySmartbarPreferenceMigration {
     )
 }
 
-private fun LegacyPreferencePayload.lastValidBoolean(key: String): Boolean? = entries.asReversed()
-    .asSequence()
-    .filter { it.type == "b" && it.key == key }
-    .mapNotNull(LegacyPreferencePayload.Entry::booleanValue)
-    .firstOrNull()
-
-private fun LegacyPreferencePayload.lastValidString(key: String): String? = entries.asReversed()
-    .asSequence()
-    .filter { it.type == "s" && it.key == key }
-    .mapNotNull(LegacyPreferencePayload.Entry::stringValue)
-    .firstOrNull()
+private inline fun <T : Any> LegacyPreferencePayload.lastDecoded(
+    type: String,
+    key: String,
+    decode: (LegacyPreferencePayload.Entry) -> T?,
+): T? = entries.asReversed().firstNotNullOfOrNull { entry ->
+    if (entry.type == type && entry.key == key) decode(entry) else null
+}
