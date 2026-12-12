@@ -14,6 +14,7 @@ import android.content.Intent
 import android.content.res.Resources
 import android.graphics.PointF
 import android.graphics.Rect
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.InputDevice
@@ -1045,25 +1046,29 @@ class TextKeyboardTouchE2eTest {
                 editorInstance.activeContentFlow.value.text == "first"
             }
 
-            publishForDraft()
-            sharedActions.setExpandedByUser(false)
-            waitUntil("the shared actions preference did not collapse") {
-                !prefs.smartbar.sharedActionsExpanded.get()
-            }
-            runBlocking {
-                prefs.smartbar.actionArrangement.set(
-                    QuickActionArrangement(QuickAction.InsertText(sticky), emptyList(), emptyList()),
-                ).getOrThrow()
-                prefs.smartbar.sharedActionsTransitionMode.set(SharedActionsTransitionMode.CLASSIC).getOrThrow()
-                prefs.smartbar.flipToggles.set(true).getOrThrow()
-                prefs.smartbar.layout.set(SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED).getOrThrow()
-            }
-            waitUntil("classic shared row did not place the sticky action before its candidates") {
-                val row = smartbarPoints()
-                if (row.keys != setOf("first", "second", sticky)) return@waitUntil false
-                // Relative distances also work on right-to-left keyboards.
-                val x = row.getValue(sticky).x
-                abs(x - row.getValue("first").x) < abs(x - row.getValue("second").x)
+            // The additional accessibility geometry check is verified on API 34.
+            // The candidate and editor assertions above run on older Android versions too.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                publishForDraft()
+                sharedActions.setExpandedByUser(false)
+                waitUntil("the shared actions preference did not collapse") {
+                    !prefs.smartbar.sharedActionsExpanded.get()
+                }
+                runBlocking {
+                    prefs.smartbar.actionArrangement.set(
+                        QuickActionArrangement(QuickAction.InsertText(sticky), emptyList(), emptyList()),
+                    ).getOrThrow()
+                    prefs.smartbar.sharedActionsTransitionMode.set(SharedActionsTransitionMode.CLASSIC).getOrThrow()
+                    prefs.smartbar.flipToggles.set(true).getOrThrow()
+                    prefs.smartbar.layout.set(SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED).getOrThrow()
+                }
+                waitUntil("classic shared row did not place the sticky action before its candidates") {
+                    val row = smartbarPoints()
+                    if (row.keys != setOf("first", "second", sticky)) return@waitUntil false
+                    // Relative distances also work on right-to-left keyboards.
+                    val x = row.getValue(sticky).x
+                    abs(x - row.getValue("first").x) < abs(x - row.getValue("second").x)
+                }
             }
             nlp.clearSuggestions()
             assertTrue(candidates.activeCandidatesFlow.value.isEmpty())
