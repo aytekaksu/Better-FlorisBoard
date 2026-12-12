@@ -147,22 +147,15 @@ private class PendingEditorAssetOwner : RememberObserver {
     override fun toString() = "PendingEditorAssetOwner(hasStage=${synchronized(guard) { staged != null }})"
 }
 
-private enum class EditorAssetInstallResult {
-    SUCCESS,
-    INVALID_NAME,
-    ALREADY_EXISTS,
-    FAILURE,
-}
-
 private val editorAssetMimeTypes = mapOf(
-    FONTS to mimeTypeFilterOf(
+    EditorAssetKind.FONT to mimeTypeFilterOf(
         // Source: https://www.alienfactory.co.uk/articles/mime-types-for-web-fonts-in-bedsheet#mimeTypes
         "font/*",
         "application/font-*",
         "application/x-font-*",
         "application/vnd.ms-fontobject",
     ),
-    IMAGES to mimeTypeFilterOf(
+    EditorAssetKind.IMAGE to mimeTypeFilterOf(
         "image/*",
     ),
 )
@@ -208,7 +201,7 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
     content {
         val files = rememberEditorAssetFiles(workspace)
 
-        var currentImportDest by remember { mutableStateOf<String?>(null) }
+        var currentImportDest by remember { mutableStateOf<EditorAssetKind?>(null) }
         var currentImportResult by remember { mutableStateOf<Result<PendingEditorAsset>?>(null) }
 
         val importLauncher = rememberLauncherForActivityResult(
@@ -300,13 +293,7 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
         }
 
         @Composable
-        fun FileList(
-            title: String,
-            icon: ImageVector,
-            files: List<EditorAssetFile>,
-            addEnabled: Boolean,
-            onAdd: () -> Unit,
-        ) {
+        fun FileList(kind: EditorAssetKind, title: String, icon: ImageVector, files: List<EditorAssetFile>) {
             var dialogFile by remember { mutableStateOf<EditorAssetFile?>(null) }
             ListItem(
                 headlineContent = {
@@ -323,8 +310,11 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                 },
                 trailingContent = {
                     IconButton(
-                        onClick = onAdd,
-                        enabled = addEnabled,
+                        onClick = {
+                            currentImportDest = kind
+                            importLauncher.launch("*/*")
+                        },
+                        enabled = !isImportingFile && !isMutatingFile,
                     ) {
                         Icon(Icons.Default.Add, null)
                     }
@@ -364,15 +354,10 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                                 outcome
                             }
                             if (dialogFile !== file) return@launch
+                            val success = result == EditorAssetMutationResult.SUCCESS
                             when {
                                 newName == null -> {
-                                    context.showShortToast(
-                                        if (result == EditorAssetMutationResult.SUCCESS) {
-                                            "Successfully deleted"
-                                        } else {
-                                            "Failed to delete"
-                                        },
-                                    )
+                                    context.showShortToast(if (success) "Successfully deleted" else "Failed to delete")
                                     dialogFile = null
                                 }
 
@@ -384,11 +369,7 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
 
                                 else -> {
                                     context.showShortToast(
-                                        if (result == EditorAssetMutationResult.SUCCESS) {
-                                            "Successfully renamed"
-                                        } else {
-                                            "Failed to rename the file."
-                                        },
+                                        if (success) "Successfully renamed" else "Failed to rename the file.",
                                     )
                                     dialogFile = null
                                 }
@@ -430,24 +411,17 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
             }
         } else {
             FileList(
+                kind = EditorAssetKind.FONT,
                 title = stringRes(R.string.ext__editor__files__type_fonts),
                 icon = Icons.Default.TextFields,
                 files = files.fonts,
-                addEnabled = !isImportingFile && !isMutatingFile,
-            ) {
-                currentImportDest = FONTS
-                importLauncher.launch("*/*")
-            }
-
+            )
             FileList(
+                kind = EditorAssetKind.IMAGE,
                 title = stringRes(R.string.ext__editor__files__type_images),
                 icon = Icons.Default.Photo,
                 files = files.images,
-                addEnabled = !isImportingFile && !isMutatingFile,
-            ) {
-                currentImportDest = IMAGES
-                importLauncher.launch("*/*")
-            }
+            )
         }
 
         val dest = currentImportDest
@@ -468,21 +442,21 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                             val installResult = withContext(NonCancellable) {
                                 callerContext.ensureActive()
                                 if (!pendingAssetOwner.detach(result.staged)) {
-                                    return@withContext EditorAssetInstallResult.FAILURE
+                                    return@withContext EditorAssetMutationResult.FAILURE
                                 }
                                 var installed = false
                                 try {
                                     val requestedFileName = fileNameInput.trim()
                                     val committedResult = withContext(Dispatchers.IO) {
-                                        (
-                                            workspace.withOpenFileOperation {
-                                                installStagedEditorAsset(
-                                                    destinationDirectory = workspace.extDir.subDir(dest),
-                                                    requestedFileName = requestedFileName,
-                                                    staged = result.staged,
-                                                )
-                                            } ?: EditorAssetInstallResult.FAILURE
-                                            ).also { installed = it == EditorAssetInstallResult.SUCCESS }
+                                        val outcome = workspace.withOpenFileOperation {
+                                            installStagedEditorAsset(
+                                                destinationDirectory = workspace.extDir.subDir(dest.directory),
+                                                requestedFileName = requestedFileName,
+                                                staged = result.staged,
+                                            )
+                                        } ?: EditorAssetMutationResult.FAILURE
+                                        installed = outcome == EditorAssetMutationResult.SUCCESS
+                                        outcome
                                     }
                                     if (installed) {
                                         workspace.update { }
@@ -497,22 +471,16 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                                 }
                             }
                             when (installResult) {
-                                EditorAssetInstallResult.SUCCESS -> Unit
+                                EditorAssetMutationResult.SUCCESS -> Unit
 
-                                EditorAssetInstallResult.INVALID_NAME -> {
-                                    context.showShortToast("Invalid file name")
-                                }
+                                EditorAssetMutationResult.INVALID_NAME -> context.showShortToast("Invalid file name")
 
-                                EditorAssetInstallResult.ALREADY_EXISTS -> {
-                                    context.showShortToast("File already exists")
-                                }
+                                EditorAssetMutationResult.ALREADY_EXISTS -> context.showShortToast(
+                                    "File already exists",
+                                )
 
-                                EditorAssetInstallResult.FAILURE -> {
-                                    context.showShortToast("Failed to add file")
-                                }
+                                EditorAssetMutationResult.FAILURE -> context.showShortToast("Failed to add file")
                             }
-                        } catch (error: CancellationException) {
-                            throw error
                         } finally {
                             isImportingFile = false
                         }
@@ -540,10 +508,10 @@ private fun installStagedEditorAsset(
     destinationDirectory: File,
     requestedFileName: String,
     staged: StagedExternalContent,
-): EditorAssetInstallResult {
+): EditorAssetMutationResult {
     val safeName = SafeRelativePath.parse(requestedFileName).getOrNull()
-        ?: return EditorAssetInstallResult.INVALID_NAME
-    if ('/' in safeName.value) return EditorAssetInstallResult.INVALID_NAME
+        ?: return EditorAssetMutationResult.INVALID_NAME
+    if ('/' in safeName.value) return EditorAssetMutationResult.INVALID_NAME
 
     return try {
         val destinationRoot = destinationDirectory.toPath()
@@ -552,29 +520,29 @@ private fun installStagedEditorAsset(
             !Files.isDirectory(destinationRoot, LinkOption.NOFOLLOW_LINKS) ||
             Files.isSymbolicLink(destinationRoot)
         ) {
-            return EditorAssetInstallResult.FAILURE
+            return EditorAssetMutationResult.FAILURE
         }
         val canonicalRoot = destinationRoot.toRealPath()
         val destination = safeName.resolveWithin(canonicalRoot).getOrNull()
-            ?: return EditorAssetInstallResult.INVALID_NAME
+            ?: return EditorAssetMutationResult.INVALID_NAME
         if (destination.parent != canonicalRoot) {
-            return EditorAssetInstallResult.INVALID_NAME
+            return EditorAssetMutationResult.INVALID_NAME
         }
         if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
-            return EditorAssetInstallResult.ALREADY_EXISTS
+            return EditorAssetMutationResult.ALREADY_EXISTS
         }
         if (
             !Files.isRegularFile(staged.path, LinkOption.NOFOLLOW_LINKS) ||
             Files.isSymbolicLink(staged.path) ||
             Files.size(staged.path) != staged.byteCount
         ) {
-            return EditorAssetInstallResult.FAILURE
+            return EditorAssetMutationResult.FAILURE
         }
         Files.move(staged.path, destination)
-        EditorAssetInstallResult.SUCCESS
+        EditorAssetMutationResult.SUCCESS
     } catch (_: FileAlreadyExistsException) {
-        EditorAssetInstallResult.ALREADY_EXISTS
+        EditorAssetMutationResult.ALREADY_EXISTS
     } catch (_: Exception) {
-        EditorAssetInstallResult.FAILURE
+        EditorAssetMutationResult.FAILURE
     }
 }
