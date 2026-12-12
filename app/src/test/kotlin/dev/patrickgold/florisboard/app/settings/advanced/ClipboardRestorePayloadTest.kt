@@ -635,6 +635,15 @@ class ClipboardRestorePayloadTest :
                     media = oversizedMedia,
                 )
             }
+
+            // Two rows can share a file, but installing it twice would overwrite its first receipt.
+            shouldThrow<IllegalArgumentException> {
+                PreparedClipboardRestore(
+                    selectedTypes = setOf(ItemType.IMAGE),
+                    items = List(2) { oversizedItems.first() },
+                    media = List(2) { oversizedMedia.first() },
+                )
+            }
         }
 
         test("does not allow custom limits above storage safety caps") {

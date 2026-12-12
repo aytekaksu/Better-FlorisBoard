@@ -172,7 +172,7 @@ private const val MAX_PREPARED_TEXT_CHARS = 1_000_000
 private const val MAX_PREPARED_TOTAL_TEXT_CHARS = 16_000_000L
 private const val MAX_PREPARED_TOTAL_MIME_TYPES = 100_000L
 private const val MAX_PREPARED_TOTAL_MIME_TYPE_CHARS = 1_000_000L
-private val MIME_TYPE = Regex("""[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+*-]+""")
+private val MIME_TYPE = Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
 
 internal enum class ClipboardRestorePayloadFailure {
     EMPTY_SELECTION,
@@ -227,16 +227,8 @@ internal class PreparedClipboardItem internal constructor(
         require(text == null || text.length <= MAX_PREPARED_TEXT_CHARS)
         require(validPreparedMimeTypes(type, this.mimeTypes))
         when (type) {
-            ItemType.TEXT -> {
-                require(
-                    text != null &&
-                        mediaRef == null &&
-                        this.mimeTypes == listOf(TEXT_PLAIN),
-                )
-            }
-            ItemType.IMAGE, ItemType.VIDEO -> {
-                require(mediaRef != null && mediaRef.type == type)
-            }
+            ItemType.TEXT -> require(text != null && mediaRef == null)
+            ItemType.IMAGE, ItemType.VIDEO -> require(mediaRef?.type == type)
         }
     }
 
@@ -281,23 +273,18 @@ internal class PreparedClipboardRestore internal constructor(
         require(this.selectedTypes.isNotEmpty())
         require(this.items.size <= limits.maxItems)
         require(this.items.all { it.type in this.selectedTypes })
-        require(this.items.all { item ->
-            (item.type == ItemType.TEXT) == (item.mediaRef == null)
-        })
-        require(this.items.totalWithin(limits.maxTotalTextChars) { it.text?.length?.toLong() ?: 0L })
-        require(this.items.totalWithin(limits.maxTotalMimeTypes) { it.mimeTypes.size.toLong() })
-        require(this.items.totalWithin(limits.maxTotalMimeTypeChars) { item ->
-            item.mimeTypes.sumOf(String::length).toLong()
-        })
-        require(this.media.totalWithin(ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES) { it.byteCount })
-        val referencedMedia = this.items.mapNotNullTo(mutableSetOf(), PreparedClipboardItem::mediaRef)
-        val declaredMedia = this.media.mapTo(mutableSetOf(), PreparedClipboardMedia::ref)
-        require(declaredMedia.size == this.media.size && declaredMedia == referencedMedia)
+        // The item count and per-item limits keep even the largest possible sums within Long.
+        require(this.items.sumOf { it.text?.length?.toLong() ?: 0L } <= limits.maxTotalTextChars)
+        require(this.items.sumOf { it.mimeTypes.size.toLong() } <= limits.maxTotalMimeTypes)
+        require(this.items.sumOf { it.mimeTypes.sumOf(String::length).toLong() } <= limits.maxTotalMimeTypeChars)
+        require(this.media.size <= this.items.size)
+        require(this.media.sumOf { it.byteCount } <= ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES)
+
         val mediaByRef = this.media.associateBy(PreparedClipboardMedia::ref)
+        val referenced = this.items.mapNotNullTo(mutableSetOf(), PreparedClipboardItem::mediaRef)
+        require(mediaByRef.size == this.media.size && mediaByRef.keys == referenced)
         require(this.items.all { item ->
-            item.mediaRef?.let { ref ->
-                mediaByRef[ref]?.mimeTypes?.containsAll(item.mimeTypes) == true
-            } ?: true
+            item.mediaRef?.let { mediaByRef.getValue(it).mimeTypes.containsAll(item.mimeTypes) } ?: true
         })
     }
 
@@ -309,35 +296,16 @@ internal class PreparedClipboardRestore internal constructor(
             "mediaCount=${media.size})"
 }
 
-private inline fun <T> Iterable<T>.totalWithin(limit: Long, amount: (T) -> Long): Boolean {
-    var total = 0L
-    for (value in this) {
-        val increment = amount(value)
-        if (increment < 0L || total > limit || increment > limit - total) return false
-        total += increment
-    }
-    return true
-}
+private fun validPreparedMimeTypes(type: ItemType, mimeTypes: List<String>): Boolean =
+    mimeTypes.size in 1..ClipboardFileStorage.MAX_MEDIA_MIME_TYPES &&
+        mimeTypes.toSet().size == mimeTypes.size &&
+        mimeTypes.all { it.length <= ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH && MIME_TYPE.matches(it) } &&
+        mimeTypes.matchesItemType(type)
 
-private fun validPreparedMimeTypes(type: ItemType, mimeTypes: List<String>): Boolean {
-    if (mimeTypes.isEmpty() ||
-        mimeTypes.size > ClipboardFileStorage.MAX_MEDIA_MIME_TYPES ||
-        mimeTypes != mimeTypes.map(String::lowercase).distinct() ||
-        mimeTypes.any {
-            it.length > ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH ||
-                '*' in it ||
-                !MIME_TYPE.matches(it)
-        }
-    ) {
-        return false
-    }
-    return when (type) {
-        ItemType.TEXT -> mimeTypes == listOf(TEXT_PLAIN)
-        ItemType.IMAGE -> mimeTypes.any { it.startsWith("image/") } &&
-            mimeTypes.none { it.startsWith("video/") }
-        ItemType.VIDEO -> mimeTypes.any { it.startsWith("video/") } &&
-            mimeTypes.none { it.startsWith("image/") }
-    }
+private fun List<String>.matchesItemType(type: ItemType): Boolean = when (type) {
+    ItemType.TEXT -> this == listOf(TEXT_PLAIN)
+    ItemType.IMAGE -> any { it.startsWith("image/") } && none { it.startsWith("video/") }
+    ItemType.VIDEO -> any { it.startsWith("video/") } && none { it.startsWith("image/") }
 }
 
 internal object ClipboardRestorePayload {
@@ -514,16 +482,11 @@ internal object ClipboardRestorePayload {
                     normalizedMimeTypes =
                         normalizeArchiveMediaMimeTypes(item.mimeTypes)
                             ?: return ClipboardRestorePayloadFailure.INVALID_ITEM
-                    val requiredMimePrefix =
-                        if (expectedType == ItemType.IMAGE) "image/" else "video/"
                     if (normalizedMimeTypes.size > limits.maxMimeTypesPerItem ||
                         normalizedMimeTypes.any { it.length > limits.maxMimeTypeChars } ||
                         item.uri == null ||
                         item.uri.length > limits.maxUriChars ||
-                        normalizedMimeTypes.any {
-                            it.isClipboardMediaMime() && !it.startsWith(requiredMimePrefix)
-                        } ||
-                        normalizedMimeTypes.none { it.startsWith(requiredMimePrefix) }
+                        !normalizedMimeTypes.matchesItemType(expectedType)
                     ) {
                         return ClipboardRestorePayloadFailure.INVALID_ITEM
                     }
@@ -877,9 +840,6 @@ internal object ClipboardRestorePayload {
         if (increment < 0L || current > limit || increment > limit - current) return null
         return current + increment
     }
-
-    private fun String.isClipboardMediaMime(): Boolean =
-        startsWith("image/") || startsWith("video/")
 
     private const val DEFAULT_READ_BUFFER_SIZE = 8 * 1024
     private const val MIN_JSON_STRING_LIMIT = 1_024

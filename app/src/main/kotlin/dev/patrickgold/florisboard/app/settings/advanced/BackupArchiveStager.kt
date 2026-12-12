@@ -139,15 +139,13 @@ internal object BackupArchiveStager {
         val pendingRestore = AtomicReference<StagedRestore?>()
         try {
             return coroutineScope {
-                stageWithinScope(
-                    session = session,
-                    plan = plan,
-                    stagingParent = stagingParent,
-                    budget = budget,
-                    stageId = stageId,
-                    onPartialRootCreated = onPartialRootCreated,
-                    pendingRestore = pendingRestore,
-                )
+                if (!session.owns(plan)) {
+                    return@coroutineScope BackupArchiveStagingResult.Invalid(
+                        BackupArchiveStagingFailure.PLAN_SESSION_MISMATCH,
+                    )
+                }
+                val operation = StageOperation(this, session, plan, StageLocations(stagingParent, stageId), budget)
+                operation.run(onPartialRootCreated, pendingRestore)
             }.also { result ->
                 if (result is BackupArchiveStagingResult.Valid) {
                     pendingRestore.compareAndSet(result.stagedRestore, null)
@@ -164,105 +162,71 @@ internal object BackupArchiveStager {
         }
     }
 
-    private suspend fun CoroutineScope.stageWithinScope(
-        session: BackupArchiveSession,
-        plan: RestorePlan,
-        stagingParent: Path,
-        budget: RestoreStagingBudget,
-        stageId: UUID,
+    private const val CLEANUP_ATTEMPTS = 2
+}
+
+private class StageOperation(
+    private val scope: CoroutineScope,
+    private val session: BackupArchiveSession,
+    private val plan: RestorePlan,
+    private val locations: StageLocations,
+    private val budget: RestoreStagingBudget,
+) {
+    private val operationContext = scope.coroutineContext
+    private val activeCopy = AtomicReference<ActiveCopyResources?>()
+    private var stagedBytes = 0L
+
+    suspend fun run(
         onPartialRootCreated: (Path) -> Unit,
         pendingRestore: AtomicReference<StagedRestore?>,
     ): BackupArchiveStagingResult {
-        if (!session.owns(plan)) {
-            return invalid(BackupArchiveStagingFailure.PLAN_SESSION_MISMATCH)
-        }
-        val locations = StageLocations(stagingParent, stageId)
-        val activeCopy = AtomicReference<Closeable?>()
-        val operationContext = coroutineContext
-        val cancellationWatcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+        val cancellationWatcher = scope.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
                 closeQuietly(activeCopy.getAndSet(null))
             }
         }
-        var result: BackupArchiveStagingResult? = null
+        var result: BackupArchiveStagingResult
         try {
-            val outcome = withContext(Dispatchers.IO) {
-                stageBlocking(
-                    session = session,
-                    plan = plan,
-                    locations = locations,
-                    budget = budget,
-                    operationContext = operationContext,
-                    activeCopy = activeCopy,
-                    onPartialRootCreated = onPartialRootCreated,
-                )
-            }
-            result = when (outcome) {
-                is BlockingStageResult.Invalid -> invalid(outcome.failure, outcome.payloadFailure)
-
-                is BlockingStageResult.Valid -> {
-                    val stagedRestore = StagedRestore(
-                        authority = StagedRestoreAuthority,
-                        root = locations.ready,
-                        components = plan.componentsToStage.map { it.component },
-                        entryCount = outcome.entryCount,
-                        stagedBytes = outcome.stagedBytes,
-                        cleanupRoot = locations.container,
-                    )
-                    pendingRestore.set(stagedRestore)
-                    locations.containerOwned = false
-                    BackupArchiveStagingResult.Valid(stagedRestore)
-                }
-            }
+            val staged = withContext(Dispatchers.IO) { stageBlocking(onPartialRootCreated) }
+            // Until the caller leaves coroutineScope, cancellation still owns this completed tree.
+            pendingRestore.set(staged)
+            locations.containerOwned = false
+            result = BackupArchiveStagingResult.Valid(staged)
         } catch (error: CancellationException) {
             throw error
+        } catch (error: StageFailureException) {
+            result = BackupArchiveStagingResult.Invalid(error.failure, error.payloadFailure)
         } catch (_: Exception) {
-            result = invalid(BackupArchiveStagingFailure.IO_FAILURE)
+            operationContext.ensureActive()
+            result = BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.IO_FAILURE)
         } finally {
             closeQuietly(activeCopy.getAndSet(null))
             withContext(NonCancellable) {
                 cancellationWatcher.cancelAndJoin()
-                if (locations.containerOwned && !cleanupLocations(locations)) {
-                    result = invalid(BackupArchiveStagingFailure.CLEANUP_FAILURE)
+                if (locations.containerOwned && !cleanupLocations()) {
+                    result = BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.CLEANUP_FAILURE)
                 }
             }
         }
-        return result ?: invalid(BackupArchiveStagingFailure.IO_FAILURE)
+        return result
     }
 
-    private fun stageBlocking(
-        session: BackupArchiveSession,
-        plan: RestorePlan,
-        locations: StageLocations,
-        budget: RestoreStagingBudget,
-        operationContext: CoroutineContext,
-        activeCopy: AtomicReference<Closeable?>,
-        onPartialRootCreated: (Path) -> Unit,
-    ): BlockingStageResult = try {
+    private fun stageBlocking(onPartialRootCreated: (Path) -> Unit): StagedRestore {
         operationContext.ensureActive()
         val componentEntries = plan.componentsToStage.flatMap { it.entries }
         val declaredComponentBytes = plan.declaredComponentBytes
-        enforceRuntimeBudget(
-            stagingParent = locations.parent,
-            budget = budget,
-            declaredBytes = declaredComponentBytes,
-        )
+        enforceRuntimeBudget(declaredComponentBytes)
         val tree = SafeStageTree.create(locations)
         onPartialRootCreated(tree.root)
         operationContext.ensureActive()
-        val counter = StageByteCounter(budget.maxBytes)
-        stageEntries(session, componentEntries, tree, counter, operationContext, activeCopy)
-        if (counter.total != declaredComponentBytes) {
+        stageEntries(tree, componentEntries)
+        if (stagedBytes != declaredComponentBytes) {
             failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         }
-        val referencedMedia = referencedClipboardMediaEntries(
-            stagedRoot = tree.root,
-            plan = plan,
-            sourcePackageName = session.archive.metadata.packageName,
-            operationContext = operationContext,
-        )
+
+        val referencedMedia = referencedClipboardMediaEntries(tree.root)
         val declaredMediaBytes = referencedMedia.asSequence().checkedUncompressedBytes()
             ?: failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         if (declaredMediaBytes > ClipboardRestorePayloadLimits.Default.maxTotalMediaBytes) {
@@ -273,62 +237,33 @@ internal object BackupArchiveStager {
         if (declaredStageBytes > budget.maxBytes) {
             failStage(BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED)
         }
-        enforceRuntimeBudget(
-            stagingParent = locations.parent,
-            budget = budget,
-            declaredBytes = declaredMediaBytes,
-        )
-        stageEntries(session, referencedMedia, tree, counter, operationContext, activeCopy)
-        if (counter.total != declaredStageBytes) {
+        enforceRuntimeBudget(declaredMediaBytes)
+        stageEntries(tree, referencedMedia)
+        if (stagedBytes != declaredStageBytes) {
             failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         }
         tree.verifyComplete(operationContext)
         operationContext.ensureActive()
-        publish(locations)
-        BlockingStageResult.Valid(
-            stagedBytes = counter.total,
+        publish()
+        return StagedRestore(
+            authority = StagedRestoreAuthority,
+            root = locations.ready,
+            components = plan.componentsToStage.map { it.component },
             entryCount = componentEntries.size + referencedMedia.size,
+            stagedBytes = stagedBytes,
+            cleanupRoot = locations.container,
         )
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: StageFailureException) {
-        BlockingStageResult.Invalid(error.failure, error.payloadFailure)
-    } catch (_: IOException) {
-        operationContext.ensureActive()
-        BlockingStageResult.Invalid(BackupArchiveStagingFailure.IO_FAILURE)
-    } catch (_: SecurityException) {
-        BlockingStageResult.Invalid(BackupArchiveStagingFailure.IO_FAILURE)
-    } catch (_: RuntimeException) {
-        operationContext.ensureActive()
-        BlockingStageResult.Invalid(BackupArchiveStagingFailure.IO_FAILURE)
     }
 
-    private fun stageEntries(
-        session: BackupArchiveSession,
-        entries: List<ValidatedArchiveEntry>,
-        tree: SafeStageTree,
-        counter: StageByteCounter,
-        operationContext: CoroutineContext,
-        activeCopy: AtomicReference<Closeable?>,
-    ) {
+    private fun stageEntries(tree: SafeStageTree, entries: List<ValidatedArchiveEntry>) {
         entries.forEach { entry ->
             operationContext.ensureActive()
             val staged = session.withEntry(entry) { zipFile, zipEntry ->
                 when (entry.kind) {
-                    ArchiveEntryKind.FILE -> stageFile(
-                        tree = tree,
-                        entry = entry,
-                        input = try {
-                            zipFile.getInputStream(zipEntry)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            failStage(BackupArchiveStagingFailure.ENTRY_DATA_INVALID)
-                        },
-                        counter = counter,
-                        operationContext = operationContext,
-                        activeCopy = activeCopy,
-                    )
+                    ArchiveEntryKind.FILE -> {
+                        val input = readEntry { zipFile.getInputStream(zipEntry) }
+                        stageFile(tree, entry, input)
+                    }
 
                     ArchiveEntryKind.DIRECTORY -> tree.createDirectory(entry.archivePath)
 
@@ -343,27 +278,14 @@ internal object BackupArchiveStager {
         }
     }
 
-    private fun stageFile(
-        tree: SafeStageTree,
-        entry: ValidatedArchiveEntry,
-        input: InputStream,
-        counter: StageByteCounter,
-        operationContext: CoroutineContext,
-        activeCopy: AtomicReference<Closeable?>,
-    ) {
+    private fun stageFile(tree: SafeStageTree, entry: ValidatedArchiveEntry, input: InputStream) {
         input.use {
             tree.openNewFile(entry.archivePath).use { output ->
                 val resources = ActiveCopyResources(input, output)
                 activeCopy.set(resources)
                 try {
                     operationContext.ensureActive()
-                    copyExact(
-                        input = input,
-                        output = output,
-                        entry = entry,
-                        counter = counter,
-                        operationContext = operationContext,
-                    )
+                    copyExact(input, output, entry)
                 } finally {
                     activeCopy.compareAndSet(resources, null)
                 }
@@ -371,59 +293,45 @@ internal object BackupArchiveStager {
         }
     }
 
-    private fun copyExact(
-        input: InputStream,
-        output: FileChannel,
-        entry: ValidatedArchiveEntry,
-        counter: StageByteCounter,
-        operationContext: CoroutineContext,
-    ) {
+    private fun copyExact(input: InputStream, output: FileChannel, entry: ValidatedArchiveEntry) {
         val bytes = ByteArray(COPY_BUFFER_BYTES)
         val checksum = CRC32()
         var entryBytes = 0L
         while (true) {
             operationContext.ensureActive()
-            val readCount = readChunk(input, bytes, operationContext)
+            val readCount = readEntry { input.read(bytes) }
             if (readCount < 0) break
+            if (readCount == 0) failStage(BackupArchiveStagingFailure.ENTRY_DATA_INVALID)
             val readBytes = readCount.toLong()
             if (readBytes > entry.uncompressedSize - entryBytes) {
                 failStage(BackupArchiveStagingFailure.ENTRY_SIZE_MISMATCH)
             }
-            counter.add(readBytes)
-            writeChunk(output, bytes, readCount, operationContext)
+            if (readBytes > budget.maxBytes - stagedBytes) {
+                failStage(BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED)
+            }
+            stagedBytes += readBytes
+            writeChunk(output, bytes, readCount)
             checksum.update(bytes, 0, readCount)
             entryBytes += readBytes
         }
         verifyCopiedEntry(entry, entryBytes, checksum.value)
-        forceOutput(output, operationContext)
+        output.force(true)
     }
 
-    private fun readChunk(input: InputStream, buffer: ByteArray, operationContext: CoroutineContext): Int {
-        val readCount = try {
-            input.read(buffer)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            operationContext.ensureActive()
-            failStage(BackupArchiveStagingFailure.ENTRY_DATA_INVALID)
-        }
-        return readCount.takeIf { it != 0 }
-            ?: failStage(BackupArchiveStagingFailure.ENTRY_DATA_INVALID)
+    private inline fun <T> readEntry(read: () -> T): T = try {
+        read()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        operationContext.ensureActive()
+        failStage(BackupArchiveStagingFailure.ENTRY_DATA_INVALID)
     }
 
-    private fun writeChunk(output: FileChannel, bytes: ByteArray, byteCount: Int, operationContext: CoroutineContext) {
+    private fun writeChunk(output: FileChannel, bytes: ByteArray, byteCount: Int) {
         val buffer = ByteBuffer.wrap(bytes, 0, byteCount)
         while (buffer.hasRemaining()) {
             operationContext.ensureActive()
-            val written = try {
-                output.write(buffer)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                operationContext.ensureActive()
-                failStage(BackupArchiveStagingFailure.IO_FAILURE)
-            }
-            if (written <= 0) {
+            if (output.write(buffer) <= 0) {
                 failStage(BackupArchiveStagingFailure.IO_FAILURE)
             }
         }
@@ -438,16 +346,7 @@ internal object BackupArchiveStager {
         }
     }
 
-    private fun forceOutput(output: FileChannel, operationContext: CoroutineContext) {
-        try {
-            output.force(true)
-        } catch (_: Exception) {
-            operationContext.ensureActive()
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
-        }
-    }
-
-    private fun publish(locations: StageLocations) {
+    private fun publish() {
         if (!Files.notExists(locations.ready, LinkOption.NOFOLLOW_LINKS)) {
             if (Files.exists(locations.ready, LinkOption.NOFOLLOW_LINKS)) {
                 throw existingPathFailure(locations.ready)
@@ -464,15 +363,12 @@ internal object BackupArchiveStager {
             failStage(BackupArchiveStagingFailure.ATOMIC_PUBLISH_UNAVAILABLE)
         } catch (_: FileAlreadyExistsException) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
-        } catch (_: IOException) {
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
-        } catch (_: SecurityException) {
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
         }
     }
 
     // Keep this check conservative instead of evicting unrelated cached data.
-    private fun enforceRuntimeBudget(stagingParent: Path, budget: RestoreStagingBudget, declaredBytes: Long) {
+    private fun enforceRuntimeBudget(declaredBytes: Long) {
+        val stagingParent = locations.parent
         if (budget.maxBytes < 0L || budget.requiredFreeBytes < 0L) {
             failStage(BackupArchiveStagingFailure.INVALID_BUDGET)
         }
@@ -502,20 +398,14 @@ internal object BackupArchiveStager {
         }
     }
 
-    private suspend fun cleanupLocations(locations: StageLocations): Boolean =
-        withContext(NonCancellable + Dispatchers.IO) {
-            deleteTreeNoFollow(locations.container)
-        }
+    private suspend fun cleanupLocations(): Boolean = withContext(NonCancellable + Dispatchers.IO) {
+        deleteTreeNoFollow(locations.container)
+    }
 
     private fun checkedAdd(first: Long, second: Long): Long? =
         first.takeIf { it >= 0L && second >= 0L && it <= Long.MAX_VALUE - second }?.plus(second)
 
-    private fun referencedClipboardMediaEntries(
-        stagedRoot: Path,
-        plan: RestorePlan,
-        sourcePackageName: String,
-        operationContext: CoroutineContext,
-    ): List<ValidatedArchiveEntry> {
+    private fun referencedClipboardMediaEntries(stagedRoot: Path): List<ValidatedArchiveEntry> {
         val selectedTypes = plan.componentsToStage
             .mapNotNullTo(linkedSetOf()) { it.component.clipboardMediaType }
         if (selectedTypes.isEmpty()) return emptyList()
@@ -523,7 +413,7 @@ internal object BackupArchiveStager {
         val references = when (
             val inspection = ClipboardRestorePayload.inspectMediaReferences(
                 stagedRoot = stagedRoot,
-                sourcePackageName = sourcePackageName,
+                sourcePackageName = session.archive.metadata.packageName,
                 selectedTypes = selectedTypes,
                 checkActive = operationContext::ensureActive,
             )
@@ -548,13 +438,9 @@ internal object BackupArchiveStager {
     private fun ValidatedArchiveEntry.clipboardMediaId(): Long? =
         archivePath.removePrefix("${BackupArchive.CLIPBOARD_MEDIA_ROOT}/").toLongOrNull()
 
-    private fun invalid(
-        failure: BackupArchiveStagingFailure,
-        payloadFailure: ClipboardRestorePayloadFailure? = null,
-    ): BackupArchiveStagingResult.Invalid = BackupArchiveStagingResult.Invalid(failure, payloadFailure)
-
-    private const val COPY_BUFFER_BYTES = 64 * 1024
-    private const val CLEANUP_ATTEMPTS = 2
+    private companion object {
+        const val COPY_BUFFER_BYTES = 64 * 1024
+    }
 }
 
 private class SafeStageTree private constructor(val root: Path, private val posix: Boolean) {
@@ -699,33 +585,12 @@ private class SafeStageTree private constructor(val root: Path, private val posi
     }
 }
 
-private class StageByteCounter(private val maxBytes: Long) {
-    var total = 0L
-        private set
-
-    fun add(bytes: Long) {
-        if (bytes < 0L || maxBytes < 0L || bytes > maxBytes - total) {
-            failStage(BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED)
-        }
-        total += bytes
-    }
-}
-
 private class StageLocations(parent: Path, stageId: UUID) {
     val parent: Path = parent.normalize()
     val container: Path = this.parent.resolve(".restore-stage-$stageId")
     val work: Path = container.resolve("work")
     val ready: Path = container.resolve("ready")
     var containerOwned = false
-}
-
-private sealed interface BlockingStageResult {
-    data class Valid(val stagedBytes: Long, val entryCount: Int) : BlockingStageResult
-
-    data class Invalid(
-        val failure: BackupArchiveStagingFailure,
-        val payloadFailure: ClipboardRestorePayloadFailure? = null,
-    ) : BlockingStageResult
 }
 
 private class StageFailureException(
