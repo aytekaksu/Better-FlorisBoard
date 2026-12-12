@@ -13,13 +13,14 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import org.florisboard.lib.compose.stringRes
 
 @Composable
@@ -39,26 +40,13 @@ fun ExtensionHomeScreen(updatesOnly: Boolean = false) = FlorisScreen {
         UpdateBox(extensionIndex = extensionIndex)
         if (updatesOnly) return@content
 
-        Preference(
-            icon = Icons.Default.Palette,
-            title = stringRes(R.string.ext__list__ext_theme),
-            onClick = {
-                navController.navigate(Routes.Ext.List(ExtensionListScreenType.EXT_THEME, false))
-            },
-        )
-        Preference(
-            icon = Icons.Default.Keyboard,
-            title = stringRes(R.string.ext__list__ext_keyboard),
-            onClick = {
-                navController.navigate(Routes.Ext.List(ExtensionListScreenType.EXT_KEYBOARD, false))
-            },
-        )
-        Preference(
-            icon = Icons.Default.Language,
-            title = stringRes(R.string.ext__list__ext_languagepack),
-            onClick = {
-                navController.navigate(Routes.Ext.List(ExtensionListScreenType.EXT_LANGUAGEPACK, false))
-            },
-        )
+        @Composable
+        fun ExtensionList(type: ExtensionListScreenType, icon: ImageVector) {
+            RoutePreference(Routes.Ext.List(type, showUpdate = false), type.titleResId, icon)
+        }
+
+        ExtensionList(ExtensionListScreenType.EXT_THEME, Icons.Default.Palette)
+        ExtensionList(ExtensionListScreenType.EXT_KEYBOARD, Icons.Default.Keyboard)
+        ExtensionList(ExtensionListScreenType.EXT_LANGUAGEPACK, Icons.Default.Language)
     }
 }

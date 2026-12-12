@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.util.launchUrl
@@ -42,7 +42,6 @@ import org.florisboard.lib.compose.stringRes
 fun AboutScreen() = FlorisScreen {
     title = stringRes(R.string.about__title)
 
-    val navController = LocalNavController.current
     val context = LocalContext.current
     val clipboardManager by context.clipboardManager()
 
@@ -103,17 +102,13 @@ fun AboutScreen() = FlorisScreen {
             summary = stringRes(R.string.about__privacy_policy__summary),
             onClick = { context.launchUrl(R.string.florisboard__privacy_policy_url) },
         )
-        Preference(
-            icon = Icons.Outlined.Description,
-            title = stringRes(R.string.about__project_license__title),
+        RoutePreference(
+            Routes.Settings.ProjectLicense, R.string.about__project_license__title, Icons.Outlined.Description,
             summary = stringRes(R.string.about__project_license__summary, "license_name" to "Apache 2.0"),
-            onClick = { navController.navigate(Routes.Settings.ProjectLicense) },
         )
-        Preference(
-            icon = Icons.Outlined.Description,
-            title = stringRes(id = R.string.about__third_party_licenses__title),
-            summary = stringRes(id = R.string.about__third_party_licenses__summary),
-            onClick = { navController.navigate(Routes.Settings.ThirdPartyLicenses) },
+        RoutePreference(
+            Routes.Settings.ThirdPartyLicenses, R.string.about__third_party_licenses__title, Icons.Outlined.Description,
+            summary = stringRes(R.string.about__third_party_licenses__summary),
         )
     }
 }

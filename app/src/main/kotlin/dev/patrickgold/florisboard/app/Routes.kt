@@ -71,19 +71,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-annotation class Deeplink(val path: String)
-
-inline fun <reified T : Any> NavGraphBuilder.composableWithDeepLink(
-    kClass: KClass<T>,
+private inline fun <reified T : Any> NavGraphBuilder.composableWithDeepLink(
+    path: String,
     noinline content: @Composable (AnimatedContentScope.(NavBackStackEntry) -> Unit),
 ) {
-    val deeplink = requireNotNull(kClass.java.getAnnotation(Deeplink::class.java)) {
-        "Route must declare @Deeplink"
-    }
     composable<T>(
-        deepLinks = listOf(navDeepLink<T>(basePath = "ui://florisboard/${deeplink.path}")),
+        deepLinks = listOf(navDeepLink<T>(basePath = "ui://florisboard/$path")),
         content = content,
     )
 }
@@ -96,155 +89,118 @@ object Routes {
 
     object Settings {
         @Serializable
-        @Deeplink("settings/home")
         object Home
 
         @Serializable
-        @Deeplink("settings/localization")
         object Localization
 
         @Serializable
-        @Deeplink("settings/localization/select-locale")
         object SelectLocale
 
         @Serializable
-        @Deeplink("settings/localization/language-pack-manage")
         data class LanguagePackManager(val action: LanguagePackManagerScreenAction)
 
         @Serializable
-        @Deeplink("settings/localization/subtype/add")
         object SubtypeAdd
 
         @Serializable
-        @Deeplink("settings/localization/subtype/edit")
         data class SubtypeEdit(val id: Long)
 
         @Serializable
-        @Deeplink("settings/theme")
         object Theme
 
         @Serializable
-        @Deeplink("settings/theme/manage")
         data class ThemeManager(val action: ThemeManagerScreenAction)
 
         @Serializable
-        @Deeplink("settings/keyboard")
         object Keyboard
 
         @Serializable
-        @Deeplink("settings/keyboard/input-feedback")
         object InputFeedback
 
         @Serializable
-        @Deeplink("settings/smartbar")
         object Smartbar
 
         @Serializable
-        @Deeplink("settings/typing")
         object Typing
 
         @Serializable
-        @Deeplink("settings/typing/autocorrect-plugins")
         object AutocorrectPlugins
 
         @Serializable
-        @Deeplink("settings/typing/autocorrect-plugin-ui")
         object AutocorrectPluginUi
 
         @Serializable
-        @Deeplink("settings/dictionary")
         object Dictionary
 
         @Serializable
-        @Deeplink("settings/dictionary/user-dictionary")
         data class UserDictionary(val type: UserDictionaryType)
 
         @Serializable
-        @Deeplink("settings/gestures")
         object Gestures
 
         @Serializable
-        @Deeplink("settings/clipboard")
         object Clipboard
 
         @Serializable
-        @Deeplink("settings/media")
         object Media
 
         @Serializable
-        @Deeplink("settings/other")
         object Other
 
         @Serializable
-        @Deeplink("settings/other/physical-keyboard")
         object PhysicalKeyboard
 
         @Serializable
-        @Deeplink("settings/other/backup")
         object Backup
 
         @Serializable
-        @Deeplink("settings/other/restore")
         object Restore
 
         @Serializable
-        @Deeplink("settings/about")
         object About
 
         @Serializable
-        @Deeplink("settings/about/project-license")
         object ProjectLicense
 
         @Serializable
-        @Deeplink("settings/about/third-party-licenses")
         object ThirdPartyLicenses
     }
 
     object Devtools {
         @Serializable
-        @Deeplink("devtools")
         object Home
 
         @Serializable
-        @Deeplink("devtools/android/locales")
         object AndroidLocales
 
         @Serializable
-        @Deeplink("devtools/android/settings")
         data class AndroidSettings(val name: String)
 
         @Serializable
-        @Deeplink("export-debug-log")
         object ExportDebugLog
     }
 
     object Ext {
         @Serializable
-        @Deeplink("ext")
         object Home
 
         @Serializable
-        @Deeplink("ext/list")
         data class List(val type: ExtensionListScreenType, val showUpdate: Boolean? = null)
 
         @Serializable
-        @Deeplink("ext/edit")
         data class Edit(val id: String, @SerialName("create") val serialType: String? = null)
 
         @Serializable
-        @Deeplink("ext/export")
         data class Export(val id: String)
 
         @Serializable
-        @Deeplink("ext/import")
         data class Import(val type: ExtensionImportScreenType, val uuid: String? = null)
 
         @Serializable
-        @Deeplink("ext/view")
         data class View(val id: String)
 
         @Serializable
-        @Deeplink("ext/check-updates")
         object CheckUpdates
     }
 
@@ -274,100 +230,99 @@ object Routes {
         ) {
             composable<Setup.Screen> { SetupScreen() }
 
-            composableWithDeepLink(Settings.Home::class) { HomeScreen() }
+            composableWithDeepLink<Settings.Home>("settings/home") { HomeScreen() }
 
-            composableWithDeepLink(Settings.Localization::class) { LocalizationScreen() }
-            composableWithDeepLink(Settings.SelectLocale::class) { SelectLocaleScreen() }
-            composableWithDeepLink(Settings.LanguagePackManager::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.LanguagePackManager>()
-                LanguagePackManagerScreen(payload.action)
+            composableWithDeepLink<Settings.Localization>("settings/localization") { LocalizationScreen() }
+            composableWithDeepLink<Settings.SelectLocale>("settings/localization/select-locale") {
+                SelectLocaleScreen()
             }
-            composableWithDeepLink(Settings.SubtypeAdd::class) { SubtypeEditorScreen(null) }
-            composableWithDeepLink(Settings.SubtypeEdit::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.SubtypeEdit>()
-                SubtypeEditorScreen(payload.id)
+            composableWithDeepLink<Settings.LanguagePackManager>("settings/localization/language-pack-manage") {
+                LanguagePackManagerScreen(it.toRoute<Settings.LanguagePackManager>().action)
             }
-
-            composableWithDeepLink(Settings.Theme::class) { ThemeScreen() }
-            composableWithDeepLink(Settings.ThemeManager::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.ThemeManager>()
-                ThemeManagerScreen(payload.action)
+            composableWithDeepLink<Settings.SubtypeAdd>("settings/localization/subtype/add") {
+                SubtypeEditorScreen(null)
+            }
+            composableWithDeepLink<Settings.SubtypeEdit>("settings/localization/subtype/edit") { entry ->
+                SubtypeEditorScreen(entry.toRoute<Settings.SubtypeEdit>().id)
             }
 
-            composableWithDeepLink(Settings.Keyboard::class) { KeyboardScreen() }
-            composableWithDeepLink(Settings.InputFeedback::class) { InputFeedbackScreen() }
-
-            composableWithDeepLink(Settings.Smartbar::class) { SmartbarScreen() }
-
-            composableWithDeepLink(Settings.Typing::class) { TypingScreen() }
-            composableWithDeepLink(Settings.AutocorrectPlugins::class) { AutocorrectPluginScreen() }
-            composableWithDeepLink(Settings.AutocorrectPluginUi::class) { AutocorrectPluginUiScreen() }
-
-            composableWithDeepLink(Settings.Dictionary::class) { DictionaryScreen() }
-            composableWithDeepLink(Settings.UserDictionary::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.UserDictionary>()
-                UserDictionaryScreen(payload.type, navBackStack)
+            composableWithDeepLink<Settings.Theme>("settings/theme") { ThemeScreen() }
+            composableWithDeepLink<Settings.ThemeManager>("settings/theme/manage") { entry ->
+                ThemeManagerScreen(entry.toRoute<Settings.ThemeManager>().action)
             }
 
-            composableWithDeepLink(Settings.Gestures::class) { GesturesScreen() }
+            composableWithDeepLink<Settings.Keyboard>("settings/keyboard") { KeyboardScreen() }
+            composableWithDeepLink<Settings.InputFeedback>("settings/keyboard/input-feedback") { InputFeedbackScreen() }
 
-            composableWithDeepLink(Settings.Clipboard::class) { ClipboardScreen() }
+            composableWithDeepLink<Settings.Smartbar>("settings/smartbar") { SmartbarScreen() }
 
-            composableWithDeepLink(Settings.Media::class) { MediaScreen() }
+            composableWithDeepLink<Settings.Typing>("settings/typing") { TypingScreen() }
+            composableWithDeepLink<Settings.AutocorrectPlugins>("settings/typing/autocorrect-plugins") {
+                AutocorrectPluginScreen()
+            }
+            composableWithDeepLink<Settings.AutocorrectPluginUi>("settings/typing/autocorrect-plugin-ui") {
+                AutocorrectPluginUiScreen()
+            }
 
-            composableWithDeepLink(Settings.Other::class) { OtherScreen() }
-            composableWithDeepLink(Settings.PhysicalKeyboard::class) { PhysicalKeyboardScreen() }
-            composableWithDeepLink(Settings.Backup::class) { routeEntry ->
+            composableWithDeepLink<Settings.Dictionary>("settings/dictionary") { DictionaryScreen() }
+            composableWithDeepLink<Settings.UserDictionary>("settings/dictionary/user-dictionary") { entry ->
+                UserDictionaryScreen(entry.toRoute<Settings.UserDictionary>().type, entry)
+            }
+
+            composableWithDeepLink<Settings.Gestures>("settings/gestures") { GesturesScreen() }
+
+            composableWithDeepLink<Settings.Clipboard>("settings/clipboard") { ClipboardScreen() }
+
+            composableWithDeepLink<Settings.Media>("settings/media") { MediaScreen() }
+
+            composableWithDeepLink<Settings.Other>("settings/other") { OtherScreen() }
+            composableWithDeepLink<Settings.PhysicalKeyboard>("settings/other/physical-keyboard") {
+                PhysicalKeyboardScreen()
+            }
+            composableWithDeepLink<Settings.Backup>("settings/other/backup") { routeEntry ->
                 BackupScreen(routeEntry)
             }
-            composableWithDeepLink(Settings.Restore::class) { routeEntry ->
+            composableWithDeepLink<Settings.Restore>("settings/other/restore") { routeEntry ->
                 RestoreScreen(routeEntry)
             }
 
-            composableWithDeepLink(Settings.About::class) { AboutScreen() }
-            composableWithDeepLink(Settings.ProjectLicense::class) { ProjectLicenseScreen() }
-            composableWithDeepLink(Settings.ThirdPartyLicenses::class) { ThirdPartyLicensesScreen() }
-
-            composableWithDeepLink(Devtools.Home::class) { DevtoolsScreen() }
-            composableWithDeepLink(Devtools.AndroidLocales::class) { AndroidLocalesScreen() }
-            composableWithDeepLink(Devtools.AndroidSettings::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Devtools.AndroidSettings>()
-                AndroidSettingsScreen(payload.name)
+            composableWithDeepLink<Settings.About>("settings/about") { AboutScreen() }
+            composableWithDeepLink<Settings.ProjectLicense>("settings/about/project-license") { ProjectLicenseScreen() }
+            composableWithDeepLink<Settings.ThirdPartyLicenses>("settings/about/third-party-licenses") {
+                ThirdPartyLicensesScreen()
             }
-            composableWithDeepLink(Devtools.ExportDebugLog::class) { ExportDebugLogScreen() }
 
-            composableWithDeepLink(Ext.Home::class) { ExtensionHomeScreen() }
-            composableWithDeepLink(Ext.List::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.List>()
-                val showUpdate = payload.showUpdate != null && payload.showUpdate
-                ExtensionListScreen(payload.type, showUpdate)
+            composableWithDeepLink<Devtools.Home>("devtools") { DevtoolsScreen() }
+            composableWithDeepLink<Devtools.AndroidLocales>("devtools/android/locales") { AndroidLocalesScreen() }
+            composableWithDeepLink<Devtools.AndroidSettings>("devtools/android/settings") { entry ->
+                AndroidSettingsScreen(entry.toRoute<Devtools.AndroidSettings>().name)
             }
-            composableWithDeepLink(Ext.Edit::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.Edit>()
-                val extensionId = payload.id
-                val serialType = payload.serialType
+            composableWithDeepLink<Devtools.ExportDebugLog>("export-debug-log") { ExportDebugLogScreen() }
+
+            composableWithDeepLink<Ext.Home>("ext") { ExtensionHomeScreen() }
+            composableWithDeepLink<Ext.List>("ext/list") { entry ->
+                val payload = entry.toRoute<Ext.List>()
+                ExtensionListScreen(payload.type, showUpdate = payload.showUpdate == true)
+            }
+            composableWithDeepLink<Ext.Edit>("ext/edit") { entry ->
+                val payload = entry.toRoute<Ext.Edit>()
                 ExtensionEditScreen(
-                    id = extensionId,
-                    createSerialType = serialType.takeIf { !it.isNullOrBlank() },
-                    routeEntry = navBackStack,
+                    id = payload.id,
+                    createSerialType = payload.serialType.takeIf { !it.isNullOrBlank() },
+                    routeEntry = entry,
                 )
             }
-            composableWithDeepLink(Ext.Export::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.Export>()
-                val extensionId = payload.id
-                ExtensionExportScreen(extensionId, navBackStack)
+            composableWithDeepLink<Ext.Export>("ext/export") { entry ->
+                ExtensionExportScreen(entry.toRoute<Ext.Export>().id, entry)
             }
-            composableWithDeepLink(Ext.Import::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.Import>()
-                val uuid = payload.uuid
-                ExtensionImportScreen(payload.type, uuid, navBackStack)
+            composableWithDeepLink<Ext.Import>("ext/import") { entry ->
+                val payload = entry.toRoute<Ext.Import>()
+                ExtensionImportScreen(payload.type, payload.uuid, entry)
             }
-            composableWithDeepLink(Ext.View::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.View>()
-                val extensionId = payload.id
-                ExtensionViewScreen(id = extensionId, routeEntry = navBackStack)
+            composableWithDeepLink<Ext.View>("ext/view") { entry ->
+                ExtensionViewScreen(id = entry.toRoute<Ext.View>().id, routeEntry = entry)
             }
-            composableWithDeepLink(Ext.CheckUpdates::class) {
+            composableWithDeepLink<Ext.CheckUpdates>("ext/check-updates") {
                 ExtensionHomeScreen(updatesOnly = true)
             }
         }

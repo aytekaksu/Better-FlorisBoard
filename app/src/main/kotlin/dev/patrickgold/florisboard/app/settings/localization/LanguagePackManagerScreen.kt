@@ -35,12 +35,12 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.ext.ExtensionImportScreenType
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.lib.compose.FlorisConfirmDeleteDialog
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.Extension
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showLongToast
@@ -77,12 +77,9 @@ fun LanguagePackManagerScreen(action: LanguagePackManagerScreenAction?) = Floris
         FlorisOutlinedBox(
             modifier = Modifier.defaultFlorisOutlinedBox(),
         ) {
-            Preference(
-                onClick = { navController.navigate(
-                    Routes.Ext.Import(ExtensionImportScreenType.EXT_LANGUAGEPACK, null)
-                ) },
-                icon = Icons.AutoMirrored.Filled.Input,
-                title = stringRes(R.string.action__import),
+            RoutePreference(
+                Routes.Ext.Import(ExtensionImportScreenType.EXT_LANGUAGEPACK, null),
+                R.string.action__import, Icons.AutoMirrored.Filled.Input,
             )
         }
         for ((extensionId, ext) in indexedLanguagePacksById) key(extensionId) {
