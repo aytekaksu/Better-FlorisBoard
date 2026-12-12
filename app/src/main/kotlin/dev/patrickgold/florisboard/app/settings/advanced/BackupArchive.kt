@@ -628,10 +628,9 @@ private class ArchiveDescriptorInspector(
         private const val MAX_VERSION_NAME_LENGTH = 128
         private val COMPONENT_ID = Regex("""[a-z][a-z0-9_.-]*""")
 
-        private fun String.containsUnsafeDisplayCharacter(): Boolean =
-            codePoints().anyMatch { codePoint ->
-                Character.isISOControl(codePoint) || isUnsafeDisplayType(Character.getType(codePoint))
-            }
+        private fun String.containsUnsafeDisplayCharacter(): Boolean = codePoints().anyMatch { codePoint ->
+            Character.isISOControl(codePoint) || isUnsafeDisplayType(Character.getType(codePoint))
+        }
 
         private fun isUnsafeDisplayType(type: Int): Boolean = when (type) {
             Character.FORMAT.toInt(),
