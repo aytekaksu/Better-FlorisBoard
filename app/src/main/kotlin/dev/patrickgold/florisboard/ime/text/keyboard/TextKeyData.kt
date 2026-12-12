@@ -22,17 +22,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
-/**
- * Data class which describes a single key and its attributes.
- *
- * @property type The type of the key. Some actions require both [code] and [type] to match in order
- *  to be successfully executed. Defaults to [KeyType.CHARACTER].
- * @property code The UTF-8 encoded code of the character. The code defined here is used as the
- *  data passed to the system. Defaults to 0.
- * @property label The string used to display the key in the UI. Is not used for the actual data
- *  passed to the system. Should normally be the exact same as the [code]. Defaults to an empty
- *  string.
- */
+private fun KeyData.resolveSlot(evaluator: ComputingEvaluator): TextKeyData? =
+    evaluator.slotData(this)?.let { TextKeyData(type, it.code, it.label, groupId, popup) }
+
+private fun StringBuilder.appendValidCodePoint(code: Int) {
+    if (Character.isValidCodePoint(code)) appendCodePoint(code)
+}
+
+/** A Unicode code point or keyboard action. The displayed label may differ from the committed text. */
 @Serializable
 @SerialName("text_key")
 data class TextKeyData(
@@ -42,57 +39,26 @@ data class TextKeyData(
     override val groupId: Int = KeyData.GROUP_DEFAULT,
     override val popup: PopupSet<AbstractKeyData>? = null
 ) : KeyData {
-    override fun compute(evaluator: ComputingEvaluator): KeyData? {
-        return if (evaluator.isSlot(this)) {
-            evaluator.slotData(this)?.let { data ->
-                TextKeyData(type, data.code, data.label, groupId, popup)
-            }
-        } else {
-            this
-        }
-    }
+    override fun compute(evaluator: ComputingEvaluator): KeyData? =
+        if (evaluator.isSlot(this)) resolveSlot(evaluator) else this
 
-    override fun asString(isForDisplay: Boolean): String {
-        return asString(this, isForDisplay)
-    }
+    override fun asString(isForDisplay: Boolean): String = asString(this, isForDisplay)
 
-    override fun toString(): String {
-        return contentFreeString()
-    }
+    override fun toString(): String = contentFreeString()
 
     @Suppress("MemberVisibilityCanBePrivate")
     companion object {
         private val internalKeys = mutableMapOf<Int, TextKeyData>()
 
         fun getCodeInfoAsTextKeyData(code: Int): TextKeyData? {
-            return if (code <= 0) {
-                internalKeys[code]
-            } else {
-                TextKeyData(
-                    type = KeyType.CHARACTER,
-                    code = code,
-                    label = buildString {
-                        try {
-                            appendCodePoint(code)
-                        } catch (_: Throwable) {
-                        }
-                    },
-                )
-            }
+            if (code <= 0) return internalKeys[code]
+            return TextKeyData(code = code, label = buildString { appendValidCodePoint(code) })
         }
 
-        private fun predefinedKey(
-            type: KeyType,
-            code: Int,
-            label: String,
-            groupId: Int = KeyData.GROUP_DEFAULT,
-            popup: PopupSet<AbstractKeyData>? = null,
-            includeInLookup: Boolean = true,
-        ): TextKeyData {
-            val key = TextKeyData(type, code, label, groupId, popup)
-            if (includeInLookup) {
-                check(internalKeys.put(code, key) == null) { "Duplicate predefined key code" }
-            }
+        // Direct constructors below are intentionally absent from the theme editor's code lookup.
+        private fun predefinedKey(type: KeyType, code: Int, label: String): TextKeyData {
+            val key = TextKeyData(type, code, label)
+            check(internalKeys.put(code, key) == null) { "Duplicate predefined key code" }
             return key
         }
 
@@ -135,25 +101,12 @@ data class TextKeyData(
         val CLIPBOARD_CLEAR_HISTORY =
             predefinedKey(KeyType.SYSTEM_GUI, KeyCode.CLIPBOARD_CLEAR_HISTORY, "clipboard_clear_history")
         val CLIPBOARD_CLEAR_FULL_HISTORY =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.CLIPBOARD_CLEAR_FULL_HISTORY,
-                "clipboard_clear_full_history",
-            )
+            predefinedKey(KeyType.SYSTEM_GUI, KeyCode.CLIPBOARD_CLEAR_FULL_HISTORY, "clipboard_clear_full_history")
         val CLIPBOARD_CLEAR_PRIMARY_CLIP =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.CLIPBOARD_CLEAR_PRIMARY_CLIP,
-                "clipboard_clear_primary_clip",
-            )
+            predefinedKey(KeyType.SYSTEM_GUI, KeyCode.CLIPBOARD_CLEAR_PRIMARY_CLIP, "clipboard_clear_primary_clip")
 
         val TOGGLE_FLOATING_WINDOW =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.TOGGLE_FLOATING_WINDOW,
-                "toggle_floating_window",
-                includeInLookup = false,
-            )
+            TextKeyData(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_FLOATING_WINDOW, "toggle_floating_window")
         val TOGGLE_COMPACT_LAYOUT =
             predefinedKey(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_COMPACT_LAYOUT, "toggle_compact_layout")
         val COMPACT_LAYOUT_TO_LEFT =
@@ -161,12 +114,7 @@ data class TextKeyData(
         val COMPACT_LAYOUT_TO_RIGHT =
             predefinedKey(KeyType.SYSTEM_GUI, KeyCode.COMPACT_LAYOUT_TO_RIGHT, "compact_layout_to_right")
         val TOGGLE_RESIZE_MODE =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.TOGGLE_RESIZE_MODE,
-                "toggle_resize_mode",
-                includeInLookup = false,
-            )
+            TextKeyData(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_RESIZE_MODE, "toggle_resize_mode")
 
         val UNDO = predefinedKey(KeyType.SYSTEM_GUI, KeyCode.UNDO, "undo")
         val REDO = predefinedKey(KeyType.SYSTEM_GUI, KeyCode.REDO, "redo")
@@ -186,30 +134,13 @@ data class TextKeyData(
             predefinedKey(KeyType.SYSTEM_GUI, KeyCode.IME_UI_MODE_CLIPBOARD, "ime_ui_mode_clipboard")
 
         val SYSTEM_INPUT_METHOD_PICKER =
-            predefinedKey(
-                KeyType.FUNCTION,
-                KeyCode.SYSTEM_INPUT_METHOD_PICKER,
-                "system_input_method_picker",
-            )
+            predefinedKey(KeyType.FUNCTION, KeyCode.SYSTEM_INPUT_METHOD_PICKER, "system_input_method_picker")
         val SHOW_SUBTYPE_PICKER =
-            predefinedKey(
-                KeyType.FUNCTION,
-                KeyCode.SHOW_SUBTYPE_PICKER,
-                "subtype_picker",
-                includeInLookup = false,
-            )
+            TextKeyData(KeyType.FUNCTION, KeyCode.SHOW_SUBTYPE_PICKER, "subtype_picker")
         val SYSTEM_PREV_INPUT_METHOD =
-            predefinedKey(
-                KeyType.FUNCTION,
-                KeyCode.SYSTEM_PREV_INPUT_METHOD,
-                "system_prev_input_method",
-            )
+            predefinedKey(KeyType.FUNCTION, KeyCode.SYSTEM_PREV_INPUT_METHOD, "system_prev_input_method")
         val SYSTEM_NEXT_INPUT_METHOD =
-            predefinedKey(
-                KeyType.FUNCTION,
-                KeyCode.SYSTEM_NEXT_INPUT_METHOD,
-                "system_next_input_method",
-            )
+            predefinedKey(KeyType.FUNCTION, KeyCode.SYSTEM_NEXT_INPUT_METHOD, "system_next_input_method")
         val IME_SUBTYPE_PICKER =
             predefinedKey(KeyType.FUNCTION, KeyCode.IME_SUBTYPE_PICKER, "ime_subtype_picker")
         val IME_PREV_SUBTYPE =
@@ -226,17 +157,9 @@ data class TextKeyData(
         val VOICE_INPUT = predefinedKey(KeyType.UNSPECIFIED, KeyCode.VOICE_INPUT, "voice_input")
 
         val TOGGLE_SMARTBAR_VISIBILITY =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.TOGGLE_SMARTBAR_VISIBILITY,
-                "toggle_smartbar_visibility",
-            )
+            predefinedKey(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_SMARTBAR_VISIBILITY, "toggle_smartbar_visibility")
         val TOGGLE_ACTIONS_OVERFLOW =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.TOGGLE_ACTIONS_OVERFLOW,
-                "toggle_actions_overflow",
-            )
+            predefinedKey(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_ACTIONS_OVERFLOW, "toggle_actions_overflow")
         val TOGGLE_ACTIONS_EDITOR =
             predefinedKey(KeyType.SYSTEM_GUI, KeyCode.TOGGLE_ACTIONS_EDITOR, "toggle_actions_editor")
         val TOGGLE_INCOGNITO_MODE =
@@ -244,11 +167,7 @@ data class TextKeyData(
         val TOGGLE_AUTOCORRECT =
             predefinedKey(KeyType.FUNCTION, KeyCode.TOGGLE_AUTOCORRECT, "toggle_autocorrect")
         val AUTOCORRECT_PLUGIN_UI =
-            predefinedKey(
-                KeyType.SYSTEM_GUI,
-                KeyCode.AUTOCORRECT_PLUGIN_UI,
-                "autocorrect_plugin_ui",
-            )
+            predefinedKey(KeyType.SYSTEM_GUI, KeyCode.AUTOCORRECT_PLUGIN_UI, "autocorrect_plugin_ui")
     }
 }
 
@@ -264,23 +183,14 @@ class AutoTextKeyData(
     @Transient private val state = AutoLetterState()
 
     override fun compute(evaluator: ComputingEvaluator): KeyData? {
-        return if (evaluator.isSlot(this)) {
-            evaluator.slotData(this)?.let { data ->
-                TextKeyData(type, data.code, data.label, groupId, popup)
-            }
-        } else {
-            state.recomputeIfNecessary(evaluator.subtype.primaryLocale)
-            if (evaluator.state.isUppercase) { state.upper } else { state.lower }
-        }
+        if (evaluator.isSlot(this)) return resolveSlot(evaluator)
+        state.recomputeIfNecessary(evaluator.subtype.primaryLocale)
+        return if (evaluator.state.isUppercase) state.upper else state.lower
     }
 
-    override fun asString(isForDisplay: Boolean): String {
-        return asString(this, isForDisplay)
-    }
+    override fun asString(isForDisplay: Boolean): String = asString(this, isForDisplay)
 
-    override fun toString(): String {
-        return contentFreeString()
-    }
+    override fun toString(): String = contentFreeString()
 
     private inner class AutoLetterState {
         private var locale: FlorisLocale = FlorisLocale.ROOT
@@ -321,36 +231,25 @@ class MultiTextKeyData(
 ) : KeyData {
     @Transient override val code: Int = KeyCode.MULTIPLE_CODE_POINTS
 
-    override fun compute(evaluator: ComputingEvaluator): KeyData {
-        return this
-    }
+    override fun compute(evaluator: ComputingEvaluator): KeyData = this
 
     override fun asString(isForDisplay: Boolean): String {
+        if (isForDisplay) return label
         return buildString {
-            if (isForDisplay) {
-                append(label)
-            } else {
-                for (codePoint in codePoints) {
-                    try { appendCodePoint(codePoint) } catch (_: Throwable) { }
-                }
-            }
+            for (codePoint in codePoints) appendValidCodePoint(codePoint)
         }
     }
 
-    override fun toString(): String {
-        return contentFreeString()
-    }
+    override fun toString(): String = contentFreeString()
 }
 
-internal fun asString(data: KeyData, isForDisplay: Boolean) : String {
-    return buildString {
-        if (isForDisplay || data.code == KeyCode.URI_COMPONENT_TLD || data.code < KeyCode.SPACE) {
-            if (data.code > 0 && Unicode.isNonSpacingMark(data.code) && !data.label.startsWith("◌")) {
-                append("◌")
-            }
-            append(data.label)
-        } else {
-            try { appendCodePoint(data.code) } catch (_: Throwable) { }
-        }
+internal fun asString(data: KeyData, isForDisplay: Boolean): String {
+    if (!isForDisplay && data.code >= KeyCode.SPACE && data.code != KeyCode.URI_COMPONENT_TLD) {
+        return buildString { appendValidCodePoint(data.code) }
+    }
+    return if (data.code > 0 && Unicode.isNonSpacingMark(data.code) && !data.label.startsWith("◌")) {
+        "◌" + data.label
+    } else {
+        data.label
     }
 }

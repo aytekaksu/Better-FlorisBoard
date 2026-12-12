@@ -55,6 +55,14 @@ class TextKeyDataCatalogTest :
             (space === TextKeyData.SPACE) shouldBe false
         }
 
+        test("invalid code points are skipped without losing valid text or the display label") {
+            val invalid = Character.MAX_CODE_POINT + 1
+            TextKeyData.getCodeInfoAsTextKeyData(invalid)?.label shouldBe ""
+            val key = MultiTextKeyData(codePoints = intArrayOf(-1, 0x1F642, invalid, 'a'.code), label = "face")
+            key.asString(isForDisplay = true) shouldBe "face"
+            key.asString(isForDisplay = false) shouldBe "🙂a"
+        }
+
         test("representative catalog metadata remains unchanged") {
             predefinedKeys.map { it.groupId }.distinct() shouldBe listOf(KeyData.GROUP_DEFAULT)
             predefinedKeys.map { it.popup }.distinct() shouldBe listOf(null)

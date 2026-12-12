@@ -60,6 +60,26 @@ class ImeWindowControllerEditorResizeTest :
             }
         }
 
+        test("floating corner drags resize five rows and two Smartbar rows around the opposite corner") {
+            val fixture = floatingEditorFixture()
+            try {
+                fun checkCorner(handle: ImeWindowResizeHandle, offset: DpOffset, left: Dp, bottom: Dp) {
+                    val spec = fixture.spec.resizedBy(offset, handle, rowCount = 5, smartbarRowCount = 2)
+                    val props = spec.shouldBeInstanceOf<ImeWindowSpec.Floating>().props
+                    props.keyboardWidth shouldBe 266.75.dp.plusOrMinus(tolerance)
+                    props.keyboardHeight shouldBe 212.5.dp.plusOrMinus(tolerance)
+                    props.offsetLeft shouldBe left.plusOrMinus(tolerance)
+                    props.offsetBottom shouldBe bottom.plusOrMinus(tolerance)
+                }
+
+                // A 27dp drag changes the stored four-row height by 20dp, but moves the edge by 27dp.
+                checkCorner(ImeWindowResizeHandle.TOP_LEFT, DpOffset(-10.dp, -27.dp), 50.dp, 60.dp)
+                checkCorner(ImeWindowResizeHandle.BOTTOM_RIGHT, DpOffset(10.dp, 27.dp), 60.dp, 33.dp)
+            } finally {
+                fixture.scope.cancel()
+            }
+        }
+
         test("resize handles retain fixed and floating placement") {
             ImeWindowResizeHandle.entries.map { it.alignment } shouldBe listOf(
                 Alignment.CenterStart,

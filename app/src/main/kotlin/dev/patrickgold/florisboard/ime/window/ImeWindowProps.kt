@@ -20,13 +20,12 @@ import kotlinx.serialization.UseSerializers
 import org.florisboard.lib.compose.DpSizeSerializer
 import kotlin.math.sqrt
 
-/**
- * The window props describe the necessary properties for window placement and sizing.
- */
+private fun Dp.constrainedHeight(constraints: ImeWindowConstraints) =
+    takeOrElse { constraints.defaultProps.keyboardHeight }
+        .coerceIn(constraints.minKeyboardHeight, constraints.maxKeyboardHeight)
+
+/** Saved sizes use four keyboard rows and no Smartbar. The window spec scales them for the current layout. */
 sealed interface ImeWindowProps {
-    /**
-     * The keyboard height describes the baseline height the keyboard would have for 4 rows and 0 smartbar rows.
-     */
     val keyboardHeight: Dp
 
     fun keyboardWidth(constraints: ImeWindowConstraints): Dp
@@ -36,29 +35,13 @@ sealed interface ImeWindowProps {
         return constraints.defKeyMarginH * sqrt(factor)
     }
 
-    fun calcKeyMarginV(constraints: ImeWindowConstraints): Dp {
-        val factor = keyboardHeight / constraints.defKeyboardHeight
-        return constraints.defKeyMarginV * sqrt(factor)
-    }
+    fun calcKeyMarginV(constraints: ImeWindowConstraints): Dp =
+        constraints.defKeyMarginV * calcFontScale(constraints)
 
-    fun calcFontScale(constraints: ImeWindowConstraints): Float {
-        val factor = keyboardHeight / constraints.defKeyboardHeight
-        return sqrt(factor)
-    }
+    fun calcFontScale(constraints: ImeWindowConstraints): Float =
+        sqrt(keyboardHeight / constraints.defKeyboardHeight)
 
-    /**
-     * The window props for fixed mode. It assumes the window is docked to the bottom root window edge and
-     * fills the maximum available root window width.
-     *
-     * @property keyboardHeight The baseline keyboard height, which may increase for more layout rows or
-     *  Smartbar configuration. Must be a non-negative real number.
-     * @property paddingLeft The padding from the left window edge to the inner window.
-     *  Must be a non-negative real number.
-     * @property paddingRight The padding from the right window edge to the inner window.
-     *  Must be a non-negative real number.
-     * @property paddingBottom The padding from the bottom window edge to the inner window.
-     *  Must be a non-negative real number.
-     */
+    /** The keyboard fills the space between the left, right and bottom paddings. */
     @Serializable
     data class Fixed(
         override val keyboardHeight: Dp,
@@ -66,34 +49,20 @@ sealed interface ImeWindowProps {
         val paddingRight: Dp,
         val paddingBottom: Dp,
     ) : ImeWindowProps {
-        /**
-         * Constrains the props using given [constraints]. This function ensures that the props do not push
-         * the window out of the root window, which would render the IME non-interactive.
-         */
+        /** Keep the keyboard on screen. When space runs out, preserve the left padding first. */
         fun constrained(constraints: ImeWindowConstraints.Fixed): Fixed {
             val rootBounds = constraints.rootBounds
-            val defaultProps = constraints.defaultProps
-            val newKeyboardHeight = keyboardHeight
-                .takeOrElse { defaultProps.keyboardHeight }
-                .coerceIn(constraints.minKeyboardHeight, constraints.maxKeyboardHeight)
-            var newPaddingLeft = paddingLeft
-                .takeOrElse { constraints.defPaddingHorizontal }
-                .coerceIn(0.dp, rootBounds.width)
-            var newPaddingRight = paddingRight
-                .takeOrElse { 0.dp }
-                .coerceIn(0.dp, rootBounds.width)
-            val newPaddingHorizontal = (newPaddingLeft + newPaddingRight)
-                .coerceIn(constraints.minPaddingHorizontal, constraints.maxPaddingHorizontal)
-            newPaddingLeft = newPaddingHorizontal.coerceAtMost(newPaddingLeft)
-            newPaddingRight = newPaddingHorizontal - newPaddingLeft
-            val newPaddingBottom = paddingBottom
-                .takeOrElse { 0.dp }
-                .coerceIn(0.dp, constraints.maxKeyboardHeight - newKeyboardHeight)
+            val height = keyboardHeight.constrainedHeight(constraints)
+            val left = paddingLeft.takeOrElse { constraints.defPaddingHorizontal }.coerceIn(0.dp, rootBounds.width)
+            val right = paddingRight.takeOrElse { 0.dp }.coerceIn(0.dp, rootBounds.width)
+            val horizontal = (left + right).coerceIn(constraints.minPaddingHorizontal, constraints.maxPaddingHorizontal)
+            val boundedLeft = horizontal.coerceAtMost(left)
             return Fixed(
-                keyboardHeight = newKeyboardHeight,
-                paddingLeft = newPaddingLeft,
-                paddingRight = newPaddingRight,
-                paddingBottom = newPaddingBottom,
+                keyboardHeight = height,
+                paddingLeft = boundedLeft,
+                paddingRight = horizontal - boundedLeft,
+                paddingBottom = paddingBottom.takeOrElse { 0.dp }
+                    .coerceIn(0.dp, constraints.maxKeyboardHeight - height),
             )
         }
 
@@ -103,18 +72,7 @@ sealed interface ImeWindowProps {
         }
     }
 
-    /**
-     * The window props for floating mode. It assumes the window can be freely placed within the root window.
-     *
-     * @property keyboardHeight The baseline keyboard height, which may increase for more layout rows or
-     *  Smartbar configuration. Must be a non-negative real number.
-     * @property keyboardWidth The keyboard width, which is fixed and cannot increase.
-     *  Must be a non-negative real number.
-     * @property offsetLeft The offset from the left root window edge to the left window edge.
-     *  Must be a non-negative real number.
-     * @property offsetBottom The offset from the bottom root window edge to the bottom window edge.
-     *  Must be a non-negative real number.
-     */
+    /** Floating offsets are measured from the left and bottom edges of the root. */
     @Serializable
     data class Floating(
         override val keyboardHeight: Dp,
@@ -122,29 +80,18 @@ sealed interface ImeWindowProps {
         val offsetLeft: Dp,
         val offsetBottom: Dp,
     ) : ImeWindowProps {
-        /**
-         * Constrains the props using given [constraints]. This function ensures that the props do not push
-         * the window out of the root window, which would render the IME non-interactive.
-         */
         fun constrained(constraints: ImeWindowConstraints.Floating): Floating {
             val defaultProps = constraints.defaultProps
-            val newKeyboardHeight = keyboardHeight
-                .takeOrElse { defaultProps.keyboardHeight }
-                .coerceIn(constraints.minKeyboardHeight, constraints.maxKeyboardHeight)
-            val newKeyboardWidth = keyboardWidth
-                .takeOrElse { defaultProps.keyboardWidth }
+            val height = keyboardHeight.constrainedHeight(constraints)
+            val width = keyboardWidth.takeOrElse { defaultProps.keyboardWidth }
                 .coerceIn(constraints.minKeyboardWidth, constraints.maxKeyboardWidth)
-            val newOffsetLeft = offsetLeft
-                .takeOrElse { defaultProps.offsetLeft }
-                .coerceIn(0.dp, constraints.rootBounds.width - newKeyboardWidth)
-            val newOffsetBottom = offsetBottom
-                .takeOrElse { defaultProps.offsetBottom }
-                .coerceIn(0.dp, constraints.rootBounds.height - newKeyboardHeight)
             return Floating(
-                keyboardHeight = newKeyboardHeight,
-                keyboardWidth = newKeyboardWidth,
-                offsetLeft = newOffsetLeft,
-                offsetBottom = newOffsetBottom,
+                keyboardHeight = height,
+                keyboardWidth = width,
+                offsetLeft = offsetLeft.takeOrElse { defaultProps.offsetLeft }
+                    .coerceIn(0.dp, constraints.rootBounds.width - width),
+                offsetBottom = offsetBottom.takeOrElse { defaultProps.offsetBottom }
+                    .coerceIn(0.dp, constraints.rootBounds.height - height),
             )
         }
 
