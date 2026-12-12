@@ -116,19 +116,15 @@ class CacheManager(context: Context) {
     val backupAndRestore = WorkspacesContainer(BackupAndRestoreDirName) { BackupAndRestoreWorkspace(it) }
     private val importerJanitor = ImportWorkspaceJanitor(workspaceCleanupScope) { directory ->
         synchronized(importer) {
-            if (importer.getWorkspaceByUuid(directory.name) != null || Files.isSymbolicLink(directory.toPath())) {
-                false
-            } else {
-                !directory.exists() || directory.deleteRecursively()
-            }
+            importer.getWorkspaceByUuid(directory.name) == null &&
+                !Files.isSymbolicLink(directory.toPath()) &&
+                (!directory.exists() || directory.deleteRecursively())
         }
     }
 
     internal fun queueFailedImporterCleanup(workspace: ImporterWorkspace) {
         val directory = workspace.dir
-        if (directory.parentFile == importer.dir &&
-            runCatching { UUID.fromString(directory.name).toString() == directory.name }.getOrDefault(false)
-        ) {
+        if (directory.parentFile == importer.dir && isCanonicalWorkspaceId(directory.name)) {
             importerJanitor.enqueue(directory)
         }
     }
@@ -305,7 +301,7 @@ class CacheManager(context: Context) {
 
         fun isOpen() = dir.exists()
 
-        fun isClosed() = !dir.exists()
+        fun isClosed() = !isOpen()
 
         /** Only the current owner may use its files; serialize with creation and close. Call off Main. */
         internal fun <R> withOpenFileOperation(block: () -> R): R? = synchronized(container) {
@@ -318,14 +314,8 @@ class CacheManager(context: Context) {
                 try {
                     val registered = container.getWorkspaceByUuid(uuid)
                     if (registered == null || registered === this) {
-                        repeat(2) {
-                            if (dir.exists()) {
-                                dir.deleteRecursively()
-                            }
-                        }
-                        if (dir.exists()) {
-                            throw IOException("Unable to delete private workspace.")
-                        }
+                        repeat(2) { if (dir.exists()) dir.deleteRecursively() }
+                        if (dir.exists()) throw IOException("Unable to delete private workspace.")
                     }
                     cleanupComplete = true
                 } finally {
@@ -444,12 +434,8 @@ class CacheManager(context: Context) {
         override fun close() {
             synchronized(backupAndRestore) {
                 val sessionToClose = synchronized(restoreSessionGuard) {
-                    if (restoreLifecycleClosed) {
-                        null
-                    } else {
-                        restoreLifecycleClosed = true
-                        currentRestoreSession.also { currentRestoreSession = null }
-                    }
+                    restoreLifecycleClosed = true
+                    currentRestoreSession.also { currentRestoreSession = null }
                 }
                 try {
                     sessionToClose?.close()

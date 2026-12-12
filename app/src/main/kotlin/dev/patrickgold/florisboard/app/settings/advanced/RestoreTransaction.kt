@@ -59,7 +59,6 @@ internal class RestoreTransactionRollbackException(
 internal object RestoreTransaction {
     private const val SCRATCH_CONTAINER_NAME = ".restore-transactions"
     private const val SCRATCH_PREFIX = "restore-"
-    private const val ROLLBACK_ATTEMPTS = 2
     private val transactionLock = Mutex()
 
     suspend fun execute(
@@ -75,105 +74,54 @@ internal object RestoreTransaction {
         validatePlans(scratchParent, preferences, directories)
         transactionLock.withLock {
             ExtensionManager.withStorageMutation {
-                executeLocked(
-                    scratchParent = scratchParent,
-                    eraseExisting = eraseExisting,
-                    preferences = preferences,
-                    directories = directories,
-                    finalCommit = finalCommit,
-                )
+                val scratch = RestoreScratch.create(scratchParent)
+                val result = runCatching {
+                    val prepared = scratch.prepare(preferences, directories)
+                    currentCoroutineContext().ensureActive()
+                    withContext(NonCancellable) {
+                        scratch.commitOrRollback(eraseExisting, preferences, prepared, finalCommit)
+                    }
+                }
+                withContext(NonCancellable) { scratch.close(result.exceptionOrNull()) }
+                result.getOrThrow()
             }
         }
     }
 
-    private suspend fun executeLocked(
-        scratchParent: Path,
-        eraseExisting: Boolean,
+    private suspend fun RestoreScratch.prepare(
         preferences: RestorePreferenceTransaction?,
         directories: List<RestoreDirectoryTransaction>,
-        finalCommit: suspend () -> Unit,
-    ) {
-        var scratch: RestoreScratch? = null
-        var operationFailure: Throwable? = null
-        try {
-            scratch = RestoreScratch.create(scratchParent)
-            val stagedPreference = preferences?.let { plan ->
-                val destination = scratch.incoming.resolve("preferences.jetpref")
-                ZipUtils.copyFileNoFollow(
-                    srcFile = plan.stagedSource.toFile(),
-                    dstFile = destination.toFile(),
-                )
-                destination
-            }
-            val stagedDirectories = directories.mapIndexed { index, plan ->
-                val destination = scratch.incoming.resolve("tree-$index")
-                ZipUtils.copyDirectoryNoFollow(
-                    srcDir = plan.stagedSource.toFile(),
-                    dstDir = destination.toFile(),
-                )
-                plan.copy(stagedSource = destination)
-            }
-
-            val preferenceSnapshot = preferences?.let { plan ->
-                val destination = scratch.snapshots.resolve("preferences.jetpref")
-                plan.snapshot(destination)
-                requireRegularFileNoFollow(destination)
-                destination
-            }
-            val preparedDirectories = stagedDirectories.mapIndexed { index, staged ->
-                val liveExists = Files.exists(staged.liveTarget, LinkOption.NOFOLLOW_LINKS)
-                val destination = scratch.snapshots.resolve("tree-$index")
-                ZipUtils.copyDirectoryNoFollow(
-                    srcDir = staged.liveTarget.toFile(),
-                    dstDir = destination.toFile(),
-                    allowMissing = true,
-                )
-                PreparedDirectory(
-                    stagedSource = staged.stagedSource,
-                    liveTarget = staged.liveTarget,
-                    snapshot = destination,
-                    originallyExisted = liveExists,
-                )
-            }
-            val preparedPreference = preferences?.let { plan ->
-                val destination = scratch.incoming.resolve("canonical-preferences.jetpref")
-                val staged = requireNotNull(stagedPreference)
-                val snapshot = requireNotNull(preferenceSnapshot)
-                plan.prepare(staged, snapshot, destination)
-                requireRegularFileNoFollow(destination)
-                PreparedPreference(destination, snapshot, plan.apply, plan.rollback)
-            }
-
-            currentCoroutineContext().ensureActive()
-            withContext(NonCancellable) {
-                commitOrRollback(
-                    eraseExisting = eraseExisting,
-                    preference = preparedPreference,
-                    directories = preparedDirectories,
-                    finalCommit = finalCommit,
-                )
-            }
-        } catch (failure: Throwable) {
-            operationFailure = failure
-            throw failure
-        } finally {
-            withContext(NonCancellable) {
-                try {
-                    scratch?.close()
-                } catch (cleanupFailure: Throwable) {
-                    val original = operationFailure
-                    if (original != null) {
-                        original.addSuppressed(cleanupFailure)
-                    }
-                    // StagedRestore later removes the enclosing private container.
-                }
-            }
+    ): List<PreparedDirectory> {
+        // Finish copying every incoming component before taking live snapshots.
+        if (preferences != null) {
+            ZipUtils.copyFileNoFollow(preferences.stagedSource.toFile(), stagedPreference.toFile())
         }
+        val staged = directories.mapIndexed { index, plan ->
+            val destination = incoming.resolve("tree-$index")
+            ZipUtils.copyDirectoryNoFollow(plan.stagedSource.toFile(), destination.toFile())
+            plan.copy(stagedSource = destination)
+        }
+
+        if (preferences != null) {
+            preferences.snapshot(preferenceSnapshot)
+            requireRegularFileNoFollow(preferenceSnapshot)
+        }
+        val prepared = staged.mapIndexed { index, plan ->
+            val existed = Files.exists(plan.liveTarget, LinkOption.NOFOLLOW_LINKS)
+            val snapshot = snapshots.resolve("tree-$index")
+            ZipUtils.copyDirectoryNoFollow(plan.liveTarget.toFile(), snapshot.toFile(), allowMissing = true)
+            PreparedDirectory(plan.stagedSource, plan.liveTarget, snapshot, existed)
+        }
+        if (preferences != null) {
+            preferences.prepare(stagedPreference, preferenceSnapshot, canonicalPreference)
+            requireRegularFileNoFollow(canonicalPreference)
+        }
+        return prepared
     }
 
-    private suspend fun commitOrRollback(
+    private suspend fun RestoreScratch.commitOrRollback(
         eraseExisting: Boolean,
-        preference: PreparedPreference?,
+        preference: RestorePreferenceTransaction?,
         directories: List<PreparedDirectory>,
         finalCommit: suspend () -> Unit,
     ) {
@@ -181,8 +129,8 @@ internal object RestoreTransaction {
         val undo = mutableListOf<suspend () -> Unit>()
         try {
             preference?.let { plan ->
-                undo.add { plan.rollback(plan.snapshot) }
-                plan.apply(plan.stagedSource)
+                undo.add { plan.rollback(preferenceSnapshot) }
+                plan.apply(canonicalPreference)
             }
             directories.forEach { directory ->
                 undo.add { restoreDirectory(directory) }
@@ -190,10 +138,7 @@ internal object RestoreTransaction {
             }
             finalCommit()
         } catch (failure: Throwable) {
-            val rollbackFailures = mutableListOf<Throwable>()
-            for (rollback in undo.asReversed()) {
-                retryRollback(rollbackFailures, rollback)
-            }
+            val rollbackFailures = undo.asReversed().mapNotNull { rollbackWithRetry(it) }
             if (rollbackFailures.isNotEmpty()) {
                 throw RestoreTransactionRollbackException(failure, rollbackFailures)
             }
@@ -210,10 +155,7 @@ internal object RestoreTransaction {
         } else {
             clearMergeCollisions(source, target)
         }
-        ZipUtils.copyDirectoryNoFollow(
-            srcDir = source.toFile(),
-            dstDir = target.toFile(),
-        )
+        ZipUtils.copyDirectoryNoFollow(source.toFile(), target.toFile())
     }
 
     private fun restoreDirectory(directory: PreparedDirectory) {
@@ -227,10 +169,7 @@ internal object RestoreTransaction {
         }
         if (directory.originallyExisted) {
             ensureTargetDirectory(target)
-            ZipUtils.copyDirectoryNoFollow(
-                srcDir = directory.snapshot.toFile(),
-                dstDir = target.toFile(),
-            )
+            ZipUtils.copyDirectoryNoFollow(directory.snapshot.toFile(), target.toFile())
         } else if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
             deleteTreeNoFollow(target, preserveRoot = false)
         }
@@ -402,32 +341,10 @@ internal object RestoreTransaction {
             LinkOption.NOFOLLOW_LINKS,
         )
 
-    private suspend fun retryRollback(
-        failures: MutableList<Throwable>,
-        block: suspend () -> Unit,
-    ) {
-        var firstFailure: Throwable? = null
-        repeat(ROLLBACK_ATTEMPTS) { attempt ->
-            try {
-                block()
-                return
-            } catch (failure: Throwable) {
-                if (attempt + 1 == ROLLBACK_ATTEMPTS) {
-                    firstFailure?.let(failure::addSuppressed)
-                    failures += failure
-                } else {
-                    firstFailure = failure
-                }
-            }
-        }
+    private suspend fun rollbackWithRetry(block: suspend () -> Unit): Throwable? {
+        val firstFailure = runCatching { block() }.exceptionOrNull() ?: return null
+        return runCatching { block() }.exceptionOrNull()?.apply { addSuppressed(firstFailure) }
     }
-
-    private data class PreparedPreference(
-        val stagedSource: Path,
-        val snapshot: Path,
-        val apply: suspend (Path) -> Unit,
-        val rollback: suspend (Path) -> Unit,
-    )
 
     private class PreparedDirectory(
         val stagedSource: Path,
@@ -447,24 +364,16 @@ internal object RestoreTransaction {
         val incoming: Path,
         val snapshots: Path,
     ) {
-        fun close() {
-            var cleanupFailure: Throwable? = null
-            try {
-                deleteTreeNoFollow(root, preserveRoot = false)
-            } catch (failure: Throwable) {
-                cleanupFailure = failure
-            }
-            try {
-                Files.deleteIfExists(container)
-            } catch (failure: Throwable) {
-                val original = cleanupFailure
-                if (original == null) {
-                    cleanupFailure = failure
-                } else {
-                    original.addSuppressed(failure)
-                }
-            }
-            cleanupFailure?.let { throw it }
+        val stagedPreference = incoming.resolve("preferences.jetpref")
+        val preferenceSnapshot = snapshots.resolve("preferences.jetpref")
+        val canonicalPreference = incoming.resolve("canonical-preferences.jetpref")
+
+        fun close(operationFailure: Throwable?) {
+            val rootFailure = runCatching { deleteTreeNoFollow(root, preserveRoot = false) }.exceptionOrNull()
+            val containerFailure = runCatching { Files.deleteIfExists(container) }.exceptionOrNull()
+            if (rootFailure != null && containerFailure != null) rootFailure.addSuppressed(containerFailure)
+            // Cleanup cannot undo a successful commit. StagedRestore also removes the enclosing container.
+            (rootFailure ?: containerFailure)?.let { operationFailure?.addSuppressed(it) }
         }
 
         companion object {

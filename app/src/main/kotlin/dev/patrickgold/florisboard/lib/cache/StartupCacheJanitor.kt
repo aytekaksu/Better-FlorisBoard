@@ -64,7 +64,7 @@ internal class StartupCacheJanitor(private val cacheRoot: Path) {
         }
         for (owner in WORKSPACE_ROOTS) {
             visitChildren(cacheRoot.resolve(owner)) { child ->
-                if (isCanonicalUuid(child.fileName.toString()) &&
+                if (isCanonicalWorkspaceId(child.fileName.toString()) &&
                     Files.isDirectory(child, NOFOLLOW_LINKS)
                 ) {
                     removeDirectory(child)
@@ -83,7 +83,7 @@ internal class StartupCacheJanitor(private val cacheRoot: Path) {
         visitChildren(cacheRoot) { child ->
             val name = child.fileName.toString()
             val isEditorStage = name.startsWith(EDITOR_PREFIX) &&
-                isCanonicalUuid(name.removePrefix(EDITOR_PREFIX))
+                isCanonicalWorkspaceId(name.removePrefix(EDITOR_PREFIX))
             if (Files.isDirectory(child, NOFOLLOW_LINKS) &&
                 (isEditorStage || EXPORT_WORKSPACE.matches(name))
             ) {
@@ -93,53 +93,42 @@ internal class StartupCacheJanitor(private val cacheRoot: Path) {
         return StartupCacheCleanupReport(removed, failures)
     }
 
-    private fun visitChildren(root: Path, visit: (Path) -> Unit) {
+    private inline fun attempt(block: () -> Unit) {
         try {
-            if (!Files.isDirectory(root, NOFOLLOW_LINKS)) return
-            Files.newDirectoryStream(root).use { children ->
-                children.forEach(visit)
-            }
+            block()
         } catch (_: Exception) {
             failures++
         }
     }
 
-    private fun removeFile(path: Path) {
-        try {
-            if (Files.isRegularFile(path, NOFOLLOW_LINKS) && Files.deleteIfExists(path)) {
-                removed++
-            }
-        } catch (_: Exception) {
-            failures++
-        }
+    private fun visitChildren(root: Path, visit: (Path) -> Unit) = attempt {
+        if (!Files.isDirectory(root, NOFOLLOW_LINKS)) return@attempt
+        Files.newDirectoryStream(root).use { children -> children.forEach(visit) }
     }
 
-    private fun removeDirectory(path: Path) {
-        try {
-            if (!Files.isDirectory(path, NOFOLLOW_LINKS)) return
-            Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
-                override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                    // Never follow or remove a link, even one nested in a known workspace.
-                    if (!attributes.isSymbolicLink && !Files.isSymbolicLink(file)) {
-                        Files.deleteIfExists(file)
-                    }
-                    return FileVisitResult.CONTINUE
+    private fun removeFile(path: Path) = attempt {
+        if (Files.isRegularFile(path, NOFOLLOW_LINKS) && Files.deleteIfExists(path)) removed++
+    }
+
+    private fun removeDirectory(path: Path) = attempt {
+        if (!Files.isDirectory(path, NOFOLLOW_LINKS)) return@attempt
+        Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
+            override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                // Never follow or remove a link, even one nested in a known workspace.
+                if (!attributes.isSymbolicLink && !Files.isSymbolicLink(file)) {
+                    Files.deleteIfExists(file)
                 }
+                return FileVisitResult.CONTINUE
+            }
 
-                override fun postVisitDirectory(directory: Path, error: java.io.IOException?): FileVisitResult {
-                    if (error != null) throw error
-                    if (!Files.isSymbolicLink(directory)) Files.delete(directory)
-                    return FileVisitResult.CONTINUE
-                }
-            })
-            removed++
-        } catch (_: Exception) {
-            failures++
-        }
+            override fun postVisitDirectory(directory: Path, error: java.io.IOException?): FileVisitResult {
+                if (error != null) throw error
+                if (!Files.isSymbolicLink(directory)) Files.delete(directory)
+                return FileVisitResult.CONTINUE
+            }
+        })
+        removed++
     }
-
-    private fun isCanonicalUuid(name: String): Boolean =
-        runCatching { UUID.fromString(name).toString() == name }.getOrDefault(false)
 
     private companion object {
         val WORKSPACE_ROOTS = listOf("importer", "exporter", "editor", "backup-and-restore")
@@ -154,3 +143,6 @@ internal class StartupCacheJanitor(private val cacheRoot: Path) {
         val STAGED_FILE = Regex("\\.clipboard-provider-.+\\.partial")
     }
 }
+
+internal fun isCanonicalWorkspaceId(name: String): Boolean =
+    runCatching { UUID.fromString(name).toString() == name }.getOrDefault(false)
