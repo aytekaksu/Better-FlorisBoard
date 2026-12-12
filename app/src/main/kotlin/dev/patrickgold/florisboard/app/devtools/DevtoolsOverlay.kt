@@ -74,8 +74,8 @@ fun DevtoolsOverlay(modifier: Modifier = Modifier) {
             if (devtoolsEnabled && showInputStateOverlay) {
                 DevtoolsInputStateOverlay()
             }
-            if (debugLayoutResult?.allLayoutsSuccess() == false) {
-                DevtoolsLastLayoutComputationOverlay(debugLayoutResult)
+            debugLayoutResult?.takeUnless { it.allLayoutsSuccess() }?.let {
+                DevtoolsLastLayoutComputationOverlay(it)
             }
             if (devtoolsEnabled && showInlineAutofillOverlay && AndroidVersion.ATLEAST_API30_R) {
                 DevtoolsInlineAutofillOverlay()
@@ -146,30 +146,22 @@ private fun DevtoolsInputStateOverlay() {
 }
 
 @Composable
-private fun DevtoolsLastLayoutComputationOverlay(debugLayoutResult: DebugLayoutComputationResult?) {
+private fun DevtoolsLastLayoutComputationOverlay(debugLayoutResult: DebugLayoutComputationResult) {
     @Composable
-    fun PrintResult(result: Result<CachedLayout?>) {
-        if (result.isSuccess) {
-            DevtoolsText(text = "loaded: ${result.getOrNull()?.name}")
-        } else {
-            DevtoolsText(text = "error: ${failureClassName(result.exceptionOrNull())}")
+    fun PrintResult(title: String, result: Result<CachedLayout?>) {
+        DevtoolsSubGroup(title = title) {
+            if (result.isSuccess) {
+                DevtoolsText(text = "loaded: ${result.getOrNull()?.name}")
+            } else {
+                DevtoolsText(text = "error: ${failureClassName(result.exceptionOrNull())}")
+            }
         }
     }
 
     DevtoolsOverlayBox(title = "Last layout computation") {
-        if (debugLayoutResult == null) {
-            DevtoolsText(text = "No layout computation result available.")
-            return@DevtoolsOverlayBox
-        }
-        DevtoolsSubGroup(title = "main") {
-            PrintResult(debugLayoutResult.main)
-        }
-        DevtoolsSubGroup(title = "mod") {
-            PrintResult(debugLayoutResult.mod)
-        }
-        DevtoolsSubGroup(title = "ext") {
-            PrintResult(debugLayoutResult.ext)
-        }
+        PrintResult("main", debugLayoutResult.main)
+        PrintResult("mod", debugLayoutResult.mod)
+        PrintResult("ext", debugLayoutResult.ext)
     }
 }
 

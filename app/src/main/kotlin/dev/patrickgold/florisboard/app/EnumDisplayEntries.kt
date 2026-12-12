@@ -8,6 +8,7 @@ package dev.patrickgold.florisboard.app
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.settings.theme.DisplayKbdAfterDialogs
 import dev.patrickgold.florisboard.app.settings.theme.SnyggLevel
@@ -42,26 +43,18 @@ import dev.patrickgold.florisboard.ime.window.KeyboardContentScaleMode
 import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.model.PreferenceDataEvaluator
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
-import dev.patrickgold.jetpref.datastore.ui.ListPreferenceEntriesScope
 import dev.patrickgold.jetpref.datastore.ui.ListPreferenceEntry
 import dev.patrickgold.jetpref.datastore.ui.listPrefEntries
 import dev.patrickgold.jetpref.material.ui.ColorRepresentation
 import org.florisboard.lib.compose.stringRes
-import org.florisboard.lib.kotlin.curlyFormat
 import kotlin.reflect.KClass
 
 private const val DEFAULT = ""
 
-@Composable
-private fun <V : Any> ListPreferenceEntriesScope<V>.ResourceEntry(
-    key: V,
-    @StringRes labelRes: Int,
-) = entry(key = key, label = stringRes(labelRes))
-
 private fun <V : Any> resourceEntries(vararg entries: Pair<V, Int>): @Composable () -> List<ListPreferenceEntry<V>> = {
     listPrefEntries {
         for ((key, labelRes) in entries) {
-            ResourceEntry(key, labelRes)
+            entry(key = key, label = stringRes(labelRes))
         }
     }
 }
@@ -125,25 +118,21 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
             R.string.enum__clipboard_sync_behavior__all_events__description),
     ),
     ColorRepresentation::class to DEFAULT to {
-        listPrefEntries {
-            entry(
-                key = ColorRepresentation.HEX,
-                label = stringRes(R.string.enum__color_representation__hex),
-                description = stringRes(R.string.general__example_given).curlyFormat("example" to "#4caf50ff"),
-                showDescriptionOnlyIfSelected = true,
-            )
-            entry(
-                key = ColorRepresentation.RGB,
-                label = stringRes(R.string.enum__color_representation__rgb),
-                description = stringRes(R.string.general__example_given).curlyFormat("example" to "rgba(76, 175, 80, 1.0)"),
-                showDescriptionOnlyIfSelected = true,
-            )
-            entry(
-                key = ColorRepresentation.HSV,
-                label = stringRes(R.string.enum__color_representation__hsv),
-                description = stringRes(R.string.general__example_given).curlyFormat("example" to "hsva(122, 56, 68, 1.0)"),
-                showDescriptionOnlyIfSelected = true,
-            )
+        listPrefEntries<ColorRepresentation> {
+            // Each pass populates a fresh list.
+            @NonRestartableComposable
+            @Composable
+            fun Example(key: ColorRepresentation, @StringRes label: Int, example: String) {
+                entry(
+                    key = key,
+                    label = stringRes(label),
+                    description = stringRes(R.string.general__example_given, "example" to example),
+                    showDescriptionOnlyIfSelected = true,
+                )
+            }
+            Example(ColorRepresentation.HEX, R.string.enum__color_representation__hex, "#4caf50ff")
+            Example(ColorRepresentation.RGB, R.string.enum__color_representation__rgb, "rgba(76, 175, 80, 1.0)")
+            Example(ColorRepresentation.HSV, R.string.enum__color_representation__hsv, "hsva(122, 56, 68, 1.0)")
         }
     },
     DisplayKbdAfterDialogs::class to DEFAULT to describedResourceEntries(

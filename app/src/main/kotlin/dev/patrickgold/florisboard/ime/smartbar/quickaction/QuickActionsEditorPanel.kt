@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -51,6 +50,7 @@ import dev.patrickgold.florisboard.lib.toIntOffset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showLongToast
+import org.florisboard.lib.compose.header
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggColumn
@@ -251,6 +251,11 @@ fun QuickActionsEditorPanel(registerCloseRequest: ((() -> Unit)?) -> Unit) {
         }
     }
 
+    @Composable
+    fun EditorTile(action: QuickAction, modifier: Modifier) {
+        QuickActionButton(action, evaluator, modifier, type = QuickActionBarType.EDITOR_TILE)
+    }
+
     SnyggColumn(elementName = FlorisImeUi.SmartbarActionsEditor.elementName, modifier = Modifier.safeDrawingPadding()) {
         SnyggRow(
             elementName = FlorisImeUi.SmartbarActionsEditorHeader.elementName,
@@ -291,34 +296,20 @@ fun QuickActionsEditorPanel(registerCloseRequest: ((() -> Unit)?) -> Unit) {
                 columns = GridCells.Adaptive(FlorisImeSizing.smartbarHeight * 1.8f),
                 state = gridState,
             ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                header {
                     val n = if (dragState.stickyAction != NoopAction) 1 else 0
-                    Subheader(
-                        text = stringRes(R.string.quick_actions_editor__subheader_sticky_action, "n" to n),
-                    )
+                    Subheader(stringRes(R.string.quick_actions_editor__subheader_sticky_action, "n" to n))
                 }
                 item(key = keyOf(dragState.stickyAction)) {
-                    QuickActionButton(
-                        modifier = Modifier.animateItem(),
-                        action = dragState.stickyAction,
-                        evaluator = evaluator,
-                        type = QuickActionBarType.EDITOR_TILE,
-                    )
+                    EditorTile(dragState.stickyAction, Modifier.animateItem())
                 }
                 for ((actions, title) in listOf(
                     dragState.dynamicActions to R.string.quick_actions_editor__subheader_dynamic_actions,
                     dragState.hiddenActions to R.string.quick_actions_editor__subheader_hidden_actions,
                 )) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Subheader(text = stringRes(title, "n" to actions.count { it != NoopAction }))
-                    }
+                    header { Subheader(stringRes(title, "n" to actions.count { it != NoopAction })) }
                     itemsIndexed(actions, key = { i, a -> keyOf(a) ?: i }) { _, action ->
-                        QuickActionButton(
-                            modifier = Modifier.animateItem(),
-                            action = action,
-                            evaluator = evaluator,
-                            type = QuickActionBarType.EDITOR_TILE,
-                        )
+                        EditorTile(action, Modifier.animateItem())
                     }
                 }
             }
@@ -326,14 +317,12 @@ fun QuickActionsEditorPanel(registerCloseRequest: ((() -> Unit)?) -> Unit) {
                 val size = with(LocalDensity.current) {
                     remember(activeDragSize) { activeDragSize.toSize().toDpSize() }
                 }
-                QuickActionButton(
+                EditorTile(
+                    action = dragState.activeDragAction!!,
                     modifier = Modifier
                         .size(size)
                         .offset { activeDragPosition }
                         .offset(-size.width / 2, -size.height / 2),
-                    action = dragState.activeDragAction!!,
-                    evaluator = evaluator,
-                    type = QuickActionBarType.EDITOR_TILE,
                 )
             }
         }
@@ -341,13 +330,10 @@ fun QuickActionsEditorPanel(registerCloseRequest: ((() -> Unit)?) -> Unit) {
 }
 
 @Composable
-private fun Subheader(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+private fun Subheader(text: String) {
     SnyggText(
         elementName = FlorisImeUi.SmartbarActionsEditorSubheader.elementName,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         text = text,
     )
 }
