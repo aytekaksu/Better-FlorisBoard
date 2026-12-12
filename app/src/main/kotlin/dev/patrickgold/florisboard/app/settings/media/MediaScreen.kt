@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app.settings.media
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EmojiSymbols
 import androidx.compose.material.icons.outlined.Schedule
@@ -41,7 +42,7 @@ fun MediaScreen() = FlorisScreen {
 
     val prefs by FlorisPreferenceStore
 
-    var shouldDelete by remember { mutableStateOf<ShouldDelete?>(null) }
+    var pendingReset by remember { mutableStateOf<HistoryReset?>(null) }
     val scope = rememberCoroutineScope()
 
     content {
@@ -80,21 +81,13 @@ fun MediaScreen() = FlorisScreen {
                 stepIncrement = 1,
                 enabledIf = { prefs.emoji.historyEnabled.isTrue() },
             )
-            Preference(
-                title = stringRes(R.string.prefs__media__emoji_history_pinned_reset),
-                onClick = {
-                    shouldDelete = ShouldDelete(true)
-                },
-                enabledIf = { prefs.emoji.historyEnabled.isTrue() },
-            )
-            Preference(
-                title = stringRes(R.string.prefs__media__emoji_history_reset),
-                onClick = {
-                    shouldDelete = ShouldDelete(false)
-                },
-                enabledIf = { prefs.emoji.historyEnabled.isTrue() },
-            )
-
+            for (target in HistoryReset.entries) {
+                Preference(
+                    title = stringRes(target.title),
+                    onClick = { pendingReset = target },
+                    enabledIf = { prefs.emoji.historyEnabled.isTrue() },
+                )
+            }
         }
 
         PreferenceGroup(title = stringRes(R.string.prefs__media__emoji_suggestion__title)) {
@@ -147,48 +140,29 @@ fun MediaScreen() = FlorisScreen {
         }
     }
 
-    DeleteEmojiHistoryConfirmDialog(
-        shouldDelete = shouldDelete,
-        onDismiss = {
-            shouldDelete = null
-        },
-        onConfirm = {
-            shouldDelete?.let {
-                scope.launch {
-                    if (it.pinned) {
-                        EmojiHistoryHelper.deletePinned(prefs = prefs)
-                    } else {
-                        EmojiHistoryHelper.deleteHistory(prefs = prefs)
-                    }
-                }
-                shouldDelete = null
-            }
-        },
-    )
-}
-
-@Composable
-fun DeleteEmojiHistoryConfirmDialog(
-    shouldDelete: ShouldDelete?,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    shouldDelete?.let {
+    pendingReset?.let { target ->
         JetPrefAlertDialog(
             title = stringRes(R.string.action__reset_confirm_title),
             confirmLabel = stringRes(R.string.action__yes),
             dismissLabel = stringRes(R.string.action__no),
-            onDismiss = onDismiss,
-            onConfirm = onConfirm,
+            onDismiss = { pendingReset = null },
+            onConfirm = {
+                val reset = pendingReset ?: return@JetPrefAlertDialog
+                scope.launch {
+                    when (reset) {
+                        HistoryReset.PINNED -> EmojiHistoryHelper.deletePinned(prefs)
+                        HistoryReset.RECENT -> EmojiHistoryHelper.deleteHistory(prefs)
+                    }
+                }
+                pendingReset = null
+            },
         ) {
-            if (it.pinned) {
-                Text(stringRes(R.string.action__reset_confirm_message, "name" to "pinned emojis"))
-            } else {
-                Text(stringRes(R.string.action__reset_confirm_message, "name" to "emoji history"))
-            }
-
+            Text(stringRes(R.string.action__reset_confirm_message, "name" to target.label))
         }
     }
 }
 
-data class ShouldDelete(val pinned: Boolean)
+private enum class HistoryReset(@StringRes val title: Int, val label: String) {
+    PINNED(R.string.prefs__media__emoji_history_pinned_reset, "pinned emojis"),
+    RECENT(R.string.prefs__media__emoji_history_reset, "emoji history"),
+}

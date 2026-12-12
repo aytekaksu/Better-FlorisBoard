@@ -8,13 +8,12 @@ package dev.patrickgold.florisboard.app.settings.clipboard
 
 import androidx.compose.runtime.Composable
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
+import dev.patrickgold.florisboard.app.EnumSetting
 import dev.patrickgold.florisboard.ime.clipboard.CLIPBOARD_HISTORY_NUM_GRID_COLUMNS_AUTO
-import dev.patrickgold.florisboard.ime.clipboard.ClipboardSyncBehavior
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.jetpref.datastore.model.PreferenceDataEvaluator
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
-import dev.patrickgold.jetpref.datastore.ui.ListPreference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.android.AndroidVersion
@@ -33,17 +32,14 @@ fun ClipboardScreen() = FlorisScreen {
             title = stringRes(R.string.pref__clipboard__use_internal_clipboard__label),
             summary = stringRes(R.string.pref__clipboard__use_internal_clipboard__summary),
         )
-        ListPreference(
-            prefs.clipboard.syncToFloris,
-            title = stringRes(R.string.pref__clipboard__sync_from_system_clipboard__label),
-            entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
-            enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
+        val syncEnabled: PreferenceDataEvaluator = { prefs.clipboard.useInternalClipboard isEqualTo true }
+        EnumSetting(
+            prefs.clipboard.syncToFloris, R.string.pref__clipboard__sync_from_system_clipboard__label,
+            enabledIf = syncEnabled,
         )
-        ListPreference(
-            prefs.clipboard.syncToSystem,
-            title = stringRes(R.string.pref__clipboard__sync_to_system_clipboard__label),
-            entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
-            enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
+        EnumSetting(
+            prefs.clipboard.syncToSystem, R.string.pref__clipboard__sync_to_system_clipboard__label,
+            enabledIf = syncEnabled,
         )
 
         PreferenceGroup(title = stringRes(R.string.pref__clipboard__group_clipboard_suggestion__label)) {
@@ -64,6 +60,7 @@ fun ClipboardScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = stringRes(R.string.pref__clipboard__group_clipboard_history__label)) {
+            val historyEnabled: PreferenceDataEvaluator = { prefs.clipboard.historyEnabled isEqualTo true }
             SwitchPreference(
                 prefs.clipboard.historyEnabled,
                 title = stringRes(R.string.pref__clipboard__enable_clipboard_history__label),
@@ -85,12 +82,12 @@ fun ClipboardScreen() = FlorisScreen {
                 min = 0,
                 max = 10,
                 stepIncrement = 1,
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                enabledIf = historyEnabled,
             )
             SwitchPreference(
                 prefs.clipboard.historyAutoCleanOldEnabled,
                 title = stringRes(R.string.pref__clipboard__clean_up_old__label),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                enabledIf = historyEnabled,
             )
             DialogSliderPreference(
                 prefs.clipboard.historyAutoCleanOldAfter,
@@ -104,7 +101,7 @@ fun ClipboardScreen() = FlorisScreen {
             SwitchPreference(
                 prefs.clipboard.historyAutoCleanSensitiveEnabled,
                 title = stringRes(R.string.pref__clipboard__auto_clean_sensitive__label),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                enabledIf = historyEnabled,
                 visibleIf = { AndroidVersion.ATLEAST_API33_T },
             )
             DialogSliderPreference(
@@ -120,7 +117,7 @@ fun ClipboardScreen() = FlorisScreen {
             SwitchPreference(
                 prefs.clipboard.historySizeLimitEnabled,
                 title = stringRes(R.string.pref__clipboard__limit_history_size__label),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                enabledIf = historyEnabled,
             )
             DialogSliderPreference(
                 prefs.clipboard.historySizeLimit,
@@ -135,19 +132,19 @@ fun ClipboardScreen() = FlorisScreen {
             SwitchPreference(
                 prefs.clipboard.historyHideOnPaste,
                 title = stringRes(R.string.pref__clipboard__history_hide_on_paste__label),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true }
+                enabledIf = historyEnabled,
             )
             SwitchPreference(
                 prefs.clipboard.historyHideOnNextTextField,
                 title = stringRes(R.string.pref__clipboard__history_hide_on_next_text_field__label),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true }
+                enabledIf = historyEnabled,
             )
 
             SwitchPreference(
                 prefs.clipboard.clearPrimaryClipAffectsHistoryIfUnpinned,
                 title = stringRes(R.string.pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label),
                 summary = stringRes(R.string.pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary),
-                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                enabledIf = historyEnabled,
             )
         }
     }

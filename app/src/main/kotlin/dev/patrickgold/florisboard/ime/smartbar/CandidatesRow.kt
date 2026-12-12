@@ -67,19 +67,11 @@ internal data class CandidateAppearance(
 internal fun resolveCandidateAppearance(
     matchKeyAppearance: Boolean,
     displayMode: CandidatesDisplayMode,
-): CandidateAppearance = if (matchKeyAppearance) {
-    CandidateAppearance(
-        useKeyStyle = true,
-        fontSizeScale = 1.125f,
-        useKeyColoredClassicSeparator = displayMode == CandidatesDisplayMode.CLASSIC,
-    )
-} else {
-    CandidateAppearance(
-        useKeyStyle = false,
-        fontSizeScale = 1.0f,
-        useKeyColoredClassicSeparator = false,
-    )
-}
+): CandidateAppearance = CandidateAppearance(
+    useKeyStyle = matchKeyAppearance,
+    fontSizeScale = if (matchKeyAppearance) 1.125f else 1.0f,
+    useKeyColoredClassicSeparator = matchKeyAppearance && displayMode == CandidatesDisplayMode.CLASSIC,
+)
 
 internal fun <T> candidatesForDisplay(
     candidates: List<T>,
@@ -128,19 +120,10 @@ fun CandidatesRow(candidates: List<SuggestionCandidate>, modifier: Modifier = Mo
         },
     ) {
         if (visibleCandidates.isNotEmpty()) {
-            val candidateModifier = if (visibleCandidates.size == 1) {
-                Modifier
-                    .fillMaxHeight()
-                    .weight(1f, fill = false)
-            } else {
-                Modifier
-                    .fillMaxHeight()
-                    .conditional(displayMode == CandidatesDisplayMode.CLASSIC) {
-                        weight(1f)
-                    }
-                    .conditional(displayMode != CandidatesDisplayMode.CLASSIC) {
-                        wrapContentWidth().widthIn(max = 160.dp)
-                    }
+            val candidateModifier = when {
+                visibleCandidates.size == 1 -> Modifier.fillMaxHeight().weight(1f, fill = false)
+                displayMode == CandidatesDisplayMode.CLASSIC -> Modifier.fillMaxHeight().weight(1f)
+                else -> Modifier.fillMaxHeight().wrapContentWidth().widthIn(max = 160.dp)
             }
             val list = candidatesForDisplay(visibleCandidates, displayMode)
             for ((n, candidate) in list.withIndex()) {
@@ -168,21 +151,13 @@ fun CandidatesRow(candidates: List<SuggestionCandidate>, modifier: Modifier = Mo
                     candidate = candidate,
                     displayMode = displayMode,
                     appearance = appearance,
-                    onClick = {
-                        keyboardManager.commitCandidate(candidate)
-                    },
+                    onClick = { keyboardManager.commitCandidate(candidate) },
                     onLongPress = {
-                        if (candidate.isEligibleForUserRemoval) {
-                            scope.launch {
-                                nlpManager.removeSuggestion(
-                                    subtypeManager.activeSubtype,
-                                    candidate,
-                                )
-                            }
-                            true
-                        } else {
-                            false
+                        val removable = candidate.isEligibleForUserRemoval
+                        if (removable) {
+                            scope.launch { nlpManager.removeSuggestion(subtypeManager.activeSubtype, candidate) }
                         }
+                        removable
                     },
                     longPressDelay = prefs.keyboard.longPressDelay.get().toLong(),
                 )

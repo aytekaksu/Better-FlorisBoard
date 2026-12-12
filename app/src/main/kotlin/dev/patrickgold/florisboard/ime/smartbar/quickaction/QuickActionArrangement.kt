@@ -44,21 +44,15 @@ data class QuickActionArrangement(
         stickyAction == action || dynamicActions.contains(action) || hiddenActions.contains(action)
 
     fun distinct(): QuickActionArrangement {
-        val distinctSet = mutableSetOf<QuickAction>()
-        val normalizedStickyAction = stickyAction?.normalized()
-        if (normalizedStickyAction != null) {
-            distinctSet.add(normalizedStickyAction)
+        val seen = mutableSetOf<QuickAction>()
+        val sticky = stickyAction?.normalized()?.also { seen.add(it) }
+        fun unique(actions: List<QuickAction>) = actions.mapNotNull { action ->
+            action.normalized().takeIf { seen.add(it) }
         }
-        val distinctDynamicActions = dynamicActions
-            .map(QuickAction::normalized)
-            .filter(distinctSet::add)
-        val distinctHiddenActions = hiddenActions
-            .map(QuickAction::normalized)
-            .filter(distinctSet::add)
         return QuickActionArrangement(
-            stickyAction = normalizedStickyAction,
-            dynamicActions = distinctDynamicActions,
-            hiddenActions = distinctHiddenActions,
+            stickyAction = sticky,
+            dynamicActions = unique(dynamicActions),
+            hiddenActions = unique(hiddenActions),
         )
     }
 

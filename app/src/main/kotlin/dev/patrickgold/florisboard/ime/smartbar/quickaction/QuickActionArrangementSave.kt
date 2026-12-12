@@ -109,9 +109,9 @@ internal class PendingPreferenceSave<T : Any>(
     }
 }
 
-internal object QuickActionArrangementSave {
-    private val prefs by FlorisPreferenceStore
-    private val queue = PendingPreferenceSave(
+internal val QuickActionArrangementSave by lazy {
+    val prefs by FlorisPreferenceStore
+    PendingPreferenceSave(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         read = { prefs.smartbar.actionArrangement.get() },
         write = { value ->
@@ -121,16 +121,4 @@ internal object QuickActionArrangementSave {
             flogError { "Quick action save failed: failureClass=${error.javaClass.simpleName}" }
         },
     )
-
-    fun open() = queue.open()
-    fun saveInBackground(value: QuickActionArrangement, editEpoch: Long) =
-        queue.saveInBackground(value, editEpoch)
-    suspend fun saveAndAwait(value: QuickActionArrangement, editEpoch: Long) =
-        queue.saveAndAwait(value, editEpoch)
-    suspend fun <R> withBarrier(block: suspend () -> R): R = queue.withBarrier(block)
-    suspend fun <R> withReplacement(
-        flushPending: Boolean = true,
-        invalidateOnFailure: (Throwable) -> Boolean = { false },
-        block: suspend () -> R,
-    ): R = queue.withReplacement(flushPending, invalidateOnFailure, block)
 }
