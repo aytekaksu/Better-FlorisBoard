@@ -6,6 +6,14 @@
 
 package dev.patrickgold.florisboard.ime.popup
 
+import androidx.compose.ui.geometry.Size
+import dev.patrickgold.florisboard.ime.keyboard.AbstractKeyData
+import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
+import dev.patrickgold.florisboard.ime.keyboard.DefaultComputingEvaluator
+import dev.patrickgold.florisboard.ime.keyboard.KeyData
+import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
+import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
+import dev.patrickgold.florisboard.lib.FlorisRect
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -101,6 +109,33 @@ class PopupUiControllerGeometryTest : FunSpec({
                     topRowCount = 0,
                 ) shouldBe 2
             }
+        }
+    }
+
+    test("dragging into either visible row returns that row's choice on both anchors") {
+        // Keep display labels platform-independent; the controller owns choice resolution.
+        fun data(char: Char, popup: PopupSet<AbstractKeyData>? = null): KeyData =
+            object : KeyData by TextKeyData(code = char.code, label = char.toString(), popup = popup) {
+                override fun compute(evaluator: ComputingEvaluator): KeyData = this
+                override fun asString(isForDisplay: Boolean): String = label
+            }
+        val key = TextKey(
+            data('a', popup = PopupSet(main = data('m'), relevant = ('b'..'g').map { data(it) })),
+        ).apply { compute(DefaultComputingEvaluator) }
+        val controller = PopupUiController(TextKey::visibleBounds, { true }, { true })
+
+        for ((left, nextBottomChoice) in listOf(120f to "f", 280f to "g")) {
+            key.visibleBounds.applyFrom(FlorisRect.new(left, 0f, left + 40f, 50f))
+            controller.extend(key, Size(400f, 120f))
+            controller.getActiveKeyData(key).label shouldBe "m"
+
+            controller.propagateMotionEvent(key, left, -1f) shouldBe true
+            controller.getActiveKeyData(key).label shouldBe "c"
+            controller.propagateMotionEvent(key, left + 41f, 1f) shouldBe true
+            controller.getActiveKeyData(key).label shouldBe nextBottomChoice
+
+            controller.hide()
+            controller.getActiveKeyData(key).label shouldBe "a"
         }
     }
 })

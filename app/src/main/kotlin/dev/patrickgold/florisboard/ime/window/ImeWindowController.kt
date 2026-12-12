@@ -23,69 +23,30 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.florisboard.lib.kotlin.collectIn
 
-/**
- * The window controller is responsible for managing everything related to window config, spec, insets,
- * actions, editor move, and editor resize.
- *
- * Window config and editor state can be tested on the JVM; [onComputeInsets] is the Android bridge.
- *
- * @property prefs The preference data store from which the window config is read from / where the window
- *  config is written to.
- * @property scope The coroutine scope in which suspending operations and flow collection should run in.
- */
+/** Combines saved sizes and live edits into the keyboard window shown on the current form factor. */
 class ImeWindowController(
     private val prefs: FlorisPreferenceModel,
     val scope: CoroutineScope,
 ) {
-    /**
-     * Access to window-related actions.
-     */
     val actions = Actions()
-
-    /**
-     * Access to window config editor.
-     */
     val editor = Editor()
 
-    /**
-     * The active root insets describe the size and position of the root window.
-     *
-     * Typically, the root insets corresponds to the screen bounds, however this is not guaranteed. For
-     * consistency reasons, all sub sizes and positions should be derived from the root insets.
-     *
-     * @see ImeRootWindow
-     */
+    /** Use [ImeRootWindow]'s bounds for layout. They may differ from the screen bounds. */
     val activeRootInsets: StateFlow<ImeInsets.Root>
         field = MutableStateFlow(ImeInsets.Root.Zero)
 
-    /**
-     * The active window insets describe the size and position of the window within the root window.
-     *
-     * This value is used for responding to [onComputeInsets] by the accompanying IME service class.
-     *
-     * May be null. If null, this indicates the window insets are unknown, and no insets will be reported
-     * back to the IME service class in this case.
-     *
-     * @see ImeWindow
-     */
+    /** Bounds within the root, unknown until [ImeWindow] reports its first layout. */
     val activeWindowInsets: StateFlow<ImeInsets.Window?>
         field = MutableStateFlow(null)
 
-    /**
-     * Holds the active window config for the current type guess based on the root insets.
-     */
+    /** Saved settings for the current form factor. */
     val activeWindowConfig: StateFlow<ImeWindowConfig>
         field = MutableStateFlow(ImeWindowConfig.Default)
 
-    /**
-     * Holds the active window spec, which is computed based on the root insets and window config.
-     */
+    /** Includes temporary changes while the user moves or resizes the window. */
     val activeWindowSpec: StateFlow<ImeWindowSpec>
         field = MutableStateFlow<ImeWindowSpec>(ImeWindowSpec.Fallback)
 
-    /**
-     * Holds the state if the window is currently shown to the user, as reported by the IME service class.
-     */
     val isWindowShown: StateFlow<Boolean>
         field = MutableStateFlow(false)
 
@@ -109,16 +70,13 @@ class ImeWindowController(
             prefs.keyboard.fontSizeMultiplierPortrait.asFlow(),
             prefs.keyboard.fontSizeMultiplierLandscape.asFlow(),
         ) { rootInsets, keySpacingFactorH, keySpacingFactorV, multiplierP, multiplierL ->
-            // TODO: this should adhere to form factor
-            // TODO: font scale needs a rework anyways, change this in font scale rework PR!
+            // Font size still follows the root's orientation, not its form factor.
             val rootBounds = rootInsets.boundsDp
+            val fontSize = if (rootBounds.width <= rootBounds.height) multiplierP else multiplierL
             ImeWindowSpec.UserPreferredOptions(
                 keySpacingFactorH = keySpacingFactorH / 100f,
                 keySpacingFactorV = keySpacingFactorV / 100f,
-                fontScale = when {
-                    rootBounds.width <= rootBounds.height -> multiplierP / 100f
-                    else -> multiplierL / 100f
-                },
+                fontScale = fontSize / 100f,
             )
         }
         val userPreferredOptions = combine(
@@ -140,16 +98,10 @@ class ImeWindowController(
         }
     }
 
-    /**
-     * Updates the active root window insets. Should be called exclusively by [ImeRootWindow].
-     */
     fun updateRootInsets(newInsets: ImeInsets.Root) {
         activeRootInsets.value = newInsets
     }
 
-    /**
-     * Updates the active window insets. Should be called exclusively by [ImeWindow].
-     */
     fun updateWindowInsets(newInsets: ImeInsets.Window) {
         activeWindowInsets.value = newInsets
     }
@@ -175,62 +127,25 @@ class ImeWindowController(
     }
 
     /**
-     * Called by the accompanying IME service class to request the current window insets.
-     *
-     * The window controller will honor the request for computation only if it knows where the window is
-     * located within the root window. If unknown, no response will be given.
-     *
-     * The response's touchable insets mode will always be [InputMethodService.Insets.TOUCHABLE_INSETS_REGION],
-     * even if the touchable area needs to be fullscreen, or matches the visible/content top. This is due to a
-     * bug that affects other modes, where no touch input is propagated to the root window in some cases.
-     *
-     * If the current window spec is of floating mode, the reported visible/content bounds will be empty. This
-     * causes the underlying application to not resize at all when the floating window is shown.
-     *
-     * @param outInsets The out insets to write the response into.
-     * @param isFullscreenInputRequired Flag indicating if, despite the current window config not requiring
-     *  it, a fullscreen touch area should be reported back. This can be used e.g. for bottom sheets that
-     *  cover a good portion of the screen, or other overlays requiring touch interaction.
+     * Leave Android's insets untouched until the window is measured. Floating keyboards don't
+     * resize the underlying app, even when an overlay or editor needs touches across the root.
      */
     fun onComputeInsets(
         outInsets: InputMethodService.Insets,
         isFullscreenInputRequired: Boolean,
     ) {
-        val rootInsets = activeRootInsets.value
-        val windowInsets = activeWindowInsets.value ?: return
-        val rootBounds = rootInsets.boundsPx
-        val windowBounds = windowInsets.boundsPx
-        val windowSpec = activeWindowSpec.value
-        val editorState = editor.state.value
+        val root = activeRootInsets.value.boundsPx
+        val window = activeWindowInsets.value?.boundsPx ?: return
+        val top = when (activeWindowSpec.value) {
+            is ImeWindowSpec.Fixed -> window.top
+            is ImeWindowSpec.Floating -> root.bottom
+        }
+        val touch = if (isFullscreenInputRequired || editor.state.value.isEnabled) root else window
 
-        when (windowSpec) {
-            is ImeWindowSpec.Fixed -> {
-                outInsets.contentTopInsets = windowBounds.top
-                outInsets.visibleTopInsets = windowBounds.top
-            }
-            is ImeWindowSpec.Floating -> {
-                outInsets.contentTopInsets = rootBounds.bottom
-                outInsets.visibleTopInsets = rootBounds.bottom
-            }
-        }
-        when {
-            isFullscreenInputRequired || editorState.isEnabled -> {
-                outInsets.touchableRegion.set(
-                    rootBounds.left,
-                    rootBounds.top,
-                    rootBounds.right,
-                    rootBounds.bottom,
-                )
-            }
-            else -> {
-                outInsets.touchableRegion.set(
-                    windowBounds.left,
-                    windowBounds.top,
-                    windowBounds.right,
-                    windowBounds.bottom,
-                )
-            }
-        }
+        outInsets.contentTopInsets = top
+        outInsets.visibleTopInsets = top
+        // Other touch modes can stop Android from delivering events to the root.
+        outInsets.touchableRegion.set(touch.left, touch.top, touch.right, touch.bottom)
         outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
     }
 
@@ -278,9 +193,6 @@ class ImeWindowController(
         }
     }
 
-    /**
-     * Wrapper class for window-related actions.
-     */
     inner class Actions {
         fun toggleFloatingWindow() {
             updateWindowConfig { config ->
@@ -294,116 +206,72 @@ class ImeWindowController(
 
         fun toggleCompactLayout() {
             updateWindowConfig { config ->
-                when (config.mode) {
-                    ImeWindowMode.FIXED -> {
-                        val newFixedMode = when (config.fixedMode) {
-                            ImeWindowMode.Fixed.COMPACT -> ImeWindowMode.Fixed.NORMAL
-                            else -> ImeWindowMode.Fixed.COMPACT
-                        }
-                        config.copy(fixedMode = newFixedMode)
-                    }
-                    ImeWindowMode.FLOATING -> {
-                        config.copy(
-                            mode = ImeWindowMode.FIXED,
-                            fixedMode = ImeWindowMode.Fixed.COMPACT,
-                        )
-                    }
-                }
-            }
-        }
-
-        private inline fun doCompactLayout(
-            crossinline updateProps: (ImeWindowProps.Fixed) -> ImeWindowProps.Fixed,
-        ) {
-            val rootInsets = activeRootInsets.value
-            val constraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.COMPACT)
-            updateWindowConfig { config ->
-                val props = config.fixedProps[ImeWindowMode.Fixed.COMPACT] ?: constraints.defaultProps
-                val newProps = updateProps(props)
+                val compact = config.mode == ImeWindowMode.FIXED && config.fixedMode == ImeWindowMode.Fixed.COMPACT
                 config.copy(
                     mode = ImeWindowMode.FIXED,
-                    fixedMode = ImeWindowMode.Fixed.COMPACT,
-                    fixedProps = config.fixedProps.plus(ImeWindowMode.Fixed.COMPACT to newProps)
+                    fixedMode = if (compact) ImeWindowMode.Fixed.NORMAL else ImeWindowMode.Fixed.COMPACT,
                 )
             }
         }
 
-        fun compactLayoutToLeft() {
-            doCompactLayout { props ->
-                props.copy(
-                    paddingLeft = min(props.paddingLeft, props.paddingRight),
-                    paddingRight = max(props.paddingLeft, props.paddingRight),
-                )
-            }
-        }
-
-        fun compactLayoutToRight() {
-            doCompactLayout { props ->
-                props.copy(
-                    paddingLeft = max(props.paddingLeft, props.paddingRight),
-                    paddingRight = min(props.paddingLeft, props.paddingRight),
-                )
-            }
-        }
-
-        fun compactLayoutFlipSide() {
-            doCompactLayout { props ->
-                props.copy(
-                    paddingLeft = props.paddingRight,
-                    paddingRight = props.paddingLeft,
-                )
-            }
-        }
-
-        fun resetFixedSize() {
+        private inline fun updateCompactLayout(
+            crossinline updateProps: (ImeWindowProps.Fixed) -> ImeWindowProps.Fixed,
+        ) {
+            val mode = ImeWindowMode.Fixed.COMPACT
+            val constraints = ImeWindowConstraints.of(activeRootInsets.value, mode)
             updateWindowConfig { config ->
+                val props = config.fixedProps[mode] ?: constraints.defaultProps
                 config.copy(
-                    fixedProps = config.fixedProps.minus(config.fixedMode),
+                    mode = ImeWindowMode.FIXED,
+                    fixedMode = mode,
+                    fixedProps = config.fixedProps + (mode to updateProps(props)),
                 )
             }
+        }
+
+        fun compactLayoutToLeft() = alignCompactLayout(left = true)
+
+        fun compactLayoutToRight() = alignCompactLayout(left = false)
+
+        private fun alignCompactLayout(left: Boolean) = updateCompactLayout { props ->
+            val near = min(props.paddingLeft, props.paddingRight)
+            val far = max(props.paddingLeft, props.paddingRight)
+            props.copy(
+                paddingLeft = if (left) near else far,
+                paddingRight = if (left) far else near,
+            )
+        }
+
+        fun compactLayoutFlipSide() = updateCompactLayout { props ->
+            props.copy(paddingLeft = props.paddingRight, paddingRight = props.paddingLeft)
+        }
+
+        fun resetFixedSize() = updateWindowConfig { config ->
+            config.copy(fixedProps = config.fixedProps - config.fixedMode)
         }
 
         fun resetFloatingSize() {
             val rootInsets = activeRootInsets.value
             updateWindowConfig { config ->
-                when (config.mode) {
-                    ImeWindowMode.FLOATING -> {
-                        val constraints = ImeWindowConstraints.of(rootInsets, config.floatingMode)
-                        val defaultProps = constraints.defaultProps
-                        val newProps = config.floatingProps[config.floatingMode]?.copy(
-                            keyboardHeight = defaultProps.keyboardHeight,
-                            keyboardWidth = defaultProps.keyboardWidth,
-                        ) ?: defaultProps
-                        config.copy(
-                            floatingProps = config.floatingProps.plus(
-                                config.floatingMode to newProps.constrained(constraints)
-                            ),
-                        )
-                    }
-                    ImeWindowMode.FIXED -> {
-                        config
-                    }
-                }
+                if (config.mode != ImeWindowMode.FLOATING) return@updateWindowConfig config
+                val mode = config.floatingMode
+                val constraints = ImeWindowConstraints.of(rootInsets, mode)
+                val defaults = constraints.defaultProps
+                val resized = config.floatingProps[mode]?.copy(
+                    keyboardHeight = defaults.keyboardHeight,
+                    keyboardWidth = defaults.keyboardWidth,
+                ) ?: defaults
+                config.copy(floatingProps = config.floatingProps + (mode to resized.constrained(constraints)))
             }
         }
     }
 
-    /**
-     * The window config editor is the in-window UI for moving and/or resizing the window without having to
-     * go to the settings. It both manages the state of the editor, and contains some utility functions.
-     */
+    /** Previews move and resize gestures without saving intermediate positions. */
     inner class Editor {
-        /**
-         * The state of the editor.
-         *
-         * @see EditorState
-         */
         val state: StateFlow<EditorState>
             field = MutableStateFlow(EditorState.INACTIVE)
 
-        /**
-         * The version of the editor. Is used to force spec re-computation.
-         */
+        /** Recompute the spec from saved settings even if the settings haven't changed. */
         val version: StateFlow<Int>
             field = MutableStateFlow(0)
 
@@ -431,9 +299,7 @@ class ImeWindowController(
         }
 
         fun toggleEnabled() {
-            state.update { state ->
-                editorStateOf(!state.isEnabled)
-            }
+            state.update { if (it.isEnabled) EditorState.INACTIVE else EditorState.ACTIVE }
             syncFromPrefs()
         }
 
@@ -443,14 +309,13 @@ class ImeWindowController(
         }
 
         fun endMoveGesture(spec: ImeWindowSpec) {
-            val dockToFixed = spec is ImeWindowSpec.Floating &&
-                spec.props.offsetBottom <= spec.constraints.dockToFixedHeight
-            if (dockToFixed) {
+            if (spec is ImeWindowSpec.Floating && spec.props.offsetBottom <= spec.constraints.dockToFixedHeight) {
+                // Dock without overwriting the last floating position.
                 updateWindowConfig { it.copy(mode = ImeWindowMode.FIXED) }
+                state.value = EditorState.INACTIVE
             } else {
-                saveGestureSpec(spec)
+                finishGesture(spec)
             }
-            state.value = editorStateOf(!dockToFixed)
         }
 
         fun beginResizeGesture(): ImeWindowSpec {
@@ -458,22 +323,20 @@ class ImeWindowController(
             return activeWindowSpec.value
         }
 
-        fun endResizeGesture(spec: ImeWindowSpec) {
-            saveGestureSpec(spec)
-            state.value = EditorState.ACTIVE
-        }
+        fun endResizeGesture(spec: ImeWindowSpec) = finishGesture(spec)
 
-        private fun saveGestureSpec(spec: ImeWindowSpec) {
+        private fun finishGesture(spec: ImeWindowSpec) {
             updateWindowConfig { config ->
                 when (spec) {
                     is ImeWindowSpec.Fixed -> config.copy(
-                        fixedProps = config.fixedProps.plus(spec.fixedMode to spec.props),
+                        fixedProps = config.fixedProps + (spec.fixedMode to spec.props),
                     )
                     is ImeWindowSpec.Floating -> config.copy(
-                        floatingProps = config.floatingProps.plus(spec.floatingMode to spec.props),
+                        floatingProps = config.floatingProps + (spec.floatingMode to spec.props),
                     )
                 }
             }
+            state.value = EditorState.ACTIVE
         }
 
         fun onSpecUpdated(spec: ImeWindowSpec) {
@@ -482,58 +345,19 @@ class ImeWindowController(
             }
         }
 
-        fun cancelGesture() {
-            state.value = EditorState.INACTIVE
-            syncFromPrefs()
-        }
-
-        @Suppress("NOTHING_TO_INLINE")
-        private inline fun editorStateOf(isEnabled: Boolean): EditorState {
-            return if (isEnabled) {
-                EditorState.ACTIVE
-            } else {
-                EditorState.INACTIVE
-            }
-        }
+        fun cancelGesture() = disable()
     }
 
-    /**
-     * The window config editor state.
-     *
-     * @property isEnabled If the editor is currently enabled.
-     * @property isMoveGesture If an editor move gesture is ongoing. If true, implies that the editor is enabled.
-     * @property isResizeGesture If an editor resize gesture is ongoing. If true, implies that the editor is enabled.
-     *
-     * @see Editor
-     */
     enum class EditorState(
         val isEnabled: Boolean = false,
         val isMoveGesture: Boolean = false,
         val isResizeGesture: Boolean = false,
     ) {
-        /**
-         * The editor is disabled.
-         */
         INACTIVE,
-
-        /**
-         * The editor is enabled without any ongoing gesture.
-         */
         ACTIVE(isEnabled = true),
-
-        /**
-         * The editor is enabled and a move gesture is ongoing.
-         */
         ACTIVE_MOVE_GESTURE(isEnabled = true, isMoveGesture = true),
-
-        /**
-         * The editor is enabled and a resize gesture is ongoing.
-         */
         ACTIVE_RESIZE_GESTURE(isEnabled = true, isResizeGesture = true);
 
-        /**
-         * Indicates if any editor gesture is ongoing. If true, implies that the editor is enabled.
-         */
         val isAnyGesture: Boolean
             get() = isMoveGesture || isResizeGesture
     }

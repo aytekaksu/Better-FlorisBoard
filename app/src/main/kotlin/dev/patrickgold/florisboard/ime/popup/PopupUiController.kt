@@ -150,27 +150,7 @@ class PopupUiController(
         )
     }
 
-    /**
-     * Extends the currently showing key preview popup if there are popup keys defined in the
-     * key data of the passed [key]. Ignores extend requests for key views which key code
-     * is equal to or less than [KeyCode.SPACE]. An exception is made for the codes defined in
-     * [ExceptionsForKeyCodes], as they most likely have special keys bound to them.
-     *
-     * Layout of the extended key popup: (n = key.computedPopups.size)
-     *   when n <= 5: single line, row0 only
-     *     _ _ _ _ _
-     *     K K K K K
-     *   when n > 5 && n % 2 == 1: multi line, row0 has 1 more key than row1, empty space position
-     *     is depending on the current anchor
-     *     anchorLeft           anchorRight
-     *     K K ... K _         _ K ... K K
-     *     K K ... K K         K K ... K K
-     *   when n > 5 && n % 2 == 0: multi line, both same length
-     *     K K ... K K
-     *     K K ... K K
-     *
-     * @param key Reference to the key currently controlling the popup.
-     */
+    /** Lay out up to five choices in one row. Extra choices add a top row, which can be one key shorter. */
     fun extend(key: TextKey, size: Size) {
         if (!isSuitableForExtendedPopup(key)) return
 
@@ -198,23 +178,14 @@ class PopupUiController(
 
         val initUiIndex = row1count + if (anchorLeft) anchorOffset else row0count - 1 - anchorOffset
         val popupIndices = popupDisplayOrder(n, popupKeys.prioritizedCount, initUiIndex)
-        val uiIndices = 0 until n
-
-        val elements: List<MutableList<Element>> = if (row1count > 0) {
-            listOf(mutableListOf(), mutableListOf())
-        } else {
-            listOf(mutableListOf())
-        }
-        for (uiIndex in uiIndices) {
-            val rowIndex = if (uiIndex < row1count && row1count > 0) { 1 } else { 0 }
-            val adjustedIndex = popupIndices[uiIndex]
-            val keyData = popupKeys[adjustedIndex]
-            elements[rowIndex].add(Element(
+        // Drawing and hit testing both use the same top-to-bottom indices.
+        val elements = List(n) { index ->
+            val keyData = popupKeys[popupIndices[index]]
+            Element(
                 data = keyData,
                 label = evaluator.computeLabel(keyData),
                 icon = evaluator.computeImageVector(keyData),
-                orderedIndex = uiIndex,
-            ))
+            )
         }
 
         // Calculate layout params
@@ -272,31 +243,13 @@ class PopupUiController(
     }
 
     /** Selected extended-popup choice, or the original key when no choice is active. */
-    fun getActiveKeyData(key: TextKey): KeyData {
-        val extRenderInfo = extRenderInfo ?: return key.computedData
-        val element = getElementOrNull(extRenderInfo.elements, activeElementIndex)
-        return element?.data ?: key.computedData
-    }
+    fun getActiveKeyData(key: TextKey): KeyData =
+        extRenderInfo?.elements?.getOrNull(activeElementIndex)?.data ?: key.computedData
 
     fun hide() {
         baseRenderInfo = null
         extRenderInfo = null
         activeElementIndex = -1
-    }
-
-    private fun getElementOrNull(elements: List<List<Element>>, index: Int): Element? {
-        if (index < 0) {
-            return null
-        }
-        var cachedIndex = index
-        elements.asReversed().forEach { row ->
-            if (cachedIndex >= row.size) {
-                cachedIndex -= row.size
-            } else {
-                return row[cachedIndex]
-            }
-        }
-        return null
     }
 
     @Composable
@@ -325,6 +278,7 @@ class PopupUiController(
                     .absoluteOffset { renderInfo.bounds.topLeft.toIntOffset() },
                 attributes = attributes,
                 elements = renderInfo.elements,
+                topRowCount = renderInfo.row1count,
                 elemArrangement = if (renderInfo.anchorLeft) {
                     Arrangement.Start
                 } else {
@@ -344,7 +298,7 @@ class PopupUiController(
     )
 
     data class ExtRenderInfo(
-        val elements: List<List<Element>>,
+        val elements: List<Element>,
         val baseBounds: FlorisRect,
         val bounds: FlorisRect,
         val anchorLeft: Boolean,
@@ -357,6 +311,5 @@ class PopupUiController(
         val data: KeyData,
         val label: String?,
         val icon: ImageVector?,
-        val orderedIndex: Int,
     )
 }

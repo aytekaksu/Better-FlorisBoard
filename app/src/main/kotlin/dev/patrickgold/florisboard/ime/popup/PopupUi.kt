@@ -77,29 +77,28 @@ fun PopupBaseBox(
 }
 
 @Composable
-fun PopupExtBox(
+internal fun PopupExtBox(
     modifier: Modifier = Modifier,
     attributes: SnyggQueryAttributes,
-    elements: List<List<PopupUiController.Element>>,
+    elements: List<PopupUiController.Element>,
+    topRowCount: Int,
     elemArrangement: Arrangement.Horizontal,
     elemWidth: Dp,
     elemHeight: Dp,
     activeElementIndex: Int,
-): Unit = with(LocalDensity.current) {
+) {
     SnyggColumn(elementName = FlorisImeUi.KeyPopupBox.elementName, attributes = attributes, modifier = modifier) {
-        for (row in elements.asReversed()) {
+        for (row in listOf(0 until topRowCount, topRowCount until elements.size)) {
+            if (row.isEmpty()) continue
             SnyggRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .requiredHeight(elemHeight),
                 horizontalArrangement = elemArrangement,
             ) {
-                for (element in row) {
-                    val selector = if (activeElementIndex == element.orderedIndex) {
-                        SnyggSelector.FOCUS
-                    } else {
-                        null
-                    }
+                for (index in row) {
+                    val element = elements[index]
+                    val selector = SnyggSelector.FOCUS.takeIf { activeElementIndex == index }
                     val localAttrs = attributes.plus(FlorisImeUi.Attr.Code to element.data.code)
                     SnyggBox(
                         elementName = FlorisImeUi.KeyPopupElement.elementName,

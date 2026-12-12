@@ -82,35 +82,17 @@ enum class ImeWindowResizeHandle(
                 density: Density,
             ): Outline = with(density) {
                 val path = Path()
-                val radius = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx())
-
+                val thicknessPx = thickness.toPx()
+                val radius = CornerRadius(cornerRadius.toPx())
                 if (top || bottom) {
-                    val topLeftOffset = if (bottom) Offset(0f, size.height - thickness.toPx()) else Offset.Zero
-                    path.addRoundRect(
-                        RoundRect(
-                            left = topLeftOffset.x,
-                            top = topLeftOffset.y,
-                            right = topLeftOffset.x + size.width,
-                            bottom = topLeftOffset.y + thickness.toPx(),
-                            cornerRadius = radius,
-                        )
-                    )
+                    val y = if (bottom) size.height - thicknessPx else 0f
+                    path.addRoundRect(RoundRect(0f, y, size.width, y + thicknessPx, cornerRadius = radius))
                 }
-
                 if (left || right) {
-                    val topLeftOffset = if (right) Offset(size.width - thickness.toPx(), 0f) else Offset.Zero
-                    path.addRoundRect(
-                        RoundRect(
-                            left = topLeftOffset.x,
-                            top = topLeftOffset.y,
-                            right = topLeftOffset.x + thickness.toPx(),
-                            bottom = topLeftOffset.y + size.height,
-                            cornerRadius = radius,
-                        )
-                    )
+                    val x = if (right) size.width - thicknessPx else 0f
+                    path.addRoundRect(RoundRect(x, 0f, x + thicknessPx, size.height, cornerRadius = radius))
                 }
-
-                return Outline.Generic(path)
+                Outline.Generic(path)
             }
         }
     }
