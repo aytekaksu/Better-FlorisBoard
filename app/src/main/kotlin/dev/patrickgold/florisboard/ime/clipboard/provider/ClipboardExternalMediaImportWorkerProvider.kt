@@ -25,10 +25,8 @@ import dev.patrickgold.florisboard.currentFlorisApplicationProcessName
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.security.SecureRandom
 import java.util.UUID
 import java.util.concurrent.Executors
-import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -44,21 +42,14 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMedia
 internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
     private val activeRequest = AtomicReference<ActiveRequest?>()
     private val hardKillExecutor = Executors.newSingleThreadScheduledExecutor { task ->
-        Thread(task, "clipboard-import-watchdog").apply {
-            isDaemon = true
-        }
+        clipboardImportThread(task, "clipboard-import-watchdog")
     }
     private val cancellationExecutor = Executors.newSingleThreadExecutor { task ->
-        Thread(task, "clipboard-import-cancel").apply {
-            isDaemon = true
-        }
+        clipboardImportThread(task, "clipboard-import-cancel")
     }
     private val stageExecutor = Executors.newSingleThreadExecutor { task ->
-        Thread(task, "clipboard-import-stage").apply {
-            isDaemon = true
-        }
+        clipboardImportThread(task, "clipboard-import-stage")
     }
-    private val random = SecureRandom()
 
     @Volatile
     private var isExpectedProcess = false
@@ -104,7 +95,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         }
         val request = ActiveRequest(
             token = requireNotNull(token),
-            generation = freshGeneration(),
+            generation = UUID.randomUUID().toString(),
             deadlineElapsedRealtimeMs = deadline,
         )
         if (!activeRequest.compareAndSet(null, request)) {
@@ -173,10 +164,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                 completeStage(request, ownedInput)
             }
             Wire.statusResponse(Wire.STATUS_ACCEPTED, request.generation)
-        } catch (_: RejectedExecutionException) {
-            ownedDestination.closeQuietly()
-            finishRejectedStart(request)
-            rejected()
         } catch (_: Exception) {
             ownedDestination.closeQuietly()
             finishRejectedStart(request)
@@ -190,9 +177,9 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
     ) {
         val completion = try {
             request.cancellationSignal.throwIfCanceled()
-            StageCompletion.Success(copyForeignMedia(request, input))
+            copyForeignMedia(request, input)
         } catch (_: Exception) {
-            StageCompletion.Failure
+            null
         } finally {
             input.destination.closeQuietly()
         }
@@ -200,14 +187,16 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         request.phase.compareAndSet(RequestPhase.STAGING, RequestPhase.COMPLETED)
     }
 
+    private fun matchingRequest(token: String?, extras: Bundle?): ActiveRequest? {
+        val generation = Wire.readGenerationRequest(token, extras) ?: return null
+        return activeRequest.get()?.takeIf { it.token == token && it.generation == generation }
+    }
+
     private fun poll(
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val generation = Wire.readGenerationRequest(token, extras) ?: return rejected()
-        val request = activeRequest.get()
-            ?.takeIf { it.token == token && it.generation == generation }
-            ?: return rejected()
+        val request = matchingRequest(token, extras) ?: return rejected()
         return when (request.phase.get()) {
             RequestPhase.STAGING -> Wire.statusResponse(Wire.STATUS_BUSY, request.generation)
             RequestPhase.COMPLETED -> consumeCompletion(request)
@@ -224,12 +213,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         }
         activeRequest.compareAndSet(request, null)
         request.watchdog?.cancel(false)
-        return when (val completion = request.completion.getAndSet(null)) {
-            is StageCompletion.Success -> Wire.successResponse(completion.result)
-            StageCompletion.Failure,
-            null,
-            -> rejected()
-        }
+        val result = request.completion.getAndSet(null) ?: return rejected()
+        return Wire.successResponse(result)
     }
 
     private fun finishRejectedStart(request: ActiveRequest) {
@@ -320,17 +305,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         token: String?,
         extras: Bundle?,
     ): Bundle {
-        val generation = Wire.readGenerationRequest(token, extras) ?: return rejected()
-        val request = activeRequest.get()
-            ?.takeIf { it.token == token && it.generation == generation }
-            ?: return rejected()
-        while (true) {
-            val phase = request.phase.get()
-            if (phase == RequestPhase.CANCELLING || phase == RequestPhase.FINISHED) {
-                return rejected()
-            }
-            if (request.phase.compareAndSet(phase, RequestPhase.CANCELLING)) break
-        }
+        val request = matchingRequest(token, extras) ?: return rejected()
+        if (!claimTermination(request)) return rejected()
         if (request.killScheduled.compareAndSet(false, true)) {
             try {
                 cancellationExecutor.execute {
@@ -426,13 +402,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         }
     }
 
-    private fun freshGeneration(): String = UUID(random.nextLong(), random.nextLong()).let { uuid ->
-        val value = uuid.toString().toCharArray()
-        value[14] = '4'
-        value[19] = "89ab"[random.nextInt(4)]
-        String(value)
-    }
-
     private fun rejected(): Bundle = Wire.statusResponse(Wire.STATUS_REJECTED)
 
     override fun query(
@@ -471,7 +440,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         val cancellationSignal: CancellationSignal = CancellationSignal(),
         val phase: AtomicReference<RequestPhase> =
             AtomicReference(RequestPhase.RESERVED),
-        val completion: AtomicReference<StageCompletion?> = AtomicReference(),
+        // Read only after COMPLETED. A null result then means staging failed.
+        val completion: AtomicReference<Wire.ImportResult?> = AtomicReference(),
         val killScheduled: AtomicBoolean = AtomicBoolean(false),
     ) {
         @Volatile
@@ -484,12 +454,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         COMPLETED,
         CANCELLING,
         FINISHED,
-    }
-
-    private sealed class StageCompletion {
-        data class Success(val result: Wire.ImportResult) : StageCompletion()
-
-        data object Failure : StageCompletion()
     }
 
     companion object {

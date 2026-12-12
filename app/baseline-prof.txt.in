@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1023 methods=6103 sha256=302cbccb512ffe5e3a95fc23e7c00d46e1e07e8ffdcc857b3691bc4909e008b5
+# wildcard-coverage-v1 classes=1022 methods=6100 sha256=6fc120e88d5c60e1ac4effb41f445625958b611da96911d93a6989849b2a8e05
 @class Landroidx/activity/ActivityFlags; HSP **(**)**
 @lambda Landroidx/activity/ComponentActivity; 10 HSP <init>(Landroidx/activity/ComponentActivity;)V
 @lambda Landroidx/activity/ComponentActivity; 11 HSP <init>(Landroidx/activity/ComponentActivity;)V invoke/0
@@ -5058,15 +5058,15 @@ HSPLdev/patrickgold/florisboard/ime/ImeUiMode;->values()[Ldev/patrickgold/floris
 @class Ldev/patrickgold/florisboard/ime/clipboard/BoundedCoalescingDrain; HSP <clinit>()V
   HSP <init>(Ljava/lang/Object;I)V
   HSP isIdle()Z
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; 10,3,5 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; 6 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;ZLkotlin/jvm/internal/Ref$BooleanRef;)V invoke/1
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; 2,13,3 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)V invoke/0
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; 4 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;ZLkotlin/jvm/internal/Ref$BooleanRef;)V invoke/1
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$Companion; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$initialize$1; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$loadSortedHistory$$inlined$sortedByDescending$1; HSP <init>()V
 Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$refreshSystemClipboardOwnershipForCleanup$*;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$refreshSystemClipboardOwnershipForCleanup$1;->**(**)**
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState$refreshSystemClipboardOwnershipForCleanup$ownershipConverged$2;->**(**)**
-@class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; HSP $r8$lambda$2nNt-zl9i5CQ1QFHfMrXwEMmX50(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)Z
+@class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState; HSP $r8$lambda$bAKIn9b2RMAu1vfKD4SPwR7UAUU(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)Z
   HSP $r8$lambda$MLnbMOJT5zaJhBgLBLa_PvUr6NA(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;)Z
   HSP <clinit>()V
   HSP <init>(Landroid/content/Context;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardHistoryDatabase;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardHistoryDao;Ldev/patrickgold/florisboard/app/FlorisPreferenceModel;Landroid/content/ClipboardManager;Landroid/app/AppOpsManager;Landroid/app/KeyguardManager;Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter;Ldev/patrickgold/florisboard/ime/clipboard/SystemEventGateAccess;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
@@ -5077,7 +5077,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->enforceHisto
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->initialize(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->loadSortedHistory()Ljava/util/List;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->normalizeHistoryMetadata()V
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->observeSystemClipboardOwnership()Ldev/patrickgold/florisboard/ime/clipboard/SystemClipboardEvent;
+HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->observeSystemClipboardOwnership()Ldev/patrickgold/florisboard/ime/clipboard/ObservedClipboard;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->publishHistory()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->refreshSystemClipboardOwnershipForCleanup*(**)**
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->retireObservedMedia(Ljava/util/Set;)V
@@ -5088,7 +5088,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->shouldReadSy
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->syncInternalClipboardFromSystem(Landroid/content/ClipData;Lkotlin/jvm/functions/Function0;)Z
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->trackExpiredPasteRoots(Ljava/util/Set;)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->trimExpiredPasteRoots()V
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->updateSystemPrimaryMedia(Landroid/content/ClipData;Z)Z
+HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->updateSystemPrimaryMedia(Landroid/content/ClipData;)Z
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardHistory$Companion; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardHistory; HSP <clinit>()V
   HSP <init>(Ljava/util/List;)V
@@ -5157,10 +5157,8 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardManager;->runClipboardAct
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardSyncBehaviorKt; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/ForeignMediaObservationCache; HSP <clinit>()V
   HSP <init>()V
-@class Ldev/patrickgold/florisboard/ime/clipboard/SystemClipboardEvent$Observed; HSP <clinit>()V
-  HSP <init>(Landroid/content/ClipData;)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/ObservedClipboard; HSP <init>(Landroid/content/ClipData;)V
   HSP getClipData()Landroid/content/ClipData;
-Ldev/patrickgold/florisboard/ime/clipboard/SystemClipboardEvent;
 @class Ldev/patrickgold/florisboard/ime/clipboard/SystemEventGateAccess; HSP <init>(Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
   HSP getAwaitMainFence()Lkotlin/jvm/functions/Function1;
   HSP isStable()Lkotlin/jvm/functions/Function1;
@@ -5170,10 +5168,10 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;
   HSP run()V
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 10 HSP <init>(J)V
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 11 HSP <init>(Landroid/content/Context;Ljava/nio/file/Path;I)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 1 HSP <init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;IJJ)V invoke/1
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 1 HSP <init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;J)V invoke/1
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 2 HSP <init>(Ljava/util/Set;IZ)V invoke/1
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 7 HSP <init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda8; HSP <init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 6 HSP <init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda7; HSP <init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
   HSP run()V
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate; HSP <clinit>()V
   HSP <init>(ZLjava/util/Set;)V
@@ -5196,7 +5194,6 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/provider/*;-><init>(Ljava/lang/Obj
   HSP commitRootUpdates$lambda$0$2(Ljava/util/List;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;)V
   HSP commitRootUpdates$lambda$0(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
   HSP commitRootUpdates(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-  HSP expirePasteRoots(JLjava/util/Set;)Ljava/util/Set;
   HSP initialize(Landroid/content/Context;Ljava/nio/file/Path;I)V
   HSP initialize$lambda$0(Landroid/content/Context;Ljava/nio/file/Path;I)Lkotlin/Unit;
   HSP pasteRoots(J)Ljava/util/Set;
@@ -5287,12 +5284,12 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardItem;
 Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardMediaStorageException;
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/Converters; HSP <clinit>()V
   HSP <init>()V
+@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardMediaProviderKt; HSP <clinit>()V
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter; 2,3 HSP <init>()V
 Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter$1;
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter$Companion; HSP <init>(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter; HSP <clinit>()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter;-><init>(**)**
-@class Ldev/patrickgold/florisboard/ime/clipboard/provider/ExactClipboardMediaProvider$Companion; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ExactClipboardMediaProvider; HSP <clinit>()V
   HSP <init>()V
   HSP onCreate()Z

@@ -34,6 +34,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaImportWorkerContract as Wire
 
+internal fun clipboardImportThread(task: Runnable, name: String): Thread = Thread(task, name).apply { isDaemon = true }
+
 /**
  * Stages foreign provider data in a disposable app process. A provider which
  * ignores cancellation can kill only that worker, not the calling app process.
@@ -53,11 +55,7 @@ internal class DisposableExternalContentImporter(
         0L,
         TimeUnit.MILLISECONDS,
         LinkedBlockingQueue(1),
-        { task ->
-            Thread(task, "clipboard-provider-import").apply {
-                isDaemon = true
-            }
-        },
+        { task -> clipboardImportThread(task, "clipboard-provider-import") },
         ThreadPoolExecutor.AbortPolicy(),
     )
     private val cleanupExecutor = ThreadPoolExecutor(
@@ -66,11 +64,7 @@ internal class DisposableExternalContentImporter(
         5L,
         TimeUnit.SECONDS,
         SynchronousQueue(),
-        { task ->
-            Thread(task, "clipboard-provider-cleanup").apply {
-                isDaemon = true
-            }
-        },
+        { task -> clipboardImportThread(task, "clipboard-provider-cleanup") },
         ThreadPoolExecutor.AbortPolicy(),
     )
 
@@ -300,34 +294,21 @@ internal class DisposableExternalContentImporter(
             if (interrupted) Thread.currentThread().interrupt()
         }
 
-        fun abandon() = transitionToAbandoned()
+        fun abandon() {
+            while (true) {
+                val current = state.get()
+                if (current == StageState.CLAIMED || current == StageState.ABANDONED) return
+                if (!state.compareAndSet(current, StageState.ABANDONED)) continue
+                if (current == StageState.COMPLETED) completedStage.getAndSet(null)?.close()
+                cancelWork()
+                return
+            }
+        }
 
         fun abandonAndAwait(): StagedExternalContent? {
             abandon()
             awaitRelease()
             return null
-        }
-
-        private tailrec fun transitionToAbandoned() {
-            val current = state.get()
-            when (current) {
-                StageState.RUNNING,
-                StageState.COMPLETED,
-                -> {
-                    if (state.compareAndSet(current, StageState.ABANDONED)) {
-                        if (current == StageState.COMPLETED) {
-                            completedStage.getAndSet(null)?.close()
-                        }
-                        cancelWork()
-                    } else {
-                        transitionToAbandoned()
-                    }
-                }
-
-                StageState.CLAIMED,
-                StageState.ABANDONED,
-                -> Unit
-            }
         }
 
         private fun cancelWork() {
@@ -337,23 +318,21 @@ internal class DisposableExternalContentImporter(
             try {
                 cleanupExecutor.execute {
                     cancelRemoteSession(remoteSession.get())
-                    interruptRunner()
-                    closeActiveResource()
-                    deletePartial()
+                    cancelLocalWork()
                 }
             } catch (_: RejectedExecutionException) {
                 // The remote hard deadline remains the final containment
                 // boundary if shutdown wins this small cancellation race.
-                interruptRunner()
-                closeActiveResource()
-                deletePartial()
+                cancelLocalWork()
             }
         }
 
-        private fun interruptRunner() {
+        private fun cancelLocalWork() {
             synchronized(runnerLock) {
                 runner?.interrupt()
             }
+            closeActiveResource()
+            deletePartial()
         }
 
         private fun closeActiveResource() {
@@ -406,13 +385,7 @@ internal class DisposableExternalContentImporter(
                         maximumBytes = maximumBytes,
                     )
                 } finally {
-                    if (activeResource.compareAndSet(destination, null)) {
-                        try {
-                            destination.close()
-                        } catch (_: Exception) {
-                            // The returned file is validated below.
-                        }
-                    }
+                    closeActiveResource()
                 }
                 ensureRunning()
                 if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) ||
@@ -431,13 +404,7 @@ internal class DisposableExternalContentImporter(
                 )
             } finally {
                 closeActiveResource()
-                if (!accepted) {
-                    try {
-                        Files.deleteIfExists(path)
-                    } catch (_: Exception) {
-                        // A killed worker may still be releasing its duplicate.
-                    }
-                }
+                if (!accepted) deletePartial()
                 partialPath.compareAndSet(path, null)
             }
         }
@@ -501,19 +468,11 @@ internal class DisposableExternalContentImporter(
                 var retainClient = false
                 try {
                     requireIsolatedWorker(client)
-                    val beginCall = callWorkerBegin(client, session.requestToken)
-                    if (!beginCall.retry) {
-                        val accepted = Wire.readBeginResponse(
-                            beginCall.response ?: workerUnavailable(),
-                        )
-                        val generation = accepted.generation
-                        if (generation != null) {
-                            session.generation.set(generation)
-                            admission = WorkerAdmission(client, generation)
-                            retainClient = true
-                        } else if (!accepted.busy) {
-                            workerRejectedRequest()
-                        }
+                    val generation = beginWorker(client, session.requestToken)
+                    if (generation != null) {
+                        session.generation.set(generation)
+                        admission = WorkerAdmission(client, generation)
+                        retainClient = true
                     }
                 } finally {
                     if (!retainClient) client.close()
@@ -525,17 +484,16 @@ internal class DisposableExternalContentImporter(
             return requireNotNull(admission)
         }
 
-        private fun callWorkerBegin(client: ContentProviderClient, requestToken: String): WorkerBeginCall = try {
-            WorkerBeginCall(
-                response = client.call(
-                    Wire.METHOD_BEGIN,
-                    requestToken,
-                    Wire.beginRequest(deadlineElapsedRealtimeMs),
-                ),
-                retry = false,
-            )
-        } catch (_: RemoteException) {
-            WorkerBeginCall(response = null, retry = true)
+        // Only a busy or disconnected worker can be retried before admission.
+        private fun beginWorker(client: ContentProviderClient, requestToken: String): String? {
+            val response = try {
+                client.call(Wire.METHOD_BEGIN, requestToken, Wire.beginRequest(deadlineElapsedRealtimeMs))
+            } catch (_: RemoteException) {
+                return null
+            }
+            val result = Wire.readBeginResponse(response ?: workerUnavailable())
+            if (result.busy) return null
+            return result.generation ?: workerRejectedRequest()
         }
 
         private fun startWorker(
@@ -666,10 +624,7 @@ internal class DisposableExternalContentImporter(
         }
     }
 
-    private fun elapsedDeadline(delayMs: Long): Long {
-        val now = SystemClock.elapsedRealtime()
-        return if (now > Long.MAX_VALUE - delayMs) Long.MAX_VALUE else now + delayMs
-    }
+    private fun elapsedDeadline(delayMs: Long): Long = clipboardDeadline(SystemClock.elapsedRealtime(), delayMs)
 
     private fun awaitWorkerRetry(deadlineElapsedRealtimeMs: Long) {
         val remaining = deadlineElapsedRealtimeMs - SystemClock.elapsedRealtime()
@@ -689,8 +644,6 @@ internal class DisposableExternalContentImporter(
     }
 
     private class WorkerAdmission(val client: ContentProviderClient, val generation: String)
-
-    private class WorkerBeginCall(val response: Bundle?, val retry: Boolean)
 
     private class WorkerTerminatedException : IOException("Clipboard import worker terminated.")
 

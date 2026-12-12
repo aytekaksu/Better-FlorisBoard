@@ -69,60 +69,37 @@ internal class OwnedClipboardMediaUri private constructor(
             return OwnedClipboardMediaUri(id, type, raw.toUri())
         }
 
-        fun parse(uri: Uri, expectedType: ItemType): OwnedClipboardMediaUri? {
-            return parseProviderUri(
-                uri = uri,
-                authority = ClipboardMediaProvider.AUTHORITY,
-                expectedType = expectedType,
-            )
-        }
+        fun parse(uri: Uri, expectedType: ItemType): OwnedClipboardMediaUri? =
+            parseProviderUri(uri, ClipboardMediaProvider.AUTHORITY, expectedType)
 
         fun parse(uri: Uri): OwnedClipboardMediaUri? =
-            parse(uri, ItemType.IMAGE) ?: parse(uri, ItemType.VIDEO)
+            parseProviderUri(uri, ClipboardMediaProvider.AUTHORITY)
 
         fun parseOreoSystemClipboard(
             uri: Uri,
-            expectedType: ItemType,
+            expectedType: ItemType? = null,
             sdkInt: Int = Build.VERSION.SDK_INT,
         ): OwnedClipboardMediaUri? {
             if (sdkInt > Build.VERSION_CODES.O_MR1) return null
-            return parseProviderUri(
-                uri = uri,
-                authority = OreoSystemClipboardMediaProvider.AUTHORITY,
-                expectedType = expectedType,
-            )
+            return parseProviderUri(uri, OreoSystemClipboardMediaProvider.AUTHORITY, expectedType)
         }
 
-        fun parseOreoSystemClipboard(
-            uri: Uri,
-            sdkInt: Int = Build.VERSION.SDK_INT,
-        ): OwnedClipboardMediaUri? =
-            parseOreoSystemClipboard(uri, ItemType.IMAGE, sdkInt) ?:
-                parseOreoSystemClipboard(uri, ItemType.VIDEO, sdkInt)
-
         internal fun parseProviderUri(
             uri: Uri,
             authority: String,
-        ): OwnedClipboardMediaUri? =
-            parseProviderUri(uri, authority, ItemType.IMAGE) ?:
-                parseProviderUri(uri, authority, ItemType.VIDEO)
-
-        internal fun parseProviderUri(
-            uri: Uri,
-            authority: String,
-            expectedType: ItemType,
+            expectedType: ItemType? = null,
         ): OwnedClipboardMediaUri? {
             if (authority != ClipboardMediaProvider.AUTHORITY &&
                 authority != OreoSystemClipboardMediaProvider.AUTHORITY
             ) {
                 return null
             }
-            val id = parseCanonicalClipboardMediaId(
-                raw = uri.toString(),
-                authority = authority,
-                expectedType = expectedType,
-            ) ?: return null
-            return create(id, expectedType)
+            val raw = uri.toString()
+            fun parseType(type: ItemType): OwnedClipboardMediaUri? =
+                parseCanonicalClipboardMediaId(raw, authority, type)?.let { create(it, type) }
+
+            if (expectedType != null) return parseType(expectedType)
+            return parseType(ItemType.IMAGE) ?: parseType(ItemType.VIDEO)
         }
     }
 }
@@ -155,14 +132,10 @@ internal fun systemClipboardMediaUri(
     ownedUri: OwnedClipboardMediaUri,
     sdkInt: Int = Build.VERSION.SDK_INT,
 ): Uri {
-    val authority = if (sdkInt <= Build.VERSION_CODES.O_MR1) {
-        OreoSystemClipboardMediaProvider.AUTHORITY
-    } else {
-        ClipboardMediaProvider.AUTHORITY
-    }
+    if (sdkInt > Build.VERSION_CODES.O_MR1) return ownedUri.uri
     val raw = checkNotNull(
         canonicalClipboardMediaUri(
-            authority = authority,
+            authority = OreoSystemClipboardMediaProvider.AUTHORITY,
             type = ownedUri.type,
             id = ownedUri.id,
         ),

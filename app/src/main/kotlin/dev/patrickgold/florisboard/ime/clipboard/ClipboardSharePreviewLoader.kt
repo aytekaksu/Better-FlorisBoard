@@ -47,23 +47,12 @@ internal fun clipboardShareMimeTypes(
     decodedMimeType: String?,
     declaredMimeType: String?,
     sourceMimeType: String? = null,
-): List<String> {
-    val mimeTypes = sequenceOf(decodedMimeType, sourceMimeType, declaredMimeType)
-        .mapNotNull { candidate ->
-            candidate
-                ?.trim()
-                ?.lowercase()
-                ?.takeIf { normalized ->
-                    normalized.length <= MAX_SHARE_MIME_TYPE_LENGTH &&
-                        '*' !in normalized &&
-                        normalized.startsWith("image/") &&
-                        SHARE_MIME_TYPE.matches(normalized)
-                }
-        }
-        .distinct()
-        .toList()
-    return mimeTypes.ifEmpty { listOf(DEFAULT_SHARE_MIME_TYPE) }
-}
+): List<String> = sequenceOf(decodedMimeType, sourceMimeType, declaredMimeType)
+    .mapNotNull { it?.trim()?.lowercase() }
+    .filter { it.length <= MAX_SHARE_MIME_TYPE_LENGTH && SHARE_IMAGE_MIME_TYPE.matches(it) }
+    .distinct()
+    .toList()
+    .ifEmpty { listOf(DEFAULT_SHARE_MIME_TYPE) }
 
 internal fun planClipboardSharePreview(
     sourceWidth: Int,
@@ -75,17 +64,12 @@ internal fun planClipboardSharePreview(
     ) {
         return null
     }
+    val longEdge = maxOf(sourceWidth, sourceHeight)
     var sampleSize = 1
-    while (
-        ceilDiv(sourceWidth, sampleSize) > MAX_SHARE_PREVIEW_DECODE_EDGE ||
-        ceilDiv(sourceHeight, sampleSize) > MAX_SHARE_PREVIEW_DECODE_EDGE
-    ) {
+    while (ceilDiv(longEdge, sampleSize) > MAX_SHARE_PREVIEW_DECODE_EDGE) {
         sampleSize = sampleSize shl 1
     }
-    val scale = minOf(
-        1.0,
-        MAX_SHARE_PREVIEW_EDGE.toDouble() / maxOf(sourceWidth, sourceHeight),
-    )
+    val scale = minOf(1.0, MAX_SHARE_PREVIEW_EDGE.toDouble() / longEdge)
     return ClipboardSharePreviewPlan(
         sampleSize = sampleSize,
         width = (sourceWidth * scale).roundToInt().coerceAtLeast(1),
@@ -375,4 +359,4 @@ private const val MAX_SHARE_PREVIEW_DECODE_BYTES =
     MAX_SHARE_PREVIEW_DECODE_EDGE * MAX_SHARE_PREVIEW_DECODE_EDGE * 4
 internal const val MAX_SHARE_MIME_TYPE_LENGTH = 127
 private const val DEFAULT_SHARE_MIME_TYPE = "image/unknown"
-private val SHARE_MIME_TYPE = Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
+private val SHARE_IMAGE_MIME_TYPE = Regex("""image/[a-z0-9!#$&^_.+-]+""")
