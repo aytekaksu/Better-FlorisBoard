@@ -39,6 +39,9 @@ import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
 import dev.patrickgold.florisboard.ime.theme.ThemeMode
 import dev.patrickgold.florisboard.ime.window.ImeWindowMode
 import dev.patrickgold.florisboard.ime.window.KeyboardContentScaleMode
+import dev.patrickgold.jetpref.datastore.model.PreferenceData
+import dev.patrickgold.jetpref.datastore.model.PreferenceDataEvaluator
+import dev.patrickgold.jetpref.datastore.ui.ListPreference
 import dev.patrickgold.jetpref.datastore.ui.ListPreferenceEntriesScope
 import dev.patrickgold.jetpref.datastore.ui.ListPreferenceEntry
 import dev.patrickgold.jetpref.datastore.ui.listPrefEntries
@@ -369,6 +372,23 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
             R.string.enum__utility_key_action__dynamic_switch_language_emojis,
     ),
 )
+
+@Composable
+internal inline fun <reified E : Enum<E>> EnumSetting(
+    pref: PreferenceData<E>,
+    @StringRes title: Int,
+    variant: String = DEFAULT,
+    noinline enabledIf: PreferenceDataEvaluator = { true },
+    noinline visibleIf: PreferenceDataEvaluator = { true },
+) {
+    ListPreference(
+        listPref = pref,
+        title = stringRes(title),
+        entries = enumDisplayEntriesOf(E::class, variant),
+        enabledIf = enabledIf,
+        visibleIf = visibleIf,
+    )
+}
 
 @Composable
 fun <V : Any> enumDisplayEntriesOf(

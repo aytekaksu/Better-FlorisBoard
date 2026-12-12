@@ -17,16 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.app.EnumSetting
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
-import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiHistory
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiHistoryHelper
-import dev.patrickgold.florisboard.ime.media.emoji.EmojiSkinTone
-import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
-import dev.patrickgold.jetpref.datastore.ui.ListPreference
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
@@ -48,11 +45,7 @@ fun MediaScreen() = FlorisScreen {
     val scope = rememberCoroutineScope()
 
     content {
-        ListPreference(
-            prefs.emoji.preferredSkinTone,
-            title = stringRes(R.string.prefs__media__emoji_preferred_skin_tone),
-            entries = enumDisplayEntriesOf(EmojiSkinTone::class),
-        )
+        EnumSetting(prefs.emoji.preferredSkinTone, R.string.prefs__media__emoji_preferred_skin_tone)
 
         PreferenceGroup(title = stringRes(R.string.prefs__media__emoji_history__title)) {
             SwitchPreference(
@@ -61,16 +54,12 @@ fun MediaScreen() = FlorisScreen {
                 title = stringRes(R.string.prefs__media__emoji_history_enabled),
                 summary = stringRes(R.string.prefs__media__emoji_history_enabled__summary),
             )
-            ListPreference(
-                prefs.emoji.historyPinnedUpdateStrategy,
-                title = stringRes(R.string.prefs__media__emoji_history_pinned_update_strategy),
-                entries = enumDisplayEntriesOf(EmojiHistory.UpdateStrategy::class),
+            EnumSetting(
+                prefs.emoji.historyPinnedUpdateStrategy, R.string.prefs__media__emoji_history_pinned_update_strategy,
                 enabledIf = { prefs.emoji.historyEnabled.isTrue() },
             )
-            ListPreference(
-                prefs.emoji.historyRecentUpdateStrategy,
-                title = stringRes(R.string.prefs__media__emoji_history_recent_update_strategy),
-                entries = enumDisplayEntriesOf(EmojiHistory.UpdateStrategy::class),
+            EnumSetting(
+                prefs.emoji.historyRecentUpdateStrategy, R.string.prefs__media__emoji_history_recent_update_strategy,
                 enabledIf = { prefs.emoji.historyEnabled.isTrue() },
             )
             DialogSliderPreference(
@@ -115,10 +104,8 @@ fun MediaScreen() = FlorisScreen {
                 title = stringRes(R.string.prefs__media__emoji_suggestion_enabled),
                 summary = stringRes(R.string.prefs__media__emoji_suggestion_enabled__summary),
             )
-            ListPreference(
-                prefs.emoji.suggestionType,
-                title = stringRes(R.string.prefs__media__emoji_suggestion_type),
-                entries = enumDisplayEntriesOf(EmojiSuggestionType::class),
+            EnumSetting(
+                prefs.emoji.suggestionType, R.string.prefs__media__emoji_suggestion_type,
                 enabledIf = { prefs.emoji.suggestionEnabled.isTrue() },
             )
             SwitchPreference(
