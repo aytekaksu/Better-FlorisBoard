@@ -27,17 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.app.EnumSetting
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
-import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
-import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.keyboard.LayoutType
 import dev.patrickgold.florisboard.keyboardExtensionRepository
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
-import dev.patrickgold.jetpref.datastore.ui.ListPreference
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
@@ -87,10 +85,9 @@ fun LocalizationScreen() = FlorisScreen {
     }
 
     content {
-        ListPreference(
+        EnumSetting(
             prefs.localization.displayLanguageNamesIn,
-            title = stringRes(R.string.settings__localization__display_language_names_in__label),
-            entries = enumDisplayEntriesOf(DisplayLanguageNamesIn::class),
+            R.string.settings__localization__display_language_names_in__label,
         )
         SwitchPreference(
             prefs.localization.displayKeyboardLabelsInSubtypeLanguage,

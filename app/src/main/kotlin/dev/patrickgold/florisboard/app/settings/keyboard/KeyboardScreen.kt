@@ -8,18 +8,12 @@ package dev.patrickgold.florisboard.app.settings.keyboard
 
 import androidx.compose.runtime.Composable
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.app.EnumSetting
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
-import dev.patrickgold.florisboard.ime.input.CapitalizationBehavior
-import dev.patrickgold.florisboard.ime.keyboard.SpaceBarLanguageLabelMode
 import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
-import dev.patrickgold.florisboard.ime.landscapeinput.LandscapeInputUiMode
-import dev.patrickgold.florisboard.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.florisboard.ime.text.key.KeyHintMode
-import dev.patrickgold.florisboard.ime.text.key.KeyHintPlacement
-import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
-import dev.patrickgold.florisboard.ime.window.KeyboardContentScaleMode
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
@@ -58,38 +52,22 @@ fun KeyboardScreen() = FlorisScreen {
             summarySwitchDisabled = stringRes(R.string.state__disabled),
             entries = enumDisplayEntriesOf(KeyHintMode::class),
         )
-        ListPreference(
-            prefs.keyboard.keyHintPlacement,
-            title = stringRes(R.string.pref__keyboard__key_hint_placement__label),
-            entries = enumDisplayEntriesOf(KeyHintPlacement::class),
-        )
+        EnumSetting(prefs.keyboard.keyHintPlacement, R.string.pref__keyboard__key_hint_placement__label)
         SwitchPreference(
             prefs.keyboard.utilityKeyEnabled,
             title = stringRes(R.string.pref__keyboard__utility_key_enabled__label),
             summary = stringRes(R.string.pref__keyboard__utility_key_enabled__summary),
         )
-        ListPreference(
-            prefs.keyboard.utilityKeyAction,
-            title = stringRes(R.string.pref__keyboard__utility_key_action__label),
-            entries = enumDisplayEntriesOf(UtilityKeyAction::class),
+        EnumSetting(
+            prefs.keyboard.utilityKeyAction, R.string.pref__keyboard__utility_key_action__label,
             visibleIf = { prefs.keyboard.utilityKeyEnabled isEqualTo true },
         )
-        ListPreference(
-            prefs.keyboard.spaceBarMode,
-            title = stringRes(R.string.pref__keyboard__space_bar_mode__label),
-            entries = enumDisplayEntriesOf(SpaceBarMode::class),
-        )
-        ListPreference(
-            prefs.keyboard.spaceBarLanguageLabelMode,
-            title = stringRes(R.string.pref__keyboard__space_bar_language_label_mode__label),
-            entries = enumDisplayEntriesOf(SpaceBarLanguageLabelMode::class),
+        EnumSetting(prefs.keyboard.spaceBarMode, R.string.pref__keyboard__space_bar_mode__label)
+        EnumSetting(
+            prefs.keyboard.spaceBarLanguageLabelMode, R.string.pref__keyboard__space_bar_language_label_mode__label,
             visibleIf = { prefs.keyboard.spaceBarMode isEqualTo SpaceBarMode.CURRENT_LANGUAGE },
         )
-        ListPreference(
-            prefs.keyboard.capitalizationBehavior,
-            title = stringRes(R.string.pref__keyboard__capitalization_behavior__label),
-            entries = enumDisplayEntriesOf(CapitalizationBehavior::class),
-        )
+        EnumSetting(prefs.keyboard.capitalizationBehavior, R.string.pref__keyboard__capitalization_behavior__label)
         DialogSliderPreference(
             primaryPref = prefs.keyboard.fontSizeMultiplierPortrait,
             secondaryPref = prefs.keyboard.fontSizeMultiplierLandscape,
@@ -101,23 +79,11 @@ fun KeyboardScreen() = FlorisScreen {
             max = 150,
             stepIncrement = 5,
         )
-        ListPreference(
-            listPref = prefs.keyboard.incognitoDisplayMode,
-            title = stringRes(R.string.pref__keyboard__incognito_indicator__label),
-            entries = enumDisplayEntriesOf(IncognitoDisplayMode::class),
-        )
+        EnumSetting(prefs.keyboard.incognitoDisplayMode, R.string.pref__keyboard__incognito_indicator__label)
 
         PreferenceGroup(title = stringRes(R.string.pref__keyboard__group_layout__label)) {
-            ListPreference(
-                prefs.keyboard.contentScaleMode,
-                title = stringRes(R.string.pref__keyboard__content_scale_mode__label),
-                entries = enumDisplayEntriesOf(KeyboardContentScaleMode::class),
-            )
-            ListPreference(
-                prefs.keyboard.landscapeInputUiMode,
-                title = stringRes(R.string.pref__keyboard__landscape_input_ui_mode__label),
-                entries = enumDisplayEntriesOf(LandscapeInputUiMode::class),
-            )
+            EnumSetting(prefs.keyboard.contentScaleMode, R.string.pref__keyboard__content_scale_mode__label)
+            EnumSetting(prefs.keyboard.landscapeInputUiMode, R.string.pref__keyboard__landscape_input_ui_mode__label)
             DialogSliderPreference(
                 primaryPref = prefs.keyboard.keySpacingVertical,
                 secondaryPref = prefs.keyboard.keySpacingHorizontal,
