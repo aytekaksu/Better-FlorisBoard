@@ -5385,11 +5385,11 @@ HSPLdev/patrickgold/florisboard/ime/core/SubtypePreset$$serializer;->getDescript
   HSP clear()V
   HSP peekNewestOrNull()Ldev/patrickgold/florisboard/ime/editor/EditorContent;
 HSPLdev/patrickgold/florisboard/ime/editor/*;->reset()V
-@lambda Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$handleStartInputView$1; 0 HSP <init>(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/EditorContent;Landroid/view/inputmethod/InputConnection;)V invoke/0
-@class Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$handleStartInputView$1; HSP <init>(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/FlorisEditorInfo;Lkotlin/jvm/internal/Ref$ObjectRef;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;JLandroid/view/inputmethod/InputConnection;Lkotlin/coroutines/Continuation;)V
+@lambda Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$queueContentRefresh$1; 0 HSP <init>(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/EditorContent;Ldev/patrickgold/florisboard/ime/editor/EditorRange;Landroid/view/inputmethod/InputConnection;)V invoke/0
+@class Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance$queueContentRefresh$1; HSP <init>(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/FlorisEditorInfo;Ldev/patrickgold/florisboard/ime/editor/EditorRange;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;JLdev/patrickgold/florisboard/ime/editor/EditorRange;Landroid/view/inputmethod/InputConnection;Lkotlin/coroutines/Continuation;)V
   HSP create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
   HSP invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-  HSP invokeSuspend$lambda$0(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/EditorContent;Landroid/view/inputmethod/InputConnection;)Lkotlin/Unit;
+  HSP invokeSuspend$lambda$0(Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;Ldev/patrickgold/florisboard/ime/editor/EditorContent;Ldev/patrickgold/florisboard/ime/editor/EditorRange;Landroid/view/inputmethod/InputConnection;)Lkotlin/Unit;
 @class Ldev/patrickgold/florisboard/ime/editor/AbstractEditorInstance; HSP <clinit>()V
   HSP <init>(Lkotlin/jvm/functions/Function0;Lkotlin/Lazy;Lkotlin/jvm/functions/Function0;)V
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->access$*(**)**
