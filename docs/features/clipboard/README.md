@@ -73,8 +73,8 @@ sweep before the next install. Only a committed deletion frees quota.
 
 When Android hides or cannot read clipboard state, storage retains the media.
 Storage owns physical retirement and reports failed deletes or ownership repairs
-to the actor. The actor replaces its retry list only after a complete,
-generation-current reconciliation; a failed read or stale callback keeps it.
+to the actor. The actor remembers whether to retry, not which files to delete.
+Only a complete check against the current clipboard can clear that flag.
 
 Editor media paste uses a short admission receipt and an in-memory lease. A
 rejection before editor dispatch rolls the admission back. Once dispatch

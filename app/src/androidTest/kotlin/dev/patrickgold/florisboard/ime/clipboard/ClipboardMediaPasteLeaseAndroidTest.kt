@@ -22,6 +22,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,8 +82,7 @@ class ClipboardMediaPasteLeaseAndroidTest {
             )
             val rolledBack = CompletableDeferred<Unit>()
             val registry = ClipboardMediaPasteAccessRegistry()
-            lateinit var access: ClipboardMediaPasteAccess
-            access = ClipboardMediaPasteAccess(
+            val access = registry.register(
                 mimeTypes = listOf("image/png"),
                 acceptAction = {
                     ClipboardFileStorage.completePasteAdmission(receipt)
@@ -96,9 +96,8 @@ class ClipboardMediaPasteLeaseAndroidTest {
                         }
                     }
                 },
-                resolvedAction = { registry.unregister(access) },
             )
-            assertTrue(registry.register(access))
+            assertNotNull(access)
 
             registry.close()
             rollbackJob.complete()

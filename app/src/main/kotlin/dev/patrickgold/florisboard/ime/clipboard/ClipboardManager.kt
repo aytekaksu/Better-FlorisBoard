@@ -330,11 +330,11 @@ internal sealed interface ClipboardMediaPasteLeaseAcquisition {
     data object Rejected : ClipboardMediaPasteLeaseAcquisition
 }
 
-internal class ClipboardMediaPasteAccess internal constructor(
+internal class ClipboardMediaPasteAccess(
     val mimeTypes: List<String>,
     private val acceptAction: () -> Unit,
     private val rejectAction: () -> Unit,
-    private val resolvedAction: () -> Unit = {},
+    private val resolvedAction: (ClipboardMediaPasteAccess) -> Unit,
 ) {
     private val resolved = AtomicBoolean(false)
 
@@ -347,38 +347,34 @@ internal class ClipboardMediaPasteAccess internal constructor(
         try {
             action()
         } finally {
-            resolvedAction()
+            resolvedAction(this)
         }
     }
 }
 
 internal class ClipboardMediaPasteAccessRegistry : Closeable {
     private val lock = Any()
-    private val active = linkedSetOf<ClipboardMediaPasteAccess>()
-    private var closed = false
+    private var active: MutableSet<ClipboardMediaPasteAccess>? = linkedSetOf()
 
-    fun register(access: ClipboardMediaPasteAccess): Boolean = synchronized(lock) {
-        if (closed) {
-            false
-        } else {
-            active += access
-            true
-        }
+    fun register(
+        mimeTypes: List<String>,
+        acceptAction: () -> Unit,
+        rejectAction: () -> Unit,
+    ): ClipboardMediaPasteAccess? = synchronized(lock) {
+        val pending = active ?: return null
+        ClipboardMediaPasteAccess(mimeTypes, acceptAction, rejectAction, ::unregister).also { pending += it }
     }
 
-    fun unregister(access: ClipboardMediaPasteAccess) = synchronized(lock) {
-        active -= access
-        Unit
+    private fun unregister(access: ClipboardMediaPasteAccess) {
+        synchronized(lock) { active?.remove(access) }
     }
 
     override fun close() {
         synchronized(lock) {
-            if (!closed) {
-                closed = true
-                // A concurrent actor completion must not complete the rollback
-                // scope before this caller has scheduled every rejection.
-                active.toList().forEach(ClipboardMediaPasteAccess::commitRejected)
-            }
+            val pending = active ?: return
+            active = null
+            // Keep the lock until every rollback is scheduled, before actor shutdown can close its scope.
+            pending.forEach(ClipboardMediaPasteAccess::commitRejected)
         }
     }
 }
@@ -715,7 +711,7 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
         }
 
         override fun reject() {
-            rollbackPasteAdmissionDirectly(receipt, lease)
+            pasteRollbackScope.launch { rollbackPasteAdmissionNow(receipt, lease) }
         }
     }
 
@@ -893,54 +889,38 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
             lease.close()
             return null
         }
-        if (admission.expiredRoots.isNotEmpty()) {
-            val expiredRoots = admission.expiredRoots
-            enqueueCommand {
-                registerExpiredPasteRoots(expiredRoots)
-            }
-        }
+        notifyExpiredPasteRoots(admission.expiredRoots)
         val fileInfo = admission.fileInfo
         val receipt = admission.receipt
         if (fileInfo == null || receipt == null) {
             lease.close()
             return null
         }
-        lateinit var access: ClipboardMediaPasteAccess
-        access = ClipboardMediaPasteAccess(
+        val access = pasteAccessRegistry.register(
             mimeTypes = fileInfo.mimeTypes.toList(),
             acceptAction = {
                 lease.renew()
                 ClipboardFileStorage.completePasteAdmission(receipt)
             },
             rejectAction = {
-                if (!acceptingCommands.get() ||
-                    commandChannel.trySend(
-                        AbortPasteAdmissionCommand(receipt, lease),
-                    ).isFailure
-                ) {
-                    rollbackPasteAdmissionDirectly(receipt, lease)
+                val command = AbortPasteAdmissionCommand(receipt, lease)
+                if (!acceptingCommands.get() || commandChannel.trySend(command).isFailure) {
+                    command.reject()
                 }
             },
-            resolvedAction = {
-                pasteAccessRegistry.unregister(access)
-            },
         )
-        if (!pasteAccessRegistry.register(access)) {
-            // The admission raced shutdown after its durable root was written.
-            // This path is already on the IO dispatcher, so restore it before
-            // the rollback scope can finish.
+        if (access == null) {
+            // Shutdown raced the durable write. Roll back here on IO; the rollback scope may be closed.
             rollbackPasteAdmissionNow(receipt, lease)
-            return null
         }
         return access
     }
 
-    private fun rollbackPasteAdmissionDirectly(
-        receipt: ClipboardPasteAdmissionReceipt,
-        lease: ClipboardMediaPasteLease,
-    ) {
-        pasteRollbackScope.launch {
-            rollbackPasteAdmissionNow(receipt, lease)
+    private fun notifyExpiredPasteRoots(roots: Set<OwnedClipboardMediaUri>) {
+        if (roots.isEmpty()) return
+        enqueueCommand {
+            queueMediaCleanup()
+            finishHistoryMutation()
         }
     }
 
@@ -949,15 +929,7 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
         lease: ClipboardMediaPasteLease,
     ) {
         try {
-            val expiredRoots = ClipboardFileStorage.abortPasteAdmission(
-                appContext,
-                receipt,
-            )
-            if (expiredRoots.isNotEmpty() && acceptingCommands.get()) {
-                enqueueCommand {
-                    registerExpiredPasteRoots(expiredRoots)
-                }
-            }
+            notifyExpiredPasteRoots(ClipboardFileStorage.abortPasteAdmission(appContext, receipt))
         } catch (_: Exception) {
             // Process death remains conservative: the durable retention is
             // safer than unlinking media whose delivery became uncertain.
@@ -1168,7 +1140,7 @@ private class ClipboardActorState(
 ) {
     private val pendingInstallCleanup =
         linkedMapOf<OwnedClipboardMediaUri, InstalledClipboardMedia>()
-    private val pendingMediaCleanup = linkedSetOf<OwnedClipboardMediaUri>()
+    private var mediaCleanupPending = false
     private val pendingPasteAdmissionAborts =
         linkedMapOf<ClipboardPasteAdmissionReceipt, ClipboardMediaPasteLease>()
     private val backupLeaseMedia = mutableMapOf<ClipboardBackupLease, Set<OwnedClipboardMediaUri>>()
@@ -1186,14 +1158,10 @@ private class ClipboardActorState(
         trimExpiredPasteRoots()
         normalizeHistoryMetadata()
         enforceHistoryLimit()
-        val knownRoots = runCatching {
-            dao.getAll().mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem).apply {
-                ownedMediaFromItem(readPrimaryClip())?.let(::add)
-            }
-        }.getOrDefault(emptySet())
+        val knownRoots = runCatching { historyAndPrimaryRoots() }.getOrDefault(emptySet())
         systemSyncPollingRequested = shouldReadSystemClipboard()
         val exactObservationNeeded = systemSyncPollingRequested ||
-            pendingMediaCleanup.isNotEmpty() ||
+            mediaCleanupPending ||
             runCatching {
                 ClipboardFileStorage.hasUnresolvedOwnership(context, knownRoots)
             }.getOrDefault(false)
@@ -1249,7 +1217,7 @@ private class ClipboardActorState(
         val shouldSync = shouldReadSystemClipboard()
         if (!shouldSync &&
             systemPrimaryMedia.isEmpty() &&
-            pendingMediaCleanup.isEmpty() &&
+            !mediaCleanupPending &&
             !systemObservationRequested
         ) {
             return
@@ -1526,11 +1494,6 @@ private class ClipboardActorState(
         finishHistoryMutation()
     }
 
-    suspend fun registerExpiredPasteRoots(media: Set<OwnedClipboardMediaUri>) {
-        queueMediaCleanup(media)
-        finishHistoryMutation()
-    }
-
     suspend fun registerPasteAdmissionAbort(
         receipt: ClipboardPasteAdmissionReceipt,
         lease: ClipboardMediaPasteLease,
@@ -1546,12 +1509,11 @@ private class ClipboardActorState(
                 protectedRoots = activePasteMedia(),
             )
         }.getOrDefault(emptySet())
-        queueMediaCleanup(expired)
+        if (expired.isNotEmpty()) queueMediaCleanup()
     }
 
-    private fun queueMediaCleanup(media: Set<OwnedClipboardMediaUri>) {
-        if (media.isEmpty()) return
-        pendingMediaCleanup += media
+    fun queueMediaCleanup() {
+        mediaCleanupPending = true
         requestOwnershipRefresh()
     }
 
@@ -1754,7 +1716,7 @@ private class ClipboardActorState(
         try {
             prepareMediaRetirement(media)
         } catch (_: Exception) {
-            pendingMediaCleanup += media
+            mediaCleanupPending = true
         }
     }
 
@@ -1773,9 +1735,7 @@ private class ClipboardActorState(
     }
 
     private suspend fun refreshSystemClipboardOwnershipForCleanup() {
-        if (!systemObservationRequested && pendingMediaCleanup.isEmpty()) {
-            return
-        }
+        if (!systemObservationRequested && !mediaCleanupPending) return
         val syncPollRequested =
             systemSyncPollingRequested && shouldReadSystemClipboard()
         if (!syncPollRequested) {
@@ -1833,28 +1793,37 @@ private class ClipboardActorState(
             } catch (_: Exception) {
                 continue
             }
-            queueMediaCleanup(expiredRoots)
+            if (expiredRoots.isNotEmpty()) queueMediaCleanup()
             iterator.remove()
             lease.close()
         }
     }
 
+    private fun historyAndPrimaryRoots(): MutableSet<OwnedClipboardMediaUri> =
+        dao.getAll().mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem).apply {
+            ownedMediaFromItem(readPrimaryClip())?.let(::add)
+        }
+
+    private inline fun protectedMediaRoots(
+        include: MutableSet<OwnedClipboardMediaUri>.() -> Unit,
+    ): Set<OwnedClipboardMediaUri>? = try {
+        historyAndPrimaryRoots().apply {
+            include()
+            addAll(activePasteMedia())
+            backupLeaseMedia.values.forEach(::addAll)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
     private fun retryOwnershipReconciliation() {
         if (!ownershipReconciliationRequested) return
         val observed = systemPrimaryKnown && systemObservationConfirmed
-        val historyRoots = try {
-            dao.getAll().mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem).apply {
-                ownedMediaFromItem(readPrimaryClip())?.let(::add)
-                if (!observed) addAll(systemPrimaryMedia)
-                addAll(activePasteMedia())
-                backupLeaseMedia.values.forEach(::addAll)
-            }
-        } catch (_: Exception) {
-            return
-        }
+        val historyRoots = protectedMediaRoots {
+            if (!observed) addAll(systemPrimaryMedia)
+        } ?: return
         val observedRoots = if (observed) systemPrimaryMedia else emptySet()
         if (!systemEventGate.isStable(lastAppliedCallbackSequence)) return
-        var completed = false
         runCatching {
             val failed = ClipboardFileStorage.reconcileOwnership(
                 context = context,
@@ -1872,40 +1841,22 @@ private class ClipboardActorState(
             } else {
                 systemPrimaryMedia
             }
-            if (systemEventGate.isStable(lastAppliedCallbackSequence)) {
-                pendingMediaCleanup.clear()
-                pendingMediaCleanup += failed
-                systemPrimaryMedia = durableSystemRoots
-                if (failed.isNotEmpty()) {
-                    systemObservationConfirmed = false
-                    systemObservationRequested = true
-                }
-                completed = true
-            }
-        }
-        if (completed) {
-            val retryUnknown = !observed &&
-                (shouldReadSystemClipboard() || pendingMediaCleanup.isNotEmpty())
-            systemObservationRequested = systemObservationRequested || retryUnknown
-            ownershipReconciliationRequested =
-                pendingMediaCleanup.isNotEmpty() || retryUnknown
-        }
+            if (!systemEventGate.isStable(lastAppliedCallbackSequence)) return
+            mediaCleanupPending = failed.isNotEmpty()
+            systemPrimaryMedia = durableSystemRoots
+        }.getOrElse { return }
+        if (mediaCleanupPending) requestOwnershipRefresh()
+        val retryUnknown = !observed && (shouldReadSystemClipboard() || mediaCleanupPending)
+        systemObservationRequested = systemObservationRequested || retryUnknown
+        ownershipReconciliationRequested = mediaCleanupPending || retryUnknown
     }
 
     private fun retryPendingInstalls() {
         if (pendingInstallCleanup.isEmpty()) return
-        val referencedMedia = try {
-            buildSet<OwnedClipboardMediaUri> {
-                dao.getAll().mapNotNullTo(this, ::ownedMediaFromItem)
-                ownedMediaFromItem(readPrimaryClip())?.let(::add)
-                addAll(ClipboardFileStorage.systemRoots(context))
-                addAll(ClipboardFileStorage.pasteRoots(context))
-                addAll(activePasteMedia())
-                backupLeaseMedia.values.forEach(::addAll)
-            }
-        } catch (_: Exception) {
-            return
-        }
+        val referencedMedia = protectedMediaRoots {
+            addAll(ClipboardFileStorage.systemRoots(context))
+            addAll(ClipboardFileStorage.pasteRoots(context))
+        } ?: return
         val iterator = pendingInstallCleanup.iterator()
         while (iterator.hasNext()) {
             val (ownedUri, installed) = iterator.next()
@@ -1959,7 +1910,7 @@ private class ClipboardActorState(
         val ownedMedia = media.toSet()
         if (ownedMedia.isEmpty()) return
         ClipboardFileStorage.markRetiring(context, ownedMedia)
-        queueMediaCleanup(ownedMedia)
+        queueMediaCleanup()
     }
 
     private fun requireValidRestoreItem(item: ClipboardItem) {
