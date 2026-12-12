@@ -4919,7 +4919,7 @@ Ldev/patrickgold/florisboard/app/Routes$Setup;
   HSP FlorisAppTheme$lambda$0$0(Landroid/view/View;Z)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/app/apptheme/ThemeKt;->get*(**)**
 @class Ldev/patrickgold/florisboard/app/apptheme/TypeKt; HSP **(**)**
-@lambda Ldev/patrickgold/florisboard/app/devtools/DevtoolsOverlayKt; 5 HSP <init>(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V invoke/2
+@lambda Ldev/patrickgold/florisboard/app/devtools/DevtoolsOverlayKt; 3 HSP <init>(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V invoke/2
 @class Ldev/patrickgold/florisboard/app/devtools/DevtoolsOverlayKt; HSP <clinit>()V
   HSP DevtoolsOverlay(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   HSP DevtoolsOverlay$lambda$0(Ldev/patrickgold/jetpref/datastore/runtime/DataStore;)Ldev/patrickgold/florisboard/app/FlorisPreferenceModel;
@@ -5084,7 +5084,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->retryOwnersh
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->setInternalPrimaryClip(Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardItem;Z)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->shouldReadSystemClipboard()Z
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->syncInternalClipboardFromSystem(Landroid/content/ClipData;Lkotlin/jvm/functions/Function0;)Z
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->trackExpiredPasteRoots(Ljava/util/Set;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->queueMediaCleanup(Ljava/util/Set;)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->trimExpiredPasteRoots()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->updateSystemPrimaryMedia(Landroid/content/ClipData;)Z
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardHistory$Companion; HSP **(**)**
@@ -5168,7 +5168,7 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 7 HSP <init>(ZLandroid/content/Context;Ljava/nio/file/Path;I)V invoke/0
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 9 HSP <init>(Ljava/util/Set;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileInfo;J)V invoke/1
 @lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 1 HSP <init>(Ljava/util/Set;IZ)V invoke/1
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 10 HSP <init>(Ljava/util/LinkedHashSet;Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore; 10 HSP <init>(Ljava/util/LinkedHashMap;Ljava/util/Map;Ljava/nio/file/Path;)V
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$$ExternalSyntheticLambda11; HSP <init>(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
   HSP run()V
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore$PasteRootUpdate; HSP <clinit>()V
@@ -5196,7 +5196,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/provider/*;-><init>(Ljava/lang/Obj
   HSP initialize$lambda$0(ZLandroid/content/Context;Ljava/nio/file/Path;I)Lkotlin/Unit;
   HSP pasteRoots(J)Ljava/util/Set;
   HSP reconcileLegacyHistory(Landroid/content/Context;Ljava/nio/file/Path;ILdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDatabase;)V
-  HSP reconcileLegacyHistory$lambda$8(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
+  HSP reconcileLegacyHistory$lambda$5(Ljava/util/LinkedHashSet;Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFilesDao;Ljava/util/List;Ljava/util/List;)V
   HSP rootsMatching(Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->set*(**)**
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/ClipboardFileStorage$MetadataStore;->systemRoots()Ljava/util/Set;
@@ -5532,7 +5532,6 @@ HSPLdev/patrickgold/florisboard/ime/input/InputShiftState;->toInt()I
 HSPLdev/patrickgold/florisboard/ime/input/InputShiftState;->toString()Ljava/lang/String;
 HSPLdev/patrickgold/florisboard/ime/input/InputShiftState;->values()[Ldev/patrickgold/florisboard/ime/input/InputShiftState;
 Ldev/patrickgold/florisboard/ime/input/OrderedInputEventQueue$Barrier;
-Ldev/patrickgold/florisboard/ime/input/OrderedInputEventQueue$Entry;
 @class Ldev/patrickgold/florisboard/ime/input/OrderedInputEventQueue; HSP <clinit>()V
   HSP <init>()V
   HSP invalidate()V
