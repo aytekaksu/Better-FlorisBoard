@@ -139,11 +139,9 @@ internal data class AutocorrectPluginSuggestionBatch(
     val handled: Boolean,
 )
 
-private class AutocorrectProviderSuggestionResult(
-    val requestId: Long,
-    val result: AutocorrectSuggestionResult,
-    val wireContent: EditorContent,
-)
+private class PendingSuggestion(val requestId: Long, val wireContent: EditorContent) {
+    val result = CompletableDeferred<AutocorrectSuggestionResult>()
+}
 
 internal class AutocorrectWireRequest(
     val content: EditorContent,
@@ -773,7 +771,7 @@ class AutocorrectPluginManager internal constructor(
                 if (pendingPluginUiDocumentJobs.remove(job) &&
                     pluginUiLifecycleRevision == uiLifecycleRevision
                 ) {
-                    if (!closePluginUiIfIdle()) releaseBindingIfIdle()
+                    if (!closePluginUiIfIdle()) updateUiBindingDemand()
                 }
             }
         }
@@ -933,7 +931,7 @@ class AutocorrectPluginManager internal constructor(
         val wasLatest = pluginUiOperations.isLatest(requestId)
         if (wasLatest) _pluginUiLoading.value = false
         if (operation.kind != PluginUiOperationLedger.Kind.READ && !closePluginUiIfIdle()) {
-            releaseBindingIfIdle()
+            updateUiBindingDemand()
         }
         return wasLatest
     }
@@ -959,7 +957,7 @@ class AutocorrectPluginManager internal constructor(
         providerPluginUi = null
         _pluginUi.value = null
         _pluginUiLoading.value = false
-        releaseBindingIfIdle()
+        updateUiBindingDemand()
         return true
     }
 
@@ -971,19 +969,15 @@ class AutocorrectPluginManager internal constructor(
         }
     }
 
-    private fun updateUiBindingDemand() {
+    private fun updateUiBindingDemand(): Boolean {
+        val before = bindingLease
         syncSelectedProvider()
         reconcileUiBindingDemand()
+        return before != bindingLease
     }
 
     private fun reconcileUiBindingDemand() {
         dispatchHost(HostEvent.SetUiBindingDemand(hasPluginUiDemand()))
-    }
-
-    private fun releaseBindingIfIdle(): Boolean {
-        val before = bindingLease
-        updateUiBindingDemand()
-        return before != bindingLease
     }
 
     private fun connectPluginUi() {
@@ -1085,11 +1079,7 @@ class AutocorrectPluginManager internal constructor(
         )
         if (transition.effects.any { it is HostEffect.FallbackRequired }) return null
         val session = activeSession ?: return null
-        if (session.sessionId != previousSessionId) {
-            latestSuggestionRequestId = -1L
-            clearInputTrace()
-            cancelPending()
-        }
+        if (session.sessionId != previousSessionId) cancelPending()
         return session
     }
 
@@ -1102,7 +1092,7 @@ class AutocorrectPluginManager internal constructor(
     @Synchronized
     fun finishSession() {
         endSession(HostEvent.InvalidateEditor)
-        releaseBindingIfIdle()
+        updateUiBindingDemand()
     }
 
     @Synchronized
@@ -1128,8 +1118,8 @@ class AutocorrectPluginManager internal constructor(
     @Synchronized
     private fun finishCurrentSession() {
         val hadSession = endSession()
-        val released = releaseBindingIfIdle()
-        if (hadSession && !released && canRefreshSelectedPluginUi()) {
+        val bindingChanged = updateUiBindingDemand()
+        if (hadSession && !bindingChanged && canRefreshSelectedPluginUi()) {
             requestPluginUi()
         }
     }
@@ -1142,8 +1132,6 @@ class AutocorrectPluginManager internal constructor(
         val sessionId = activeSessionId
         dispatchHost(event)
         if (sessionId != null) connectionReady.close()
-        latestSuggestionRequestId = -1L
-        clearInputTrace()
         cancelPending()
         return sessionId != null
     }
@@ -1221,58 +1209,13 @@ class AutocorrectPluginManager internal constructor(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
         requestEditorGeneration: Long,
-    ): AutocorrectPluginSuggestionBatch {
-        return suggestEligibleContent(
-            subtype = subtype,
-            content = content,
-            maxCandidateCount = maxCandidateCount,
-            allowPossiblyOffensive = allowPossiblyOffensive,
-            isPrivateSession = isPrivateSession,
-            requestEditorGeneration = requestEditorGeneration,
-            inputTrace = { inputTraceFor(content) },
-        )
-    }
-
-    internal suspend fun suggestGesture(
-        subtype: Subtype,
-        content: EditorContent,
-        maxCandidateCount: Int,
-        allowPossiblyOffensive: Boolean,
-        isPrivateSession: Boolean,
-        inputTrace: AutocorrectInputTrace,
-        requestEditorGeneration: Long,
-    ): AutocorrectPluginSuggestionBatch {
-        if (
-            inputTrace.mode != AutocorrectInputMode.GESTURE ||
-            inputTrace.gesturePoints.size < 2
-        ) {
-            return AutocorrectPluginSuggestionBatch(emptyList(), handled = false)
-        }
-        return suggestEligibleContent(
-            subtype = subtype,
-            content = content,
-            maxCandidateCount = maxCandidateCount,
-            allowPossiblyOffensive = allowPossiblyOffensive,
-            isPrivateSession = isPrivateSession,
-            requestEditorGeneration = requestEditorGeneration,
-            inputTrace = { inputTrace },
-        )
-    }
-
-    private suspend fun suggestEligibleContent(
-        subtype: Subtype,
-        content: EditorContent,
-        maxCandidateCount: Int,
-        allowPossiblyOffensive: Boolean,
-        isPrivateSession: Boolean,
-        requestEditorGeneration: Long,
-        inputTrace: () -> AutocorrectInputTrace,
+        gestureTrace: AutocorrectInputTrace? = null,
     ): AutocorrectPluginSuggestionBatch {
         val unhandled = AutocorrectPluginSuggestionBatch(emptyList(), handled = false)
-        if (
-            !content.localSelection.isCursorMode ||
-            content.localSelection.start !in 0..content.text.length
-        ) {
+        if (gestureTrace != null &&
+            (gestureTrace.mode != AutocorrectInputMode.GESTURE || gestureTrace.gesturePoints.size < 2)
+        ) return unhandled
+        if (!content.localSelection.isCursorMode || content.localSelection.start !in 0..content.text.length) {
             return unhandled
         }
         val session = ensureSession(
@@ -1281,135 +1224,99 @@ class AutocorrectPluginManager internal constructor(
             isPrivateSession,
             requestEditorGeneration,
         ) ?: return unhandled
-        val response = requestCandidates(
-            session = session,
+        return requestCandidates(
+            sessionId = session.sessionId,
             content = content,
             maxCandidateCount = maxCandidateCount,
             allowPossiblyOffensive = allowPossiblyOffensive,
-            inputTrace = inputTrace(),
-        ) ?: return unhandled
-        return AutocorrectPluginSuggestionBatch(
-            candidates = response.result.candidates.mapNotNull {
-                it.toSuggestionCandidate(
-                    sessionId = session.sessionId,
-                    requestId = response.requestId,
-                    wireContent = response.wireContent,
-                    originContent = content,
-                )
-            },
-            handled = response.result.handled,
-        )
+            inputTrace = gestureTrace ?: inputTraceFor(content),
+        ) ?: unhandled
     }
 
     private suspend fun requestCandidates(
-        session: AutocorrectSession,
+        sessionId: Long,
         content: EditorContent,
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         inputTrace: AutocorrectInputTrace,
-    ): AutocorrectProviderSuggestionResult? {
+    ): AutocorrectPluginSuggestionBatch? {
         val readiness = synchronized(this) {
-            if (activeSessionId != session.sessionId) return null
+            if (activeSessionId != sessionId) return null
             connectionReady.current()
         }
         val service = awaitProviderResult(readiness) ?: return null
-
-        val (requestId, deferred, wireContent) = synchronized(this) {
-            if (
-                activeSessionId != session.sessionId ||
-                admittedSessionId != session.sessionId ||
-                currentPhysicalRemote() !== service ||
-                boundProviderId != activeProviderId
-            ) {
-                return null
-            }
-            val admission = reduceHost(
-                HostEvent.IssueRequest(EditorGeneration(editorGeneration), monotonicNow()),
-            )
-            val lease = admission.effects.filterIsInstance<HostEffect.RequestSuggestions>()
-                .singleOrNull()?.lease ?: return null
-            val requestId = lease.requestId.value
-            val wireRequest = content.buildAutocorrectWireRequest(
-                sessionId = session.sessionId,
-                requestId = requestId,
-                maxCandidateCount = maxCandidateCount,
-                allowPossiblyOffensive = allowPossiblyOffensive,
-                inputTrace = inputTrace,
-                capsMode = keyboardTraits().capsMode,
-            ) ?: run {
-                cancelSuggestionRequest(requestId)
-                return null
-            }
-            latestSuggestionRequestId = requestId
-            boostedCodePoints = emptySet()
-            admission.effects.filterIsInstance<HostEffect.CancelSuggestions>().forEach { cancellation ->
-                val cancelledLease = cancellation.lease
-                val cancelledRequestId = cancelledLease.requestId.value
-                pendingSuggestions.remove(cancelledRequestId)?.cancel()
-                send(
-                    AutocorrectPluginContract.MSG_CANCEL,
-                    cancellationBundle(cancelledRequestId),
-                    service,
-                )
-            }
-            val deferred = CompletableDeferred<AutocorrectSuggestionResult>()
-            pendingSuggestions[requestId] = deferred
-            if (
-                !send(
-                    AutocorrectPluginContract.MSG_SUGGEST,
-                    wireRequest.request.toBundle(),
-                    service,
-                )
-            ) {
-                dispatchHost(
-                    HostEvent.RequestSendFailed(
-                        lease = lease,
-                        kind = ProviderFailureKind.SEND_FAILED,
-                        at = monotonicNow(),
-                    ),
-                )
-                pendingSuggestions.remove(requestId)
-                if (latestSuggestionRequestId == requestId) {
-                    latestSuggestionRequestId = -1L
-                }
-                return null
-            }
-            Triple(requestId, deferred, wireRequest.content)
-        }
+        val pending = sendSuggestionRequest(
+            sessionId, service, content, maxCandidateCount, allowPossiblyOffensive, inputTrace,
+        ) ?: return null
+        val requestId = pending.requestId
         val result = try {
-            awaitProviderResult(deferred)
+            awaitProviderResult(pending.result)
         } finally {
             synchronized(this) {
-                if (pendingSuggestions.remove(requestId, deferred)) {
+                if (pendingSuggestions.remove(requestId, pending.result)) {
                     cancelSuggestionRequest(requestId)
-                    if (
-                        activeSessionId == session.sessionId &&
-                        requestId == latestSuggestionRequestId
-                    ) {
+                    if (activeSessionId == sessionId && requestId == latestSuggestionRequestId) {
                         latestSuggestionRequestId = -1L
                         boostedCodePoints = emptySet()
-                        send(
-                            AutocorrectPluginContract.MSG_CANCEL,
-                            cancellationBundle(requestId),
-                            service,
-                        )
+                        send(AutocorrectPluginContract.MSG_CANCEL, cancellationBundle(requestId), service)
                     }
                 }
             }
         }
-        return result?.let {
-            AutocorrectProviderSuggestionResult(
-                requestId = requestId,
-                result = it.copy(
-                    candidates = it.candidates.take(
-                        maxCandidateCount.coerceIn(
-                            1,
-                            AutocorrectPluginContract.MAX_CANDIDATES,
-                        ),
-                    ),
-                ),
-                wireContent = wireContent,
+        return result?.let { reply ->
+            val limit = maxCandidateCount.coerceIn(1, AutocorrectPluginContract.MAX_CANDIDATES)
+            AutocorrectPluginSuggestionBatch(
+                candidates = reply.candidates.take(limit).mapNotNull {
+                    it.toSuggestionCandidate(sessionId, requestId, pending.wireContent, content)
+                },
+                handled = reply.handled,
             )
+        }
+    }
+
+    @Synchronized
+    private fun sendSuggestionRequest(
+        sessionId: Long,
+        service: Messenger,
+        content: EditorContent,
+        maxCandidateCount: Int,
+        allowPossiblyOffensive: Boolean,
+        inputTrace: AutocorrectInputTrace,
+    ): PendingSuggestion? {
+        if (activeSessionId != sessionId || admittedSessionId != sessionId ||
+            currentPhysicalRemote() !== service || boundProviderId != activeProviderId
+        ) return null
+        val admission = reduceHost(HostEvent.IssueRequest(EditorGeneration(editorGeneration), monotonicNow()))
+        val lease = admission.effects.filterIsInstance<HostEffect.RequestSuggestions>()
+            .singleOrNull()?.lease ?: return null
+        val requestId = lease.requestId.value
+        val wireRequest = content.buildAutocorrectWireRequest(
+            sessionId = sessionId,
+            requestId = requestId,
+            maxCandidateCount = maxCandidateCount,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            inputTrace = inputTrace,
+            capsMode = keyboardTraits().capsMode,
+        ) ?: run {
+            cancelSuggestionRequest(requestId)
+            return null
+        }
+        latestSuggestionRequestId = requestId
+        boostedCodePoints = emptySet()
+        admission.effects.filterIsInstance<HostEffect.CancelSuggestions>().forEach { cancellation ->
+            val cancelledId = cancellation.lease.requestId.value
+            pendingSuggestions.remove(cancelledId)?.cancel()
+            send(AutocorrectPluginContract.MSG_CANCEL, cancellationBundle(cancelledId), service)
+        }
+        val pending = PendingSuggestion(requestId, wireRequest.content)
+        pendingSuggestions[requestId] = pending.result
+        return if (send(AutocorrectPluginContract.MSG_SUGGEST, wireRequest.request.toBundle(), service)) {
+            pending
+        } else {
+            dispatchHost(HostEvent.RequestSendFailed(lease, at = monotonicNow()))
+            pendingSuggestions.remove(requestId)
+            if (latestSuggestionRequestId == requestId) latestSuggestionRequestId = -1L
+            null
         }
     }
 
@@ -1714,8 +1621,9 @@ class AutocorrectPluginManager internal constructor(
     }
 
     private fun cancelPending() {
+        // Retire the hint owner before clearing the trace so it cannot send a late CANCEL.
         latestSuggestionRequestId = -1L
-        boostedCodePoints = emptySet()
+        clearInputTrace()
         pendingSuggestions.values.forEach { it.cancel() }
         pendingSuggestions.clear()
         pendingRemovals.values.forEach { it.cancel() }
@@ -2106,7 +2014,7 @@ class AutocorrectPluginManager internal constructor(
                 _pluginUiLoading.value = false
                 if (uiClientCount > 0) _pluginUiError.value = true
             }
-            if (requestId == null && !closePluginUiIfIdle()) releaseBindingIfIdle()
+            if (requestId == null && !closePluginUiIfIdle()) updateUiBindingDemand()
         }
 
         private fun AutocorrectPluginManager.recordMalformedReply(operation: AutocorrectPluginDiagnosticOperation) =

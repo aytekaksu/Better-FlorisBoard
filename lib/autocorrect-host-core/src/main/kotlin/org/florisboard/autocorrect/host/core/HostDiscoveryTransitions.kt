@@ -27,13 +27,7 @@ internal fun HostReduction.providersDiscovered(event: HostEvent.ProvidersDiscove
     if (selected !in providers) {
         val affected = state.session?.providerId == selected ||
             bindingLease()?.providerId == selected
-        if (affected) {
-            endActiveSession(
-                cancellationReason = RequestCancellationReason.PROVIDER_CHANGED,
-                retainFinish = false,
-            )
-            forceUnbind()
-        }
+        if (affected) forceUnbind(RequestCancellationReason.PROVIDER_CHANGED)
         effects += HostEffect.FallbackRequired(
             providerId = selected,
             reason = FallbackReason.PROVIDER_UNAVAILABLE,
@@ -51,10 +45,7 @@ internal fun HostReduction.providerDiscoveryFailed(event: HostEvent.ProviderDisc
     }
     state = state.copy(discovery = DiscoveryState.Failed(event.revision))
     if (state.binding == BindingState.Unbound) {
-        endActiveSession(
-            cancellationReason = RequestCancellationReason.SESSION_FINISHED,
-            retainFinish = false,
-        )
+        endActiveSession(retainFinish = false)
         effects += HostEffect.FallbackRequired(
             providerId = state.selectedProvider,
             reason = FallbackReason.DISCOVERY_FAILED,
@@ -68,14 +59,8 @@ internal fun HostReduction.selectProvider(event: HostEvent.SelectProvider) {
         return
     }
     state = state.copy(editorGeneration = state.editorGeneration.next())
-    endActiveSession(
-        cancellationReason = RequestCancellationReason.PROVIDER_CHANGED,
-        retainFinish = false,
-    )
-    forceUnbind()
-    state = state.copy(
-        selectedProvider = event.providerId,
-    )
+    forceUnbind(RequestCancellationReason.PROVIDER_CHANGED)
+    state = state.copy(selectedProvider = event.providerId)
     settleBinding(at = null)
 }
 
@@ -95,10 +80,7 @@ internal fun HostReduction.openSession(event: HostEvent.OpenSession) {
         if (fallback == FallbackReason.CIRCUIT_OPEN &&
             active != null && active.configuration != event.configuration
         ) {
-            endActiveSession(
-                cancellationReason = RequestCancellationReason.SESSION_FINISHED,
-                retainFinish = true,
-            )
+            endActiveSession()
             settleBinding(event.at)
         }
         effects += HostEffect.FallbackRequired(state.selectedProvider, fallback)
@@ -115,10 +97,7 @@ internal fun HostReduction.openSession(event: HostEvent.OpenSession) {
         return
     }
 
-    endActiveSession(
-        cancellationReason = RequestCancellationReason.SESSION_FINISHED,
-        retainFinish = true,
-    )
+    endActiveSession()
     val sessionId = SessionId(allocateId())
     state = state.copy(
         session = HostSession(
@@ -153,17 +132,11 @@ private fun HostReduction.sessionOpenFallback(event: HostEvent.OpenSession): Fal
 
 internal fun HostReduction.invalidateEditor() {
     state = state.copy(editorGeneration = state.editorGeneration.next())
-    endActiveSession(
-        cancellationReason = RequestCancellationReason.EDITOR_INVALIDATED,
-        retainFinish = true,
-    )
+    endActiveSession(RequestCancellationReason.EDITOR_INVALIDATED)
     settleBinding(at = null)
 }
 
 internal fun HostReduction.closeSession() {
-    endActiveSession(
-        cancellationReason = RequestCancellationReason.SESSION_FINISHED,
-        retainFinish = true,
-    )
+    endActiveSession()
     settleBinding(at = null)
 }

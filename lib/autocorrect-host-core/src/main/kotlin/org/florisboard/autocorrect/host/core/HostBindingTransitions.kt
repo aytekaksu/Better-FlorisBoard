@@ -17,38 +17,23 @@ internal fun HostReduction.bindingConnected(event: HostEvent.BindingConnected) {
 }
 
 internal fun HostReduction.bindingFailed(event: HostEvent.BindingFailed) {
-    if (bindingLease() != event.lease) {
-        ignore(event, IgnoredReason.STALE_BINDING)
-        return
-    }
-    discardProviderConnection(event.lease, preserveSession = false)
-    recordFailure(event.lease.providerId, event.kind, event.at)
-    effects += HostEffect.FallbackRequired(
-        providerId = event.lease.providerId,
-        reason = FallbackReason.PROVIDER_LOST,
-    )
+    if (bindingLease() != event.lease) return ignore(event, IgnoredReason.STALE_BINDING)
+    discardProviderConnection(event.lease, event.kind, event.at, preserveSession = false)
 }
 
 internal fun HostReduction.connectionLost(event: HostEvent.ConnectionLost) {
-    if (bindingLease() != event.lease) {
-        ignore(event, IgnoredReason.STALE_BINDING)
-        return
-    }
-    discardProviderConnection(event.lease, event.kind.preservesSession)
-    val failure = event.kind.toFailureKind()
-    recordFailure(event.lease.providerId, failure, event.at)
-    effects += HostEffect.FallbackRequired(
-        providerId = event.lease.providerId,
-        reason = FallbackReason.PROVIDER_LOST,
-    )
+    if (bindingLease() != event.lease) return ignore(event, IgnoredReason.STALE_BINDING)
+    discardProviderConnection(event.lease, event.kind.toFailureKind(), event.at, event.kind.preservesSession)
     desiredBindingProvider()?.let { ensureBinding(it, event.at, allowUiCircuitBypass = false) }
 }
 
-private fun HostReduction.discardProviderConnection(lease: BindingLease, preserveSession: Boolean) {
-    cancelPendingRequest(
-        RequestCancellationReason.PROVIDER_LOST,
-        RetiredRequestReason.PROVIDER_LOST,
-    )
+private fun HostReduction.discardProviderConnection(
+    lease: BindingLease,
+    failure: ProviderFailureKind,
+    at: MonotonicMillis,
+    preserveSession: Boolean,
+) {
+    cancelPendingRequest(RequestCancellationReason.PROVIDER_LOST, RetiredRequestReason.PROVIDER_LOST)
     state = state.copy(
         binding = BindingState.Unbound,
         session = if (preserveSession) state.session?.copy(phase = SessionPhase.AWAITING_BINDING) else null,
@@ -57,6 +42,8 @@ private fun HostReduction.discardProviderConnection(lease: BindingLease, preserv
         },
     )
     effects += HostEffect.Unbind(lease)
+    recordFailure(lease.providerId, failure, at)
+    effects += HostEffect.FallbackRequired(lease.providerId, FallbackReason.PROVIDER_LOST)
 }
 
 private fun ConnectionLossKind.toFailureKind() = when (this) {
@@ -144,11 +131,7 @@ internal fun HostReduction.finishSendFailed(event: HostEvent.FinishSendFailed) {
 }
 
 internal fun HostReduction.destroy() {
-    endActiveSession(
-        cancellationReason = RequestCancellationReason.HOST_DESTROYED,
-        retainFinish = false,
-    )
-    forceUnbind()
+    forceUnbind(RequestCancellationReason.HOST_DESTROYED)
     state = state.copy(lifecycle = HostLifecycle.DESTROYED, uiBindingDemand = false)
     effects += HostEffect.ReleaseOwnedResources
 }
@@ -167,41 +150,21 @@ internal fun HostReduction.ensureBinding(
         effects += HostEffect.FallbackRequired(providerId, FallbackReason.CIRCUIT_OPEN)
         return
     }
-    when (providerAvailability(providerId)) {
-        ProviderAvailability.DISCOVER -> refreshProviders()
+    when (val discovery = state.discovery) {
+        DiscoveryState.Idle, is DiscoveryState.Failed -> refreshProviders()
 
-        ProviderAvailability.WAIT -> Unit
+        is DiscoveryState.Loading -> Unit
 
-        ProviderAvailability.UNAVAILABLE -> effects += HostEffect.FallbackRequired(
-            providerId,
-            FallbackReason.PROVIDER_UNAVAILABLE,
-        )
-
-        ProviderAvailability.AVAILABLE -> alignBinding(providerId)
+        is DiscoveryState.Ready -> if (providerId in discovery.providers) {
+            alignBinding(providerId)
+        } else {
+            effects += HostEffect.FallbackRequired(providerId, FallbackReason.PROVIDER_UNAVAILABLE)
+        }
     }
 }
 
 internal fun HostReduction.desiredBindingProvider(): ProviderId? =
     state.session?.providerId ?: state.selectedProvider.takeIf { state.uiBindingDemand }
-
-private enum class ProviderAvailability {
-    DISCOVER,
-    WAIT,
-    UNAVAILABLE,
-    AVAILABLE,
-}
-
-private fun HostReduction.providerAvailability(providerId: ProviderId) = when (val discovery = state.discovery) {
-    DiscoveryState.Idle, is DiscoveryState.Failed -> ProviderAvailability.DISCOVER
-
-    is DiscoveryState.Loading -> ProviderAvailability.WAIT
-
-    is DiscoveryState.Ready -> if (providerId in discovery.providers) {
-        ProviderAvailability.AVAILABLE
-    } else {
-        ProviderAvailability.UNAVAILABLE
-    }
-}
 
 private fun HostReduction.alignBinding(providerId: ProviderId) {
     // An existing binding and any active session already belong to the selected provider.
@@ -242,7 +205,10 @@ private fun HostReduction.startSession(session: HostSession, binding: BindingLea
     effects += HostEffect.StartSession(lease, session.configuration)
 }
 
-internal fun HostReduction.endActiveSession(cancellationReason: RequestCancellationReason, retainFinish: Boolean) {
+internal fun HostReduction.endActiveSession(
+    cancellationReason: RequestCancellationReason = RequestCancellationReason.SESSION_FINISHED,
+    retainFinish: Boolean = true,
+) {
     cancelPendingRequest(cancellationReason, cancellationReason.toRetiredReason())
     val active = state.session ?: return
     val connected = state.binding as? BindingState.Connected
