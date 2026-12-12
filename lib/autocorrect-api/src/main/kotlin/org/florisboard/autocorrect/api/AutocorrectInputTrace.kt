@@ -50,93 +50,69 @@ data class AutocorrectInputTrace(
 }
 
 internal fun AutocorrectInputTrace.toBundle() = Bundle().apply {
-    putParcelableArrayList(
-        TraceKeys.KEYS,
-        ArrayList(keys.take(AutocorrectPluginContract.MAX_TRACE_KEY_COUNT).map { key ->
-            Bundle().apply {
-                putString(TraceKeys.TEXT, key.text.takeWireChars(TraceLimits.TEXT_CHARS))
-                putFloat(TraceKeys.LEFT, key.left.normalized())
-                putFloat(TraceKeys.TOP, key.top.normalized())
-                putFloat(TraceKeys.RIGHT, key.right.normalized())
-                putFloat(TraceKeys.BOTTOM, key.bottom.normalized())
-            }
-        }),
-    )
-    putParcelableArrayList(
-        TraceKeys.POINTS,
-        ArrayList(points.take(AutocorrectPluginContract.MAX_TRACE_POINT_COUNT).map { point ->
-            Bundle().apply {
-                putString(TraceKeys.TEXT, point.text.takeWireChars(TraceLimits.TEXT_CHARS))
-                putFloat(TraceKeys.X, point.x.normalized())
-                putFloat(TraceKeys.Y, point.y.normalized())
-            }
-        }),
-    )
-    putParcelableArrayList(
-        TraceKeys.GESTURE_POINTS,
-        ArrayList(
-            gesturePoints.take(AutocorrectPluginContract.MAX_GESTURE_POINT_COUNT).map { point ->
-                Bundle().apply {
-                    putFloat(TraceKeys.X, point.x.normalized())
-                    putFloat(TraceKeys.Y, point.y.normalized())
-                    putInt(
-                        TraceKeys.ELAPSED_TIME_MILLIS,
-                        point.elapsedTimeMillis.coerceIn(0, TraceLimits.MAX_ELAPSED_TIME_MILLIS),
-                    )
-                }
-            },
-        ),
-    )
+    putTraceList(TraceKeys.KEYS, keys, AutocorrectPluginContract.MAX_TRACE_KEY_COUNT) { key ->
+        putString(TraceKeys.TEXT, key.text.takeWireChars(TraceLimits.TEXT_CHARS))
+        putFloat(TraceKeys.LEFT, key.left.normalized())
+        putFloat(TraceKeys.TOP, key.top.normalized())
+        putFloat(TraceKeys.RIGHT, key.right.normalized())
+        putFloat(TraceKeys.BOTTOM, key.bottom.normalized())
+    }
+    putTraceList(TraceKeys.POINTS, points, AutocorrectPluginContract.MAX_TRACE_POINT_COUNT) { point ->
+        putString(TraceKeys.TEXT, point.text.takeWireChars(TraceLimits.TEXT_CHARS))
+        putFloat(TraceKeys.X, point.x.normalized())
+        putFloat(TraceKeys.Y, point.y.normalized())
+    }
+    putTraceList(TraceKeys.GESTURE_POINTS, gesturePoints, AutocorrectPluginContract.MAX_GESTURE_POINT_COUNT) { point ->
+        putFloat(TraceKeys.X, point.x.normalized())
+        putFloat(TraceKeys.Y, point.y.normalized())
+        putInt(TraceKeys.ELAPSED_TIME_MILLIS, point.elapsedTimeMillis.coerceIn(0, TraceLimits.MAX_ELAPSED_TIME_MILLIS))
+    }
     putString(TraceKeys.MODE, mode.name)
 }
 
-@Suppress("DEPRECATION")
 internal fun Bundle.toAutocorrectInputTrace() = AutocorrectInputTrace(
-    keys = getParcelableArrayList<Bundle>(TraceKeys.KEYS)
-        .orEmpty()
-        .take(AutocorrectPluginContract.MAX_TRACE_KEY_COUNT)
-        .mapNotNull { key ->
-            val text = key.getString(TraceKeys.TEXT)
-                ?.takeWireChars(TraceLimits.TEXT_CHARS)
-                ?.takeIf(String::isNotBlank)
-                ?: return@mapNotNull null
-            AutocorrectKeyGeometry(
-                text = text,
-                left = key.getFloat(TraceKeys.LEFT).normalized(),
-                top = key.getFloat(TraceKeys.TOP).normalized(),
-                right = key.getFloat(TraceKeys.RIGHT).normalized(),
-                bottom = key.getFloat(TraceKeys.BOTTOM).normalized(),
-            )
-        },
-    points = getParcelableArrayList<Bundle>(TraceKeys.POINTS)
-        .orEmpty()
-        .take(AutocorrectPluginContract.MAX_TRACE_POINT_COUNT)
-        .mapNotNull { point ->
-            val text = point.getString(TraceKeys.TEXT)
-                ?.takeWireChars(TraceLimits.TEXT_CHARS)
-                ?.takeIf(String::isNotBlank)
-                ?: return@mapNotNull null
-            AutocorrectTouchPoint(
-                text = text,
-                x = point.getFloat(TraceKeys.X).normalized(),
-                y = point.getFloat(TraceKeys.Y).normalized(),
-            )
-        },
-    gesturePoints = getParcelableArrayList<Bundle>(TraceKeys.GESTURE_POINTS)
-        .orEmpty()
-        .take(AutocorrectPluginContract.MAX_GESTURE_POINT_COUNT)
-        .map { point ->
-            AutocorrectGesturePoint(
-                x = point.getFloat(TraceKeys.X).normalized(),
-                y = point.getFloat(TraceKeys.Y).normalized(),
-                elapsedTimeMillis = point.getInt(TraceKeys.ELAPSED_TIME_MILLIS)
-                    .coerceIn(0, TraceLimits.MAX_ELAPSED_TIME_MILLIS),
-            )
-        },
+    keys = readTraceList(TraceKeys.KEYS, AutocorrectPluginContract.MAX_TRACE_KEY_COUNT) {
+        AutocorrectKeyGeometry(
+            text = traceText() ?: return@readTraceList null,
+            left = getFloat(TraceKeys.LEFT).normalized(),
+            top = getFloat(TraceKeys.TOP).normalized(),
+            right = getFloat(TraceKeys.RIGHT).normalized(),
+            bottom = getFloat(TraceKeys.BOTTOM).normalized(),
+        )
+    },
+    points = readTraceList(TraceKeys.POINTS, AutocorrectPluginContract.MAX_TRACE_POINT_COUNT) {
+        AutocorrectTouchPoint(
+            text = traceText() ?: return@readTraceList null,
+            x = getFloat(TraceKeys.X).normalized(),
+            y = getFloat(TraceKeys.Y).normalized(),
+        )
+    },
+    gesturePoints = readTraceList(TraceKeys.GESTURE_POINTS, AutocorrectPluginContract.MAX_GESTURE_POINT_COUNT) {
+        AutocorrectGesturePoint(
+            x = getFloat(TraceKeys.X).normalized(),
+            y = getFloat(TraceKeys.Y).normalized(),
+            elapsedTimeMillis = getInt(TraceKeys.ELAPSED_TIME_MILLIS).coerceIn(0, TraceLimits.MAX_ELAPSED_TIME_MILLIS),
+        )
+    },
     mode = getString(TraceKeys.MODE)?.let { value ->
-        enumValues<AutocorrectInputMode>().firstOrNull { it.name == value }
+        AutocorrectInputMode.entries.firstOrNull { it.name == value }
     } ?: AutocorrectInputMode.TYPING,
 )
+
+private inline fun <T> Bundle.putTraceList(name: String, values: List<T>, limit: Int, write: Bundle.(T) -> Unit) {
+    val items = ArrayList<Bundle>(minOf(values.size, limit))
+    values.asSequence().take(limit).mapTo(items) { value -> Bundle().apply { write(value) } }
+    putParcelableArrayList(name, items)
+}
+
+@Suppress("DEPRECATION")
+private inline fun <T : Any> Bundle.readTraceList(name: String, limit: Int, read: Bundle.() -> T?): List<T> =
+    // Invalid items still count toward the wire limit.
+    getParcelableArrayList<Bundle>(name).orEmpty().asSequence().take(limit).mapNotNullTo(ArrayList(), read)
+
+private fun Bundle.traceText(): String? = getString(TraceKeys.TEXT)
+    ?.takeWireChars(TraceLimits.TEXT_CHARS)
+    ?.takeIf(String::isNotBlank)
 
 private fun Float.normalized() = takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f
 

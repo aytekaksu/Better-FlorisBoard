@@ -1439,12 +1439,7 @@ class AutocorrectPluginManager internal constructor(
         acceptanceKind: AutocorrectAcceptanceKind,
     ) {
         if (candidate is ExternalAutocorrectCandidate) {
-            notifyCandidateEvent(
-                AutocorrectPluginContract.MSG_ACCEPTED,
-                candidate.pluginSessionId,
-                candidate.pluginCandidateId,
-                acceptanceKind,
-            )
+            notifyCandidateEvent(AutocorrectPluginContract.MSG_ACCEPTED, candidate, acceptanceKind)
         }
     }
 
@@ -1454,22 +1449,19 @@ class AutocorrectPluginManager internal constructor(
 
     fun notifySuggestionReverted(candidate: SuggestionCandidate) {
         if (candidate is ExternalAutocorrectCandidate) {
-            notifyCandidateEvent(
-                AutocorrectPluginContract.MSG_REVERTED,
-                candidate.pluginSessionId,
-                candidate.pluginCandidateId,
-            )
+            notifyCandidateEvent(AutocorrectPluginContract.MSG_REVERTED, candidate)
         }
+    }
+
+    // Learning and removal belong to the session. A successful edit can already have retired the request.
+    private fun learningSessionId(candidate: ExternalAutocorrectCandidate) = activeSessionId?.takeIf {
+        it == candidate.pluginSessionId && admittedSessionId == it && activeProviderId == boundProviderId
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
         if (candidate !is ExternalAutocorrectCandidate) return false
         val (requestId, deferred) = synchronized(this) {
-            val sessionId = activeSessionId?.takeIf {
-                it == candidate.pluginSessionId &&
-                    admittedSessionId == it &&
-                    activeProviderId == boundProviderId
-            } ?: return false
+            val sessionId = learningSessionId(candidate) ?: return false
             val service = currentPhysicalRemote() ?: return false
             val requestId = nextId.getAndIncrement()
             val deferred = CompletableDeferred<Boolean>()
@@ -1512,18 +1504,11 @@ class AutocorrectPluginManager internal constructor(
     @Synchronized
     private fun notifyCandidateEvent(
         what: Int,
-        sessionId: Long,
-        candidateId: String,
+        candidate: ExternalAutocorrectCandidate,
         acceptanceKind: AutocorrectAcceptanceKind? = null,
     ) {
-        if (
-            activeSessionId != sessionId ||
-            admittedSessionId != sessionId ||
-            activeProviderId != boundProviderId
-        ) {
-            return
-        }
-        send(what, candidateEventBundle(sessionId, candidateId, acceptanceKind))
+        val sessionId = learningSessionId(candidate) ?: return
+        send(what, candidateEventBundle(sessionId, candidate.pluginCandidateId, acceptanceKind))
     }
 
     private inner class LeaseServiceConnection(val lease: BindingLease, providerUid: Int) : ServiceConnection {
@@ -1537,15 +1522,15 @@ class AutocorrectPluginManager internal constructor(
         }
 
         override fun onServiceDisconnected(name: ComponentName) {
-            handleServiceDisconnected(this)
+            loseConnection(this, ConnectionLossKind.SERVICE_DISCONNECTED)
         }
 
         override fun onBindingDied(name: ComponentName) {
-            handleBindingDied(this)
+            loseConnection(this, ConnectionLossKind.BINDING_DIED)
         }
 
         override fun onNullBinding(name: ComponentName) {
-            handleNullBinding(this)
+            loseConnection(this, ConnectionLossKind.NULL_BINDING)
         }
     }
 
@@ -1582,27 +1567,27 @@ class AutocorrectPluginManager internal constructor(
     }
 
     @Synchronized
-    private fun handleServiceDisconnected(connection: LeaseServiceConnection) {
-        if (serviceConnection !== connection || bindingLease != connection.lease) return
-        recordBinding(
-            state = AutocorrectPluginDiagnosticState.DISCONNECTED,
-            error = AutocorrectPluginDiagnosticError.SERVICE_DISCONNECTED,
-        )
-        loseConnection(connection, ConnectionLossKind.SERVICE_DISCONNECTED)
-    }
-
-    @Synchronized
     private fun handleDeadRemote(service: Messenger) {
         val connection = physicalConnectionFor(bindingLease) ?: return
         if (connection.remote !== service) return
-        recordBinding(
-            state = AutocorrectPluginDiagnosticState.FAILED,
-            error = AutocorrectPluginDiagnosticError.DEAD_REMOTE,
-        )
         loseConnection(connection, ConnectionLossKind.DEAD_REMOTE)
     }
 
+    @Synchronized
     private fun loseConnection(connection: LeaseServiceConnection, kind: ConnectionLossKind) {
+        if (serviceConnection !== connection || bindingLease != connection.lease) return
+        val state = if (kind == ConnectionLossKind.SERVICE_DISCONNECTED) {
+            AutocorrectPluginDiagnosticState.DISCONNECTED
+        } else {
+            AutocorrectPluginDiagnosticState.FAILED
+        }
+        val error = when (kind) {
+            ConnectionLossKind.SERVICE_DISCONNECTED -> AutocorrectPluginDiagnosticError.SERVICE_DISCONNECTED
+            ConnectionLossKind.DEAD_REMOTE -> AutocorrectPluginDiagnosticError.DEAD_REMOTE
+            ConnectionLossKind.BINDING_DIED -> AutocorrectPluginDiagnosticError.BINDING_DIED
+            ConnectionLossKind.NULL_BINDING -> AutocorrectPluginDiagnosticError.NULL_BINDING
+        }
+        recordBinding(state, error)
         dispatchHost(HostEvent.ConnectionLost(connection.lease, kind, monotonicNow()))
         connection.remote = null
         boostedCodePoints = emptySet()
@@ -1611,27 +1596,7 @@ class AutocorrectPluginManager internal constructor(
         if (activeSessionId != null) connectionReady.replace() else connectionReady.close()
         failPending()
         if (uiClientCount > 0) _pluginUiLoading.value = true
-    }
-
-    @Synchronized
-    private fun handleBindingDied(connection: LeaseServiceConnection) {
-        if (serviceConnection !== connection || bindingLease != connection.lease) return
-        recordBinding(
-            state = AutocorrectPluginDiagnosticState.FAILED,
-            error = AutocorrectPluginDiagnosticError.BINDING_DIED,
-        )
-        loseConnection(connection, ConnectionLossKind.BINDING_DIED)
-    }
-
-    @Synchronized
-    private fun handleNullBinding(connection: LeaseServiceConnection) {
-        if (serviceConnection !== connection || bindingLease != connection.lease) return
-        recordBinding(
-            state = AutocorrectPluginDiagnosticState.FAILED,
-            error = AutocorrectPluginDiagnosticError.NULL_BINDING,
-        )
-        loseConnection(connection, ConnectionLossKind.NULL_BINDING)
-        if (uiClientCount > 0) _pluginUiError.value = true
+        if (kind == ConnectionLossKind.NULL_BINDING && uiClientCount > 0) _pluginUiError.value = true
     }
 
     private fun bindForLease(lease: BindingLease, descriptor: AutocorrectPluginDescriptor?) {
@@ -1717,15 +1682,13 @@ class AutocorrectPluginManager internal constructor(
             }
             true
         } catch (error: RemoteException) {
-            if (error is DeadObjectException) {
-                handleDeadRemote(physical)
-            } else {
+            if (error !is DeadObjectException) {
                 recordBinding(
                     state = AutocorrectPluginDiagnosticState.FAILED,
                     error = AutocorrectPluginDiagnosticError.REMOTE_FAILURE,
                 )
-                handleDeadRemote(physical)
             }
+            handleDeadRemote(physical)
             false
         }
     }
@@ -1777,15 +1740,9 @@ class AutocorrectPluginManager internal constructor(
     ) {
         val request = runCatching {
             userDictionaryRequestFromBundle(message.data)
-        }.getOrNull() ?: run {
-            diagnostics.recordRejectedReply(
-                bindingEpoch = bindingEpoch,
-                operation = AutocorrectPluginDiagnosticOperation.USER_DICTIONARY,
-                error = AutocorrectPluginDiagnosticError.MALFORMED_MESSAGE,
-            )
-            return
-        }
-        val replyTo = message.replyTo ?: run {
+        }.getOrNull()
+        val replyTo = message.replyTo
+        if (request == null || replyTo == null) {
             diagnostics.recordRejectedReply(
                 bindingEpoch = bindingEpoch,
                 operation = AutocorrectPluginDiagnosticOperation.USER_DICTIONARY,
@@ -1998,12 +1955,7 @@ class AutocorrectPluginManager internal constructor(
                 else -> null
             }
             if (rejectedBy != null) {
-                diagnostics.recordRejectedReply(
-                    bindingEpoch = replyBindingEpoch,
-                    operation = diagnosticOperationForMessage(message.what),
-                    error = rejectedBy,
-                )
-                return
+                return rejectReply(diagnosticOperationForMessage(message.what), rejectedBy)
             }
             when (message.what) {
                 AutocorrectPluginContract.MSG_SUGGESTIONS -> handleSuggestionReply(message)
@@ -2020,10 +1972,9 @@ class AutocorrectPluginManager internal constructor(
                     handleUserDictionaryRequest(replyProviderId, replyBindingEpoch, message)
                 }
                 else -> {
-                    diagnostics.recordRejectedReply(
-                        bindingEpoch = replyBindingEpoch,
-                        operation = AutocorrectPluginDiagnosticOperation.UNKNOWN_REPLY,
-                        error = AutocorrectPluginDiagnosticError.INVALID_REQUEST,
+                    rejectReply(
+                        AutocorrectPluginDiagnosticOperation.UNKNOWN_REPLY,
+                        AutocorrectPluginDiagnosticError.INVALID_REQUEST,
                     )
                     super.handleMessage(message)
                 }
@@ -2049,23 +2000,13 @@ class AutocorrectPluginManager internal constructor(
             }
             val accepted = replyEffects?.filterIsInstance<HostEffect.AcceptReply>()?.singleOrNull()
             if (accepted == null) {
-                diagnostics.recordRejectedReply(
-                    bindingEpoch = replyBindingEpoch,
-                    operation = AutocorrectPluginDiagnosticOperation.SUGGESTION,
-                    error = replyEffects?.filterIsInstance<HostEffect.RejectReply>()
-                        ?.lastOrNull()?.reason.toDiagnosticError(),
+                return rejectReply(
+                    AutocorrectPluginDiagnosticOperation.SUGGESTION,
+                    replyEffects?.filterIsInstance<HostEffect.RejectReply>()?.lastOrNull()?.reason.toDiagnosticError(),
                 )
-                return
             }
             val pendingResult = pendingSuggestions.remove(requestId)
-            if (pendingResult == null) {
-                diagnostics.recordRejectedReply(
-                    bindingEpoch = replyBindingEpoch,
-                    operation = AutocorrectPluginDiagnosticOperation.SUGGESTION,
-                    error = AutocorrectPluginDiagnosticError.UNKNOWN_REQUEST,
-                )
-                return
-            }
+                ?: return rejectUnknownRequest(AutocorrectPluginDiagnosticOperation.SUGGESTION)
             boostedCodePoints = result.boostedCodePoints.takeIf { result.handled }.orEmpty()
             pendingResult.complete(result)
         }
@@ -2113,14 +2054,7 @@ class AutocorrectPluginManager internal constructor(
             }
             val (requestId, removed) = parsed
             val pending = pendingRemovals.remove(requestId)
-            if (pending == null) {
-                diagnostics.recordRejectedReply(
-                    bindingEpoch = replyBindingEpoch,
-                    operation = AutocorrectPluginDiagnosticOperation.REMOVE_CANDIDATE,
-                    error = AutocorrectPluginDiagnosticError.UNKNOWN_REQUEST,
-                )
-                return
-            }
+                ?: return rejectUnknownRequest(AutocorrectPluginDiagnosticOperation.REMOVE_CANDIDATE)
             pending.complete(removed)
         }
 
@@ -2128,8 +2062,7 @@ class AutocorrectPluginManager internal constructor(
             val data = try {
                 message.data
             } catch (_: Exception) {
-                rejectMalformedPluginUiReply(null)
-                return
+                return rejectMalformedPluginUiReply(null)
             }
             // Read identity before decoding nested provider-controlled UI data.
             @Suppress("DEPRECATION")
@@ -2137,25 +2070,15 @@ class AutocorrectPluginManager internal constructor(
                 (data.get("requestId") as? Long)?.takeIf { it >= 0L }
             } catch (_: Exception) {
                 null
-            }
-            if (requestId == null) {
-                rejectMalformedPluginUiReply(null)
-                return
-            }
+            } ?: return rejectMalformedPluginUiReply(null)
             val result = try {
                 pluginUiResultFromBundle(data)
             } catch (_: Exception) {
-                rejectMalformedPluginUiReply(requestId)
-                return
+                return rejectMalformedPluginUiReply(requestId)
             }
             val wasLatest = finishPluginUiOperation(requestId)
             if (requestId != 0L && wasLatest == null) {
-                diagnostics.recordRejectedReply(
-                    bindingEpoch = replyBindingEpoch,
-                    operation = AutocorrectPluginDiagnosticOperation.PLUGIN_UI,
-                    error = AutocorrectPluginDiagnosticError.UNKNOWN_REQUEST,
-                )
-                return
+                return rejectUnknownRequest(AutocorrectPluginDiagnosticOperation.PLUGIN_UI)
             }
             if (uiClientCount > 0 &&
                 (requestId == 0L || wasLatest == true)
@@ -2186,13 +2109,16 @@ class AutocorrectPluginManager internal constructor(
             if (requestId == null && !closePluginUiIfIdle()) releaseBindingIfIdle()
         }
 
-        private fun AutocorrectPluginManager.recordMalformedReply(operation: AutocorrectPluginDiagnosticOperation) {
-            diagnostics.recordRejectedReply(
-                bindingEpoch = replyBindingEpoch,
-                operation = operation,
-                error = AutocorrectPluginDiagnosticError.MALFORMED_MESSAGE,
-            )
-        }
+        private fun AutocorrectPluginManager.recordMalformedReply(operation: AutocorrectPluginDiagnosticOperation) =
+            rejectReply(operation, AutocorrectPluginDiagnosticError.MALFORMED_MESSAGE)
+
+        private fun AutocorrectPluginManager.rejectUnknownRequest(operation: AutocorrectPluginDiagnosticOperation) =
+            rejectReply(operation, AutocorrectPluginDiagnosticError.UNKNOWN_REQUEST)
+
+        private fun AutocorrectPluginManager.rejectReply(
+            operation: AutocorrectPluginDiagnosticOperation,
+            error: AutocorrectPluginDiagnosticError,
+        ) = diagnostics.recordRejectedReply(replyBindingEpoch, operation, error)
     }
 
     private fun AutocorrectPluginUi?.hostSettingFor(

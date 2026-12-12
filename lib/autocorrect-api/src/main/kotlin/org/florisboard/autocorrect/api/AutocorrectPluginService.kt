@@ -8,6 +8,7 @@ package org.florisboard.autocorrect.api
 
 import android.app.Service
 import android.content.Intent
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -51,9 +52,7 @@ abstract class AutocorrectPluginService : Service() {
     private val operationErrorHandler = CoroutineExceptionHandler { _, error ->
         logProviderFailure("Provider operation", error)
     }
-    private val lifecycleScope = CoroutineScope(
-        SupervisorJob() + Dispatchers.Default + operationErrorHandler,
-    )
+    private val lifecycleScope = newServiceScope()
     private var serviceScope = newServiceScope()
     @Volatile private var bindingCleanup: Job? = null
     @Volatile private var bindingReady: Job? = null
@@ -102,18 +101,12 @@ abstract class AutocorrectPluginService : Service() {
     }
 
     final override fun onUnbind(intent: Intent?): Boolean {
-        val (epoch, oldBinding) = clearBinding()
-        if (epoch != 0L) {
-            scheduleBindingCleanup(oldBinding)
-        }
+        clearBinding()
         return super.onUnbind(intent)
     }
 
     final override fun onDestroy() {
-        val (epoch, oldBinding) = clearBinding()
-        if (epoch != 0L) {
-            scheduleBindingCleanup(oldBinding)
-        }
+        val oldBinding = clearBinding()
         val cleanup = bindingCleanup
         lifecycleScope.launch {
             cleanup?.join()
@@ -220,10 +213,7 @@ abstract class AutocorrectPluginService : Service() {
      */
     protected fun publishPluginUi(ui: AutocorrectPluginUi) {
         synchronized(pluginUiStateGuard) {
-            uiClient.sendSafely(
-                AutocorrectPluginContract.MSG_PLUGIN_UI_RESULT,
-                pluginUiResultBundle(0L, true, ui),
-            )
+            uiClient.sendPluginUiResult(0L, successful = true, ui = ui)
         }
     }
 
@@ -231,7 +221,7 @@ abstract class AutocorrectPluginService : Service() {
         SupervisorJob() + Dispatchers.Default + operationErrorHandler,
     )
 
-    private fun clearBinding(): Pair<Long, Job> {
+    private fun clearBinding(): Job {
         val epoch = activeBindingEpoch
         activeIncomingHandler?.closePluginUi()
         activeIncomingHandler?.detach()
@@ -250,7 +240,8 @@ abstract class AutocorrectPluginService : Service() {
         userDictionaryClient.detach()
         val bindingJob = serviceScope.coroutineContext[Job]!!
         serviceScope.cancel()
-        return epoch to bindingJob
+        if (epoch != 0L) scheduleBindingCleanup(bindingJob)
+        return bindingJob
     }
 
     private fun scheduleBindingCleanup(bindingJob: Job) {
@@ -296,159 +287,116 @@ abstract class AutocorrectPluginService : Service() {
         )
 
         fun handleMessage(message: Message) {
-            val rejected =
-                bindingEpoch != activeBindingEpoch ||
-                !runCatching {
-                    hostAuthorization.accepts(
-                        uid = message.sendingUid,
-                        authorize = ::isAuthorized,
-                        claim = {
-                            userDictionaryClient.claimHost(
-                                message.sendingUid,
-                                message.replyTo,
-                            )
-                        },
-                    )
-                }.getOrDefault(false)
-            if (rejected) {
-                rejectMessage(message)
-                return
-            }
+            val admitted = bindingEpoch == activeBindingEpoch && runCatching {
+                val uid = message.sendingUid
+                hostAuthorization.accepts(uid, ::isAuthorized) {
+                    userDictionaryClient.claimHost(uid, message.replyTo)
+                }
+            }.getOrDefault(false)
+            if (!admitted) return rejectMessage(message)
+
+            // Android recycles this message. Decode before queuing any provider work.
             when (message.what) {
                 AutocorrectPluginContract.MSG_START_SESSION -> {
                     val session = AutocorrectSession.fromBundle(message.data)
                     suggestionJobs.clear()
                     activeSessionId = session.sessionId
-                    enqueueSessionOperation {
-                        onStartSession(session)
-                    }
+                    enqueueSessionOperation { onStartSession(session) }
                 }
-                AutocorrectPluginContract.MSG_SUGGEST -> {
-                    val request = AutocorrectRequest.fromBundle(message.data)
-                    val replyTo = message.replyTo
-                    if (request.requestId <= 0L || request.sessionId != activeSessionId) {
-                        replyTo.sendUnhandledSuggestion(request.requestId)
-                        return
-                    }
-                    suggestionJobs.begin(request.requestId)
-                    val sessionReady = sessionJob
-                    val ready = bindingReady
-                    val job = serviceScope.launch(
-                        callbackBindingEpoch.asContextElement(bindingEpoch),
-                    ) {
-                        ready?.join()
-                        sessionReady?.join()
-                        if (!suggestionJobs.isCurrent(request.requestId)) return@launch
-                        if (request.sessionId != activeSessionId) {
-                            replyTo.sendUnhandledSuggestion(request.requestId)
-                            return@launch
-                        }
-                        val result = try {
-                            predictionGuard.withLock { onSuggestResult(request) }
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            logProviderFailure("Suggestion request", error)
-                            AutocorrectSuggestionResult.Unhandled
-                        }
-                        if (!suggestionJobs.isCurrent(request.requestId)) return@launch
-                        replyTo.sendSafely(
-                            AutocorrectPluginContract.MSG_SUGGESTIONS,
-                            suggestionResultToBundle(request.requestId, result),
-                        )
-                    }
-                    suggestionJobs.attach(request.requestId, job)
-                }
-                AutocorrectPluginContract.MSG_ACCEPTED -> {
-                    val sessionId = message.data.getLong(Keys.SESSION_ID)
-                    if (sessionId != activeSessionId) return
-                    val candidateId = message.data.getString(Keys.ID).orEmpty()
-                        .takeWireChars(AutocorrectPluginContract.MAX_CANDIDATE_ID_CHARS)
-                    val acceptanceKind = message.data.getString(Keys.ACCEPTANCE_KIND)?.let { value ->
-                        enumValues<AutocorrectAcceptanceKind>().firstOrNull { it.name == value }
-                    } ?: AutocorrectAcceptanceKind.MANUAL
-                    enqueueSessionOperation {
-                        onSuggestionAccepted(sessionId, candidateId, acceptanceKind)
-                    }
-                }
-                AutocorrectPluginContract.MSG_REVERTED -> {
-                    val sessionId = message.data.getLong(Keys.SESSION_ID)
-                    if (sessionId != activeSessionId) return
-                    val candidateId = message.data.getString(Keys.ID).orEmpty()
-                        .takeWireChars(AutocorrectPluginContract.MAX_CANDIDATE_ID_CHARS)
-                    enqueueSessionOperation {
-                        onSuggestionReverted(sessionId, candidateId)
-                    }
-                }
-                AutocorrectPluginContract.MSG_REMOVE -> {
-                    val sessionId = message.data.getLong(Keys.SESSION_ID)
-                    if (sessionId != activeSessionId) return
-                    val requestId = message.data.getLong(Keys.REQUEST_ID)
-                    val candidateId = message.data.getString(Keys.ID).orEmpty()
-                        .takeWireChars(AutocorrectPluginContract.MAX_CANDIDATE_ID_CHARS)
-                    val replyTo = message.replyTo
-                    enqueueSessionOperation {
-                        val removed = try {
-                            onRemoveSuggestion(sessionId, candidateId)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            logProviderFailure("Suggestion removal", error)
-                            false
-                        }
-                        replyTo.sendSafely(
-                            AutocorrectPluginContract.MSG_REMOVE_RESULT,
-                            android.os.Bundle().apply {
-                                putLong(Keys.REQUEST_ID, requestId)
-                                putBoolean(Keys.REMOVED, removed)
-                            },
-                        )
-                    }
-                }
-                AutocorrectPluginContract.MSG_FINISH_SESSION -> {
-                    val sessionId = message.data.getLong(Keys.SESSION_ID)
-                    val replyTo = message.replyTo
-                    if (sessionId != activeSessionId) {
-                        replyTo.sendSafely(
-                            AutocorrectPluginContract.MSG_FINISH_SESSION_RESULT,
-                            finishSessionBundle(sessionId),
-                        )
-                        return
-                    }
-                    val finalRequest = finalRequestFromFinishSessionBundle(message.data, sessionId)
-                    suggestionJobs.clear()
-                    activeSessionId = null
-                    enqueueSessionOperation {
-                        try {
-                            onFinishSession(sessionId, finalRequest)
-                        } finally {
-                            replyTo.sendSafely(
-                                AutocorrectPluginContract.MSG_FINISH_SESSION_RESULT,
-                                finishSessionBundle(sessionId),
-                            )
-                        }
-                    }
-                }
-                AutocorrectPluginContract.MSG_CANCEL -> {
+                AutocorrectPluginContract.MSG_SUGGEST ->
+                    suggest(AutocorrectRequest.fromBundle(message.data), message.replyTo)
+                AutocorrectPluginContract.MSG_ACCEPTED,
+                AutocorrectPluginContract.MSG_REVERTED,
+                AutocorrectPluginContract.MSG_REMOVE -> handleCandidateEvent(message)
+                AutocorrectPluginContract.MSG_FINISH_SESSION -> finishSession(message)
+                AutocorrectPluginContract.MSG_CANCEL ->
                     cancellationRequestIdFromBundle(message.data)?.let(suggestionJobs::cancel)
-                }
                 AutocorrectPluginContract.MSG_TEXT_EVENT -> {
                     val event = AutocorrectTextEvent.fromBundle(message.data) ?: return
-                    if (event.sessionId != activeSessionId) return
+                    if (event.sessionId == activeSessionId) enqueueSessionOperation { onTextEvent(event) }
+                }
+                AutocorrectPluginContract.MSG_HOST_USER_DICTIONARY_RESULT ->
+                    userDictionaryClient.complete(message.sendingUid, message.data)
+                else -> handlePluginUi(message)
+            }
+        }
+
+        private fun suggest(request: AutocorrectRequest, replyTo: Messenger?) {
+            val requestId = request.requestId
+            if (requestId <= 0L || request.sessionId != activeSessionId) {
+                return replyTo.sendSuggestions(requestId, AutocorrectSuggestionResult.Unhandled)
+            }
+            suggestionJobs.begin(requestId)
+            val sessionReady = sessionJob
+            val ready = bindingReady
+            val job = serviceScope.launch(callbackBindingEpoch.asContextElement(bindingEpoch)) {
+                ready?.join()
+                sessionReady?.join()
+                if (!suggestionJobs.isCurrent(requestId)) return@launch
+                if (request.sessionId != activeSessionId) {
+                    return@launch replyTo.sendSuggestions(requestId, AutocorrectSuggestionResult.Unhandled)
+                }
+                val result = providerResult("Suggestion request", { AutocorrectSuggestionResult.Unhandled }) {
+                    predictionGuard.withLock { onSuggestResult(request) }
+                }
+                if (suggestionJobs.isCurrent(requestId)) replyTo.sendSuggestions(requestId, result)
+            }
+            suggestionJobs.attach(requestId, job)
+        }
+
+        private fun handleCandidateEvent(message: Message) {
+            val sessionId = message.data.getLong(Keys.SESSION_ID)
+            if (sessionId != activeSessionId) return
+            val candidateId = message.data.getString(Keys.ID).orEmpty()
+                .takeWireChars(AutocorrectPluginContract.MAX_CANDIDATE_ID_CHARS)
+            when (message.what) {
+                AutocorrectPluginContract.MSG_ACCEPTED -> {
+                    val kind = message.data.getString(Keys.ACCEPTANCE_KIND)?.let { value ->
+                        AutocorrectAcceptanceKind.entries.firstOrNull { it.name == value }
+                    } ?: AutocorrectAcceptanceKind.MANUAL
+                    enqueueSessionOperation { onSuggestionAccepted(sessionId, candidateId, kind) }
+                }
+                AutocorrectPluginContract.MSG_REVERTED ->
+                    enqueueSessionOperation { onSuggestionReverted(sessionId, candidateId) }
+                AutocorrectPluginContract.MSG_REMOVE -> {
+                    val requestId = message.data.getLong(Keys.REQUEST_ID)
+                    val replyTo = message.replyTo
                     enqueueSessionOperation {
-                        onTextEvent(event)
+                        val removed = providerResult("Suggestion removal", { false }) {
+                            onRemoveSuggestion(sessionId, candidateId)
+                        }
+                        replyTo.sendRemovalResult(requestId, removed)
                     }
                 }
+            }
+        }
+
+        private fun finishSession(message: Message) {
+            val sessionId = message.data.getLong(Keys.SESSION_ID)
+            val replyTo = message.replyTo
+            if (sessionId != activeSessionId) return replyTo.sendFinishResult(sessionId)
+            val finalRequest = finalRequestFromFinishSessionBundle(message.data, sessionId)
+            suggestionJobs.clear()
+            activeSessionId = null
+            enqueueSessionOperation {
+                try {
+                    onFinishSession(sessionId, finalRequest)
+                } finally {
+                    replyTo.sendFinishResult(sessionId)
+                }
+            }
+        }
+
+        private fun handlePluginUi(message: Message) {
+            when (message.what) {
                 AutocorrectPluginContract.MSG_GET_PLUGIN_UI -> {
                     uiLanguageTags = message.data.pluginUiLanguageTags()
-                    replyWithPluginUi(message, successful = true)
+                    replyWithPluginUi(message)
                 }
                 AutocorrectPluginContract.MSG_SET_PLUGIN_UI_VALUE -> {
                     val itemId = message.data.pluginUiItemId()
                     val value = message.data.pluginUiValue() ?: return
-                    replyWithPluginUi(message) {
-                        onSetPluginUiValue(itemId, value)
-                    }
+                    replyWithPluginUi(message) { onSetPluginUiValue(itemId, value) }
                 }
                 AutocorrectPluginContract.MSG_INVOKE_PLUGIN_UI_ACTION -> {
                     val itemId = message.data.pluginUiItemId()
@@ -464,20 +412,19 @@ abstract class AutocorrectPluginService : Service() {
                 }
                 AutocorrectPluginContract.MSG_PLUGIN_UI_DOCUMENT -> {
                     val document = message.data.pluginUiDocument() ?: return
-                    replyWithPluginUi(
-                        message = message,
-                        cleanup = document::close,
-                        operation = { onPluginUiDocument(document) },
-                    )
+                    replyWithPluginUi(message, cleanup = document::close) { onPluginUiDocument(document) }
                 }
-                AutocorrectPluginContract.MSG_PLUGIN_UI_CLOSED -> {
-                    closePluginUi()
-                }
-                AutocorrectPluginContract.MSG_HOST_USER_DICTIONARY_RESULT -> {
-                    userDictionaryClient.complete(message.sendingUid, message.data)
-                }
-                else -> Unit
+                AutocorrectPluginContract.MSG_PLUGIN_UI_CLOSED -> closePluginUi()
             }
+        }
+
+        private inline fun <T> providerResult(operation: String, fallback: () -> T, block: () -> T): T = try {
+            block()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logProviderFailure(operation, error)
+            fallback()
         }
 
         private fun enqueueSessionOperation(operation: suspend () -> Unit) {
@@ -571,7 +518,6 @@ abstract class AutocorrectPluginService : Service() {
 
         private fun replyWithPluginUi(
             message: Message,
-            successful: Boolean? = null,
             cleanup: () -> Unit = {},
             operation: suspend () -> Boolean = { true },
         ) {
@@ -583,29 +529,13 @@ abstract class AutocorrectPluginService : Service() {
                 return
             }
             enqueuePluginUiOperation(cleanup) { lifetime ->
-                val activated = runForCurrentPluginUiLifetime(lifetime) {
-                    uiClient = replyTo
+                val activated = runForCurrentPluginUiLifetime(lifetime) { uiClient = replyTo }
+                if (!activated) return@enqueuePluginUiOperation
+                val (successful, ui) = providerResult("Provider UI operation", { false to null }) {
+                    operation() to onGetPluginUi(languageTags)
                 }
-                if (activated) {
-                    val (result, ui) = try {
-                        val operationResult = successful ?: operation()
-                        operationResult to onGetPluginUi(languageTags)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        logProviderFailure("Provider UI operation", error)
-                        false to null
-                    }
-                    runForCurrentPluginUiLifetime(lifetime) {
-                        replyTo.sendSafely(
-                            AutocorrectPluginContract.MSG_PLUGIN_UI_RESULT,
-                            pluginUiResultBundle(
-                                requestId,
-                                result,
-                                ui,
-                            ),
-                        )
-                    }
+                runForCurrentPluginUiLifetime(lifetime) {
+                    replyTo.sendPluginUiResult(requestId, successful, ui)
                 }
             }
         }
@@ -814,7 +744,7 @@ private class HostUserDictionaryClient(
         ),
     )
 
-    fun complete(uid: Int, bundle: android.os.Bundle) {
+    fun complete(uid: Int, bundle: Bundle) {
         val (requestId, result) = runCatching {
             userDictionaryResultFromBundle(bundle)
         }.getOrNull() ?: return
@@ -824,7 +754,7 @@ private class HostUserDictionaryClient(
         deferred?.complete(result)
     }
 
-    private suspend fun request(data: android.os.Bundle): AutocorrectUserDictionaryPage {
+    private suspend fun request(data: Bundle): AutocorrectUserDictionaryPage {
         val request = runCatching { userDictionaryRequestFromBundle(data) }.getOrNull()
             ?: return AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
         val requestId = request.requestId
@@ -907,32 +837,12 @@ private fun rejectMessage(message: Message) {
     val replyTo = message.replyTo
     when (message.what) {
         AutocorrectPluginContract.MSG_SUGGEST -> {
-            val request = runCatching {
-                AutocorrectRequest.fromBundle(message.data)
-            }.getOrNull() ?: return
-            replyTo.sendSafely(
-                AutocorrectPluginContract.MSG_SUGGESTIONS,
-                suggestionResultToBundle(
-                    request.requestId,
-                    AutocorrectSuggestionResult.Unhandled,
-                ),
-            )
+            val request = runCatching { AutocorrectRequest.fromBundle(message.data) }.getOrNull() ?: return
+            replyTo.sendSuggestions(request.requestId, AutocorrectSuggestionResult.Unhandled)
         }
-        AutocorrectPluginContract.MSG_REMOVE -> {
-            replyTo.sendSafely(
-                AutocorrectPluginContract.MSG_REMOVE_RESULT,
-                android.os.Bundle().apply {
-                    putLong(Keys.REQUEST_ID, message.data.getLong(Keys.REQUEST_ID))
-                    putBoolean(Keys.REMOVED, false)
-                },
-            )
-        }
-        AutocorrectPluginContract.MSG_FINISH_SESSION -> {
-            replyTo.sendSafely(
-                AutocorrectPluginContract.MSG_FINISH_SESSION_RESULT,
-                finishSessionBundle(message.data.getLong(Keys.SESSION_ID)),
-            )
-        }
+        AutocorrectPluginContract.MSG_REMOVE ->
+            replyTo.sendRemovalResult(message.data.getLong(Keys.REQUEST_ID), removed = false)
+        AutocorrectPluginContract.MSG_FINISH_SESSION -> replyTo.sendFinishResult(message.data.getLong(Keys.SESSION_ID))
         AutocorrectPluginContract.MSG_GET_PLUGIN_UI,
         AutocorrectPluginContract.MSG_SET_PLUGIN_UI_VALUE,
         AutocorrectPluginContract.MSG_INVOKE_PLUGIN_UI_ACTION,
@@ -940,30 +850,35 @@ private fun rejectMessage(message: Message) {
             if (message.what == AutocorrectPluginContract.MSG_PLUGIN_UI_DOCUMENT) {
                 runCatching { message.data.pluginUiDocument()?.close() }
             }
-            replyTo.sendSafely(
-                AutocorrectPluginContract.MSG_PLUGIN_UI_RESULT,
-                pluginUiResultBundle(
-                    message.data.pluginUiRequestId(),
-                    false,
-                    null,
-                ),
-            )
+            replyTo.sendPluginUiResult(message.data.pluginUiRequestId(), successful = false, ui = null)
         }
     }
 }
 
-private fun Messenger?.sendSafely(what: Int, data: android.os.Bundle) {
+private fun Messenger?.sendSuggestions(requestId: Long, result: AutocorrectSuggestionResult) {
+    sendSafely(AutocorrectPluginContract.MSG_SUGGESTIONS, suggestionResultToBundle(requestId, result))
+}
+
+private fun Messenger?.sendRemovalResult(requestId: Long, removed: Boolean) {
+    sendSafely(AutocorrectPluginContract.MSG_REMOVE_RESULT, Bundle().apply {
+        putLong(Keys.REQUEST_ID, requestId)
+        putBoolean(Keys.REMOVED, removed)
+    })
+}
+
+private fun Messenger?.sendFinishResult(sessionId: Long) {
+    sendSafely(AutocorrectPluginContract.MSG_FINISH_SESSION_RESULT, finishSessionBundle(sessionId))
+}
+
+private fun Messenger?.sendPluginUiResult(requestId: Long, successful: Boolean, ui: AutocorrectPluginUi?) {
+    sendSafely(AutocorrectPluginContract.MSG_PLUGIN_UI_RESULT, pluginUiResultBundle(requestId, successful, ui))
+}
+
+private fun Messenger?.sendSafely(what: Int, data: Bundle) {
     if (this == null) return
     try {
         send(Message.obtain(null, what).apply { this.data = data })
     } catch (_: RemoteException) {
         // The host disappeared; Android will shortly unbind and destroy this service.
     }
-}
-
-private fun Messenger?.sendUnhandledSuggestion(requestId: Long) {
-    sendSafely(
-        AutocorrectPluginContract.MSG_SUGGESTIONS,
-        suggestionResultToBundle(requestId, AutocorrectSuggestionResult.Unhandled),
-    )
 }
