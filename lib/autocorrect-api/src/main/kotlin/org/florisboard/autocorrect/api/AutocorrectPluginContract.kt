@@ -7,6 +7,7 @@
 package org.florisboard.autocorrect.api
 
 import android.os.Bundle
+import kotlin.enums.enumEntries
 
 /**
  * Stable wire contract between a keyboard host and an independently installed autocorrect provider.
@@ -143,6 +144,8 @@ data class AutocorrectSession(
 private fun Int.normalizedEmojiSkinToneModifier() =
     takeIf { it in 0x1F3FB..0x1F3FF } ?: 0
 
+private fun String.containsRange(start: Int, end: Int) = start >= 0 && end in start..length
+
 data class AutocorrectRequest(
     val sessionId: Long,
     val requestId: Long,
@@ -182,13 +185,10 @@ data class AutocorrectRequest(
         internal fun fromBundle(bundle: Bundle): AutocorrectRequest {
             val text = bundle.getString(Keys.TEXT).orEmpty()
                 .takeWireChars(AutocorrectPluginContract.MAX_CONTEXT_CHARS)
-            fun boundedOffset(key: String) = bundle.getInt(key, -1)
-                .takeIf { it in 0..text.length }
-                ?: -1
             fun boundedRange(startKey: String, endKey: String): Pair<Int, Int> {
-                val start = boundedOffset(startKey)
-                val end = boundedOffset(endKey)
-                return if (start >= 0 && end >= start) start to end else -1 to -1
+                val start = bundle.getInt(startKey, -1)
+                val end = bundle.getInt(endKey, -1)
+                return if (text.containsRange(start, end)) start to end else -1 to -1
             }
             val selection = boundedRange(Keys.SELECTION_START, Keys.SELECTION_END)
             val composing = boundedRange(Keys.COMPOSING_START, Keys.COMPOSING_END)
@@ -208,10 +208,7 @@ data class AutocorrectRequest(
                 allowPossiblyOffensive = bundle.getBoolean(Keys.ALLOW_POSSIBLY_OFFENSIVE),
                 inputTrace = bundle.getBundle(Keys.INPUT_TRACE)?.toAutocorrectInputTrace()
                     ?: AutocorrectInputTrace.Empty,
-                capsMode = bundle.enumValueOrDefault(
-                    Keys.REQUEST_CAPS_MODE,
-                    AutocorrectCapsMode.UNSPECIFIED,
-                ),
+                capsMode = bundle.enumValueOrDefault(Keys.REQUEST_CAPS_MODE, AutocorrectCapsMode.UNSPECIFIED),
             )
         }
     }
@@ -310,11 +307,7 @@ internal fun suggestionResultToBundle(
     putLong(Keys.REQUEST_ID, requestId)
     putParcelableArrayList(
         Keys.CANDIDATES,
-        ArrayList(
-            result.candidates
-                .take(AutocorrectPluginContract.MAX_CANDIDATES)
-                .map { it.toBundle() },
-        ),
+        result.candidates.take(AutocorrectPluginContract.MAX_CANDIDATES).mapTo(ArrayList()) { it.toBundle() },
     )
     putIntArray(
         Keys.BOOSTED_CODE_POINTS,
@@ -437,10 +430,8 @@ private fun AutocorrectRequest.sanitizedForSessionFinish(
     ) {
         return null
     }
-    fun validRange(start: Int, end: Int) =
-        start >= 0 && end in start..text.length
-    val validComposing = validRange(composingStart, composingEnd)
-    val validCurrentWord = validRange(currentWordStart, currentWordEnd)
+    val validComposing = text.containsRange(composingStart, composingEnd)
+    val validCurrentWord = text.containsRange(currentWordStart, currentWordEnd)
     return copy(
         composingStart = if (validComposing) composingStart else -1,
         composingEnd = if (validComposing) composingEnd else -1,
@@ -494,8 +485,7 @@ internal object Keys {
     const val FINAL_REQUEST = "finalRequest"
 }
 
-private inline fun <reified T : Enum<T>> Bundle.enumValueOrDefault(key: String, default: T): T {
-    return getString(key)?.let { value ->
-        enumValues<T>().firstOrNull { it.name == value }
-    } ?: default
+internal inline fun <reified T : Enum<T>> Bundle.enumValueOrDefault(key: String, default: T): T {
+    val value = getString(key) ?: return default
+    return enumEntries<T>().firstOrNull { it.name == value } ?: default
 }
