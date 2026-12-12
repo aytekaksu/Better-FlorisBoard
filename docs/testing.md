@@ -92,6 +92,11 @@ only behavior that cannot be represented faithfully in the core:
 Run broader touch matrices and performance tests separately. Record device/API
 level and exact class filter when reporting results.
 
+Enable the debug keyboard on the dedicated test device before running
+`DictionaryManagerAndroidTest`. The test writes temporary entries to
+[Android's system dictionary](https://developer.android.com/reference/android/provider/UserDictionary)
+as a keyboard, then removes them.
+
 ## Failure reports
 
 CI uploads test XML/HTML, lint/Detekt output, mapping files, and built artifacts.
