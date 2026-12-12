@@ -66,6 +66,27 @@ class EditorAssetFilesTest : FunSpec({
         read(directory.resolve("ext/fonts/renamed.ttf")) shouldBe "font"
     }
 
+    test("install preserves the stage on collision, linked destination, or size mismatch until a valid retry") {
+        val directory = workspace()
+        val store = EditorAssetStore(directory)
+        val images = directory.resolve("ext/images")
+        val staged = write(directory.resolve("pending"), "image")
+        val existing = write(images.resolve("old.png"), "keep")
+        Files.createSymbolicLink(images.resolve("linked.png"), existing)
+
+        fun install(name: String, bytes: Long = 5L) = store.install(EditorAssetKind.IMAGE, name, staged, bytes)
+
+        install("old.png") shouldBe EditorAssetMutationResult.ALREADY_EXISTS
+        install("linked.png") shouldBe EditorAssetMutationResult.INVALID_NAME
+        install("new.png", 4L) shouldBe EditorAssetMutationResult.FAILURE
+        read(existing) shouldBe "keep"
+        read(staged) shouldBe "image"
+
+        install("new.png") shouldBe EditorAssetMutationResult.SUCCESS
+        Files.exists(staged) shouldBe false
+        read(images.resolve("new.png")) shouldBe "image"
+    }
+
     test("delete removes a listed file but never follows a link or accepts a stale entry") {
         val directory = workspace()
         val original = directory.resolve("ext/images/icon.png")

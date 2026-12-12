@@ -47,7 +47,6 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.DisposableExternalCont
 import dev.patrickgold.florisboard.ime.clipboard.provider.StagedExternalContent
 import dev.patrickgold.florisboard.lib.cache.CacheManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
-import dev.patrickgold.florisboard.lib.ext.SafeRelativePath
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.jetpref.material.ui.JetPrefTextField
@@ -69,12 +68,7 @@ import org.florisboard.lib.android.showLongToast
 import org.florisboard.lib.android.showShortToast
 import org.florisboard.lib.compose.FlorisIconButton
 import org.florisboard.lib.compose.stringRes
-import org.florisboard.lib.kotlin.io.subDir
 import org.florisboard.lib.kotlin.mimeTypeFilterOf
-import java.io.File
-import java.nio.file.FileAlreadyExistsException
-import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.util.concurrent.atomic.AtomicReference
 
 private const val EDITOR_ASSET_IMPORT_TIMEOUT_MS = 30_000L
@@ -204,6 +198,41 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
         var currentImportDest by remember { mutableStateOf<EditorAssetKind?>(null) }
         var currentImportResult by remember { mutableStateOf<Result<PendingEditorAsset>?>(null) }
 
+        suspend fun mutateAsset(
+            staged: StagedExternalContent? = null,
+            operation: () -> EditorAssetMutationResult,
+        ): EditorAssetMutationResult {
+            val caller = currentCoroutineContext()
+            return withContext(NonCancellable) {
+                caller.ensureActive()
+                if (staged != null && !pendingAssetOwner.detach(staged)) {
+                    return@withContext EditorAssetMutationResult.FAILURE
+                }
+
+                var committed = false
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        val outcome = workspace.withOpenFileOperation(operation) ?: EditorAssetMutationResult.FAILURE
+                        committed = outcome == EditorAssetMutationResult.SUCCESS
+                        outcome
+                    }
+                    if (committed) {
+                        workspace.update { }
+                        if (staged != null) {
+                            currentImportDest = null
+                            currentImportResult = null
+                        }
+                    }
+                    result
+                } finally {
+                    // Keep failed imports available for retry only while the screen still owns them.
+                    if (staged != null && (committed || !pendingAssetOwner.takeOwnership(staged))) {
+                        withContext(Dispatchers.IO) { staged.close() }
+                    }
+                }
+            }
+        }
+
         val importLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.GetContent(),
             onResult = { uri ->
@@ -218,47 +247,23 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                     val pendingStage = AtomicReference<StagedExternalContent?>()
                     try {
                         priorRetirement?.join()
-                        val stagedResult = try {
-                            Result.success(
-                                runInterruptible(Dispatchers.IO) {
-                                    val maximumBytes = minOf(
-                                        CacheManager.MaxImportSourceSize,
-                                        (
-                                            context.cacheDir.conservativeUsableSpace() -
-                                                EDITOR_ASSET_IMPORT_STORAGE_HEADROOM
-                                            ).coerceAtLeast(0L),
-                                    )
-                                    check(maximumBytes > 0L) {
-                                        "Editor asset storage is unavailable."
-                                    }
-                                    val staged = checkNotNull(
-                                        externalContentImporter.stage(
-                                            source = uri,
-                                            maximumBytes = maximumBytes,
-                                            minimumBytes = 1L,
-                                        ),
-                                    ) {
-                                        "Selected asset could not be staged."
-                                    }
-                                    pendingStage.set(staged)
-                                    check(
-                                        editorAssetMimeTypes.getValue(destination)
-                                            .matches(staged.sourceMimeType),
-                                    ) {
-                                        "Unsupported selected file type."
-                                    }
-                                    PendingEditorAsset(
-                                        staged = staged,
-                                        suggestedName = CacheManager.sanitizeImportDisplayLabel(
-                                            staged.displayName,
-                                        ),
-                                    )
-                                },
-                            )
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Throwable) {
-                            Result.failure(error)
+                        val stagedResult = runCatching {
+                            runInterruptible(Dispatchers.IO) {
+                                val free = context.cacheDir.conservativeUsableSpace()
+                                val available = (free - EDITOR_ASSET_IMPORT_STORAGE_HEADROOM).coerceAtLeast(0L)
+                                val limit = minOf(CacheManager.MaxImportSourceSize, available)
+                                check(limit > 0L) { "Editor asset storage is unavailable." }
+                                val staged = externalContentImporter.stage(uri, maximumBytes = limit, minimumBytes = 1L)
+                                    ?: error("Selected asset could not be staged.")
+                                pendingStage.set(staged)
+                                check(editorAssetMimeTypes.getValue(destination).matches(staged.sourceMimeType)) {
+                                    "Unsupported selected file type."
+                                }
+                                val suggestedName = CacheManager.sanitizeImportDisplayLabel(staged.displayName)
+                                PendingEditorAsset(staged, suggestedName)
+                            }
+                        }.onFailure { error ->
+                            if (error is CancellationException) throw error
                         }
                         val callerContext = currentCoroutineContext()
                         withContext(NonCancellable) {
@@ -338,20 +343,8 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                     isMutatingFile = true
                     importScope.launch {
                         try {
-                            val callerContext = currentCoroutineContext()
-                            val result = withContext(NonCancellable) {
-                                callerContext.ensureActive()
-                                val outcome = withContext(Dispatchers.IO) {
-                                    workspace.withOpenFileOperation {
-                                        if (newName == null) {
-                                            assetStore.delete(file)
-                                        } else {
-                                            assetStore.rename(file, newName)
-                                        }
-                                    } ?: EditorAssetMutationResult.FAILURE
-                                }
-                                if (outcome == EditorAssetMutationResult.SUCCESS) workspace.update { }
-                                outcome
+                            val result = mutateAsset {
+                                if (newName == null) assetStore.delete(file) else assetStore.rename(file, newName)
                             }
                             if (dialogFile !== file) return@launch
                             val success = result == EditorAssetMutationResult.SUCCESS
@@ -438,37 +431,10 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                     isImportingFile = true
                     importScope.launch {
                         try {
-                            val callerContext = currentCoroutineContext()
-                            val installResult = withContext(NonCancellable) {
-                                callerContext.ensureActive()
-                                if (!pendingAssetOwner.detach(result.staged)) {
-                                    return@withContext EditorAssetMutationResult.FAILURE
-                                }
-                                var installed = false
-                                try {
-                                    val requestedFileName = fileNameInput.trim()
-                                    val committedResult = withContext(Dispatchers.IO) {
-                                        val outcome = workspace.withOpenFileOperation {
-                                            installStagedEditorAsset(
-                                                destinationDirectory = workspace.extDir.subDir(dest.directory),
-                                                requestedFileName = requestedFileName,
-                                                staged = result.staged,
-                                            )
-                                        } ?: EditorAssetMutationResult.FAILURE
-                                        installed = outcome == EditorAssetMutationResult.SUCCESS
-                                        outcome
-                                    }
-                                    if (installed) {
-                                        workspace.update { }
-                                        currentImportDest = null
-                                        currentImportResult = null
-                                    }
-                                    committedResult
-                                } finally {
-                                    if (installed || !pendingAssetOwner.takeOwnership(result.staged)) {
-                                        withContext(Dispatchers.IO) { result.staged.close() }
-                                    }
-                                }
+                            val name = fileNameInput.trim()
+                            val staged = result.staged
+                            val installResult = mutateAsset(staged) {
+                                assetStore.install(dest, name, staged.path, staged.byteCount)
                             }
                             when (installResult) {
                                 EditorAssetMutationResult.SUCCESS -> Unit
@@ -501,48 +467,5 @@ fun ExtensionEditFilesScreen(workspace: CacheManager.ThemeEditorWorkspace) = Flo
                 )
             }
         }
-    }
-}
-
-private fun installStagedEditorAsset(
-    destinationDirectory: File,
-    requestedFileName: String,
-    staged: StagedExternalContent,
-): EditorAssetMutationResult {
-    val safeName = SafeRelativePath.parse(requestedFileName).getOrNull()
-        ?: return EditorAssetMutationResult.INVALID_NAME
-    if ('/' in safeName.value) return EditorAssetMutationResult.INVALID_NAME
-
-    return try {
-        val destinationRoot = destinationDirectory.toPath()
-        Files.createDirectories(destinationRoot)
-        if (
-            !Files.isDirectory(destinationRoot, LinkOption.NOFOLLOW_LINKS) ||
-            Files.isSymbolicLink(destinationRoot)
-        ) {
-            return EditorAssetMutationResult.FAILURE
-        }
-        val canonicalRoot = destinationRoot.toRealPath()
-        val destination = safeName.resolveWithin(canonicalRoot).getOrNull()
-            ?: return EditorAssetMutationResult.INVALID_NAME
-        if (destination.parent != canonicalRoot) {
-            return EditorAssetMutationResult.INVALID_NAME
-        }
-        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
-            return EditorAssetMutationResult.ALREADY_EXISTS
-        }
-        if (
-            !Files.isRegularFile(staged.path, LinkOption.NOFOLLOW_LINKS) ||
-            Files.isSymbolicLink(staged.path) ||
-            Files.size(staged.path) != staged.byteCount
-        ) {
-            return EditorAssetMutationResult.FAILURE
-        }
-        Files.move(staged.path, destination)
-        EditorAssetMutationResult.SUCCESS
-    } catch (_: FileAlreadyExistsException) {
-        EditorAssetMutationResult.ALREADY_EXISTS
-    } catch (_: Exception) {
-        EditorAssetMutationResult.FAILURE
     }
 }
