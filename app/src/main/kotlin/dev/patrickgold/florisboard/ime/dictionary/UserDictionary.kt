@@ -369,42 +369,22 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
             ?: false
     }.getOrDefault(false)
 
-    internal fun queryPage(afterId: Long, limit: Int, allowedLocales: List<Locale>): SystemUserDictionaryPage? {
-        if (!isAccessible()) return null
-        val cursor = runCatching {
+    internal fun queryPage(afterId: Long, limit: Int, allowedLocales: List<Locale>): SystemUserDictionaryPage? =
+        withAccessibleProvider {
             applicationContext.contentResolver.query(
                 UserDictionary.Words.CONTENT_URI,
                 PROJECTIONS,
                 "${UserDictionary.Words._ID} > ?",
                 arrayOf(afterId.toString()),
                 "${UserDictionary.Words._ID} ASC",
-            )
-        }.getOrNull() ?: return null
-        return runCatching {
-            cursor.use {
-                val idIndex = it.getColumnIndexOrThrow(UserDictionary.Words._ID)
-                val wordIndex = it.getColumnIndexOrThrow(UserDictionary.Words.WORD)
-                val freqIndex = it.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
-                val localeIndex = it.getColumnIndexOrThrow(UserDictionary.Words.LOCALE)
-                val shortcutIndex = it.getColumnIndexOrThrow(UserDictionary.Words.SHORTCUT)
+            )?.use { cursor ->
+                val row = DictionaryRow(cursor, strict = true)
                 val matching = mutableListOf<UserDictionaryEntry>()
-                while (matching.size <= limit && it.moveToNext()) {
-                    val locale = it.getString(localeIndex)
-                    if (
-                        locale != null &&
-                        !storedUserDictionaryLocale(locale).matchesAny(allowedLocales)
-                    ) {
-                        continue
+                while (matching.size <= limit && cursor.moveToNext()) {
+                    val locale = row.locale
+                    if (locale == null || storedUserDictionaryLocale(locale).matchesAny(allowedLocales)) {
+                        matching += row.entry(locale)
                     }
-                    matching.add(
-                        UserDictionaryEntry(
-                            id = it.getLong(idIndex),
-                            word = it.getString(wordIndex),
-                            freq = it.getInt(freqIndex),
-                            locale = locale,
-                            shortcut = it.getString(shortcutIndex),
-                        ),
-                    )
                 }
                 val entries = matching.take(limit)
                 SystemUserDictionaryPage(
@@ -414,22 +394,36 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
                     },
                 )
             }
-        }.getOrNull()
-    }
+        }
 
-    internal fun insertReturningId(entry: UserDictionaryEntry): Long? {
-        if (!isAccessible()) return null
-        return runCatching { insertEntry(entry) }.getOrNull()
-    }
+    internal fun insertReturningId(entry: UserDictionaryEntry): Long? = withAccessibleProvider { insertEntry(entry) }
 
-    internal fun updateById(entry: UserDictionaryEntry): Int? {
-        if (!isAccessible()) return null
-        return runCatching { updateEntry(entry) }.getOrNull()
-    }
+    internal fun updateById(entry: UserDictionaryEntry): Int? = withAccessibleProvider { updateEntry(entry) }
 
-    internal fun deleteById(id: Long): Int? {
-        if (!isAccessible()) return null
-        return runCatching { deleteEntry(id) }.getOrNull()
+    internal fun deleteById(id: Long): Int? = withAccessibleProvider { deleteEntry(id) }
+
+    private inline fun <T> withAccessibleProvider(access: () -> T?): T? =
+        if (isAccessible()) runCatching(access).getOrNull() else null
+
+    private class DictionaryRow(private val cursor: Cursor, private val strict: Boolean) {
+        private fun column(name: String): Int =
+            if (strict) cursor.getColumnIndexOrThrow(name) else cursor.getColumnIndex(name)
+
+        private val id = column(UserDictionary.Words._ID)
+        private val word = column(UserDictionary.Words.WORD)
+        private val frequency = column(UserDictionary.Words.FREQUENCY)
+        private val localeIndex = column(UserDictionary.Words.LOCALE)
+        private val shortcut = column(UserDictionary.Words.SHORTCUT)
+
+        val locale: String? get() = cursor.getString(localeIndex)
+
+        fun entry(locale: String? = this.locale) = UserDictionaryEntry(
+            id = cursor.getLong(id),
+            word = cursor.getString(word),
+            freq = cursor.getInt(frequency),
+            locale = locale,
+            shortcut = cursor.getString(shortcut),
+        )
     }
 
     private fun Locale?.matchesAny(allowedLocales: List<Locale>): Boolean {
@@ -542,24 +536,10 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
             if (cursor.count <= 0) {
                 return listOf()
             }
-            val idIndex = cursor.getColumnIndex(UserDictionary.Words._ID)
-            val wordIndex = cursor.getColumnIndex(UserDictionary.Words.WORD)
-            val freqIndex = cursor.getColumnIndex(UserDictionary.Words.FREQUENCY)
-            val localeIndex = cursor.getColumnIndex(UserDictionary.Words.LOCALE)
-            val shortcutIndex = cursor.getColumnIndex(UserDictionary.Words.SHORTCUT)
-            val retList = mutableListOf<UserDictionaryEntry>()
-            while (cursor.moveToNext()) {
-                retList.add(
-                    UserDictionaryEntry(
-                        id = cursor.getLong(idIndex),
-                        word = cursor.getString(wordIndex),
-                        freq = cursor.getInt(freqIndex),
-                        locale = cursor.getString(localeIndex),
-                        shortcut = cursor.getString(shortcutIndex),
-                    ),
-                )
+            val row = DictionaryRow(cursor, strict = false)
+            return buildList {
+                while (cursor.moveToNext()) add(row.entry())
             }
-            return retList
         }
 
         override fun insert(entry: UserDictionaryEntry): Long = insertEntry(entry) ?: 0L
