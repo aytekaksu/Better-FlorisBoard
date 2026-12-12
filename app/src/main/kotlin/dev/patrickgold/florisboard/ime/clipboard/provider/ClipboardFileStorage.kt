@@ -273,9 +273,8 @@ internal fun normalizeExternalCapabilityBootCount(
     currentBootCount: Int,
 ): Int? {
     return when {
-        stampedBootCount == LEGACY_EXTERNAL_CAPABILITY_BOOT_COUNT ->
-            currentBootCount.takeIf { it >= 0 } ?: LEGACY_EXTERNAL_CAPABILITY_BOOT_COUNT
-        stampedBootCount == null && (isSystemRoot || pasteRetainedUntilMs > 0L) ->
+        stampedBootCount == LEGACY_EXTERNAL_CAPABILITY_BOOT_COUNT ||
+            stampedBootCount == null && (isSystemRoot || pasteRetainedUntilMs > 0L) ->
             currentBootCount.takeIf { it >= 0 } ?: LEGACY_EXTERNAL_CAPABILITY_BOOT_COUNT
         stampedBootCount == null || stampedBootCount >= -1 -> stampedBootCount
         else -> UNKNOWN_BOOT_COUNT
@@ -291,6 +290,23 @@ private const val VIDEO_MIME_PREFIX = "video/"
 private const val IMAGE_MIME_WILDCARD = "$IMAGE_MIME_PREFIX*"
 private const val VIDEO_MIME_WILDCARD = "$VIDEO_MIME_PREFIX*"
 private val MIME_TYPE = Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
+
+internal fun String.isConcreteClipboardMime(): Boolean =
+    length <= ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH && MIME_TYPE.matches(this)
+
+internal fun List<String>.hasValidClipboardMimeShape(): Boolean =
+    size in 1..ClipboardFileStorage.MAX_MEDIA_MIME_TYPES &&
+        all { it.length <= ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH && MIME_TYPE.matches(it.lowercase()) }
+
+internal fun List<String>.clipboardMediaFamily(): ItemType? {
+    val hasImage = any { it.startsWith(IMAGE_MIME_PREFIX, ignoreCase = true) }
+    val hasVideo = any { it.startsWith(VIDEO_MIME_PREFIX, ignoreCase = true) }
+    return when {
+        hasImage && !hasVideo -> ItemType.IMAGE
+        hasVideo && !hasImage -> ItemType.VIDEO
+        else -> null
+    }
+}
 
 /**
  * Reduces MIME metadata written by older versions to the current storage
@@ -316,9 +332,7 @@ internal fun normalizeArchiveMediaMimeTypes(mimeTypes: List<String>): List<Strin
             if (candidate != IMAGE_MIME_WILDCARD && candidate != VIDEO_MIME_WILDCARD) {
                 return null
             }
-        } else if (candidate.length > ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH ||
-            !MIME_TYPE.matches(candidate)
-        ) {
+        } else if (!candidate.isConcreteClipboardMime()) {
             continue
         }
         val candidateFamily = when {
@@ -369,7 +383,6 @@ object ClipboardFileStorage {
     private const val BUFFER_SIZE = 64 * 1024
     private const val MIN_FREE_SPACE_RESERVE_BYTES = 32L * 1024L * 1024L
     private const val MAX_ID_ATTEMPTS = 128
-    private const val UNREAD_BOOT_COUNT = Int.MIN_VALUE
     private const val PARTIAL_PREFIX = ".clipboard-media-"
     private const val PARTIAL_SUFFIX = ".partial"
     private const val MAX_PASTE_ROOTS = 128
@@ -385,7 +398,7 @@ object ClipboardFileStorage {
     private val pasteAdmissions = ConcurrentHashMap<Long, ClipboardPasteAdmissionReceipt>()
     private val random = SecureRandom()
     @Volatile
-    private var cachedBootCount = UNREAD_BOOT_COUNT
+    private var cachedBootCount: Int? = null
 
     // Published with the database, then guarded by mutationLock. Null means a
     // copy or sweep may be incomplete: rescan before publishing another file.
@@ -1006,15 +1019,10 @@ object ClipboardFileStorage {
         if (info.shareRequestFingerprint != requestFingerprint.value) {
             throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_METADATA)
         }
-        val type = mediaType(info.mimeTypes)
-        if (type != expectedType ||
-            info.id <= 0L ||
-            !regularFileMatches(context, info.id, info.size)
-        ) {
+        val ownedUri = ownedUriFromInfo(info)
+        if (ownedUri == null || ownedUri.type != expectedType || !regularFileMatches(context, info.id, info.size)) {
             throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_METADATA)
         }
-        val ownedUri = OwnedClipboardMediaUri.create(info.id, type)
-            ?: throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_METADATA)
         if (info.ownershipState == ClipboardMediaOwnershipState.PENDING) {
             when (
                 sharePendingStatus(
@@ -1300,47 +1308,14 @@ object ClipboardFileStorage {
     private fun ownedUriFromInfo(info: ClipboardFileInfo): OwnedClipboardMediaUri? =
         mediaType(info.mimeTypes)?.let { OwnedClipboardMediaUri.create(info.id, it) }
 
-    private fun mediaType(mimeTypes: List<String>): ItemType? {
-        if (mimeTypes.isEmpty() ||
-            mimeTypes.size > MAX_MEDIA_MIME_TYPES ||
-            mimeTypes.any { mimeType ->
-                mimeType.length > MAX_MEDIA_MIME_TYPE_LENGTH ||
-                    !MIME_TYPE.matches(mimeType.lowercase())
-            }
-        ) {
-            return null
-        }
-        val hasImage = mimeTypes.any { it.startsWith("image/", ignoreCase = true) }
-        val hasVideo = mimeTypes.any { it.startsWith("video/", ignoreCase = true) }
-        return when {
-            hasImage && !hasVideo -> ItemType.IMAGE
-            hasVideo && !hasImage -> ItemType.VIDEO
-            else -> null
-        }
-    }
+    private fun mediaType(mimeTypes: List<String>): ItemType? =
+        if (mimeTypes.hasValidClipboardMimeShape()) mimeTypes.clipboardMediaFamily() else null
 
-    private fun currentBootCount(context: Context): Int {
-        val cached = cachedBootCount
-        if (cached != UNREAD_BOOT_COUNT) return cached
-        return synchronized(bootCountLock) {
-            val observed = cachedBootCount
-            if (observed != UNREAD_BOOT_COUNT) {
-                observed
-            } else {
-                val resolved = runCatching {
-                    Settings.Global.getInt(
-                        context.contentResolver,
-                        Settings.Global.BOOT_COUNT,
-                        UNKNOWN_BOOT_COUNT,
-                    ).takeIf { it >= 0 } ?: UNKNOWN_BOOT_COUNT
-                }.getOrDefault(UNKNOWN_BOOT_COUNT)
-                // A transient Settings failure must remain retryable.
-                if (resolved >= 0) {
-                    cachedBootCount = resolved
-                }
-                resolved
-            }
-        }
+    private fun currentBootCount(context: Context): Int = cachedBootCount ?: synchronized(bootCountLock) {
+        // Only cache successful reads. A transient Settings failure must remain retryable.
+        cachedBootCount ?: runCatching {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, UNKNOWN_BOOT_COUNT)
+        }.getOrNull()?.takeIf { it >= 0 }?.also { cachedBootCount = it } ?: UNKNOWN_BOOT_COUNT
     }
 
     private object MetadataStore {
@@ -1386,29 +1361,18 @@ object ClipboardFileStorage {
             initializedDatabase: ClipboardFilesDatabase,
         ) {
             val initializedDao = initializedDatabase.clipboardFilesDao()
-            val loaded = initializedDao.getAll()
-            val loadedById = loaded.associateBy(ClipboardFileInfo::id)
-            val historyTypesById = linkedMapOf<Long, ItemType>()
-            val conflictingHistoryIds = linkedSetOf<Long>()
+            val loadedById = initializedDao.getAll().associateBy(ClipboardFileInfo::id)
+            // An ID present with no type stays ambiguous, even if later rows agree.
+            val historyTypesById = linkedMapOf<Long, ItemType?>()
 
-            // Finish the streaming lookup before any database or filesystem
-            // deletion. Only retain IDs backed by metadata or a regular owned
-            // file, so an unlimited history cannot consume unlimited heap.
+            // Stream history before any deletion. Only retain IDs backed by metadata
+            // or a regular file, so an unlimited history cannot consume unlimited heap.
             forEachLegacyClipboardMediaHistoryRef(context) { reference ->
                 val id = reference.sourceId
-                if (id in conflictingHistoryIds) return@forEachLegacyClipboardMediaHistoryRef
-                val previousType = historyTypesById[id]
-                if (previousType == null &&
-                    id !in loadedById &&
-                    legacyFileSize(directory, id) == null
-                ) {
-                    return@forEachLegacyClipboardMediaHistoryRef
-                }
-                if (previousType == null || previousType == reference.type) {
+                if (id in historyTypesById) {
+                    if (historyTypesById[id] != reference.type) historyTypesById[id] = null
+                } else if (id in loadedById || legacyFileSize(directory, id) != null) {
                     historyTypesById[id] = reference.type
-                } else {
-                    historyTypesById.remove(id)
-                    conflictingHistoryIds += id
                 }
             }
 
@@ -1418,82 +1382,59 @@ object ClipboardFileStorage {
             val inserts = mutableListOf<ClipboardFileInfo>()
             val deletes = linkedSetOf<Long>()
 
-            for (info in loaded) {
-                if (info.id in conflictingHistoryIds) {
-                    legacyFileSize(directory, info.id)?.let { size ->
-                        nextQuarantinedFiles[info.id] = size
-                    }
-                    deletes += info.id
+            fun quarantine(id: Long) {
+                legacyFileSize(directory, id)?.let { nextQuarantinedFiles[id] = it }
+            }
+
+            for ((id, info) in loadedById) {
+                val historyType = historyTypesById[id]
+                if (historyType == null && id in historyTypesById) {
+                    quarantine(id)
+                    deletes += id
                     continue
                 }
 
-                val historyType = historyTypesById[info.id]
-                val normalizedMimeTypes = normalizePersistedMediaMimeTypes(info.mimeTypes)
-                val metadataType = normalizedMimeTypes?.let(::mediaType)
-                val validShareBinding = shareOperationBindingHasValidShape(info)
-                val valid = info.id > 0L &&
-                    normalizedMimeTypes != null &&
-                    regularFileMatches(directory.resolve(info.id.toString()), info.size)
-                val normalizedInfo = when {
-                    valid && (historyType == null || metadataType == historyType) -> {
-                        info.copy(
-                            displayName = normalizeDisplayName(
-                                type = checkNotNull(metadataType),
-                                displayName = info.displayName,
-                            ),
-                            mimeTypes = checkNotNull(normalizedMimeTypes),
-                            externalCapabilityBootCount = normalizeExternalCapabilityBootCount(
-                                stampedBootCount = info.externalCapabilityBootCount,
-                                isSystemRoot = info.isSystemRoot,
-                                pasteRetainedUntilMs = info.pasteRetainedUntilMs,
-                                currentBootCount = currentBootCount,
-                            ),
-                            shareOperationToken =
-                                info.shareOperationToken.takeIf { validShareBinding },
-                            shareRequestFingerprint =
-                                info.shareRequestFingerprint.takeIf { validShareBinding },
-                            sharePendingBootCount =
-                                info.sharePendingBootCount.takeIf { validShareBinding },
-                            sharePendingDeadlineElapsedRealtimeMs =
-                                info.sharePendingDeadlineElapsedRealtimeMs
-                                    .takeIf { validShareBinding }
-                                    ?: 0L,
-                        )
-                    }
-                    historyType != null -> recoverFileInfo(
-                        directory = directory,
-                        id = info.id,
-                        type = historyType,
-                        previous = info,
-                        currentBootCount = currentBootCount,
+                val mimeTypes = normalizePersistedMediaMimeTypes(info.mimeTypes)
+                val metadataType = mimeTypes?.let(::mediaType)
+                val normalizedInfo = if (
+                    id > 0L && mimeTypes != null &&
+                    regularFileMatches(directory.resolve(id.toString()), info.size) &&
+                    (historyType == null || historyType == metadataType)
+                ) {
+                    val binding = info.takeIf(::shareOperationBindingHasValidShape)
+                    info.copy(
+                        displayName = normalizeDisplayName(checkNotNull(metadataType), info.displayName),
+                        mimeTypes = mimeTypes,
+                        externalCapabilityBootCount = normalizeExternalCapabilityBootCount(
+                            stampedBootCount = info.externalCapabilityBootCount,
+                            isSystemRoot = info.isSystemRoot,
+                            pasteRetainedUntilMs = info.pasteRetainedUntilMs,
+                            currentBootCount = currentBootCount,
+                        ),
+                        shareOperationToken = binding?.shareOperationToken,
+                        shareRequestFingerprint = binding?.shareRequestFingerprint,
+                        sharePendingBootCount = binding?.sharePendingBootCount,
+                        sharePendingDeadlineElapsedRealtimeMs = binding?.sharePendingDeadlineElapsedRealtimeMs ?: 0L,
                     )
-                    else -> null
+                } else {
+                    historyType?.let { recoverFileInfo(directory, id, it, info, currentBootCount) }
                 }
                 if (normalizedInfo == null) {
-                    deletes += info.id
+                    deletes += id
                 } else {
-                    nextEntries[info.id] = normalizedInfo
+                    nextEntries[id] = normalizedInfo
                     if (normalizedInfo != info) updates += normalizedInfo
                 }
             }
 
             for ((id, type) in historyTypesById) {
-                if (id in loadedById) continue
-                val recovered = recoverFileInfo(
-                    directory = directory,
-                    id = id,
-                    type = type,
-                    previous = null,
-                    currentBootCount = currentBootCount,
-                ) ?: continue
+                if (type == null || id in loadedById) continue
+                val recovered = recoverFileInfo(directory, id, type, previous = null, currentBootCount) ?: continue
                 nextEntries[id] = recovered
                 inserts += recovered
             }
-            for (id in conflictingHistoryIds) {
-                if (id in nextQuarantinedFiles) continue
-                legacyFileSize(directory, id)?.let { size ->
-                    nextQuarantinedFiles[id] = size
-                }
+            for ((id, type) in historyTypesById) {
+                if (type == null && id !in nextQuarantinedFiles) quarantine(id)
             }
 
             initializedDatabase.runInTransaction {
@@ -1558,14 +1499,8 @@ object ClipboardFileStorage {
         fun all(): List<ClipboardFileInfo> = entries.values.toList()
 
         fun totalBytes(): Long {
-            var total = 0L
-            for (info in entries.values) {
-                total = Math.addExact(total, info.size)
-            }
-            for (size in quarantinedLegacyFiles.values) {
-                total = Math.addExact(total, size)
-            }
-            return total
+            val tracked = entries.values.fold(0L) { total, info -> Math.addExact(total, info.size) }
+            return quarantinedLegacyFiles.values.fold(tracked, Math::addExact)
         }
 
         fun get(ownedUri: OwnedClipboardMediaUri): ClipboardFileInfo? {

@@ -82,58 +82,43 @@ enum class ClipboardMediaOwnershipState(val value: Int) {
 internal sealed interface ClipboardItemImportPlan {
     data class Ready(val item: ClipboardItem) : ClipboardItemImportPlan
 
-    data class ExternalMedia(
+    class ExternalMedia(
         val source: Uri,
-        val type: ItemType,
-        val text: String?,
-        val creationTimestampMs: Long,
-        val mimeTypes: List<String>,
-        val isSensitive: Boolean,
-        val isRemoteDevice: Boolean,
+        val template: ClipboardItem,
     ) : ClipboardItemImportPlan {
         init {
-            require(source.scheme == ContentResolver.SCHEME_CONTENT)
-            require(!source.authority.isNullOrEmpty())
-            require(source.host == source.authority)
-            require(source.userInfo == null)
-            require(source.authority != ClipboardMediaProvider.AUTHORITY)
-            require(source.authority != OreoSystemClipboardMediaProvider.AUTHORITY)
-            require(type != ItemType.TEXT)
+            check(
+                source.scheme == ContentResolver.SCHEME_CONTENT &&
+                    !source.authority.isNullOrEmpty() &&
+                    source.authority != ClipboardMediaProvider.AUTHORITY &&
+                    source.host != ClipboardMediaProvider.AUTHORITY &&
+                    source.authority != OreoSystemClipboardMediaProvider.AUTHORITY &&
+                    source.host != OreoSystemClipboardMediaProvider.AUTHORITY,
+            ) { "Clipboard media source is unavailable." }
+            require(source.host == source.authority && source.userInfo == null)
+            require(template.type != ItemType.TEXT && template.uri == null)
         }
 
-        internal fun install(
+        fun install(
             context: Context,
-            stagedFile: java.nio.file.Path,
-            byteCount: Long,
-            displayName: String?,
+            staged: StagedExternalContent,
             registerInstalled: (InstalledClipboardMedia) -> Unit,
         ): ClipboardItem {
             val installed = ClipboardFileStorage.installFromBackup(
                 context = context,
-                source = stagedFile,
-                expectedBytes = byteCount,
-                type = type,
-                mimeTypes = mimeTypes,
-                displayName = displayName,
+                source = staged.path,
+                expectedBytes = staged.byteCount,
+                type = template.type,
+                mimeTypes = template.mimeTypes,
+                displayName = staged.displayName,
             )
             registerInstalled(installed)
             val fileInfo = ClipboardFileStorage.fileInfo(context, installed.ownedUri)
                 ?: error("Clipboard media copy is unavailable.")
-            return ClipboardItem(
-                type = type,
-                text = text,
-                uri = installed.ownedUri.uri,
-                creationTimestampMs = creationTimestampMs,
-                isPinned = false,
-                mimeTypes = fileInfo.mimeTypes,
-                isSensitive = isSensitive,
-                isRemoteDevice = isRemoteDevice,
-            )
+            return template.copy(id = 0, uri = installed.ownedUri.uri, mimeTypes = fileInfo.mimeTypes)
         }
 
-        override fun toString(): String =
-            "ExternalMedia(type=$type, hasText=${text != null}, mimeTypeCount=${mimeTypes.size}, " +
-                "isSensitive=$isSensitive, isRemoteDevice=$isRemoteDevice, source=<redacted>)"
+        override fun toString(): String = "ExternalMedia(template=$template, source=<redacted>)"
     }
 }
 
@@ -227,39 +212,17 @@ data class ClipboardItem(
             if (type == ItemType.TEXT) return ClipboardItemImportPlan.Ready(item)
 
             val sourceUri = dataItem.uri ?: error("Clipboard media is unavailable.")
-            OwnedClipboardMediaUri.parse(sourceUri, type)?.let { owned ->
-                val fileInfo = tryOrNull { ClipboardFileStorage.fileInfo(context, owned) }
-                    ?: error("Owned clipboard media is unavailable.")
-                return ClipboardItemImportPlan.Ready(
-                    item.copy(uri = owned.uri, mimeTypes = fileInfo.mimeTypes),
-                )
-            }
-            OwnedClipboardMediaUri.parseOreoSystemClipboard(sourceUri, type)?.let { owned ->
-                val fileInfo = tryOrNull {
+            val direct = OwnedClipboardMediaUri.parse(sourceUri, type)
+            val owned = direct ?: OwnedClipboardMediaUri.parseOreoSystemClipboard(sourceUri, type)
+                ?: return ClipboardItemImportPlan.ExternalMedia(sourceUri, item)
+            val fileInfo = tryOrNull {
+                if (direct == null) {
                     ClipboardFileStorage.currentSystemRootFileInfo(context, owned)
-                } ?: error("Owned clipboard media is unavailable.")
-                return ClipboardItemImportPlan.Ready(
-                    item.copy(uri = owned.uri, mimeTypes = fileInfo.mimeTypes),
-                )
-            }
-            if (sourceUri.scheme != ContentResolver.SCHEME_CONTENT ||
-                sourceUri.authority.isNullOrEmpty() ||
-                sourceUri.authority == ClipboardMediaProvider.AUTHORITY ||
-                sourceUri.host == ClipboardMediaProvider.AUTHORITY ||
-                sourceUri.authority == OreoSystemClipboardMediaProvider.AUTHORITY ||
-                sourceUri.host == OreoSystemClipboardMediaProvider.AUTHORITY
-            ) {
-                error("Clipboard media source is unavailable.")
-            }
-            return ClipboardItemImportPlan.ExternalMedia(
-                source = sourceUri,
-                type = type,
-                text = text,
-                creationTimestampMs = item.creationTimestampMs,
-                mimeTypes = mimeTypes,
-                isSensitive = isSensitive,
-                isRemoteDevice = isRemoteDevice,
-            )
+                } else {
+                    ClipboardFileStorage.fileInfo(context, owned)
+                }
+            } ?: error("Owned clipboard media is unavailable.")
+            return ClipboardItemImportPlan.Ready(item.copy(uri = owned.uri, mimeTypes = fileInfo.mimeTypes))
         }
 
         private fun android.content.ClipDescription.mimeTypes(): List<String> =
@@ -278,25 +241,17 @@ data class ClipboardItem(
             val normalized = candidates
                 .asSequence()
                 .map { it.trim().lowercase() }
-                .filter { candidate ->
-                    candidate.length <= MAX_LIVE_MIME_TYPE_LENGTH &&
-                        '*' !in candidate &&
-                        LIVE_MIME_TYPE.matches(candidate) &&
-                        !candidate.startsWith(conflictingPrefix)
-                }
+                .filter { it.isConcreteClipboardMime() && !it.startsWith(conflictingPrefix) }
                 .distinct()
-                .take(MAX_LIVE_MIME_TYPES)
+                .take(ClipboardFileStorage.MAX_MEDIA_MIME_TYPES)
                 .toMutableList()
             if (normalized.none { it.startsWith(requiredPrefix) }) {
                 normalized.add(0, "${requiredPrefix}unknown")
             }
-            return normalized.take(MAX_LIVE_MIME_TYPES)
+            return normalized.take(ClipboardFileStorage.MAX_MEDIA_MIME_TYPES)
         }
 
         private const val MAX_LIVE_MIME_TYPE_CANDIDATES = 64
-        private const val MAX_LIVE_MIME_TYPES = 16
-        private const val MAX_LIVE_MIME_TYPE_LENGTH = 127
-        private val LIVE_MIME_TYPE = Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
     }
 
     @Composable
