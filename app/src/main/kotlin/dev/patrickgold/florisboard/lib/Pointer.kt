@@ -19,60 +19,32 @@ class PointerMap<P : Pointer>(val capacity: Int = 4, init: (Int) -> P) : Iterabl
 
     /** Returns a reset slot for [id], or null if [id] is invalid, already active, or the pool is full. */
     fun add(id: Int, index: Int): P? {
-        if (id < 0) return null
-        if (findById(id) != null) return null
-        for (pointer in pointers) {
-            if (pointer.isNotUsed) {
-                pointer.reset()
-                pointer.id = id
-                pointer.index = index
-                return pointer
-            }
-        }
-        return null
+        if (id < 0 || findById(id) != null) return null
+        val pointer = pointers.firstOrNull { it.isNotUsed } ?: return null
+        pointer.reset()
+        pointer.id = id
+        pointer.index = index
+        return pointer
     }
 
     fun clear() {
-        for (pointer in pointers) {
-            pointer.reset()
-        }
+        pointers.forEach { it.reset() }
     }
 
     /** Returns the active pointer with [id], if present. */
-    fun findById(id: Int): P? {
-        if (id < 0) return null
-        for (pointer in pointers) {
-            if (pointer.id == id) {
-                return pointer
-            }
-        }
-        return null
-    }
+    fun findById(id: Int): P? = if (id >= 0) pointers.firstOrNull { it.id == id } else null
 
     /** Returns an active pool slot at [index], or null. Used by [PointerIterator]. */
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
-    fun get(index: Int): P? {
-        val pointer = pointers.getOrNull(index)
-        if (pointer != null && pointer.isUsed) {
-            return pointer
-        }
-        return null
-    }
+    fun get(index: Int): P? = pointers.getOrNull(index)?.takeIf { it.isUsed }
 
-    override fun iterator(): Iterator<P> {
-        return PointerIterator(this)
-    }
+    override fun iterator(): Iterator<P> = PointerIterator(this)
 
     /** Resets the pointer with [id]. Returns false if it was not active. */
     fun removeById(id: Int): Boolean {
-        if (id < 0) return false
-        for (pointer in pointers) {
-            if (pointer.id == id) {
-                pointer.reset()
-                return true
-            }
-        }
-        return false
+        val pointer = findById(id) ?: return false
+        pointer.reset()
+        return true
     }
 
     /** Number of active pointers. */
