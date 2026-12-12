@@ -16,6 +16,7 @@ import android.view.inputmethod.InputConnection
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.text.composing.Composer
+import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -104,7 +105,6 @@ abstract class AbstractEditorInstance(
     companion object {
         private const val NumCharsBeforeCursor: Int = 256
         private const val NumCharsAfterCursor: Int = 128
-        //private const val NumCharsSafeMarginAfterCursor: Int = 0
 
         private const val CursorUpdateAll: Int =
             InputConnection.CURSOR_UPDATE_MONITOR or InputConnection.CURSOR_UPDATE_IMMEDIATE
@@ -150,9 +150,7 @@ abstract class AbstractEditorInstance(
     internal val hasLastCommitPosition: Boolean
         get() = lastCommitPosition >= 0
 
-    fun expectedContent(): EditorContent? {
-        return expectedContentQueue.peekNewestOrNull()
-    }
+    fun expectedContent(): EditorContent? = expectedContentQueue.peekNewestOrNull()
 
     open fun handleStartInput(editorInfo: FlorisEditorInfo) {
         contentRevision.next()
@@ -179,35 +177,20 @@ abstract class AbstractEditorInstance(
             return
         }
 
-        // Get text (ignore initial text of EditorInfo because some apps like to provide an old or invalid state)
+        // Some editors report stale initial text, so read from the live connection instead.
         val textBeforeSelection = ic.getTextBeforeCursor(NumCharsBeforeCursor, 0) ?: ""
         val textAfterSelection = ic.getTextAfterCursor(NumCharsAfterCursor, 0) ?: ""
         val selectedText = ic.getSelectedText(0) ?: ""
 
-        // Adjust initial selection issues as some apps like to do everything but provide the correct initial selection
+        // Repair a reported selection that doesn't match the live text.
         if (selection.length != selectedText.length) {
             selection = EditorRange(textBeforeSelection.length, textBeforeSelection.length + selectedText.length)
-        } else if (selection.start > 0 || selection.end > 0) {
-            if (textBeforeSelection.isEmpty() && textAfterSelection.isEmpty() && selectedText.isEmpty()) {
-                selection = EditorRange(0, 0)
-            }
+        } else if ((selection.start > 0 || selection.end > 0) &&
+            textBeforeSelection.isEmpty() && textAfterSelection.isEmpty() && selectedText.isEmpty()) {
+            selection = EditorRange(0, 0)
         }
 
-        scope.launch {
-            val content = generateContent(
-                editorInfo,
-                selection,
-                textBeforeSelection,
-                textAfterSelection,
-                selectedText,
-            )
-            contentRevision.publishIfCurrent(revision) {
-                activeCursorCapsMode = content.cursorCapsMode()
-                activeContent = content
-                reevaluateInputShiftState()
-                ic.setComposingRegion(content.composing)
-            }
-        }
+        queueContentRefresh(revision, ic, editorInfo, selection, textBeforeSelection, textAfterSelection, selectedText)
     }
 
     protected fun handleMassSelectionUpdate(newSelection: EditorRange, composing: EditorRange) {
@@ -247,20 +230,30 @@ abstract class AbstractEditorInstance(
             return true
         }
 
-        // Get Text
         val textBeforeSelection =
             if (newSelection.start > 0) ic.getTextBeforeCursor(NumCharsBeforeCursor, 0) ?: "" else ""
         val textAfterSelection = ic.getTextAfterCursor(NumCharsAfterCursor, 0) ?: ""
         val selectedText = if (newSelection.isSelectionMode) ic.getSelectedText(0) ?: "" else ""
 
+        queueContentRefresh(
+            revision, ic, editorInfo, newSelection, textBeforeSelection, textAfterSelection, selectedText, composing,
+        )
+        return false
+    }
+
+    // Keep the connection and text snapshot from this callback; a newer callback can supersede them.
+    private fun queueContentRefresh(
+        revision: Long,
+        ic: InputConnection,
+        editorInfo: FlorisEditorInfo,
+        selection: EditorRange,
+        textBeforeSelection: CharSequence,
+        textAfterSelection: CharSequence,
+        selectedText: CharSequence,
+        composing: EditorRange? = null,
+    ) {
         scope.launch {
-            val content = generateContent(
-                editorInfo,
-                newSelection,
-                textBeforeSelection,
-                textAfterSelection,
-                selectedText,
-            )
+            val content = generateContent(editorInfo, selection, textBeforeSelection, textAfterSelection, selectedText)
             contentRevision.publishIfCurrent(revision) {
                 activeCursorCapsMode = content.cursorCapsMode()
                 activeContent = content
@@ -270,7 +263,6 @@ abstract class AbstractEditorInstance(
                 }
             }
         }
-        return false
     }
 
     open fun handleFinishInputView() {
@@ -577,8 +569,6 @@ abstract class AbstractEditorInstance(
         val ic = currentInputConnection()
         if (ic == null || n < 1) return false
         val content = activeContent
-        // Cannot perform below check due to editors which lie about their correct selection
-        //if (content.selection.isValid && content.selection.start == 0) return true
         val scopeText = when (scope) {
             OperationScope.BEFORE_CURSOR -> content.textBeforeSelection
             OperationScope.AFTER_CURSOR -> content.textAfterSelection
@@ -596,16 +586,8 @@ abstract class AbstractEditorInstance(
             }
             sendDownUpKeyEvent(keyEventCode, metaState, count = n)
         } else {
-            val locale = currentSubtype().primaryLocale
             val beforeCursor = scope == OperationScope.BEFORE_CURSOR
-            val length = when (unit) {
-                OperationUnit.CHARACTERS ->
-                    if (beforeCursor) breakIterators.measureLastUChars(scopeText, n, locale)
-                    else breakIterators.measureUChars(scopeText, n, locale)
-                OperationUnit.WORDS ->
-                    if (beforeCursor) breakIterators.measureLastUWords(scopeText, n, locale)
-                    else breakIterators.measureUWords(scopeText, n, locale)
-            }
+            val length = measureAroundCursor(scopeText, n, unit, beforeCursor, currentSubtype().primaryLocale)
             val newContent = if (beforeCursor) {
                 content.generateCopy(
                     selection = content.selection.translatedBy(-length),
@@ -629,6 +611,14 @@ abstract class AbstractEditorInstance(
             if (start < lastCommitPosition) lastCommitPosition = start
         }
     }
+
+    protected fun measureAroundCursor(
+        text: String,
+        count: Int,
+        unit: OperationUnit,
+        beforeCursor: Boolean,
+        locale: FlorisLocale = FlorisLocale.default(),
+    ): Int = breakIterators.measure(text, count, beforeCursor, unit == OperationUnit.WORDS, locale)
 
     fun refreshComposing() {
         val content = activeContent

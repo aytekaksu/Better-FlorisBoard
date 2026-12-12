@@ -216,6 +216,15 @@ class StatisticalGlideTypingClassifierTest : FunSpec({
         ).pruneByExtremities(userGesture, keys) shouldContain "ڵاو"
     }
 
+    test("direct letters precede a multi-letter uppercase alias without dropping its path") {
+        val s = GlideTypingKey(1, 0f, 0f, 40f, 40f, "S")
+        val sharpS = GlideTypingKey(2, 80f, 0f, 120f, 40f, "ß")
+        val index = StatisticalGlideTypingClassifier.buildKeyIndex(listOf(sharpS, s), Subtype.DEFAULT)
+
+        StatisticalGlideTypingClassifier.Gesture.generateIdealGestures("SS", index)
+            .map { it.getFirstX() }.distinct() shouldBe listOf(s.centerX, sharpS.centerX)
+    }
+
     test("direct Greek sigma keys outrank ambiguous synthetic uppercase aliases") {
         val alphaKey = GlideTypingKey(1, 0f, 0f, 40f, 40f, output = "α")
         val sigmaKey = GlideTypingKey(2, 40f, 0f, 80f, 40f, output = "σ")

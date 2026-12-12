@@ -472,6 +472,19 @@ class EditorKeyboardStateAndroidTest {
     }
 
     @Test
+    fun wordDeletionSkipsPunctuationAndWhitespaceInBothDirections() {
+        val text = "one, \ttwo"
+        val (backwards, before) = newDirectionalEditor(text, EditorRange.cursor(6))
+        val (forwards, after) = newDirectionalEditor(text, EditorRange.cursor(3))
+        instrumentation.runOnMainSync {
+            assertTrue(backwards.deleteBackwards(OperationUnit.WORDS))
+            assertEquals("two", before.currentText)
+            assertTrue(forwards.deleteForwards(OperationUnit.WORDS))
+            assertEquals("one", after.currentText)
+        }
+    }
+
+    @Test
     fun directionalDeleteRemovesSelectionWithoutMeasuringSurroundings() {
         for (backwards in listOf(true, false)) {
             val (editor, connection) = newDirectionalEditor("a🙂b", EditorRange(1, 3))

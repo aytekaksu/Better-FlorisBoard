@@ -42,7 +42,6 @@ import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.FlorisEditorInfo
 import dev.patrickgold.florisboard.ime.editor.ImeOptions
-import dev.patrickgold.florisboard.ime.input.InputShiftState
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboard
@@ -124,12 +123,7 @@ internal fun floatingWindowIconResource(mode: ImeWindowMode?): Int = when (mode)
     ImeWindowMode.FIXED, null -> R.drawable.ic_floating_keyboard
 }
 
-/**
- * Compute language name with a cache to prevent repetitive calling of `locale.displayName()`, which invokes the
- * underlying `LocaleNative.getLanguageName()` method and in turn uses the rather slow ICU data table to look up the
- * language name. This only caches the last display name, but that's more than enough, as a one-time re-computation when
- * the subtype changes does not hurt, the repetitive computation for the same language hurts.
- */
+/** Keep the last spacebar label to avoid repeating the same ICU lookup on every key update. */
 private fun computeLanguageDisplayName(
     locale: FlorisLocale,
     displayLanguageNamesIn: DisplayLanguageNamesIn,
@@ -156,44 +150,34 @@ private fun computeLanguageDisplayName(
 }
 
 fun ComputingEvaluator.computeLabel(data: KeyData): String? {
-    val evaluator = this
-    return if (data.type == KeyType.CHARACTER && data.code != KeyCode.SPACE && data.code != KeyCode.CJK_SPACE
-        && data.code != KeyCode.HALF_SPACE && data.code != KeyCode.KESHIDA || data.type == KeyType.NUMERIC
-    ) {
-        data.asString(isForDisplay = true)
-    } else {
-        when (data.code) {
-            KeyCode.PHONE_PAUSE -> evaluator.context()?.getString(R.string.key__phone_pause)
-            KeyCode.PHONE_WAIT -> evaluator.context()?.getString(R.string.key__phone_wait)
-            KeyCode.SPACE, KeyCode.CJK_SPACE -> {
-                when (evaluator.keyboard.mode) {
-                    KeyboardMode.CHARACTERS -> evaluator.subtype.primaryLocale.let { locale ->
-                        computeLanguageDisplayName(
-                            locale,
-                            evaluator.displayLanguageNamesIn(),
-                            evaluator.spaceBarLanguageLabelMode(),
-                        )
-                    }
-                    else -> null
-                }
-            }
-            KeyCode.IME_UI_MODE_TEXT,
-            KeyCode.VIEW_CHARACTERS -> evaluator.context()?.getString(R.string.key__view_characters)
-            KeyCode.VIEW_NUMERIC,
-            KeyCode.VIEW_NUMERIC_ADVANCED -> evaluator.context()?.getString(R.string.key__view_numeric)
-            KeyCode.VIEW_PHONE -> evaluator.context()?.getString(R.string.key__view_phone)
-            KeyCode.VIEW_PHONE2 -> evaluator.context()?.getString(R.string.key__view_phone2)
-            KeyCode.VIEW_SYMBOLS -> evaluator.context()?.getString(R.string.key__view_symbols)
-            KeyCode.VIEW_SYMBOLS2 -> evaluator.context()?.getString(R.string.key__view_symbols2)
-            KeyCode.HALF_SPACE -> evaluator.context()?.getString(R.string.key__view_half_space)
-            KeyCode.KESHIDA -> evaluator.context()?.getString(R.string.key__view_keshida)
-            else -> null
-        }
+    if (data.type == KeyType.NUMERIC || data.type == KeyType.CHARACTER && !data.isSpaceKey()) {
+        return data.asString(isForDisplay = true)
     }
+    val label = when (data.code) {
+        KeyCode.PHONE_PAUSE -> R.string.key__phone_pause
+        KeyCode.PHONE_WAIT -> R.string.key__phone_wait
+        KeyCode.SPACE, KeyCode.CJK_SPACE -> {
+            if (keyboard.mode != KeyboardMode.CHARACTERS) return null
+            return computeLanguageDisplayName(
+                subtype.primaryLocale,
+                displayLanguageNamesIn(),
+                spaceBarLanguageLabelMode(),
+            )
+        }
+        KeyCode.IME_UI_MODE_TEXT, KeyCode.VIEW_CHARACTERS -> R.string.key__view_characters
+        KeyCode.VIEW_NUMERIC, KeyCode.VIEW_NUMERIC_ADVANCED -> R.string.key__view_numeric
+        KeyCode.VIEW_PHONE -> R.string.key__view_phone
+        KeyCode.VIEW_PHONE2 -> R.string.key__view_phone2
+        KeyCode.VIEW_SYMBOLS -> R.string.key__view_symbols
+        KeyCode.VIEW_SYMBOLS2 -> R.string.key__view_symbols2
+        KeyCode.HALF_SPACE -> R.string.key__view_half_space
+        KeyCode.KESHIDA -> R.string.key__view_keshida
+        else -> return null
+    }
+    return context()?.getString(label)
 }
 
 fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
-    val evaluator = this
     return when (data.code) {
         KeyCode.ARROW_LEFT -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
         KeyCode.ARROW_RIGHT -> Icons.AutoMirrored.Filled.KeyboardArrowRight
@@ -213,20 +197,18 @@ fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
         KeyCode.IME_HIDE_UI -> Icons.Default.KeyboardHide
         KeyCode.DELETE -> Icons.AutoMirrored.Outlined.Backspace
         KeyCode.ENTER -> {
-            val imeOptions = evaluator.editorInfo.imeOptions
-            val inputAttributes = evaluator.editorInfo.inputAttributes
+            val imeOptions = editorInfo.imeOptions
+            val inputAttributes = editorInfo.inputAttributes
             if (imeOptions.flagNoEnterAction || inputAttributes.flagTextMultiLine) {
                 Icons.AutoMirrored.Filled.KeyboardReturn
             } else {
                 when (imeOptions.action) {
                     ImeOptions.Action.DONE -> Icons.Default.Done
-                    ImeOptions.Action.GO -> Icons.AutoMirrored.Filled.ArrowRightAlt
-                    ImeOptions.Action.NEXT -> Icons.AutoMirrored.Filled.ArrowRightAlt
-                    ImeOptions.Action.NONE -> Icons.AutoMirrored.Filled.KeyboardReturn
-                    ImeOptions.Action.PREVIOUS -> Icons.AutoMirrored.Filled.ArrowRightAlt
+                    ImeOptions.Action.GO, ImeOptions.Action.NEXT, ImeOptions.Action.PREVIOUS ->
+                        Icons.AutoMirrored.Filled.ArrowRightAlt
+                    ImeOptions.Action.NONE, ImeOptions.Action.UNSPECIFIED -> Icons.AutoMirrored.Filled.KeyboardReturn
                     ImeOptions.Action.SEARCH -> Icons.Default.Search
                     ImeOptions.Action.SEND -> Icons.AutoMirrored.Filled.Send
-                    ImeOptions.Action.UNSPECIFIED -> Icons.AutoMirrored.Filled.KeyboardReturn
                 }
             }
         }
@@ -235,56 +217,33 @@ fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
         KeyCode.IME_UI_MODE_CLIPBOARD -> Icons.AutoMirrored.Outlined.Assignment
         KeyCode.LANGUAGE_SWITCH -> Icons.Default.Language
         KeyCode.SETTINGS -> Icons.Default.Settings
-        KeyCode.SHIFT -> {
-            when (evaluator.state.inputShiftState != InputShiftState.UNSHIFTED) {
-                true -> Icons.Default.KeyboardCapslock
-                else -> Icons.Default.KeyboardArrowUp
-            }
-        }
-        KeyCode.SPACE, KeyCode.CJK_SPACE -> {
-            when (evaluator.keyboard.mode) {
-                KeyboardMode.NUMERIC,
-                KeyboardMode.NUMERIC_ADVANCED,
-                KeyboardMode.PHONE,
-                KeyboardMode.PHONE2 -> {
-                    Icons.Default.SpaceBar
-                }
-                else -> null
-            }
+        KeyCode.SHIFT -> if (state.isUppercase) Icons.Default.KeyboardCapslock else Icons.Default.KeyboardArrowUp
+        KeyCode.SPACE, KeyCode.CJK_SPACE -> when (keyboard.mode) {
+            KeyboardMode.NUMERIC, KeyboardMode.NUMERIC_ADVANCED,
+            KeyboardMode.PHONE, KeyboardMode.PHONE2 -> Icons.Default.SpaceBar
+            else -> null
         }
         KeyCode.UNDO -> Icons.AutoMirrored.Filled.Undo
         KeyCode.REDO -> Icons.AutoMirrored.Filled.Redo
         KeyCode.TOGGLE_ACTIONS_OVERFLOW -> Icons.Default.MoreHoriz
         KeyCode.TOGGLE_INCOGNITO_MODE -> {
-            if (evaluator.state.isIncognitoMode) {
-                this.context()?.vectorResource(id = R.drawable.ic_incognito)
-            } else {
-                this.context()?.vectorResource(id = R.drawable.ic_incognito_off)
-            }
+            val icon = if (state.isIncognitoMode) R.drawable.ic_incognito else R.drawable.ic_incognito_off
+            context()?.vectorResource(icon)
         }
-        KeyCode.TOGGLE_AUTOCORRECT,
-        KeyCode.AUTOCORRECT_PLUGIN_UI -> {
-            Icons.Default.Tune
-        }
+        KeyCode.TOGGLE_AUTOCORRECT, KeyCode.AUTOCORRECT_PLUGIN_UI -> Icons.Default.Tune
         KeyCode.KANA_SWITCHER -> {
-            if (evaluator.state.isKanaKata) {
-                this.context()?.vectorResource(R.drawable.ic_keyboard_kana_switcher_kata)
-            } else {
-                this.context()?.vectorResource(R.drawable.ic_keyboard_kana_switcher_hira)
-            }
+            val icon = if (state.isKanaKata) R.drawable.ic_keyboard_kana_switcher_kata
+                else R.drawable.ic_keyboard_kana_switcher_hira
+            context()?.vectorResource(icon)
         }
         KeyCode.CHAR_WIDTH_SWITCHER -> {
-            if (evaluator.state.isCharHalfWidth) {
-                this.context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_full)
-            } else {
-                this.context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_half)
-            }
+            val icon = if (state.isCharHalfWidth) R.drawable.ic_keyboard_char_width_switcher_full
+                else R.drawable.ic_keyboard_char_width_switcher_half
+            context()?.vectorResource(icon)
         }
-        KeyCode.CHAR_WIDTH_FULL -> this.context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_full)
-        KeyCode.CHAR_WIDTH_HALF -> this.context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_half)
-        KeyCode.DRAG_MARKER -> {
-            if (evaluator.state.debugShowDragAndDropHelpers) Icons.Default.Close else null
-        }
+        KeyCode.CHAR_WIDTH_FULL -> context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_full)
+        KeyCode.CHAR_WIDTH_HALF -> context()?.vectorResource(R.drawable.ic_keyboard_char_width_switcher_half)
+        KeyCode.DRAG_MARKER -> if (state.debugShowDragAndDropHelpers) Icons.Default.Close else null
         KeyCode.NOOP -> Icons.Default.Close
         else -> null
     }

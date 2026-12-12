@@ -190,7 +190,7 @@ fun TextKeyboardLayout(
                     MotionEvent.ACTION_UP,
                     MotionEvent.ACTION_CANCEL,
                         -> {
-                        controller.onTouchEvent(event)
+                        controller.onTouchEventInternal(event)
                         return@pointerInteropFilter true
                     }
                 }
@@ -499,17 +499,17 @@ private class TextKeyboardLayoutController(
         }
     }
 
-    fun onTouchEvent(event: MotionEvent) {
-        onTouchEventInternal(event)
+    private fun cancelAllPointers(event: MotionEvent) {
+        for (pointer in pointerMap) {
+            swipeGestureDetector.onTouchCancel(event, pointer)
+            cancelKey(pointer)
+        }
+        pointerMap.clear()
     }
 
     fun onTouchEventInternal(event: MotionEvent) {
         if (event.actionMasked == MotionEvent.ACTION_DOWN && pointerMap.size > 0) {
-            for (pointer in pointerMap) {
-                swipeGestureDetector.onTouchCancel(event, pointer)
-                onTouchCancelInternal(event, pointer)
-            }
-            pointerMap.clear()
+            cancelAllPointers(event)
         }
         swipeGestureDetector.onTouchEvent(event)
         if (isGlideEnabled && keyboard.mode == KeyboardMode.CHARACTERS) {
@@ -524,7 +524,7 @@ private class TextKeyboardLayoutController(
             if (isNotBlocked && glideTypingDetector.onTouchEvent(event, initialKeyData, currentKey)) {
                 for (pointer in pointerMap) {
                     if (pointer.activeKey != null) {
-                        onTouchCancelInternal(event, pointer)
+                        cancelKey(pointer)
                     }
                 }
                 if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
@@ -543,7 +543,7 @@ private class TextKeyboardLayoutController(
                     val oldPointer = pointerMap.findById(pointerId)
                     if (oldPointer != null) {
                         swipeGestureDetector.onTouchCancel(event, oldPointer)
-                        onTouchCancelInternal(event, oldPointer)
+                        cancelKey(oldPointer)
                         pointerMap.removeById(oldPointer.id)
                     }
                     // Commit active text keys before admitting the additional pointer.
@@ -556,7 +556,7 @@ private class TextKeyboardLayoutController(
                 }
                 val pointer = pointerMap.add(pointerId, pointerIndex)
                 if (pointer != null) {
-                    pointer.leasePredictionHints()
+                    pointer.predictionHintLease = autocorrectPluginManager.leaseBoostedCodePoints()
                     swipeGestureDetector.onTouchDown(event, pointer)
                     onTouchDownInternal(event, pointer, KeyActivationSource.PHYSICAL_DOWN)
                 }
@@ -604,18 +604,12 @@ private class TextKeyboardLayoutController(
                         finishLiftedPointer(event, pointer)
                     } else {
                         swipeGestureDetector.onTouchCancel(event, pointer)
-                        onTouchCancelInternal(event, pointer)
+                        cancelKey(pointer)
                     }
                 }
                 pointerMap.clear()
             }
-            MotionEvent.ACTION_CANCEL -> {
-                for (pointer in pointerMap) {
-                    swipeGestureDetector.onTouchCancel(event, pointer)
-                    onTouchCancelInternal(event, pointer)
-                }
-                pointerMap.clear()
-            }
+            MotionEvent.ACTION_CANCEL -> cancelAllPointers(event)
         }
     }
 
@@ -626,7 +620,7 @@ private class TextKeyboardLayoutController(
                 shouldCommitDeleteSwipeSelection(prefs.gestures.deleteKeySwipeLeft.get())) {
                 commitDeleteSwipeSelection()
             }
-            onTouchCancelInternal(event, pointer)
+            cancelKey(pointer)
         } else {
             onTouchUpInternal(event, pointer)
         }
@@ -647,7 +641,7 @@ private class TextKeyboardLayoutController(
         val key = keyOverride ?: keyboard.getKeyForPos(
             x,
             y,
-            pointer.boostedCodePoints,
+            pointer.predictionHintLease.codePoints,
         )
         if (
             key != null &&
@@ -713,10 +707,7 @@ private class TextKeyboardLayoutController(
                 },
             )
             if (pressedKeyInfo == null) {
-                pointer.activeKey = null
-                pointer.activeKeyData = null
-                pointer.pressedKeyInfo = null
-                pointer.activeInputLayout = null
+                pointer.clearActiveKey()
                 return
             }
             if (downData.invalidatesPredictionHints()) {
@@ -739,16 +730,8 @@ private class TextKeyboardLayoutController(
             pointer.activeKeyX = x
             pointer.activeKeyY = y
         } else {
-            pointer.activeKey = null
-            pointer.activeKeyData = null
-            pointer.pressedKeyInfo = null
-            pointer.activeInputLayout = null
+            pointer.clearActiveKey()
         }
-    }
-
-    private fun TouchPointer.leasePredictionHints() {
-        predictionHintLease = autocorrectPluginManager.leaseBoostedCodePoints()
-        boostedCodePoints = predictionHintLease.codePoints
     }
 
     private fun onTouchMoveInternal(event: MotionEvent, pointer: TouchPointer) {
@@ -761,7 +744,7 @@ private class TextKeyboardLayoutController(
             popupUiController.isShowingExtendedPopup &&
             !popupUiController.propagateMotionEvent(activeKey, x, y)
         ) {
-            onTouchCancelInternal(event, pointer)
+            cancelKey(pointer)
             onTouchDownInternal(event, pointer, KeyActivationSource.POINTER_MOVE)
         } else if (!popupUiController.isShowingExtendedPopup) {
             val hysteresisDistance = if (pointer.activeKeyData?.type == KeyType.MODIFIER) {
@@ -769,7 +752,7 @@ private class TextKeyboardLayoutController(
             } else {
                 keyHysteresisDistance
             }
-            val candidateKey = keyboard.getKeyForPos(x, y, pointer.boostedCodePoints)
+            val candidateKey = keyboard.getKeyForPos(x, y, pointer.predictionHintLease.codePoints)
             when (
                 resolveKeyMoveAction(
                     activeKey = activeKey,
@@ -780,10 +763,10 @@ private class TextKeyboardLayoutController(
                 )
             ) {
                 KeyMoveAction.KEEP -> Unit
-                KeyMoveAction.CANCEL -> onTouchCancelInternal(event, pointer)
+                KeyMoveAction.CANCEL -> cancelKey(pointer)
                 KeyMoveAction.TRANSFER -> {
                     val targetData = candidateKey?.computedData
-                    onTouchCancelInternal(event, pointer)
+                    cancelKey(pointer)
                     onTouchDownInternal(
                         event = event,
                         pointer = pointer,
@@ -801,12 +784,7 @@ private class TextKeyboardLayoutController(
             pointer.activeKeyX = event.getX(pointer.index)
             pointer.activeKeyY = event.getY(pointer.index)
         }
-        if (pointer.hasTriggeredMassSelection) {
-            pointer.hasTriggeredMassSelection = false
-            inputEventDispatcher.dispatchInputEvent {
-                editorInstance.massSelection.end()
-            }
-        }
+        endMassSelection(pointer)
         commitActiveKey(pointer)
     }
 
@@ -827,32 +805,15 @@ private class TextKeyboardLayoutController(
             } else {
                 activeKey.computedData
             }
-            when {
-                outputData == null -> {
-                    if (ownsPressedKey) {
-                        inputEventDispatcher.sendCancel(downData, pressedKeyInfo)
-                    }
-                }
-                outputData == downData -> {
-                    if (ownsPressedKey) {
-                        if (!pressedKeyInfo.blockUp) {
-                            val inputTouch = captureInputTouch(downData, pointer)
-                            inputEventDispatcher.dispatchInputEvent {
-                                recordInputTouch(inputTouch)
-                            }
-                        }
+            if (ownsPressedKey) {
+                when (outputData) {
+                    null -> inputEventDispatcher.sendCancel(downData, pressedKeyInfo)
+                    downData -> {
+                        if (!pressedKeyInfo.blockUp) queueInputTouch(downData, pointer)
                         inputEventDispatcher.sendUp(downData, pressedKeyInfo)
                     }
-                }
-                else -> {
-                    if (
-                        ownsPressedKey &&
-                        inputEventDispatcher.sendCancel(downData, pressedKeyInfo)
-                    ) {
-                        val inputTouch = captureInputTouch(outputData, pointer)
-                        inputEventDispatcher.dispatchInputEvent {
-                            recordInputTouch(inputTouch)
-                        }
+                    else -> if (inputEventDispatcher.sendCancel(downData, pressedKeyInfo)) {
+                        queueInputTouch(outputData, pointer)
                         inputEventDispatcher.sendDownUp(outputData)
                     }
                 }
@@ -861,48 +822,35 @@ private class TextKeyboardLayoutController(
                 popupUiController.hide()
             }
         }
-        pointer.activeKey = null
-        pointer.activeKeyData = null
-        pointer.pressedKeyInfo = null
-        pointer.activeInputLayout = null
+        pointer.clearActiveKey()
         pointer.hasTriggeredGestureMove = false
     }
 
-    private fun captureInputTouch(data: KeyData, pointer: TouchPointer): InputTouch {
+    private fun queueInputTouch(data: KeyData, pointer: TouchPointer) {
+        // The pointer can be reused and the layout or privacy mode can change before dispatch.
         val inputLayout = pointer.activeInputLayout
-        return InputTouch(
-            data = data,
-            inputLayout = inputLayout,
-            isLayoutCompatible = inputLayout?.isTraceCompatibleWith(autocorrectInputLayout) == true,
-            x = pointer.activeKeyX,
-            y = pointer.activeKeyY,
-            isPrivateSession = keyboardManager.activeState.isIncognitoMode,
-        )
-    }
-
-    private fun recordInputTouch(inputTouch: InputTouch) {
-        val inputLayout = inputTouch.inputLayout
-        if (inputLayout == null || !inputTouch.isLayoutCompatible) {
-            autocorrectPluginManager.invalidateInputTrace()
-            return
-        }
-        autocorrectPluginManager.recordInputTouch(
-            data = inputTouch.data,
-            inputLayout = inputLayout,
-            x = inputTouch.x,
-            y = inputTouch.y,
-            isPrivateSession = inputTouch.isPrivateSession,
-        )
-    }
-
-    private fun onTouchCancelInternal(event: MotionEvent, pointer: TouchPointer) {
-        if (pointer.hasTriggeredMassSelection) {
-            pointer.hasTriggeredMassSelection = false
-            inputEventDispatcher.dispatchInputEvent {
-                editorInstance.massSelection.end()
+        val compatible = inputLayout?.isTraceCompatibleWith(autocorrectInputLayout) == true
+        val x = pointer.activeKeyX
+        val y = pointer.activeKeyY
+        val isPrivateSession = keyboardManager.activeState.isIncognitoMode
+        inputEventDispatcher.dispatchInputEvent {
+            if (inputLayout == null || !compatible) {
+                autocorrectPluginManager.invalidateInputTrace()
+            } else {
+                autocorrectPluginManager.recordInputTouch(data, inputLayout, x, y, isPrivateSession)
             }
         }
+    }
 
+    private fun endMassSelection(pointer: TouchPointer) {
+        if (pointer.hasTriggeredMassSelection) {
+            pointer.hasTriggeredMassSelection = false
+            inputEventDispatcher.dispatchInputEvent { editorInstance.massSelection.end() }
+        }
+    }
+
+    private fun cancelKey(pointer: TouchPointer) {
+        endMassSelection(pointer)
         val activeKey = pointer.activeKey
         cancelPressedKey(pointer)
         if (activeKey != null) {
@@ -914,6 +862,7 @@ private class TextKeyboardLayoutController(
         pointer.hasTriggeredGestureMove = false
     }
 
+    // A swipe takes over the press, but the pointer still owns its popup until cancellation.
     private fun cancelPressedKey(pointer: TouchPointer) {
         val activeKeyData = pointer.activeKeyData
         val pressedKeyInfo = pointer.pressedKeyInfo
@@ -942,7 +891,6 @@ private class TextKeyboardLayoutController(
             }
         }
         val initialKeyData = pointer.initialKeyData ?: return false
-        val activeKey = pointer.activeKey
         val activeKeyData = pointer.activeKeyData
         return when (initialKeyData.code) {
             KeyCode.DELETE -> handleDeleteSwipe(event)
@@ -1238,24 +1186,26 @@ private class TextKeyboardLayoutController(
         var pressedKeyInfo: InputEventDispatcher.PressedKeyInfo? = null
         var activeInputLayout: AutocorrectInputLayoutSnapshot? = null
         var predictionHintLease: PredictionHintLease = PredictionHintLease.Empty
-        var boostedCodePoints: Set<Int> = emptySet()
         var startedOnVisibleKey: Boolean = false
         var activeKeyX: Float = 0f
         var activeKeyY: Float = 0f
 
+        fun clearActiveKey() {
+            activeKey = null
+            activeKeyData = null
+            pressedKeyInfo = null
+            activeInputLayout = null
+        }
+
         override fun reset() {
             super.reset()
             initialKeyData = null
-            activeKey = null
+            clearActiveKey()
             hasTriggeredGestureMove = false
             hasTriggeredLongPress = false
             hasTriggeredMassSelection = false
             selectionDragSession = SelectionDragSession()
-            activeKeyData = null
-            pressedKeyInfo = null
-            activeInputLayout = null
             predictionHintLease = PredictionHintLease.Empty
-            boostedCodePoints = emptySet()
             startedOnVisibleKey = false
             activeKeyX = 0f
             activeKeyY = 0f
@@ -1264,14 +1214,5 @@ private class TextKeyboardLayoutController(
 
     private class SelectionDragSession(
         var state: SelectionDragState? = null,
-    )
-
-    private data class InputTouch(
-        val data: KeyData,
-        val inputLayout: AutocorrectInputLayoutSnapshot?,
-        val isLayoutCompatible: Boolean,
-        val x: Float,
-        val y: Float,
-        val isPrivateSession: Boolean,
     )
 }
