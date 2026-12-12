@@ -474,29 +474,17 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             -> entry.transform(rawValue = entry.rawValue.uppercase())
 
             // Preserve the privacy behavior of the old force-private switch.
-            "advanced__force_private_mode" -> {
-                when {
-                    !entry.type.isBoolean() -> entry.reset()
-                    entry.rawValue == "true" -> entry.transform(
-                        type = PreferenceType.string(),
-                        key = "suggestion__incognito_mode",
-                        rawValue = IncognitoMode.FORCE_ON.name,
-                    )
-                    else -> entry.reset()
-                }
-            }
+            "advanced__force_private_mode" -> entry.transformBooleanToEnum(
+                key = "suggestion__incognito_mode",
+                trueValue = IncognitoMode.FORCE_ON,
+                falseValue = null,
+            )
 
             // Preserve pre-0.4 input feedback behavior after boolean settings became enums.
-            "input_feedback__audio_ignore_system_settings" -> entry.transformBooleanToEnum(
-                key = "input_feedback__audio_activation_mode",
-                trueValue = InputFeedbackActivationMode.IGNORE_SYSTEM_SETTINGS,
-                falseValue = InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS,
-            )
-            "input_feedback__haptic_ignore_system_settings" -> entry.transformBooleanToEnum(
-                key = "input_feedback__haptic_activation_mode",
-                trueValue = InputFeedbackActivationMode.IGNORE_SYSTEM_SETTINGS,
-                falseValue = InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS,
-            )
+            "input_feedback__audio_ignore_system_settings" ->
+                entry.transformActivationMode("input_feedback__audio_activation_mode")
+            "input_feedback__haptic_ignore_system_settings" ->
+                entry.transformActivationMode("input_feedback__haptic_activation_mode")
             "input_feedback__haptic_use_vibrator" -> entry.transformBooleanToEnum(
                 key = "input_feedback__haptic_vibration_mode",
                 trueValue = HapticVibrationMode.USE_VIBRATOR_DIRECTLY,
@@ -525,21 +513,8 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
                 entry.transform(key = "emoji__history_data", rawValue = Json.encodeToString(data))
             }
             // Migrate advanced prefs to other prefs
-            "advanced__use_material_you" -> {
-                if (!entry.type.isBoolean()) {
-                    entry.reset()
-                } else {
-                    val color = when (entry.rawValue) {
-                        "true" -> Color.Unspecified
-                        "false" -> DEFAULT_GREEN
-                        else -> return entry.reset()
-                    }
-                    entry.transform(
-                        type = PreferenceType.string(),
-                        key = "other__accent_color",
-                        rawValue = ColorPreferenceSerializer.serialize(color),
-                    )
-                }
+            "advanced__use_material_you" -> entry.transformBoolean("other__accent_color") { enabled ->
+                ColorPreferenceSerializer.serialize(if (enabled) Color.Unspecified else DEFAULT_GREEN)
             }
             "smartbar__action_arrangement" -> {
                 fun migrateAction(action: QuickAction): QuickAction {
@@ -600,13 +575,8 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
                 }
             }
             // Old dp spacing cannot be converted to the current constraint-dependent percentages.
-            "keyboard__key_spacing_horizontal", "keyboard__key_spacing_vertical" -> {
-                if (entry.type.isFloat()) {
-                    entry.reset()
-                } else {
-                    entry.keepAsIs()
-                }
-            }
+            "keyboard__key_spacing_horizontal", "keyboard__key_spacing_vertical" ->
+                if (entry.type.isFloat()) entry.reset() else entry.keepAsIs()
 
             // Default: keep entry
             else -> entry.keepAsIs()
@@ -614,18 +584,26 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
     }
 }
 
+private fun PreferenceMigrationEntry.transformActivationMode(key: String) = transformBooleanToEnum(
+    key = key,
+    trueValue = InputFeedbackActivationMode.IGNORE_SYSTEM_SETTINGS,
+    falseValue = InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS,
+)
+
 private fun <T : Enum<T>> PreferenceMigrationEntry.transformBooleanToEnum(
     key: String,
     trueValue: T,
-    falseValue: T,
+    falseValue: T?,
+) = transformBoolean(key) { if (it) trueValue.name else falseValue?.name }
+
+private inline fun PreferenceMigrationEntry.transformBoolean(
+    key: String,
+    encode: (Boolean) -> String?,
 ): PreferenceMigrationEntry {
     if (!type.isBoolean()) return reset()
-    val value = when (rawValue) {
-        "true" -> trueValue
-        "false" -> falseValue
-        else -> return reset()
-    }
-    return transform(type = PreferenceType.string(), key = key, rawValue = value.name)
+    val value = rawValue.toBooleanStrictOrNull() ?: return reset()
+    val converted = encode(value) ?: return reset()
+    return transform(type = PreferenceType.string(), key = key, rawValue = converted)
 }
 
 private fun PreferenceMigrationEntry.transformLegacySmartbarPlacement(): PreferenceMigrationEntry {
