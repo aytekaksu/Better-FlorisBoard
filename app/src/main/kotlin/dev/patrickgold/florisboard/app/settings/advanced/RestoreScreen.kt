@@ -60,7 +60,7 @@ import dev.patrickgold.jetpref.datastore.ui.Preference
 import java.io.File
 import java.nio.file.Path
 import java.text.DateFormat
-import java.util.*
+import java.util.Date
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -330,6 +330,13 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
 
         val preferenceSource = stagedRoot.toPath().resolve(BackupComponent.PREFERENCES.archivePath)
         val preferenceTransaction = if (BackupComponent.PREFERENCES in selection) {
+            suspend fun replacePreferences(source: Path) {
+                FlorisPreferenceStore.import(
+                    strategy = ImportStrategy.Erase,
+                    reader = FileBasedStorage(source.toFile().path),
+                ).getOrThrow()
+            }
+
             RestorePreferenceTransaction(
                 stagedSource = preferenceSource,
                 snapshot = { destination ->
@@ -347,18 +354,8 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                         sourceVersionName = metadata.versionName,
                     )
                 },
-                apply = { canonicalSource ->
-                    FlorisPreferenceStore.import(
-                        strategy = ImportStrategy.Erase,
-                        reader = FileBasedStorage(canonicalSource.toFile().path),
-                    ).getOrThrow()
-                },
-                rollback = { snapshot ->
-                    FlorisPreferenceStore.import(
-                        strategy = ImportStrategy.Erase,
-                        reader = FileBasedStorage(snapshot.toFile().path),
-                    ).getOrThrow()
-                },
+                apply = ::replacePreferences,
+                rollback = ::replacePreferences,
             )
         } else {
             null
@@ -551,10 +548,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                 Preference(
                     icon = Icons.Default.Schedule,
                     title = remember(workspace.metadata.timestamp) {
-                        val formatter = DateFormat.getDateTimeInstance()
-                        val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-                        calendar.timeInMillis = workspace.metadata.timestamp
-                        formatter.format(calendar.time)
+                        DateFormat.getDateTimeInstance().format(Date(workspace.metadata.timestamp))
                     },
                 )
                 if (workspace.restoreWarningId != null) {

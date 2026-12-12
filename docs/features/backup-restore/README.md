@@ -137,6 +137,7 @@ Run the focused Android checks for storage, clipboard, export, and cleanup.
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=\
 dev.patrickgold.florisboard.app.settings.advanced.BackupArchiveStagerAndroidTest,\
+dev.patrickgold.florisboard.app.settings.advanced.BackupFilesSelectorAndroidTest,\
 dev.patrickgold.florisboard.app.settings.advanced.ClipboardBackupPayloadAndroidTest,\
 dev.patrickgold.florisboard.app.settings.advanced.ClipboardRestoreCommitAndroidTest,\
 dev.patrickgold.florisboard.app.settings.advanced.ClipboardManagerBackupAndroidTest,\

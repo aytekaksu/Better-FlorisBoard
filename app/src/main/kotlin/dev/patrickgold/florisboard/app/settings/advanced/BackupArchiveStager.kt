@@ -37,7 +37,6 @@ import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFileAttributeView
-import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.Collections
 import java.util.EnumSet
@@ -559,8 +558,7 @@ internal object BackupArchiveStager {
 }
 
 private class SafeStageTree private constructor(val root: Path, private val posix: Boolean) {
-    private val directories = linkedSetOf(root)
-    private val files = linkedSetOf<Path>()
+    private val entries = mutableMapOf(root to ArchiveEntryKind.DIRECTORY)
 
     fun createDirectory(archivePath: String) {
         ensureDirectory(archivePath.split('/'))
@@ -571,14 +569,10 @@ private class SafeStageTree private constructor(val root: Path, private val posi
         if (segments.isEmpty()) {
             failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         }
-        var parent = root
-        verifyKnownDirectory(parent)
-        segments.dropLast(1).forEach { segment ->
-            parent = ensureChildDirectory(parent, segment)
-        }
+        val parent = ensureDirectory(segments.dropLast(1))
         verifyKnownDirectory(parent)
         val destination = parent.resolve(segments.last()).normalize()
-        if (destination.parent != parent || destination in directories || destination in files) {
+        if (destination.parent != parent || destination in entries) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
         val channel = try {
@@ -589,51 +583,37 @@ private class SafeStageTree private constructor(val root: Path, private val posi
                     StandardOpenOption.WRITE,
                     LinkOption.NOFOLLOW_LINKS,
                 ),
-                *fileAttributes(posix),
+                *privateAttributes(posix, directory = false),
             )
         } catch (_: FileAlreadyExistsException) {
             throw existingPathFailure(destination)
         } catch (_: Exception) {
             failStage(BackupArchiveStagingFailure.IO_FAILURE)
         }
-        files.add(destination)
+        entries[destination] = ArchiveEntryKind.FILE
         return channel
     }
 
     fun verifyComplete(operationContext: CoroutineContext) {
-        val visitedDirectories = linkedSetOf<Path>()
-        val visitedFiles = linkedSetOf<Path>()
+        val visited = mutableSetOf<Path>()
+        fun record(path: Path, attributes: BasicFileAttributes, kind: ArchiveEntryKind): FileVisitResult {
+            operationContext.ensureActive()
+            val normalized = path.normalize()
+            if (attributes.isSymbolicLink) failStage(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
+            val matches = if (kind == ArchiveEntryKind.DIRECTORY) attributes.isDirectory else attributes.isRegularFile
+            if (!matches || entries[normalized] != kind) failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
+            visited.add(normalized)
+            return FileVisitResult.CONTINUE
+        }
         try {
             Files.walkFileTree(
                 root,
-                EnumSet.noneOf(FileVisitOption::class.java),
-                Int.MAX_VALUE,
                 object : SimpleFileVisitor<Path>() {
-                    override fun preVisitDirectory(directory: Path, attributes: BasicFileAttributes): FileVisitResult {
-                        operationContext.ensureActive()
-                        val normalized = directory.normalize()
-                        if (attributes.isSymbolicLink) {
-                            failStage(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
-                        }
-                        if (!attributes.isDirectory || normalized !in directories) {
-                            failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
-                        }
-                        visitedDirectories.add(normalized)
-                        return FileVisitResult.CONTINUE
-                    }
+                    override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes) =
+                        record(dir, attrs, ArchiveEntryKind.DIRECTORY)
 
-                    override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                        operationContext.ensureActive()
-                        val normalized = file.normalize()
-                        if (attributes.isSymbolicLink) {
-                            failStage(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
-                        }
-                        if (!attributes.isRegularFile || normalized !in files) {
-                            failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
-                        }
-                        visitedFiles.add(normalized)
-                        return FileVisitResult.CONTINUE
-                    }
+                    override fun visitFile(file: Path, attrs: BasicFileAttributes) =
+                        record(file, attrs, ArchiveEntryKind.FILE)
                 },
             )
             operationContext.ensureActive()
@@ -642,43 +622,36 @@ private class SafeStageTree private constructor(val root: Path, private val posi
         } catch (_: Exception) {
             failStage(BackupArchiveStagingFailure.IO_FAILURE)
         }
-        if (visitedDirectories != directories || visitedFiles != files) {
+        if (visited != entries.keys) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
     }
 
-    private fun ensureDirectory(segments: List<String>) {
+    private fun ensureDirectory(segments: List<String>): Path {
         var directory = root
         verifyKnownDirectory(directory)
         segments.forEach { segment ->
             directory = ensureChildDirectory(directory, segment)
         }
+        return directory
     }
 
     private fun ensureChildDirectory(parent: Path, segment: String): Path {
         verifyKnownDirectory(parent)
         val child = parent.resolve(segment).normalize()
-        if (child.parent != parent || child in files) {
+        if (child.parent != parent || entries[child] == ArchiveEntryKind.FILE) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
-        if (child in directories) {
-            verifyKnownDirectory(child)
-            return child
+        if (child !in entries) {
+            createPrivateDirectory(child, posix)
+            entries[child] = ArchiveEntryKind.DIRECTORY
         }
-        try {
-            Files.createDirectory(child, *directoryAttributes(posix))
-        } catch (_: FileAlreadyExistsException) {
-            throw existingPathFailure(child)
-        } catch (_: Exception) {
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
-        }
-        directories.add(child)
         verifyKnownDirectory(child)
         return child
     }
 
     private fun verifyKnownDirectory(directory: Path) {
-        if (directory !in directories) {
+        if (entries[directory] != ArchiveEntryKind.DIRECTORY) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
         val attributes = try {
@@ -708,22 +681,20 @@ private class SafeStageTree private constructor(val root: Path, private val posi
                 PosixFileAttributeView::class.java,
                 LinkOption.NOFOLLOW_LINKS,
             ) != null
-            try {
-                Files.createDirectory(locations.container, *directoryAttributes(posix))
-                locations.containerOwned = true
-            } catch (_: FileAlreadyExistsException) {
-                throw existingPathFailure(locations.container)
-            } catch (_: Exception) {
-                failStage(BackupArchiveStagingFailure.IO_FAILURE)
-            }
-            try {
-                Files.createDirectory(locations.work, *directoryAttributes(posix))
-            } catch (_: FileAlreadyExistsException) {
-                throw existingPathFailure(locations.work)
-            } catch (_: Exception) {
-                failStage(BackupArchiveStagingFailure.IO_FAILURE)
-            }
+            createPrivateDirectory(locations.container, posix)
+            locations.containerOwned = true
+            createPrivateDirectory(locations.work, posix)
             return SafeStageTree(locations.work, posix)
+        }
+
+        private fun createPrivateDirectory(path: Path, posix: Boolean) {
+            try {
+                Files.createDirectory(path, *privateAttributes(posix, directory = true))
+            } catch (_: FileAlreadyExistsException) {
+                throw existingPathFailure(path)
+            } catch (_: Exception) {
+                failStage(BackupArchiveStagingFailure.IO_FAILURE)
+            }
         }
     }
 }
@@ -793,31 +764,10 @@ private fun existingPathFailure(path: Path): StageFailureException {
     )
 }
 
-private fun directoryAttributes(posix: Boolean): Array<FileAttribute<*>> = if (posix) {
-    arrayOf(
-        PosixFilePermissions.asFileAttribute(
-            EnumSet.of(
-                PosixFilePermission.OWNER_READ,
-                PosixFilePermission.OWNER_WRITE,
-                PosixFilePermission.OWNER_EXECUTE,
-            ),
-        ),
-    )
-} else {
-    emptyArray()
-}
-
-private fun fileAttributes(posix: Boolean): Array<FileAttribute<*>> = if (posix) {
-    arrayOf(
-        PosixFilePermissions.asFileAttribute(
-            EnumSet.of(
-                PosixFilePermission.OWNER_READ,
-                PosixFilePermission.OWNER_WRITE,
-            ),
-        ),
-    )
-} else {
-    emptyArray()
+private fun privateAttributes(posix: Boolean, directory: Boolean): Array<FileAttribute<*>> {
+    if (!posix) return emptyArray()
+    val permissions = PosixFilePermissions.fromString(if (directory) "rwx------" else "rw-------")
+    return arrayOf(PosixFilePermissions.asFileAttribute(permissions))
 }
 
 private fun deleteTreeNoFollow(root: Path): Boolean {

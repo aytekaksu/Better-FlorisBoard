@@ -33,16 +33,12 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.nullable
 import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.encoding.decodeStructure
-import kotlinx.serialization.encoding.encodeStructure
 import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeToSequence
@@ -77,18 +73,18 @@ internal data class SerializedClipboardItem(
 }
 
 internal data class ClipboardRestorePayloadLimits(
-    val maxIndexBytes: Long,
-    val maxTotalIndexBytes: Long,
-    val maxItems: Int,
-    val maxTextChars: Int,
-    val maxTotalTextChars: Long,
-    val maxMimeTypesPerItem: Int,
-    val maxTotalMimeTypes: Long,
-    val maxMimeTypeChars: Int,
-    val maxTotalMimeTypeChars: Long,
-    val maxUriChars: Int,
-    val maxMediaBytes: Long,
-    val maxTotalMediaBytes: Long,
+    val maxIndexBytes: Long = ArchiveLimits.Default.maxPreferencesOrJsonBytes,
+    val maxTotalIndexBytes: Long = ArchiveLimits.Default.maxPreferencesOrJsonBytes * 3L,
+    val maxItems: Int = MAX_PREPARED_ITEMS,
+    val maxTextChars: Int = MAX_PREPARED_TEXT_CHARS,
+    val maxTotalTextChars: Long = MAX_PREPARED_TOTAL_TEXT_CHARS,
+    val maxMimeTypesPerItem: Int = 16,
+    val maxTotalMimeTypes: Long = MAX_PREPARED_TOTAL_MIME_TYPES,
+    val maxMimeTypeChars: Int = 127,
+    val maxTotalMimeTypeChars: Long = MAX_PREPARED_TOTAL_MIME_TYPE_CHARS,
+    val maxUriChars: Int = 1_024,
+    val maxMediaBytes: Long = ArchiveLimits.Default.maxEntryBytes,
+    val maxTotalMediaBytes: Long = ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES,
 ) {
     init {
         require(maxIndexBytes in 1..Int.MAX_VALUE.toLong())
@@ -106,35 +102,21 @@ internal data class ClipboardRestorePayloadLimits(
     }
 
     companion object {
-        val Default = ClipboardRestorePayloadLimits(
-            maxIndexBytes = ArchiveLimits.Default.maxPreferencesOrJsonBytes,
-            maxTotalIndexBytes = ArchiveLimits.Default.maxPreferencesOrJsonBytes * 3L,
-            maxItems = MAX_PREPARED_ITEMS,
-            maxTextChars = MAX_PREPARED_TEXT_CHARS,
-            maxTotalTextChars = MAX_PREPARED_TOTAL_TEXT_CHARS,
-            maxMimeTypesPerItem = 16,
-            maxTotalMimeTypes = MAX_PREPARED_TOTAL_MIME_TYPES,
-            maxMimeTypeChars = 127,
-            maxTotalMimeTypeChars = MAX_PREPARED_TOTAL_MIME_TYPE_CHARS,
-            maxUriChars = 1_024,
-            maxMediaBytes = ArchiveLimits.Default.maxEntryBytes,
-            maxTotalMediaBytes = ClipboardFileStorage.MAX_TOTAL_MEDIA_BYTES,
-        )
+        val Default = ClipboardRestorePayloadLimits()
     }
 }
 
 @OptIn(ExperimentalSerializationApi::class)
 private object BoundedMimeTypesSerializer : KSerializer<List<String>> {
-    override val descriptor: SerialDescriptor = ListSerializer(String.serializer()).descriptor
+    private val strings = ListSerializer(String.serializer())
+    override val descriptor = strings.descriptor
 
     override fun deserialize(decoder: Decoder): List<String> {
         val values = mutableListOf<String>()
         decoder.decodeStructure(descriptor) {
             if (decodeSequentially()) {
                 val size = decodeCollectionSize(descriptor)
-                if (size !in 0..MAX_SERIALIZED_MIME_TYPES) {
-                    throw ClipboardMimeLimitException()
-                }
+                if (size !in 0..MAX_ARCHIVE_MEDIA_MIME_CANDIDATES) throw ClipboardMetadataLimitException()
                 repeat(size) { index ->
                     values += decodeMimeType(index)
                 }
@@ -142,9 +124,7 @@ private object BoundedMimeTypesSerializer : KSerializer<List<String>> {
                 while (true) {
                     val index = decodeElementIndex(descriptor)
                     if (index == CompositeDecoder.DECODE_DONE) break
-                    if (index !in 0 until MAX_SERIALIZED_MIME_TYPES) {
-                        throw ClipboardMimeLimitException()
-                    }
+                    if (index !in 0 until MAX_ARCHIVE_MEDIA_MIME_CANDIDATES) throw ClipboardMetadataLimitException()
                     values += decodeMimeType(index)
                 }
             }
@@ -153,64 +133,38 @@ private object BoundedMimeTypesSerializer : KSerializer<List<String>> {
     }
 
     override fun serialize(encoder: Encoder, value: List<String>) {
-        if (value.size > MAX_SERIALIZED_MIME_TYPES ||
-            value.any { it.length > MAX_SERIALIZED_MIME_TYPE_CHARS }
+        if (value.size > MAX_ARCHIVE_MEDIA_MIME_CANDIDATES ||
+            value.any { it.length > MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH }
         ) {
-            throw ClipboardMimeLimitException()
+            throw ClipboardMetadataLimitException()
         }
-        encoder.encodeStructure(descriptor) {
-            value.forEachIndexed { index, mimeType ->
-                encodeStringElement(descriptor, index, mimeType)
-            }
-        }
+        strings.serialize(encoder, value)
     }
 
     private fun CompositeDecoder.decodeMimeType(index: Int): String {
         val value = decodeStringElement(descriptor, index)
-        if (value.length > MAX_SERIALIZED_MIME_TYPE_CHARS) {
-            throw ClipboardMimeLimitException()
+        if (value.length > MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH) throw ClipboardMetadataLimitException()
+        return value
+    }
+}
+
+private object BoundedDisplayNameSerializer : KSerializer<String?> {
+    private val string = String.serializer().nullable
+    override val descriptor = string.descriptor
+
+    override fun deserialize(decoder: Decoder): String? = checked(string.deserialize(decoder))
+
+    override fun serialize(encoder: Encoder, value: String?) = string.serialize(encoder, checked(value))
+
+    private fun checked(value: String?): String? {
+        if (value != null && value.length > ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH) {
+            throw ClipboardMetadataLimitException()
         }
         return value
     }
-
-    private const val MAX_SERIALIZED_MIME_TYPES = MAX_ARCHIVE_MEDIA_MIME_CANDIDATES
-    private const val MAX_SERIALIZED_MIME_TYPE_CHARS = MAX_ARCHIVE_MEDIA_MIME_CANDIDATE_LENGTH
 }
 
-private class ClipboardMimeLimitException : SerializationException("Invalid clipboard MIME metadata.")
-
-@OptIn(ExperimentalSerializationApi::class)
-private object BoundedDisplayNameSerializer : KSerializer<String?> {
-    override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("BoundedClipboardDisplayName", PrimitiveKind.STRING).nullable
-
-    override fun deserialize(decoder: Decoder): String? {
-        if (!decoder.decodeNotNullMark()) {
-            decoder.decodeNull()
-            return null
-        }
-        return decoder.decodeString().also { value ->
-            if (value.length > ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH) {
-                throw ClipboardDisplayNameLimitException()
-            }
-        }
-    }
-
-    override fun serialize(encoder: Encoder, value: String?) {
-        if (value == null) {
-            encoder.encodeNull()
-            return
-        }
-        if (value.length > ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH) {
-            throw ClipboardDisplayNameLimitException()
-        }
-        encoder.encodeNotNullMark()
-        encoder.encodeString(value)
-    }
-}
-
-private class ClipboardDisplayNameLimitException :
-    SerializationException("Invalid clipboard display name metadata.")
+private class ClipboardMetadataLimitException : SerializationException("Invalid clipboard metadata.")
 
 private const val TEXT_PLAIN = "text/plain"
 private const val MAX_PREPARED_ITEMS = 10_000
@@ -397,22 +351,12 @@ internal object ClipboardRestorePayload {
     ): ClipboardRestorePayloadResult {
         val prepared = PreparedRecords(limits, nowMs)
         val records = RecordValidationState(limits, prepared)
-        val inspection = inspectSelectedIndexes(
-            stagedRoot = stagedRoot,
-            sourcePackageName = sourcePackageName,
-            selectedTypes = selectedTypes,
-            limits = limits,
-            checkActive = checkActive,
-            records = records,
-        )
-        if (inspection is SelectedIndexInspectionResult.Invalid) {
-            return ClipboardRestorePayloadResult.Invalid(inspection.failure)
+        inspectSelectedIndexes(stagedRoot, sourcePackageName, selectedTypes, checkActive, records)?.let {
+            return ClipboardRestorePayloadResult.Invalid(it)
         }
-        inspection as SelectedIndexInspectionResult.Valid
-
         return ClipboardRestorePayloadResult.Valid(
             PreparedClipboardRestore(
-                selectedTypes = inspection.orderedTypes.toCollection(linkedSetOf()),
+                selectedTypes = records.orderedTypes,
                 items = prepared.items,
                 media = prepared.media(records.mediaMetadata()),
             ),
@@ -428,50 +372,37 @@ internal object ClipboardRestorePayload {
         checkActive: () -> Unit = {},
     ): ClipboardMediaReferenceInspectionResult {
         val state = RecordValidationState(limits)
-        val inspection = inspectSelectedIndexes(
-            stagedRoot = stagedRoot,
-            sourcePackageName = sourcePackageName,
-            selectedTypes = selectedTypes,
-            limits = limits,
-            checkActive = checkActive,
-            records = state,
-        )
-        return when (inspection) {
-            is SelectedIndexInspectionResult.Invalid -> {
-                ClipboardMediaReferenceInspectionResult.Invalid(inspection.failure)
-            }
-
-            is SelectedIndexInspectionResult.Valid -> {
-                ClipboardMediaReferenceInspectionResult.Valid(state.mediaReferences())
-            }
+        inspectSelectedIndexes(stagedRoot, sourcePackageName, selectedTypes, checkActive, state)?.let {
+            return ClipboardMediaReferenceInspectionResult.Invalid(it)
         }
+        return ClipboardMediaReferenceInspectionResult.Valid(state.mediaReferences())
     }
 
     private fun inspectSelectedIndexes(
         stagedRoot: Path,
         sourcePackageName: String,
         selectedTypes: Set<ItemType>,
-        limits: ClipboardRestorePayloadLimits,
         checkActive: () -> Unit,
         records: RecordValidationState,
-    ): SelectedIndexInspectionResult {
+    ): ClipboardRestorePayloadFailure? {
         checkActive()
         if (selectedTypes.isEmpty()) {
-            return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.EMPTY_SELECTION)
+            return ClipboardRestorePayloadFailure.EMPTY_SELECTION
         }
         if (!BackupArchive.isValidPackageName(sourcePackageName)) {
-            return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.INVALID_SOURCE)
+            return ClipboardRestorePayloadFailure.INVALID_SOURCE
         }
         val normalizedRoot = stagedRoot.normalize()
         if (!directoryExistsNoFollow(normalizedRoot) ||
             !directoryExistsNoFollow(normalizedRoot.resolve(BackupArchive.CLIPBOARD_ROOT))
         ) {
-            return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
+            return ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE
         }
 
-        val orderedTypes = BackupComponent.clipboardTypes.filter(selectedTypes::contains)
+        val limits = records.limits
+        val orderedTypes = BackupComponent.clipboardTypes.filterTo(records.orderedTypes, selectedTypes::contains)
         if (orderedTypes.size != selectedTypes.size) {
-            return SelectedIndexInspectionResult.Invalid(ClipboardRestorePayloadFailure.EMPTY_SELECTION)
+            return ClipboardRestorePayloadFailure.EMPTY_SELECTION
         }
 
         var totalIndexBytes = 0L
@@ -480,16 +411,11 @@ internal object ClipboardRestorePayload {
         for (type in orderedTypes) {
             checkActive()
             val path = normalizedRoot.resolve(BackupComponent.forClipboardType(type).archivePath)
-            val index = when (
-                val result = inspectIndex(path, limits.maxIndexBytes)
-            ) {
-                is IndexInspection.Valid -> result
-                is IndexInspection.Invalid -> return SelectedIndexInspectionResult.Invalid(result.failure)
-            }
-            totalIndexBytes = checkedAdd(totalIndexBytes, index.byteCount, limits.maxTotalIndexBytes)
-                ?: return SelectedIndexInspectionResult.Invalid(
-                    ClipboardRestorePayloadFailure.INDEX_TOO_LARGE,
-                )
+            val byteCount = regularFileSizeNoFollow(path) ?: return ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE
+            if (byteCount > limits.maxIndexBytes) return ClipboardRestorePayloadFailure.INDEX_TOO_LARGE
+            totalIndexBytes = checkedAdd(totalIndexBytes, byteCount, limits.maxTotalIndexBytes)
+                ?: return ClipboardRestorePayloadFailure.INDEX_TOO_LARGE
+            val index = IndexFile(path, byteCount)
             validateUtf8(
                 index = index,
                 maxStringChars = maxOf(
@@ -499,9 +425,7 @@ internal object ClipboardRestorePayload {
                     MIN_JSON_STRING_LIMIT,
                 ),
                 checkActive = checkActive,
-            )?.let { failure ->
-                return SelectedIndexInspectionResult.Invalid(failure)
-            }
+            )?.let { return it }
             decodeIndex(index, checkActive) { item ->
                 if (itemCount >= limits.maxItems) {
                     ClipboardRestorePayloadFailure.LIMIT_EXCEEDED
@@ -509,18 +433,10 @@ internal object ClipboardRestorePayload {
                     itemCount++
                     records.validate(item, type, sourceAuthority, normalizedRoot)
                 }
-            }?.let { failure ->
-                return SelectedIndexInspectionResult.Invalid(failure)
-            }
+            }?.let { return it }
         }
         checkActive()
-        return SelectedIndexInspectionResult.Valid(orderedTypes)
-    }
-
-    private sealed interface SelectedIndexInspectionResult {
-        data class Valid(val orderedTypes: List<ItemType>) : SelectedIndexInspectionResult
-
-        data class Invalid(val failure: ClipboardRestorePayloadFailure) : SelectedIndexInspectionResult
+        return null
     }
 
     private class ValidatedClipboardMediaMetadata(
@@ -530,9 +446,10 @@ internal object ClipboardRestorePayload {
     )
 
     private class RecordValidationState(
-        private val limits: ClipboardRestorePayloadLimits,
+        val limits: ClipboardRestorePayloadLimits,
         private val prepared: PreparedRecords? = null,
     ) {
+        val orderedTypes = linkedSetOf<ItemType>()
         private val mediaBySourceId = linkedMapOf<Long, ValidatedClipboardMediaMetadata>()
         private var textChars = 0L
         private var mimeTypeCount = 0L
@@ -702,36 +619,10 @@ internal object ClipboardRestorePayload {
         }
     }
 
-    private sealed interface IndexInspection {
-        data class Valid(val path: Path, val byteCount: Long) : IndexInspection
-
-        data class Invalid(val failure: ClipboardRestorePayloadFailure) : IndexInspection
-    }
-
-    private fun inspectIndex(
-        path: Path,
-        maxBytes: Long,
-    ): IndexInspection {
-        val attributes = try {
-            Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-        } catch (_: IOException) {
-            return IndexInspection.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
-        } catch (_: SecurityException) {
-            return IndexInspection.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
-        } catch (_: UnsupportedOperationException) {
-            return IndexInspection.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
-        }
-        if (!attributes.isRegularFile) {
-            return IndexInspection.Invalid(ClipboardRestorePayloadFailure.INDEX_UNAVAILABLE)
-        }
-        if (attributes.size() > maxBytes) {
-            return IndexInspection.Invalid(ClipboardRestorePayloadFailure.INDEX_TOO_LARGE)
-        }
-        return IndexInspection.Valid(path, attributes.size())
-    }
+    private class IndexFile(val path: Path, val byteCount: Long)
 
     private fun validateUtf8(
-        index: IndexInspection.Valid,
+        index: IndexFile,
         maxStringChars: Int,
         checkActive: () -> Unit,
     ): ClipboardRestorePayloadFailure? {
@@ -775,7 +666,7 @@ internal object ClipboardRestorePayload {
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun decodeIndex(
-        index: IndexInspection.Valid,
+        index: IndexFile,
         checkActive: () -> Unit,
         consume: (SerializedClipboardItem) -> ClipboardRestorePayloadFailure?,
     ): ClipboardRestorePayloadFailure? {
@@ -793,9 +684,7 @@ internal object ClipboardRestorePayload {
                 input.verifyComplete()
             }
             null
-        } catch (_: ClipboardMimeLimitException) {
-            ClipboardRestorePayloadFailure.INVALID_ITEM
-        } catch (_: ClipboardDisplayNameLimitException) {
+        } catch (_: ClipboardMetadataLimitException) {
             ClipboardRestorePayloadFailure.INVALID_ITEM
         } catch (_: SerializationException) {
             ClipboardRestorePayloadFailure.INVALID_JSON
@@ -810,7 +699,7 @@ internal object ClipboardRestorePayload {
         }
     }
 
-    private fun exactSizeInput(index: IndexInspection.Valid): ExactSizeInputStream {
+    private fun exactSizeInput(index: IndexFile): ExactSizeInputStream {
         val stream = Files.newInputStream(
             index.path,
             StandardOpenOption.READ,
@@ -969,27 +858,19 @@ internal object ClipboardRestorePayload {
         }
     }
 
-    private fun regularFileSizeNoFollow(path: Path): Long? = try {
-        Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-            .takeIf(BasicFileAttributes::isRegularFile)
-            ?.size()
-    } catch (_: IOException) {
-        null
-    } catch (_: SecurityException) {
-        null
-    } catch (_: UnsupportedOperationException) {
-        null
-    }
+    private fun regularFileSizeNoFollow(path: Path): Long? =
+        attributesNoFollow(path)?.takeIf(BasicFileAttributes::isRegularFile)?.size()
 
-    private fun directoryExistsNoFollow(path: Path): Boolean = try {
+    private fun directoryExistsNoFollow(path: Path): Boolean = attributesNoFollow(path)?.isDirectory == true
+
+    private fun attributesNoFollow(path: Path): BasicFileAttributes? = try {
         Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-            .isDirectory
     } catch (_: IOException) {
-        false
+        null
     } catch (_: SecurityException) {
-        false
+        null
     } catch (_: UnsupportedOperationException) {
-        false
+        null
     }
 
     private fun checkedAdd(current: Long, increment: Long, limit: Long): Long? {

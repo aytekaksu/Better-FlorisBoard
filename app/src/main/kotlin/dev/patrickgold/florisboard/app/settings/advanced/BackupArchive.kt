@@ -249,30 +249,33 @@ internal sealed interface ArchiveValidation<out T> {
     data class Invalid(val failure: ArchiveFailure) : ArchiveValidation<Nothing>
 }
 
-internal class ValidatedComponent private constructor(
+internal class ValidatedComponent(
+    authority: Any,
     val component: BackupComponent,
-    internal val entries: List<ValidatedArchiveEntry>,
+    entries: List<ValidatedArchiveEntry>,
 ) {
-    override fun toString(): String = "ValidatedComponent(component=$component, entryCount=${entries.size})"
-
-    companion object {
-        fun create(
-            authority: Any,
-            component: BackupComponent,
-            entries: List<ValidatedArchiveEntry>,
-        ): ValidatedComponent {
-            authority.requireArchiveValidationAuthority()
-            return ValidatedComponent(component, entries.immutableList())
-        }
+    init {
+        authority.requireArchiveValidationAuthority()
     }
+
+    internal val entries = entries.immutableList()
+
+    override fun toString(): String = "ValidatedComponent(component=$component, entryCount=${entries.size})"
 }
 
-internal class ArchivePreflight private constructor(
-    val components: List<ValidatedComponent>,
-    internal val clipboardMediaEntries: List<ValidatedArchiveEntry>,
+internal class ArchivePreflight(
+    authority: Any,
+    components: List<ValidatedComponent>,
+    clipboardMediaEntries: List<ValidatedArchiveEntry>,
     internal val metadataEntry: ValidatedArchiveEntry,
     internal val manifestEntry: ValidatedArchiveEntry?,
 ) {
+    init {
+        authority.requireArchiveValidationAuthority()
+    }
+
+    val components = components.immutableList()
+    internal val clipboardMediaEntries = clipboardMediaEntries.immutableList()
     internal val hasManifest: Boolean
         get() = manifestEntry != null
 
@@ -281,48 +284,21 @@ internal class ArchivePreflight private constructor(
     override fun toString(): String =
         "ArchivePreflight(componentCount=${components.size}, mediaEntryCount=${clipboardMediaEntries.size}, " +
             "hasManifest=$hasManifest)"
-
-    companion object {
-        fun create(
-            authority: Any,
-            components: List<ValidatedComponent>,
-            clipboardMediaEntries: List<ValidatedArchiveEntry>,
-            metadataEntry: ValidatedArchiveEntry,
-            manifestEntry: ValidatedArchiveEntry?,
-        ): ArchivePreflight {
-            authority.requireArchiveValidationAuthority()
-            return ArchivePreflight(
-                components = components.immutableList(),
-                clipboardMediaEntries = clipboardMediaEntries.immutableList(),
-                metadataEntry = metadataEntry,
-                manifestEntry = manifestEntry,
-            )
-        }
-    }
 }
 
-internal class ValidatedArchive private constructor(
-    val metadata: BackupArchive.Metadata,
-    val components: List<ValidatedComponent>,
-    internal val clipboardMediaEntries: List<ValidatedArchiveEntry>,
-) {
-    val availableComponents = components.map { it.component }.immutableSet()
+internal class ValidatedArchive(authority: Any, preflight: ArchivePreflight, val metadata: BackupArchive.Metadata) {
+    init {
+        authority.requireArchiveValidationAuthority()
+    }
+
+    val components = preflight.components
+    internal val clipboardMediaEntries = preflight.clipboardMediaEntries
+    val availableComponents = preflight.availableComponents
 
     internal fun component(id: BackupComponent): ValidatedComponent? = components.firstOrNull { it.component == id }
 
     override fun toString(): String = "ValidatedArchive(metadata=$metadata, componentCount=${components.size}, " +
         "mediaEntryCount=${clipboardMediaEntries.size})"
-
-    companion object {
-        fun create(authority: Any, preflight: ArchivePreflight, metadata: BackupArchive.Metadata): ValidatedArchive {
-            authority.requireArchiveValidationAuthority()
-            return ValidatedArchive(
-                metadata = metadata,
-                components = preflight.components,
-                clipboardMediaEntries = preflight.clipboardMediaEntries,
-            )
-        }
-    }
 }
 
 internal enum class RestorePlanFailure {
@@ -337,29 +313,21 @@ internal sealed interface RestorePlanResult {
     data class Invalid(val failure: RestorePlanFailure) : RestorePlanResult
 }
 
-internal class RestorePlan private constructor(
-    val componentsToStage: List<ValidatedComponent>,
-    internal val clipboardMediaCandidatesToStage: List<ValidatedArchiveEntry>,
+internal class RestorePlan(
+    authority: Any,
+    componentsToStage: List<ValidatedComponent>,
+    clipboardMediaCandidatesToStage: List<ValidatedArchiveEntry>,
     val declaredComponentBytes: Long,
 ) {
+    init {
+        authority.requireArchiveValidationAuthority()
+    }
+
+    val componentsToStage = componentsToStage.immutableList()
+    internal val clipboardMediaCandidatesToStage = clipboardMediaCandidatesToStage.immutableList()
+
     override fun toString(): String = "RestorePlan(componentsToStage=${componentsToStage.map { it.component }}, " +
         "mediaCandidateCount=${clipboardMediaCandidatesToStage.size}, declaredComponentBytes=$declaredComponentBytes)"
-
-    companion object {
-        fun create(
-            authority: Any,
-            componentsToStage: List<ValidatedComponent>,
-            clipboardMediaCandidatesToStage: List<ValidatedArchiveEntry>,
-            declaredComponentBytes: Long,
-        ): RestorePlan {
-            authority.requireArchiveValidationAuthority()
-            return RestorePlan(
-                componentsToStage = componentsToStage.immutableList(),
-                clipboardMediaCandidatesToStage = clipboardMediaCandidatesToStage.immutableList(),
-                declaredComponentBytes = declaredComponentBytes,
-            )
-        }
-    }
 }
 
 internal object RestorePlanner {
@@ -382,7 +350,7 @@ internal object RestorePlanner {
             .checkedUncompressedBytes()
             ?: return RestorePlanResult.Invalid(RestorePlanFailure.PAYLOAD_SIZE_OVERFLOW)
         return RestorePlanResult.Valid(
-            RestorePlan.create(
+            RestorePlan(
                 authority = ArchiveValidationAuthority,
                 componentsToStage = components,
                 clipboardMediaCandidatesToStage = mediaEntries,
@@ -431,35 +399,26 @@ internal class SafeArchivePath private constructor(internal val value: String) {
     }
 }
 
-internal class ValidatedArchiveEntry private constructor(
+internal class ValidatedArchiveEntry(
+    authority: Any,
     private val path: SafeArchivePath,
+    fact: ArchiveEntryFact,
     internal val sourceOrdinal: Int,
-    val kind: ArchiveEntryKind,
-    val compressedSize: Long,
-    val uncompressedSize: Long,
-    val crc32: Long,
-    val compression: ArchiveCompression,
 ) {
+    init {
+        authority.requireArchiveValidationAuthority()
+    }
+
+    val kind = fact.kind
+    val compressedSize = fact.compressedSize
+    val uncompressedSize = fact.uncompressedSize
+    val crc32 = fact.crc32
+    val compression = fact.compression
     internal val archivePath: String
         get() = path.value
 
     override fun toString(): String = "ValidatedArchiveEntry(path=$path, kind=$kind, compressedSize=$compressedSize, " +
         "uncompressedSize=$uncompressedSize, compression=$compression)"
-
-    companion object {
-        fun create(authority: Any, path: SafeArchivePath, fact: ArchiveEntryFact, ordinal: Int): ValidatedArchiveEntry {
-            authority.requireArchiveValidationAuthority()
-            return ValidatedArchiveEntry(
-                path = path,
-                sourceOrdinal = ordinal,
-                kind = fact.kind,
-                compressedSize = fact.compressedSize,
-                uncompressedSize = fact.uncompressedSize,
-                crc32 = fact.crc32,
-                compression = fact.compression,
-            )
-        }
-    }
 }
 
 private fun ArchiveEntryFact.isUnsupported(): Boolean = encrypted ||
@@ -528,7 +487,7 @@ private class ArchivePreflightInspector(
                 failures += ArchiveFailure.UNSAFE_ENTRY
                 continue
             }
-            val entry = ValidatedArchiveEntry.create(ArchiveValidationAuthority, path, fact, sourceOrdinal)
+            val entry = ValidatedArchiveEntry(ArchiveValidationAuthority, path, fact, sourceOrdinal)
             entries += entry
             when {
                 fact.isUnsupported() -> failures += ArchiveFailure.UNSUPPORTED_ENTRY
@@ -624,13 +583,7 @@ private class ArchiveDescriptorInspector(
         if (preflight.components.isEmpty()) {
             return ArchiveValidation.Invalid(ArchiveFailure.NOTHING_TO_RESTORE)
         }
-        return ArchiveValidation.Valid(
-            ValidatedArchive.create(
-                authority = ArchiveValidationAuthority,
-                preflight = preflight,
-                metadata = metadata,
-            ),
-        )
+        return ArchiveValidation.Valid(ValidatedArchive(ArchiveValidationAuthority, preflight, metadata))
     }
 
     private fun validateMetadata(): BackupArchive.Metadata? {
@@ -710,14 +663,10 @@ private class ArchiveInventory {
     fun toPreflight(metadataEntry: ValidatedArchiveEntry, manifestEntry: ValidatedArchiveEntry?): ArchivePreflight {
         val payloads = BackupComponent.entries.mapNotNull { component ->
             components[component]?.let { entries ->
-                ValidatedComponent.create(
-                    ArchiveValidationAuthority,
-                    component,
-                    entries.sortedBy { it.archivePath },
-                )
+                ValidatedComponent(ArchiveValidationAuthority, component, entries.sortedBy { it.archivePath })
             }
         }
-        return ArchivePreflight.create(
+        return ArchivePreflight(
             authority = ArchiveValidationAuthority,
             components = payloads,
             clipboardMediaEntries = clipboardMediaEntries.sortedBy { it.archivePath },

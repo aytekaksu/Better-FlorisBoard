@@ -12,7 +12,6 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ArchiveClipboardMediaR
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFileStorage
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardItem
 import dev.patrickgold.florisboard.ime.clipboard.provider.InstalledClipboardMedia
-import dev.patrickgold.florisboard.ime.clipboard.provider.OwnedClipboardMediaUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -46,10 +45,8 @@ internal object ClipboardRestoreCommit {
         val callerContext = currentCoroutineContext()
         return withContext(NonCancellable) {
             withContext(Dispatchers.IO) {
-                val installedMedia = mutableListOf<InstalledClipboardMedia>()
-                val installedByRef =
-                    mutableMapOf<ArchiveClipboardMediaRef, OwnedClipboardMediaUri>()
-                var phase = CommitPhase.MEDIA
+                val installs = linkedMapOf<ArchiveClipboardMediaRef, InstalledClipboardMedia>()
+                var failure = ClipboardRestoreCommitFailure.MEDIA_INSTALL_FAILED
 
                 try {
                     callerContext.ensureActive()
@@ -59,13 +56,11 @@ internal object ClipboardRestoreCommit {
                     if (requiredBytes > 0L &&
                         !ClipboardFileStorage.canInstallBatch(context, requiredBytes)
                     ) {
-                        return@withContext ClipboardRestoreCommitResult.Failed(
-                            ClipboardRestoreCommitFailure.MEDIA_INSTALL_FAILED,
-                        )
+                        return@withContext ClipboardRestoreCommitResult.Failed(failure)
                     }
                     for (media in payload.media) {
                         callerContext.ensureActive()
-                        val installed = ClipboardFileStorage.installFromBackup(
+                        installs[media.ref] = ClipboardFileStorage.installFromBackup(
                             context = context,
                             source = media.stagedFile,
                             expectedBytes = media.byteCount,
@@ -74,8 +69,6 @@ internal object ClipboardRestoreCommit {
                             displayName = media.displayName,
                             checkActive = callerContext::ensureActive,
                         )
-                        installedMedia += installed
-                        installedByRef[media.ref] = installed.ownedUri
                     }
 
                     val items = payload.items.map { item ->
@@ -83,9 +76,7 @@ internal object ClipboardRestoreCommit {
                             id = 0,
                             type = item.type,
                             text = item.text,
-                            uri = item.mediaRef?.let { ref ->
-                                checkNotNull(installedByRef[ref]).uri
-                            },
+                            uri = item.mediaRef?.let { installs.getValue(it).ownedUri.uri },
                             creationTimestampMs = item.creationTimestampMs,
                             isPinned = item.isPinned,
                             mimeTypes = item.mimeTypes,
@@ -95,7 +86,7 @@ internal object ClipboardRestoreCommit {
                     }
 
                     callerContext.ensureActive()
-                    phase = CommitPhase.HISTORY
+                    failure = ClipboardRestoreCommitFailure.HISTORY_UPDATE_FAILED
                     clipboardManager.commitHistoryRestore(
                         items = items,
                         selectedTypes = payload.selectedTypes,
@@ -103,28 +94,13 @@ internal object ClipboardRestoreCommit {
                     )
                     ClipboardRestoreCommitResult.Committed
                 } catch (error: Exception) {
-                    val mediaCleaned = cleanInstalledMedia(installedMedia)
-                    if (!mediaCleaned) {
-                        clipboardManager.retryMediaCleanup(installedMedia)
+                    val receipts = installs.values.toList()
+                    if (!cleanInstalledMedia(receipts)) {
+                        clipboardManager.retryMediaCleanup(receipts)
+                        failure = ClipboardRestoreCommitFailure.MEDIA_CLEANUP_FAILED
                     }
                     if (error is CancellationException) throw error
-                    when {
-                        !mediaCleaned -> {
-                            ClipboardRestoreCommitResult.Failed(
-                                ClipboardRestoreCommitFailure.MEDIA_CLEANUP_FAILED,
-                            )
-                        }
-                        phase == CommitPhase.MEDIA -> {
-                            ClipboardRestoreCommitResult.Failed(
-                                ClipboardRestoreCommitFailure.MEDIA_INSTALL_FAILED,
-                            )
-                        }
-                        else -> {
-                            ClipboardRestoreCommitResult.Failed(
-                                ClipboardRestoreCommitFailure.HISTORY_UPDATE_FAILED,
-                            )
-                        }
-                    }
+                    ClipboardRestoreCommitResult.Failed(failure)
                 }
             }
         }
@@ -137,10 +113,5 @@ internal object ClipboardRestoreCommit {
             mediaCleaned = cleaned && mediaCleaned
         }
         return mediaCleaned
-    }
-
-    private enum class CommitPhase {
-        MEDIA,
-        HISTORY,
     }
 }
