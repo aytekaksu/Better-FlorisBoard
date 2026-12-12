@@ -129,13 +129,9 @@ abstract class AbstractEditorInstance(
             _activeInfoFlow.value = v
         }
 
-    private val _activeCursorCapsModeFlow = MutableStateFlow(InputAttributes.CapsMode.NONE)
-    val activeCursorCapsModeFlow = _activeCursorCapsModeFlow.asStateFlow()
-    inline var activeCursorCapsMode: InputAttributes.CapsMode
-        get() = activeCursorCapsModeFlow.value
-        private set(v) {
-            _activeCursorCapsModeFlow.value = v
-        }
+    @Volatile
+    protected var activeCursorCapsMode = InputAttributes.CapsMode.NONE
+        private set
 
     private val _activeContentFlow = MutableStateFlow(EditorContent.Unspecified)
     val activeContentFlow = _activeContentFlow.asStateFlow()
@@ -334,15 +330,17 @@ abstract class AbstractEditorInstance(
         )
     }
 
+    private fun EditorContent.afterCommit(cursor: Int, textBeforeCursor: String) = generateCopy(
+        selection = EditorRange.cursor(cursor),
+        textBeforeSelection = textBeforeCursor,
+        selectedText = "",
+    )
+
     private fun EditorContent.cursorCapsMode(): InputAttributes.CapsMode {
-        return when {
-            localSelection.isNotValid -> InputAttributes.CapsMode.NONE
-            else -> {
-                InputAttributes.CapsMode.fromFlags(
-                    TextUtils.getCapsMode(text, localSelection.start, activeInfo.inputAttributes.raw)
-                )
-            }
-        }
+        if (localSelection.isNotValid) return InputAttributes.CapsMode.NONE
+        return InputAttributes.CapsMode.fromFlags(
+            TextUtils.getCapsMode(text, localSelection.start, activeInfo.inputAttributes.raw)
+        )
     }
 
     abstract fun determineComposingEnabled(): Boolean
@@ -380,15 +378,6 @@ abstract class AbstractEditorInstance(
         return selected
     }
 
-    open fun commitChar(char: String): Boolean {
-        return commitChar(
-            char = char,
-            deletePreviousSpace = false,
-            insertSpaceBeforeChar = false,
-            insertSpaceAfterChar = false,
-        )
-    }
-
     protected fun commitChar(
         char: String,
         deletePreviousSpace: Boolean,
@@ -416,14 +405,9 @@ abstract class AbstractEditorInstance(
             commitTextInternal(finalText)
         } else {
             ic.beginBatchEdit()
-            val newSelection = EditorRange.cursor(selection.start - rm + finalText.length)
-            val newContent = content.generateCopy(
-                selection = newSelection,
-                textBeforeSelection = buildString {
-                    append(content.textBeforeSelection.dropLast(rm))
-                    append(finalText)
-                },
-                selectedText = "",
+            val newContent = content.afterCommit(
+                cursor = selection.start - rm + finalText.length,
+                textBeforeCursor = content.textBeforeSelection.dropLast(rm) + finalText,
             )
             expectedContentQueue.push(newContent)
             // Utilize composing region to replace previous chars without using delete. This avoids flickering in the
@@ -448,15 +432,7 @@ abstract class AbstractEditorInstance(
         val committed = if (activeInfo.isRawInputEditor) {
             ic.commitText(text, 1)
         } else {
-            val newSelection = EditorRange.cursor(selection.start + text.length)
-            val newContent = content.generateCopy(
-                selection = newSelection,
-                textBeforeSelection = buildString {
-                    append(content.textBeforeSelection)
-                    append(text)
-                },
-                selectedText = "",
-            )
+            val newContent = content.afterCommit(selection.start + text.length, content.textBeforeSelection + text)
             ic.commitText(text, 1).also { accepted ->
                 if (accepted) {
                     expectedContentQueue.push(newContent)
@@ -527,11 +503,9 @@ abstract class AbstractEditorInstance(
         if (resetLastCommitPositionTo != null) {
             lastCommitPosition = resetLastCommitPositionTo
         }
-        val newSelection = EditorRange.cursor(range.start + replacementText.length)
-        val newContent = content.generateCopy(
-            selection = newSelection,
-            textBeforeSelection = content.textBeforeSelection.dropLast(expectedText.length) + replacementText,
-            selectedText = "",
+        val newContent = content.afterCommit(
+            cursor = range.start + replacementText.length,
+            textBeforeCursor = content.textBeforeSelection.dropLast(expectedText.length) + replacementText,
         )
         expectedContentQueue.push(selectedContent)
         expectedContentQueue.push(newContent)
@@ -548,14 +522,10 @@ abstract class AbstractEditorInstance(
             return false
         }
         ic.beginBatchEdit()
-        val newSelection = EditorRange.cursor(composing.end + (text.length - content.composingText.length))
-        val newContent = content.generateCopy(
-            selection = newSelection,
-            textBeforeSelection = buildString {
-                append(content.textBeforeSelection.removeSuffix(content.composingText))
-                append(text)
-            },
-            selectedText = "",
+        val composingText = content.composingText
+        val newContent = content.afterCommit(
+            cursor = composing.end + (text.length - composingText.length),
+            textBeforeCursor = content.textBeforeSelection.removeSuffix(composingText) + text,
         )
         expectedContentQueue.push(newContent)
         ic.setComposingText(text, 1)
@@ -565,29 +535,17 @@ abstract class AbstractEditorInstance(
         return true
     }
 
-    protected fun deleteAroundCursor(unit: OperationUnit, scope: OperationScope, n: Int = 0): Boolean {
-        val ic = currentInputConnection()
-        if (ic == null || n < 1) return false
+    protected fun deleteAroundCursor(unit: OperationUnit, scope: OperationScope): Boolean {
+        val ic = currentInputConnection() ?: return false
         val content = activeContent
-        val scopeText = when (scope) {
-            OperationScope.BEFORE_CURSOR -> content.textBeforeSelection
-            OperationScope.AFTER_CURSOR -> content.textAfterSelection
-        }
+        val beforeCursor = scope == OperationScope.BEFORE_CURSOR
+        val scopeText = if (beforeCursor) content.textBeforeSelection else content.textAfterSelection
         return (if (activeInfo.isRawInputEditor || scopeText.isEmpty()) {
-            // If editor is rich and text before selection is empty we seem to have an invalid state here, so we fall
-            // back to emulating a hardware backspace/forward delete.
-            val keyEventCode = when (scope) {
-                OperationScope.BEFORE_CURSOR -> KeyEvent.KEYCODE_DEL
-                OperationScope.AFTER_CURSOR -> KeyEvent.KEYCODE_FORWARD_DEL
-            }
-            val metaState = when (unit) {
-                OperationUnit.CHARACTERS -> meta()
-                OperationUnit.WORDS -> meta(ctrl = true)
-            }
-            sendDownUpKeyEvent(keyEventCode, metaState, count = n)
+            // Let the host handle deletion when the snapshot can't tell us the distance.
+            val keyCode = if (beforeCursor) KeyEvent.KEYCODE_DEL else KeyEvent.KEYCODE_FORWARD_DEL
+            sendDownUpKeyEvent(keyCode, meta(ctrl = unit == OperationUnit.WORDS))
         } else {
-            val beforeCursor = scope == OperationScope.BEFORE_CURSOR
-            val length = measureAroundCursor(scopeText, n, unit, beforeCursor, currentSubtype().primaryLocale)
+            val length = measureAroundCursor(scopeText, 1, unit, beforeCursor, currentSubtype().primaryLocale)
             val newContent = if (beforeCursor) {
                 content.generateCopy(
                     selection = content.selection.translatedBy(-length),
@@ -640,17 +598,6 @@ abstract class AbstractEditorInstance(
         val text = textBeforeSelection
         val length = breakIterators.measureLastUChars(text, n, currentSubtype().primaryLocale)
         return text.takeLast(length)
-    }
-
-    /**
-     * Returns up to [n] Unicode characters after selection from the available snapshot.
-     * UTF-16 length can exceed [n]; nonpositive counts or missing text return empty.
-     */
-    fun EditorContent.getTextAfterCursor(n: Int): String {
-        if (n < 1 || text.isEmpty()) return ""
-        val text = textAfterSelection
-        val length = breakIterators.measureUChars(text, n, currentSubtype().primaryLocale)
-        return text.take(length)
     }
 
     /** Builds left-side CTRL/ALT/SHIFT flags, or 0 when none are requested. */

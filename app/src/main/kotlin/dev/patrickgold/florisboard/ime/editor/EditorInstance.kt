@@ -283,10 +283,13 @@ class EditorInstance(
         val selectionBoundary = if (isMovingLeft) selectionStart else selectionEnd
         val remainingSteps = (stepCount - if (selection.isSelectionMode) 1 else 0)
             .coerceAtLeast(0)
-        val movement = if (isMovingLeft) {
-            content.getTextBeforeCursor(remainingSteps).length
+        val movement = if (remainingSteps == 0 || content.text.isEmpty()) {
+            0
         } else {
-            content.getTextAfterCursor(remainingSteps).length
+            val text = if (isMovingLeft) content.textBeforeSelection else content.textAfterSelection
+            measureAroundCursor(
+                text, remainingSteps, OperationUnit.CHARACTERS, isMovingLeft, currentSubtype().primaryLocale,
+            )
         }
         val target = selectionBoundary + if (isMovingLeft) -movement else movement
         return setSelection(target, target)
@@ -302,20 +305,10 @@ class EditorInstance(
         val localEndpoint = state.endpoint - content.offset
         if (localEndpoint !in 0..content.text.length) return null
 
-        val stepCount = kotlin.math.abs(steps)
-        val movement = if (steps < 0) {
-            breakIterators.measureLastUChars(
-                content.text.substring(0, localEndpoint),
-                stepCount,
-                currentSubtype().primaryLocale,
-            )
-        } else {
-            breakIterators.measureUChars(
-                content.text.substring(localEndpoint),
-                stepCount,
-                currentSubtype().primaryLocale,
-            )
-        }
+        val text = if (steps < 0) content.text.substring(0, localEndpoint) else content.text.substring(localEndpoint)
+        val movement = measureAroundCursor(
+            text, kotlin.math.abs(steps), OperationUnit.CHARACTERS, steps < 0, currentSubtype().primaryLocale,
+        )
         val next = state.movedBy(steps, movement)
         return next.takeIf { setSelection(it.selection.start, it.selection.end) }
     }
@@ -350,7 +343,7 @@ class EditorInstance(
             punctuationRule.symbolsPrecedingAutoSpace.contains(text.first())
     }
 
-    override fun commitChar(char: String): Boolean {
+    fun commitChar(char: String): Boolean {
         val isInsertAutoSpaceBeforeChar = shouldInsertAutoSpaceBefore(char)
         val isInsertAutoSpaceAfterChar = shouldInsertAutoSpaceAfter(char)
         val isDeletePreviousSpace = isInsertAutoSpaceAfterChar && autoSpace.isActive
@@ -494,28 +487,14 @@ class EditorInstance(
             ItemType.TEXT -> commitText(item.text ?: return false).finishCommitAttempt()
             ItemType.IMAGE, ItemType.VIDEO -> {
                 val preparedAccess = pasteAccess ?: return false
-                val ownedUri = item.uri
-                    ?.let { OwnedClipboardMediaUri.parse(it, item.type) }
-                    ?: run {
-                        preparedAccess.commitRejected()
-                        return false
-                    }
-                val ic = currentInputConnection() ?: run {
+                fun rejectPaste(): Boolean {
                     preparedAccess.commitRejected()
                     return false
                 }
-                val composingFinished = try {
-                    ic.finishComposingText()
-                } catch (_: Exception) {
-                    preparedAccess.commitRejected()
-                    return false
-                }
-                if (!composingFinished) {
-                    preparedAccess.commitRejected()
-                    return false
-                }
+                val ownedUri = item.uri?.let { OwnedClipboardMediaUri.parse(it, item.type) } ?: return rejectPaste()
+                val ic = currentInputConnection() ?: return rejectPaste()
                 val inputContentInfo = try {
-                    InputContentInfoCompat(
+                    if (!ic.finishComposingText()) null else InputContentInfoCompat(
                         ownedUri.uri,
                         ClipDescription(
                             "clipboard media file",
@@ -524,9 +503,8 @@ class EditorInstance(
                         null,
                     )
                 } catch (_: Exception) {
-                    preparedAccess.commitRejected()
-                    return false
-                }
+                    null
+                } ?: return rejectPaste()
                 dispatchMediaPasteContent(preparedAccess) {
                     val flags = InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
                     InputConnectionCompat.commitContent(
@@ -575,7 +553,7 @@ class EditorInstance(
         content: EditorContent,
     ): Boolean {
         clearSpacing()
-        return if (content.selection.isSelectionMode) commitText("") else deleteAroundCursor(unit, scope, n = 1)
+        return if (content.selection.isSelectionMode) commitText("") else deleteAroundCursor(unit, scope)
     }
 
     fun setSelectionSurrounding(n: Int, unit: OperationUnit, scope: OperationScope): Boolean {
