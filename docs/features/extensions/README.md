@@ -171,12 +171,12 @@ Only the registered workspace owner may operate on files. Creation, operations,
 and close share a guard; stale operations cannot use or delete a replacement.
 Failed deletion remains retryable. Selected fonts/images cross the disposable
 provider boundary; cancel/exit retires their temporary file off Main, and the next
-import waits. Invalid names retain the stage for retry; installation holds the guard.
+import waits. Invalid names retain the stage for retry.
 
-[Stylesheets](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/theme/ThemeEditorScreen.kt) and shared [asset listings](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/ext/EditorAssetFiles.kt)
-load off Main, show loading, discard stale/cancelled results, and offer lenient/empty
-stylesheet retry. Rename/delete hold the close guard; unsafe names, links,
-or collisions leave files alone.
+[Stylesheets](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/theme/ThemeEditorScreen.kt) and [asset listings](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/ext/EditorAssetFiles.kt)
+load off Main, show progress and discard stale or cancelled results. Stylesheets offer
+a lenient or empty retry. The asset store installs, renames and deletes under the close guard.
+Unsafe names, links and collisions leave files alone.
 
 [Property drafts](../../../app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/theme/EditPropertyDialog.kt) belong to the theme action: rotation retains target/value/unfinished size input,
 not an unsaved workspace after process death. Apply/Delete require the original

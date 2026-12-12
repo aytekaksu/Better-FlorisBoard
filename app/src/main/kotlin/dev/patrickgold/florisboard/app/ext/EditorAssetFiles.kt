@@ -69,7 +69,7 @@ internal enum class EditorAssetMutationResult {
     FAILURE,
 }
 
-/** Filesystem work for the editor's file list and property picker; call on Dispatchers.IO. */
+/** Editor asset listing and mutations. Call on IO under the workspace's file-operation guard. */
 internal class EditorAssetStore(private val workspaceRoot: Path) {
     private val extensionRoot = workspaceRoot.resolve("ext")
 
@@ -84,11 +84,7 @@ internal class EditorAssetStore(private val workspaceRoot: Path) {
 
     fun delete(file: EditorAssetFile): EditorAssetMutationResult {
         return try {
-            val directory = safeDirectory(file.kind) ?: return EditorAssetMutationResult.FAILURE
-            val source = safeFile(directory, file.name) ?: return EditorAssetMutationResult.FAILURE
-            if (!isUnchanged(source, file)) {
-                return EditorAssetMutationResult.FAILURE
-            }
+            val source = currentFile(file) ?: return EditorAssetMutationResult.FAILURE
             Files.delete(source)
             EditorAssetMutationResult.SUCCESS
         } catch (_: Exception) {
@@ -96,23 +92,45 @@ internal class EditorAssetStore(private val workspaceRoot: Path) {
         }
     }
 
-    fun rename(file: EditorAssetFile, newName: String): EditorAssetMutationResult {
-        val targetName = safeName(newName) ?: return EditorAssetMutationResult.INVALID_NAME
+    fun rename(file: EditorAssetFile, newName: String) = moveTo(newName) { name ->
+        val source = currentFile(file) ?: return@moveTo EditorAssetMutationResult.FAILURE
+        val target = source.parent.resolve(name.value)
+        // Rename reports any occupied name as a collision. Install rejects links as invalid names.
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return@moveTo EditorAssetMutationResult.ALREADY_EXISTS
+        if (name.resolveWithin(source.parent).getOrNull() != target) {
+            return@moveTo EditorAssetMutationResult.INVALID_NAME
+        }
+        Files.move(source, target)
+        EditorAssetMutationResult.SUCCESS
+    }
+
+    fun install(kind: EditorAssetKind, fileName: String, staged: Path, byteCount: Long) = moveTo(fileName) { name ->
+        val directory = Files.createDirectories(extensionRoot.resolve(kind.directory))
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(directory)) {
+            return@moveTo EditorAssetMutationResult.FAILURE
+        }
+        val root = directory.toRealPath()
+        val target = name.resolveWithin(root).getOrNull()?.takeIf { it.parent == root }
+            ?: return@moveTo EditorAssetMutationResult.INVALID_NAME
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return@moveTo EditorAssetMutationResult.ALREADY_EXISTS
+        if (
+            !Files.isRegularFile(staged, LinkOption.NOFOLLOW_LINKS) ||
+            Files.isSymbolicLink(staged) ||
+            Files.size(staged) != byteCount
+        ) {
+            return@moveTo EditorAssetMutationResult.FAILURE
+        }
+        Files.move(staged, target)
+        EditorAssetMutationResult.SUCCESS
+    }
+
+    private inline fun moveTo(
+        fileName: String,
+        move: (SafeRelativePath) -> EditorAssetMutationResult,
+    ): EditorAssetMutationResult {
+        val name = safeName(fileName) ?: return EditorAssetMutationResult.INVALID_NAME
         return try {
-            val directory = safeDirectory(file.kind) ?: return EditorAssetMutationResult.FAILURE
-            val source = safeFile(directory, file.name) ?: return EditorAssetMutationResult.FAILURE
-            if (!isUnchanged(source, file)) {
-                return EditorAssetMutationResult.FAILURE
-            }
-            val target = directory.resolve(targetName.value)
-            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-                return EditorAssetMutationResult.ALREADY_EXISTS
-            }
-            if (targetName.resolveWithin(directory).getOrNull() != target) {
-                return EditorAssetMutationResult.INVALID_NAME
-            }
-            Files.move(source, target)
-            EditorAssetMutationResult.SUCCESS
+            move(name)
         } catch (_: FileAlreadyExistsException) {
             EditorAssetMutationResult.ALREADY_EXISTS
         } catch (_: Exception) {
@@ -152,14 +170,13 @@ internal class EditorAssetStore(private val workspaceRoot: Path) {
         return directory.toRealPath()
     }
 
-    private fun safeFile(directory: Path, name: String): Path? =
-        safeName(name)?.resolveWithin(directory)?.getOrNull()
-
-    private fun isUnchanged(path: Path, file: EditorAssetFile): Boolean {
+    private fun currentFile(file: EditorAssetFile): Path? {
+        val directory = safeDirectory(file.kind) ?: return null
+        val path = safeName(file.name)?.resolveWithin(directory)?.getOrNull() ?: return null
         val attributes = Files.readAttributes(
             path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS,
         )
-        return attributes.isRegularFile && EditorAssetIdentity.of(attributes) == file.identity
+        return path.takeIf { attributes.isRegularFile && EditorAssetIdentity.of(attributes) == file.identity }
     }
 
     private fun safeName(name: String): SafeRelativePath? =
