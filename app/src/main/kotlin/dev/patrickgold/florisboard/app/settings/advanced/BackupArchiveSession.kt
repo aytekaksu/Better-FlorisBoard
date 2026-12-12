@@ -22,9 +22,7 @@ import org.apache.commons.compress.archivers.zip.ZipFile
 import org.apache.commons.compress.archivers.zip.ZipMethod
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
-import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.nio.file.LinkOption
 import java.nio.file.StandardOpenOption
@@ -189,20 +187,10 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
             } ?: return invalid(BackupArchiveSessionFailure.ZipReaderFailure)
             owned = zipFile
 
-            when (val inspected = runOrNullPreservingCancellation { inspect(channel, zipFile, layout) }) {
-                null -> invalid(BackupArchiveSessionFailure.ZipReaderFailure)
-
-                is SessionInspection.Invalid -> invalid(inspected.failure)
-
-                is SessionInspection.Valid -> BackupArchiveSessionResult.Valid(
-                    BackupArchiveSession(
-                        authority = BackupArchiveSessionAuthority,
-                        zipFile = zipFile,
-                        boundEntries = inspected.boundEntries,
-                        archive = inspected.archive,
-                    ),
-                ).also { owned = null }
-            }
+            val result = runOrNullPreservingCancellation { inspect(channel, zipFile, layout) }
+                ?: invalid(BackupArchiveSessionFailure.ZipReaderFailure)
+            if (result is BackupArchiveSessionResult.Valid) owned = null
+            result
         }
     }
 
@@ -210,71 +198,44 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         channel: FileChannel,
         zipFile: ZipFile,
         layout: BackupArchiveZipLayout,
-    ): SessionInspection {
+    ): BackupArchiveSessionResult {
         val bindings = enumerateEntries(zipFile)
         if (bindings.size.toLong() != layout.entryCount) {
-            return SessionInspection.Invalid(BackupArchiveSessionFailure.ZipReaderFailure)
+            return invalid(BackupArchiveSessionFailure.ZipReaderFailure)
         }
         coroutineContext.ensureActive()
-        val preflight = when (
-            val result = BackupArchive.preflight(
-                entries = bindings.asSequence().map { it.fact },
-                archiveSize = snapshot.size,
-                limits = limits,
-            )
-        ) {
-            is ArchiveValidation.Invalid -> {
-                return SessionInspection.Invalid(
-                    BackupArchiveSessionFailure.ArchiveRejected(result.failure),
-                )
-            }
-
-            is ArchiveValidation.Valid -> result.value
+        val scan = BackupArchive.preflight(bindings.asSequence().map { it.fact }, snapshot.size, limits)
+        val preflight = when (scan) {
+            is ArchiveValidation.Invalid -> return archiveRejected(scan.failure)
+            is ArchiveValidation.Valid -> scan.value
         }
-        return inspectControlFiles(channel, zipFile, layout, preflight, bindings)
-    }
 
-    private suspend fun inspectControlFiles(
-        channel: FileChannel,
-        zipFile: ZipFile,
-        layout: BackupArchiveZipLayout,
-        preflight: ArchivePreflight,
-        bindings: List<BoundZipEntry>,
-    ): SessionInspection {
         // Preflight records positions in these bindings before filtering or sorting.
         val boundEntries = preflight.retainedEntries().associateWithTo(IdentityHashMap()) {
             bindings[it.sourceOrdinal].entry
         }
         if (!validateRetainedLocalHeaders(channel, zipFile, layout.centralDirectoryOffset, preflight, boundEntries)) {
-            return SessionInspection.Invalid(
-                BackupArchiveSessionFailure.ArchiveRejected(ArchiveFailure.INVALID_ENTRY),
-            )
+            return archiveRejected(ArchiveFailure.INVALID_ENTRY)
         }
+
+        val metadata = preflight.metadataEntry
         val descriptor = ArchiveDescriptor(
-            metadata = decodeControlFile<BackupArchive.Metadata>(
-                zipFile = zipFile,
-                validatedEntry = preflight.metadataEntry,
-                zipEntry = boundEntries[preflight.metadataEntry]!!,
-                maxBytes = limits.maxMetadataBytes,
-            ),
-            manifest = preflight.manifestEntry?.let { validatedEntry ->
+            metadata = decodeControlFile(zipFile, metadata, boundEntries.getValue(metadata), limits.maxMetadataBytes),
+            manifest = preflight.manifestEntry?.let { entry ->
                 decodeControlFile<BackupArchive.Manifest>(
-                    zipFile = zipFile,
-                    validatedEntry = validatedEntry,
-                    zipEntry = boundEntries[validatedEntry]!!,
-                    maxBytes = limits.maxManifestBytes,
+                    zipFile,
+                    entry,
+                    boundEntries.getValue(entry),
+                    limits.maxManifestBytes,
                 )
             } ?: DecodedArchiveFile.Absent,
         )
         coroutineContext.ensureActive()
         return when (val result = BackupArchive.inspect(preflight, descriptor)) {
-            is ArchiveValidation.Invalid -> SessionInspection.Invalid(
-                BackupArchiveSessionFailure.ArchiveRejected(result.failure),
-            )
+            is ArchiveValidation.Invalid -> archiveRejected(result.failure)
 
-            is ArchiveValidation.Valid -> SessionInspection.Valid(
-                archive = result.value,
-                boundEntries = boundEntries,
+            is ArchiveValidation.Valid -> BackupArchiveSessionResult.Valid(
+                BackupArchiveSession(BackupArchiveSessionAuthority, zipFile, boundEntries, result.value),
             )
         }
     }
@@ -290,36 +251,29 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         centralDirectoryOffset: Long,
         preflight: ArchivePreflight,
         boundEntries: IdentityHashMap<ValidatedArchiveEntry, ZipArchiveEntry>,
-    ): Boolean = try {
+    ): Boolean {
         val reader = ZipRecordReader(channel)
-        for (validatedEntry in preflight.retainedEntries()) {
-            coroutineContext.ensureActive()
-            val zipEntry = boundEntries[validatedEntry] ?: return false
-            val expectedDataOffset = validateLocalHeader(
-                reader = reader,
-                zipEntry = zipEntry,
-                centralDirectoryOffset = centralDirectoryOffset,
-            ) ?: return false
-            val rawInput = zipFile.getRawInputStream(zipEntry) ?: return false
-            rawInput.use {
-                if (zipEntry.dataOffset != expectedDataOffset) return false
+        return runOrNullPreservingCancellation {
+            for (validatedEntry in preflight.retainedEntries()) {
+                coroutineContext.ensureActive()
+                val entry = boundEntries[validatedEntry] ?: return false
+                val offset = reader.validatedDataOffset(entry, centralDirectoryOffset) ?: return false
+                if (zipFile.getRawInputStream(entry)?.use { entry.dataOffset == offset } != true) return false
             }
-        }
-        true
-    } catch (error: CancellationException) {
-        throw error
-    } catch (_: Exception) {
-        false
+            true
+        } ?: false
     }
 
-    private fun validateLocalHeader(
-        reader: ZipRecordReader,
-        zipEntry: ZipArchiveEntry,
-        centralDirectoryOffset: Long,
-    ): Long? {
-        val header = reader.localHeader(zipEntry.localHeaderOffset, centralDirectoryOffset) ?: return null
-        if (!header.matches(zipEntry)) return null
-        return resolveLocalDataOffset(reader, header, zipEntry, centralDirectoryOffset)
+    private fun ZipRecordReader.validatedDataOffset(entry: ZipArchiveEntry, centralOffset: Long): Long? {
+        val header = localHeader(entry.localHeaderOffset, centralOffset) ?: return null
+        val name = entry.rawName ?: return null
+        if (!header.matches(entry) || header.nameBytes != name.size) return null
+        return header.dataOffset(entry.localHeaderOffset)?.takeIf { offset ->
+            val dataEnd = offset.zipCheckedAdd(entry.compressedSize)
+            dataEnd != null && dataEnd <= centralOffset &&
+                readExact(entry.localHeaderOffset + LOCAL_HEADER_BYTES, header.nameBytes, offset)
+                    ?.contentEquals(name) == true
+        }
     }
 
     private fun ZipLocalHeader.matches(zipEntry: ZipArchiveEntry): Boolean {
@@ -331,30 +285,6 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
             else -> return false
         }
         return method == centralMethod && flags == centralFlags && centralFlags and allowedFlags.inv() == 0
-    }
-
-    private fun resolveLocalDataOffset(
-        reader: ZipRecordReader,
-        header: ZipLocalHeader,
-        zipEntry: ZipArchiveEntry,
-        centralDirectoryOffset: Long,
-    ): Long? {
-        val centralName = zipEntry.rawName
-        if (centralName == null || header.nameBytes != centralName.size) return null
-        val dataOffset = checkedLocalDataOffset(header, zipEntry, centralDirectoryOffset) ?: return null
-        val nameOffset = zipEntry.localHeaderOffset + LOCAL_HEADER_BYTES
-        val localName = reader.readExact(nameOffset, header.nameBytes, dataOffset) ?: return null
-        return dataOffset.takeIf { localName.contentEquals(centralName) }
-    }
-
-    private fun checkedLocalDataOffset(
-        header: ZipLocalHeader,
-        zipEntry: ZipArchiveEntry,
-        centralDirectoryOffset: Long,
-    ): Long? {
-        val dataOffset = header.dataOffset(zipEntry.localHeaderOffset) ?: return null
-        val dataEnd = dataOffset.zipCheckedAdd(zipEntry.compressedSize) ?: return null
-        return dataOffset.takeIf { dataEnd <= centralDirectoryOffset }
     }
 
     private suspend fun enumerateEntries(zipFile: ZipFile): List<BoundZipEntry> = buildList {
@@ -373,16 +303,10 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         zipEntry: ZipArchiveEntry,
         maxBytes: Long,
     ): DecodedArchiveFile<T> {
-        val bytes = readExactControlFile(zipFile, validatedEntry, zipEntry, maxBytes)
-            ?: return DecodedArchiveFile.Invalid
-        val text = runOrNullPreservingCancellation {
-            StandardCharsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
-        } ?: return DecodedArchiveFile.Invalid
+        if (!validatedEntry.isWithinControlLimits(maxBytes)) return DecodedArchiveFile.Invalid
         return runOrNullPreservingCancellation {
+            val bytes = readExactControlFile(zipFile, validatedEntry, zipEntry) ?: return DecodedArchiveFile.Invalid
+            val text = bytes.decodeToString(throwOnInvalidSequence = true)
             DecodedArchiveFile.Parsed(BackupArchive.controlFileJson.decodeFromString<T>(text))
         } ?: DecodedArchiveFile.Invalid
     }
@@ -391,37 +315,25 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         zipFile: ZipFile,
         validatedEntry: ValidatedArchiveEntry,
         zipEntry: ZipArchiveEntry,
-        maxBytes: Long,
     ): ByteArray? {
-        if (!validatedEntry.isWithinControlLimits(maxBytes)) return null
-        return try {
-            val initialCapacity = minOf(validatedEntry.uncompressedSize, CONTROL_READ_BUFFER_BYTES.toLong()).toInt()
-            val output = ByteArrayOutputStream(initialCapacity)
-            val checksum = CRC32()
-            var actualBytes = 0L
-            zipFile.getInputStream(zipEntry).use { input ->
-                val buffer = ByteArray(CONTROL_READ_BUFFER_BYTES)
-                while (true) {
-                    coroutineContext.ensureActive()
-                    val readCount = input.read(buffer)
-                    if (readCount < 0) break
-                    if (!canAppendControlBytes(readCount, actualBytes, validatedEntry.uncompressedSize, maxBytes)) {
-                        return null
-                    }
-                    output.write(buffer, 0, readCount)
-                    checksum.update(buffer, 0, readCount)
-                    actualBytes += readCount
-                }
+        // The declared size already fits the control-file limit. Enforce it on every read.
+        var remaining = validatedEntry.uncompressedSize
+        val output = ByteArrayOutputStream(minOf(remaining, CONTROL_READ_BUFFER_BYTES.toLong()).toInt())
+        val checksum = CRC32()
+        zipFile.getInputStream(zipEntry).use { input ->
+            val buffer = ByteArray(CONTROL_READ_BUFFER_BYTES)
+            while (true) {
+                coroutineContext.ensureActive()
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0 || count.toLong() > remaining) return null
+                output.write(buffer, 0, count)
+                checksum.update(buffer, 0, count)
+                remaining -= count
             }
-            output.toByteArray().takeIf {
-                actualBytes == validatedEntry.uncompressedSize &&
-                    checksum.value == validatedEntry.crc32
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            null
         }
+        if (remaining != 0L || checksum.value != validatedEntry.crc32) return null
+        return output.toByteArray()
     }
 
     private fun ValidatedArchiveEntry.isWithinControlLimits(maxBytes: Long): Boolean {
@@ -430,14 +342,7 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
             compressedSize - maxBytes <= MAX_CONTROL_COMPRESSED_OVERHEAD_BYTES
     }
 
-    private fun canAppendControlBytes(
-        readCount: Int,
-        actualBytes: Long,
-        expectedBytes: Long,
-        maxBytes: Long,
-    ): Boolean = readCount > 0 &&
-        readCount.toLong() <= maxBytes - actualBytes &&
-        readCount.toLong() <= expectedBytes - actualBytes
+    private fun archiveRejected(reason: ArchiveFailure) = invalid(BackupArchiveSessionFailure.ArchiveRejected(reason))
 
     private fun channelSize(channel: FileChannel): Long? = try {
         channel.size()
@@ -461,15 +366,6 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
         private const val STORED_ALLOWED_FLAGS = DATA_DESCRIPTOR_FLAG or UTF8_NAMES_FLAG
         private const val DEFLATED_ALLOWED_FLAGS = STORED_ALLOWED_FLAGS or DEFLATE_OPTION_FLAGS
     }
-}
-
-private sealed interface SessionInspection {
-    data class Valid(
-        val archive: ValidatedArchive,
-        val boundEntries: IdentityHashMap<ValidatedArchiveEntry, ZipArchiveEntry>,
-    ) : SessionInspection
-
-    data class Invalid(val failure: BackupArchiveSessionFailure) : SessionInspection
 }
 
 private data class BoundZipEntry(val entry: ZipArchiveEntry, val fact: ArchiveEntryFact)
