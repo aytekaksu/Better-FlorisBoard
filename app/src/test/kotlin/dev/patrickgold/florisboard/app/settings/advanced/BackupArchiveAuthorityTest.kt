@@ -39,13 +39,13 @@ class BackupArchiveAuthorityTest :
             )!!
 
             shouldThrow<IllegalStateException> {
-                ValidatedArchiveEntry.create(Any(), payloadPath, payloadFact, ordinal = 0)
+                ValidatedArchiveEntry(Any(), payloadPath, payloadFact, sourceOrdinal = 0)
             }
             shouldThrow<IllegalStateException> {
-                ValidatedComponent.create(Any(), component.component, component.entries)
+                ValidatedComponent(Any(), component.component, component.entries)
             }
             shouldThrow<IllegalStateException> {
-                ArchivePreflight.create(
+                ArchivePreflight(
                     authority = Any(),
                     components = preflight.components,
                     clipboardMediaEntries = preflight.clipboardMediaEntries,
@@ -54,14 +54,14 @@ class BackupArchiveAuthorityTest :
                 )
             }
             shouldThrow<IllegalStateException> {
-                ValidatedArchive.create(
+                ValidatedArchive(
                     authority = Any(),
                     preflight = preflight,
                     metadata = archive.metadata,
                 )
             }
             shouldThrow<IllegalStateException> {
-                RestorePlan.create(
+                RestorePlan(
                     authority = Any(),
                     componentsToStage = listOf(component),
                     clipboardMediaCandidatesToStage = emptyList(),

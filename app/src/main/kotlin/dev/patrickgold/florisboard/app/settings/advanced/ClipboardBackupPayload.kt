@@ -14,16 +14,12 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.clipboard.provider.OwnedClipboardMediaUri
 import dev.patrickgold.florisboard.ime.clipboard.provider.normalizeClipboardMediaDisplayName
 import dev.patrickgold.florisboard.lib.io.ZipUtils
-import java.io.FilterOutputStream
 import java.io.IOException
-import java.io.OutputStream
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -62,13 +58,7 @@ internal object ClipboardBackupPayload {
         if (selectedTypes.isEmpty() || items.any { it.type !in selectedTypes }) {
             fail(ClipboardBackupPayloadFailure.INVALID_ITEM)
         }
-        val clipboardDirectory = stagedRoot
-            .subDir(BackupArchive.CLIPBOARD_ROOT)
-            .also { directory ->
-                if (!directory.mkdirs() && !directory.isDirectory) {
-                    fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
-                }
-            }
+        val clipboardDirectory = stagedRoot.subDir(BackupArchive.CLIPBOARD_ROOT).ensureDirectory()
         val canonicalItems = mutableListOf<SerializedClipboardItem>()
         val media = linkedMapOf<OwnedClipboardMediaUri, Pair<ClipboardFileInfo, java.io.File>>()
         var mediaBytes = 0L
@@ -81,20 +71,8 @@ internal object ClipboardBackupPayload {
             val ownedUri = item.uri
                 ?.let { OwnedClipboardMediaUri.parse(it, item.type) }
                 ?: fail(ClipboardBackupPayloadFailure.INVALID_ITEM)
-            val fileInfo = try {
-                ClipboardFileStorage.fileInfo(context, ownedUri)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                null
-            } ?: fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
-            val file = try {
-                ClipboardFileStorage.ownedFile(context, ownedUri)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                null
-            } ?: fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
+            val fileInfo = requireMedia { ClipboardFileStorage.fileInfo(context, ownedUri) }
+            val file = requireMedia { ClipboardFileStorage.ownedFile(context, ownedUri) }
             if (fileInfo.size !in 1L..ClipboardFileStorage.MAX_MEDIA_BYTES) {
                 fail(ClipboardBackupPayloadFailure.LIMIT_EXCEEDED)
             }
@@ -122,13 +100,7 @@ internal object ClipboardBackupPayload {
         }
 
         if (media.isNotEmpty()) {
-            val mediaDirectory = clipboardDirectory
-                .subDir(ClipboardFileStorage.CLIPBOARD_FILES_PATH)
-                .also { directory ->
-                    if (!directory.mkdirs() && !directory.isDirectory) {
-                        fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
-                    }
-                }
+            val mediaDirectory = clipboardDirectory.subDir(ClipboardFileStorage.CLIPBOARD_FILES_PATH).ensureDirectory()
             for ((ownedUri, source) in media) {
                 checkActive()
                 val (fileInfo, sourceFile) = source
@@ -139,15 +111,7 @@ internal object ClipboardBackupPayload {
                     if (partial.length() != fileInfo.size) {
                         fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
                     }
-                    try {
-                        Files.move(
-                            partial.toPath(),
-                            destination.toPath(),
-                            StandardCopyOption.ATOMIC_MOVE,
-                        )
-                    } catch (_: AtomicMoveNotSupportedException) {
-                        Files.move(partial.toPath(), destination.toPath())
-                    }
+                    publishStagedFile(partial.toPath(), destination.toPath())
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
@@ -172,6 +136,18 @@ internal object ClipboardBackupPayload {
         }
     }
 
+    private fun FsDir.ensureDirectory() = apply {
+        if (!mkdirs() && !isDirectory) fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
+    }
+
+    private inline fun <T : Any> requireMedia(read: () -> T?): T = try {
+        read()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
+    } ?: fail(ClipboardBackupPayloadFailure.MEDIA_UNAVAILABLE)
+
     @OptIn(ExperimentalSerializationApi::class)
     private fun writeIndex(
         destination: Path,
@@ -186,9 +162,11 @@ internal object ClipboardBackupPayload {
                 StandardOpenOption.WRITE,
                 LinkOption.NOFOLLOW_LINKS,
             ).use { channel ->
-                val output = BoundedOutputStream(
+                val output = ZipUtils.BoundedOutputStream(
                     delegate = Channels.newOutputStream(channel),
-                    checkActive = checkActive,
+                    maxBytes = ClipboardRestorePayloadLimits.Default.maxIndexBytes,
+                    checkCancelled = checkActive,
+                    skipEmptyWrites = true,
                 )
                 JSON.encodeToStream(
                     serializer = ListSerializer(SerializedClipboardItem.serializer()),
@@ -198,15 +176,7 @@ internal object ClipboardBackupPayload {
                 output.flush()
                 channel.force(true)
             }
-            try {
-                Files.move(
-                    partial,
-                    destination,
-                    StandardCopyOption.ATOMIC_MOVE,
-                )
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(partial, destination)
-            }
+            publishStagedFile(partial, destination)
         } catch (error: ClipboardBackupPayloadException) {
             throw error
         } catch (error: CancellationException) {
@@ -215,33 +185,6 @@ internal object ClipboardBackupPayload {
             fail(ClipboardBackupPayloadFailure.LIMIT_EXCEEDED)
         } finally {
             runCatching { Files.deleteIfExists(partial) }
-        }
-    }
-
-    private class BoundedOutputStream(
-        delegate: OutputStream,
-        private val checkActive: () -> Unit,
-    ) : FilterOutputStream(delegate) {
-        private val maxBytes = ClipboardRestorePayloadLimits.Default.maxIndexBytes
-        private var writtenBytes = 0L
-
-        override fun write(value: Int) {
-            reserve(1)
-            out.write(value)
-        }
-
-        override fun write(buffer: ByteArray, offset: Int, length: Int) {
-            if (length == 0) return
-            reserve(length)
-            out.write(buffer, offset, length)
-        }
-
-        private fun reserve(byteCount: Int) {
-            checkActive()
-            if (byteCount < 0 || byteCount.toLong() > maxBytes - writtenBytes) {
-                fail(ClipboardBackupPayloadFailure.LIMIT_EXCEEDED)
-            }
-            writtenBytes += byteCount
         }
     }
 

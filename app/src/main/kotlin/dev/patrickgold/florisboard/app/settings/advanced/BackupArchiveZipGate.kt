@@ -38,7 +38,8 @@ internal object BackupArchiveZipGate {
         if (archiveSize < 0L) {
             return BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.INVALID_ARCHIVE_SIZE)
         }
-        if (hasInvalidLimits(maxEntries, maxCentralDirectoryBytes, maxNameBytes, maxExtraBytes, maxCommentBytes)) {
+        val entryLimits = intArrayOf(maxEntries, maxNameBytes, maxExtraBytes, maxCommentBytes)
+        if (maxCentralDirectoryBytes < 0L || entryLimits.any { it < 0 }) {
             return BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.INVALID_LIMITS)
         }
         return try {
@@ -63,16 +64,6 @@ internal object BackupArchiveZipGate {
             BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.IO_FAILURE)
         }
     }
-
-    private fun hasInvalidLimits(
-        maxEntries: Int,
-        maxCentralDirectoryBytes: Long,
-        maxNameBytes: Int,
-        maxExtraBytes: Int,
-        maxCommentBytes: Int,
-    ): Boolean = maxEntries < 0 ||
-        maxCentralDirectoryBytes < 0L ||
-        intArrayOf(maxNameBytes, maxExtraBytes, maxCommentBytes).any { it < 0 }
 }
 
 internal enum class BackupArchiveZipGateFailure {
@@ -218,9 +209,11 @@ private class BackupArchiveZipGateInspector(
             ?: return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         val count = entryCount.toLong()
         val end = size.zipCheckedAdd(offset)
-        val boundsFailure = directoryBoundsFailure(end, centralDirectoryBoundary, count, size)
-        return if (boundsFailure != null || end == null) {
-            invalid(boundsFailure ?: BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
+        // The entry count was bounded by maxEntries (an Int) before this multiplication.
+        return if (end == null || end != centralDirectoryBoundary || end > archiveSize ||
+            size < count * CENTRAL_HEADER_BYTES
+        ) {
+            invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         } else {
             centralDirectoryFailure(offset, end, count)?.let(::invalid) ?: BackupArchiveZipGateResult.Valid(
                 BackupArchiveZipLayout(
@@ -244,23 +237,6 @@ private class BackupArchiveZipGateInspector(
             else -> null
         }
 
-    private fun directoryBoundsFailure(
-        end: Long?,
-        centralDirectoryBoundary: Long,
-        entryCount: Long,
-        centralDirectoryBytes: Long,
-    ): BackupArchiveZipGateFailure? = when {
-        end == null || end != centralDirectoryBoundary || end > archiveSize -> {
-            BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
-        }
-
-        entryCount > 0L && centralDirectoryBytes < entryCount * CENTRAL_HEADER_BYTES -> {
-            BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
-        }
-
-        else -> null
-    }
-
     private fun centralDirectoryFailure(
         startOffset: Long,
         endOffset: Long,
@@ -275,14 +251,8 @@ private class BackupArchiveZipGateInspector(
             }
             actualEntries++
             val nextOffset = cursor.zipCheckedAdd(header.recordBytes)
-            val entryFailure = centralEntryLayoutFailure(
-                entryNumber = actualEntries,
-                nameBytes = header.nameBytes.toLong(),
-                extraBytes = header.extraBytes.toLong(),
-                commentBytes = header.commentBytes.toLong(),
-                nextOffset = nextOffset,
-                endOffset = endOffset,
-            ) ?: centralEntryDiskFailure(header, cursor)
+            val entryFailure = centralEntryLayoutFailure(actualEntries, header, nextOffset, endOffset)
+                ?: centralEntryDiskFailure(header, cursor)
             if (entryFailure != null) return entryFailure
             cursor = nextOffset ?: return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
         }
@@ -292,17 +262,15 @@ private class BackupArchiveZipGateInspector(
 
     private fun centralEntryLayoutFailure(
         entryNumber: Long,
-        nameBytes: Long,
-        extraBytes: Long,
-        commentBytes: Long,
+        header: ZipCentralHeader,
         nextOffset: Long?,
         endOffset: Long,
     ): BackupArchiveZipGateFailure? = when {
         entryNumber > maxEntries -> BackupArchiveZipGateFailure.TOO_MANY_ENTRIES
 
-        nameBytes > maxNameBytes ||
-            extraBytes > maxExtraBytes ||
-            commentBytes > maxCommentBytes -> BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE
+        header.nameBytes > maxNameBytes ||
+            header.extraBytes > maxExtraBytes ||
+            header.commentBytes > maxCommentBytes -> BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE
 
         nextOffset == null || nextOffset > endOffset -> BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
 

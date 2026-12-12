@@ -177,29 +177,22 @@ internal object RestoreTransaction {
         directories: List<PreparedDirectory>,
         finalCommit: suspend () -> Unit,
     ) {
-        var preferenceTouched = false
-        val touchedDirectories = mutableListOf<PreparedDirectory>()
+        // Register each undo before applying: even a failed write may have changed live data.
+        val undo = mutableListOf<suspend () -> Unit>()
         try {
-            preference?.let {
-                preferenceTouched = true
-                it.apply(it.stagedSource)
+            preference?.let { plan ->
+                undo.add { plan.rollback(plan.snapshot) }
+                plan.apply(plan.stagedSource)
             }
             directories.forEach { directory ->
-                touchedDirectories += directory
+                undo.add { restoreDirectory(directory) }
                 applyDirectory(directory, eraseExisting)
             }
             finalCommit()
         } catch (failure: Throwable) {
             val rollbackFailures = mutableListOf<Throwable>()
-            touchedDirectories.asReversed().forEach { directory ->
-                retryRollback(rollbackFailures) {
-                    restoreDirectory(directory)
-                }
-            }
-            if (preferenceTouched) {
-                retryRollback(rollbackFailures) {
-                    requireNotNull(preference).rollback(preference.snapshot)
-                }
+            for (rollback in undo.asReversed()) {
+                retryRollback(rollbackFailures, rollback)
             }
             if (rollbackFailures.isNotEmpty()) {
                 throw RestoreTransactionRollbackException(failure, rollbackFailures)
@@ -258,10 +251,7 @@ internal object RestoreTransaction {
             }
             when {
                 source.isDirectory && destinationAttributes.isDirectory -> Unit
-                source.isDirectory && destinationAttributes.isRegularFile ->
-                    Files.delete(destination)
-                !source.isDirectory && destinationAttributes.isRegularFile ->
-                    Files.delete(destination)
+                destinationAttributes.isRegularFile -> Files.delete(destination)
                 !source.isDirectory && destinationAttributes.isDirectory ->
                     deleteTreeNoFollow(destination, preserveRoot = false)
                 else -> throw IOException("Restore destination contains an unsupported entry.")
@@ -364,11 +354,9 @@ internal object RestoreTransaction {
             require(!pathsOverlap(target, normalizedScratchContainer)) {
                 "Restore scratch space overlaps a live destination."
             }
-            normalizedTargets.forEachIndexed { otherIndex, other ->
-                if (index != otherIndex) {
-                    require(!pathsOverlap(target, other)) {
-                        "Restore directory targets must not overlap."
-                    }
+            for (otherIndex in index + 1 until normalizedTargets.size) {
+                require(!pathsOverlap(target, normalizedTargets[otherIndex])) {
+                    "Restore directory targets must not overlap."
                 }
             }
         }
@@ -401,16 +389,10 @@ internal object RestoreTransaction {
         }
     }
 
-    private fun readAttributesOrNull(path: Path): BasicFileAttributes? {
-        return try {
-            Files.readAttributes(
-                path,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: java.nio.file.NoSuchFileException) {
-            null
-        }
+    private fun readAttributesOrNull(path: Path): BasicFileAttributes? = try {
+        readAttributesNoFollow(path)
+    } catch (_: java.nio.file.NoSuchFileException) {
+        null
     }
 
     private fun readAttributesNoFollow(path: Path): BasicFileAttributes =

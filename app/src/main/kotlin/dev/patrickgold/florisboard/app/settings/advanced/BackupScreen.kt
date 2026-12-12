@@ -11,6 +11,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -379,90 +380,55 @@ internal fun BackupFilesSelector(
     fun isAvailable(component: BackupComponent): Boolean =
         availableComponents == null || component in availableComponents
 
+    @Composable
+    fun ComponentRow(component: BackupComponent, @StringRes label: Int) {
+        val enabled = isAvailable(component)
+        BackupToggleListItem(
+            onClick = { filesSelector.toggle(component) },
+            text = stringRes(label),
+            isSecondaryListItem = component.clipboardType != null,
+            enabled = enabled,
+        ) {
+            Checkbox(checked = filesSelector.isSelected(component), onCheckedChange = null, enabled = enabled)
+        }
+    }
+
     FlorisOutlinedBox(
         modifier = modifier.defaultFlorisOutlinedBox(),
         title = title,
     ) {
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.PREFERENCES) },
-            checked = filesSelector.isSelected(BackupComponent.PREFERENCES),
-            text = stringRes(R.string.backup_and_restore__back_up__files_jetpref_datastore),
-            enabled = isAvailable(BackupComponent.PREFERENCES),
-        )
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.KEYBOARD_EXTENSIONS) },
-            checked = filesSelector.isSelected(BackupComponent.KEYBOARD_EXTENSIONS),
-            text = stringRes(R.string.backup_and_restore__back_up__files_ime_keyboard),
-            enabled = isAvailable(BackupComponent.KEYBOARD_EXTENSIONS),
-        )
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.THEME_EXTENSIONS) },
-            checked = filesSelector.isSelected(BackupComponent.THEME_EXTENSIONS),
-            text = stringRes(R.string.backup_and_restore__back_up__files_ime_theme),
-            enabled = isAvailable(BackupComponent.THEME_EXTENSIONS),
-        )
+        ComponentRow(BackupComponent.PREFERENCES, R.string.backup_and_restore__back_up__files_jetpref_datastore)
+        ComponentRow(BackupComponent.KEYBOARD_EXTENSIONS, R.string.backup_and_restore__back_up__files_ime_keyboard)
+        ComponentRow(BackupComponent.THEME_EXTENSIONS, R.string.backup_and_restore__back_up__files_ime_theme)
 
-        val clipboardAvailable = availableComponents == null ||
-            BackupComponent.CLIPBOARD_TEXT in availableComponents ||
-            BackupComponent.CLIPBOARD_IMAGES in availableComponents ||
-            BackupComponent.CLIPBOARD_VIDEOS in availableComponents
-        TriStateCheckboxListItem(
+        val clipboardAvailable = BackupComponent.clipboardComponents.any(::isAvailable)
+        BackupToggleListItem(
             onClick = {
                 val select = filesSelector.clipboardState(availableComponents) != ToggleableState.On
                 filesSelector.setClipboardSelected(select, availableComponents)
             },
-            state = filesSelector.clipboardState(availableComponents),
             text = stringRes(R.string.backup_and_restore__back_up__files_clipboard_history),
+            isSecondaryListItem = false,
             enabled = clipboardAvailable,
+        ) {
+            TriStateCheckbox(
+                state = filesSelector.clipboardState(availableComponents),
+                onClick = null,
+                enabled = clipboardAvailable,
+            )
+        }
+        ComponentRow(
+            BackupComponent.CLIPBOARD_TEXT,
+            R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_text_items,
         )
-
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.CLIPBOARD_TEXT) },
-            checked = filesSelector.isSelected(BackupComponent.CLIPBOARD_TEXT),
-            text = stringRes(R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_text_items),
-            isSecondaryListItem = true,
-            enabled = isAvailable(BackupComponent.CLIPBOARD_TEXT),
+        ComponentRow(
+            BackupComponent.CLIPBOARD_IMAGES,
+            R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_image_items,
         )
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.CLIPBOARD_IMAGES) },
-            checked = filesSelector.isSelected(BackupComponent.CLIPBOARD_IMAGES),
-            text = stringRes(R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_image_items),
-            isSecondaryListItem = true,
-            enabled = isAvailable(BackupComponent.CLIPBOARD_IMAGES),
+        ComponentRow(
+            BackupComponent.CLIPBOARD_VIDEOS,
+            R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_video_items,
         )
-        CheckboxListItem(
-            onClick = { filesSelector.toggle(BackupComponent.CLIPBOARD_VIDEOS) },
-            checked = filesSelector.isSelected(BackupComponent.CLIPBOARD_VIDEOS),
-            text = stringRes(R.string.backup_and_restore__back_up__files_clipboard_history__clipboard_video_items),
-            isSecondaryListItem = true,
-            enabled = isAvailable(BackupComponent.CLIPBOARD_VIDEOS),
-        )
-    }
-}
-
-@Composable
-internal fun CheckboxListItem(
-    onClick: () -> Unit,
-    checked: Boolean,
-    text: String,
-    isSecondaryListItem: Boolean = false,
-    enabled: Boolean = true,
-) {
-    BackupToggleListItem(onClick, text, isSecondaryListItem = isSecondaryListItem, enabled = enabled) {
-        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-    }
-}
-
-@Composable
-internal fun TriStateCheckboxListItem(
-    onClick: () -> Unit,
-    state: ToggleableState,
-    text: String,
-    isSecondaryListItem: Boolean = false,
-    enabled: Boolean = true,
-) {
-    BackupToggleListItem(onClick, text, isSecondaryListItem = isSecondaryListItem, enabled = enabled) {
-        TriStateCheckbox(state = state, onClick = null, enabled = enabled)
     }
 }
 

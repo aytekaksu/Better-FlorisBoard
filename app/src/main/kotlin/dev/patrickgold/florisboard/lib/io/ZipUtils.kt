@@ -519,10 +519,11 @@ object ZipUtils {
         fun result(): List<ZipSourceEntry> = entries.sortedBy(ZipSourceEntry::archivePath)
     }
 
-    private class BoundedOutputStream(
+    internal class BoundedOutputStream(
         private val delegate: OutputStream,
         private val maxBytes: Long,
         private val checkCancelled: () -> Unit,
+        private val skipEmptyWrites: Boolean = false,
     ) : OutputStream() {
         private var writtenBytes = 0L
 
@@ -533,6 +534,7 @@ object ZipUtils {
         }
 
         override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            if (skipEmptyWrites && length == 0) return
             reserve(length)
             delegate.write(bytes, offset, length)
             writtenBytes += length

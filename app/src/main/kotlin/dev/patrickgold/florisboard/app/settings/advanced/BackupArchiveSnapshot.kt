@@ -49,6 +49,15 @@ internal class ArchiveSnapshot internal constructor(internal val path: Path, val
     override fun toString(): String = "ArchiveSnapshot(size=$size)"
 }
 
+/** Only for private staging files. The final ZIP still requires an atomic move. */
+internal fun publishStagedFile(partial: Path, destination: Path) {
+    try {
+        Files.move(partial, destination, StandardCopyOption.ATOMIC_MOVE)
+    } catch (_: AtomicMoveNotSupportedException) {
+        Files.move(partial, destination)
+    }
+}
+
 /**
  * Copies a selected document exactly once into a private immutable snapshot.
  *
@@ -126,7 +135,7 @@ internal object BackupArchiveSnapshot {
                 ownsPartial = true
             }
                 ?: return ArchiveSnapshotResult.Invalid(ArchiveSnapshotFailure.ARCHIVE_TOO_LARGE)
-            publish(partial, destination)
+            publishStagedFile(partial, destination)
             ownsPartial = false
             ArchiveSnapshotResult.Valid(ArchiveSnapshot(destination, copiedBytes))
         } catch (error: CancellationException) {
@@ -169,14 +178,6 @@ internal object BackupArchiveSnapshot {
             }
             output.force(true)
             return total
-        }
-    }
-
-    private fun publish(partial: Path, destination: Path) {
-        try {
-            Files.move(partial, destination, StandardCopyOption.ATOMIC_MOVE)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(partial, destination)
         }
     }
 
