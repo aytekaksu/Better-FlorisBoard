@@ -413,6 +413,26 @@ class EditorKeyboardStateAndroidTest {
     }
 
     @Test
+    fun cursorAndSelectionDragMoveByWholeGraphemesInBothDirections() {
+        val (editor, connection) = newDirectionalEditor("a🙂e\u0301b", EditorRange(1, 3))
+        instrumentation.runOnMainSync {
+            assertTrue(editor.moveCursorBy(1))
+            assertEquals(EditorRange.cursor(3), connection.currentSelection)
+            assertTrue(editor.moveCursorBy(-1))
+            assertEquals(EditorRange.cursor(1), connection.currentSelection)
+            assertTrue(editor.moveCursorBy(2))
+            assertEquals(EditorRange.cursor(5), connection.currentSelection)
+
+            val start = requireNotNull(SelectionDragState.create(connection.currentSelection, initialSteps = -1))
+            val drag = requireNotNull(editor.moveSelectionBy(start, -1))
+            assertEquals(EditorRange(3, 5), connection.currentSelection)
+            requireNotNull(editor.moveSelectionBy(drag, 1))
+            assertEquals(EditorRange.cursor(5), connection.currentSelection)
+            assertEquals(connection.currentSelection, editor.activeContent.selection)
+        }
+    }
+
+    @Test
     fun directionalCharacterDeletionStagesTheActualCursorAndKeepsTheNextInputInSync() {
         for ((cursor, backwards, expectedDelete, expectedStage) in listOf(
             DeleteCase(3, true, 2 to 0, EditorRange.cursor(1)),
