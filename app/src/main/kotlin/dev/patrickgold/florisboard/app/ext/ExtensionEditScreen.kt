@@ -65,6 +65,7 @@ import dev.patrickgold.florisboard.ime.theme.ThemeManager
 import dev.patrickgold.florisboard.lib.ValidationResult
 import dev.patrickgold.florisboard.lib.cache.CacheManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.florisboard.lib.compose.FlorisScreenScope
 import dev.patrickgold.florisboard.lib.compose.FlorisUnsavedChangesDialog
 import dev.patrickgold.florisboard.lib.compose.Validation
 import dev.patrickgold.florisboard.lib.devtools.flogError
@@ -184,6 +185,24 @@ sealed interface ThemeEditorAction {
 
     data class EditTheme(val editor: ThemeExtensionComponentEditor) : ThemeEditorAction {
         internal var propertyEditSession by mutableStateOf<ThemePropertyEditSession?>(null)
+    }
+}
+
+private fun FlorisScreenScope.editorActions(
+    @StringRes label: Int,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+    icon: ImageVector = Icons.Default.Close,
+    enabled: () -> Boolean = { true },
+    canConfirm: () -> Boolean = { true },
+) {
+    navigationIcon { FlorisIconButton(onClick = onCancel, enabled = enabled(), icon = icon) }
+    bottomBar {
+        FlorisButtonBar {
+            ButtonBarSpacer()
+            ButtonBarTextButton(stringRes(R.string.action__cancel), enabled(), onCancel)
+            ButtonBarButton(stringRes(label), enabled() && canConfirm(), onConfirm)
+        }
     }
 }
 
@@ -563,29 +582,11 @@ private fun EditScreen(
         if (workspace.archiveSaved) popEditorRouteAndScheduleCleanup(afterSave = true)
     }
 
-    navigationIcon {
-        FlorisIconButton(
-            onClick = { handleBackPress() },
-            enabled = !isBusy,
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
-        )
-    }
-
-    bottomBar {
-        FlorisButtonBar {
-            ButtonBarSpacer()
-            ButtonBarTextButton(
-                text = stringRes(R.string.action__cancel),
-                enabled = !isBusy,
-                onClick = { handleBackPress() },
-            )
-            ButtonBarButton(
-                text = stringRes(R.string.action__save),
-                enabled = !isBusy,
-                onClick = { handleSave() },
-            )
-        }
-    }
+    editorActions(
+        R.string.action__save, ::handleBackPress, ::handleSave,
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        enabled = { !isBusy },
+    )
 
     content {
         BackHandler { handleBackPress() }
@@ -843,24 +844,7 @@ private fun ManageMetaDataScreen(
         }
     }
 
-    navigationIcon {
-        FlorisIconButton(
-            onClick = { workspace.currentAction = null },
-            icon = Icons.Default.Close,
-        )
-    }
-
-    bottomBar {
-        FlorisButtonBar {
-            ButtonBarSpacer()
-            ButtonBarTextButton(text = stringRes(R.string.action__cancel)) {
-                workspace.currentAction = null
-            }
-            ButtonBarButton(text = stringRes(R.string.action__apply)) {
-                handleApply()
-            }
-        }
-    }
+    editorActions(R.string.action__apply, { workspace.currentAction = null }, ::handleApply)
 
     content {
         BackHandler {
@@ -1046,31 +1030,11 @@ private fun CreateThemeScreen(
         CreateFrom.EXISTING -> components.containsKey(selectedComponentName)
     }
 
-    navigationIcon {
-        FlorisIconButton(
-            onClick = { workspace.currentAction = null },
-            enabled = !isCreating,
-            icon = Icons.Default.Close,
-        )
-    }
-
-    bottomBar {
-        FlorisButtonBar {
-            ButtonBarSpacer()
-            ButtonBarTextButton(
-                text = stringRes(R.string.action__cancel),
-                enabled = !isCreating,
-            ) {
-                workspace.currentAction = null
-            }
-            ButtonBarButton(
-                text = stringRes(R.string.action__create),
-                enabled = !isCreating && hasSufficientInfoForCreating(),
-            ) {
-                handleCreate()
-            }
-        }
-    }
+    editorActions(
+        R.string.action__create, { workspace.currentAction = null }, ::handleCreate,
+        enabled = { !isCreating },
+        canConfirm = ::hasSufficientInfoForCreating,
+    )
 
     content {
         BackHandler {

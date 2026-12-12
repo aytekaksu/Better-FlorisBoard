@@ -66,7 +66,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -106,21 +105,14 @@ import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
 
-private val EmojiCategoryValues = EmojiCategory.entries
 private val EmojiBaseWidth = 42.dp
 private val EmojiDefaultFontSize = 22.sp
 
 internal fun visibleEmojiCategories(historyEnabled: Boolean): List<EmojiCategory> =
-    if (historyEnabled) EmojiCategoryValues else EmojiCategoryValues.drop(1)
+    if (historyEnabled) EmojiCategory.entries else EmojiCategory.entries.drop(1)
 
-private val VariantsTriangleShapeLtr = GenericShape { size, _ ->
-    moveTo(x = size.width, y = 0f)
-    lineTo(x = size.width, y = size.height)
-    lineTo(x = 0f, y = size.height)
-}
-
-private val VariantsTriangleShapeRtl = GenericShape { size, _ ->
-    moveTo(x = 0f, y = 0f)
+private val VariantsTriangleShape = GenericShape { size, direction ->
+    moveTo(x = if (direction == LayoutDirection.Ltr) size.width else 0f, y = 0f)
     lineTo(x = size.width, y = size.height)
     lineTo(x = 0f, y = size.height)
 }
@@ -172,23 +164,13 @@ fun EmojiPaletteView(
     val emojiHistoryEnabled by prefs.emoji.historyEnabled.collectAsState()
     val visibleCategories = remember(emojiHistoryEnabled) { visibleEmojiCategories(emojiHistoryEnabled) }
 
-    var activeCategory by remember(emojiHistoryEnabled) {
-        if (emojiHistoryEnabled) {
-            mutableStateOf(EmojiCategory.RECENTLY_USED)
-        } else {
-            mutableStateOf(EmojiCategory.SMILEYS_EMOTION)
-        }
-    }
+    var activeCategory by remember(visibleCategories) { mutableStateOf(visibleCategories.first()) }
+    val pagerState = rememberPagerState(pageCount = { visibleCategories.size })
     var recentlyUsedVersion by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
     @Composable
-    fun GridHeader(text: String) {
-        SnyggText(
-            elementName = FlorisImeUi.MediaEmojiSubheader.elementName,
-            text = text,
-        )
-    }
+    fun GridHeader(text: String) = SnyggText(elementName = FlorisImeUi.MediaEmojiSubheader.elementName, text = text)
 
     @Composable
     fun EmojiKeyWrapper(
@@ -205,21 +187,14 @@ fun EmojiPaletteView(
             isRecent = isRecent,
             onEmojiInput = { emoji ->
                 keyboardManager.inputEventDispatcher.sendDownUp(emoji)
-                scope.launch {
-                    EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
-                }
+                scope.launch { EmojiHistoryHelper.markEmojiUsed(prefs, emoji) }
             },
-            onHistoryAction = {
-                recentlyUsedVersion++
-            },
+            onHistoryAction = { recentlyUsedVersion++ },
         )
     }
 
     @Composable
-    fun EmojiCategoriesTabRow(
-        activeCategory: EmojiCategory,
-        onCategoryChange: (EmojiCategory) -> Unit,
-    ) {
+    fun EmojiCategoriesTabRow() {
         val inputFeedbackController = LocalInputFeedbackController.current
         val selectedTabIndex = visibleCategories.indexOf(activeCategory)
         val style = rememberSnyggThemeQuery(FlorisImeUi.MediaEmojiTab.elementName)
@@ -243,15 +218,17 @@ fun EmojiPaletteView(
             },
         ) {
             for (category in visibleCategories) {
+                val selected = activeCategory == category
                 Tab(
                     onClick = {
                         inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
-                        onCategoryChange(category)
+                        activeCategory = category
+                        scope.launch { pagerState.animateScrollToPage(visibleCategories.indexOf(activeCategory)) }
                     },
-                    selected = activeCategory == category,
+                    selected = selected,
                     icon = { SnyggIcon(
                         elementName = FlorisImeUi.MediaEmojiTab.elementName,
-                        selector = if (activeCategory == category) SnyggSelector.FOCUS else SnyggSelector.NONE,
+                        selector = if (selected) SnyggSelector.FOCUS else SnyggSelector.NONE,
                         modifier = Modifier.size(ButtonDefaults.IconSize),
                         imageVector = category.icon(),
                     ) },
@@ -260,25 +237,10 @@ fun EmojiPaletteView(
         }
     }
 
-    Column(
-        modifier = modifier
-    ) {
-        val pagerState = rememberPagerState(
-            pageCount = { visibleCategories.size }
-        )
+    Column(modifier = modifier) {
+        LaunchedEffect(emojiHistoryEnabled) { pagerState.animateScrollToPage(0) }
 
-        // Reset the pager to the first page when emojiHistory is enabled
-        LaunchedEffect(emojiHistoryEnabled) {
-            pagerState.animateScrollToPage(0)
-        }
-
-        EmojiCategoriesTabRow(
-            activeCategory = activeCategory,
-            onCategoryChange = { category ->
-                activeCategory = category
-                scope.launch { pagerState.animateScrollToPage(visibleCategories.indexOf(activeCategory)) }
-            },
-        )
+        EmojiCategoriesTabRow()
         HorizontalPager(pagerState, beyondViewportPageCount = 1) { page ->
             // Every page needs its own lazyGridState in order to scroll correctly
             val lazyGridState = rememberLazyGridState()
@@ -349,11 +311,7 @@ fun EmojiPaletteView(
                                 EmojiKeyWrapper(remember(emoji) { EmojiSet(listOf(emoji)) }, isRecent = true)
                             }
                         }
-                        if (catalog.isNotEmpty()) {
-                            items(catalog) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet)
-                            }
-                        }
+                        items(catalog) { EmojiKeyWrapper(it) }
                     }
                 }
             }
@@ -404,16 +362,12 @@ private fun EmojiKey(
         )
         if (hasPopup) {
             val style = rememberSnyggThemeQuery(FlorisImeUi.MediaEmojiKeyPopupExtendedIndicator.elementName)
-            val shape = when (LocalLayoutDirection.current) {
-                LayoutDirection.Ltr -> VariantsTriangleShapeLtr
-                LayoutDirection.Rtl -> VariantsTriangleShapeRtl
-            }
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .offset(x = (-4).dp, y = (-4).dp)
                     .size(4.dp)
-                    .background(style.foreground(), shape),
+                    .background(style.foreground(), VariantsTriangleShape),
             )
         }
 
@@ -426,9 +380,7 @@ private fun EmojiKey(
                     onHistoryAction()
                     showVariantsBox = false
                 },
-                onDismiss = {
-                    showVariantsBox = false
-                },
+                onDismiss = { showVariantsBox = false },
             )
         } else if (showVariantsBox) {
             EmojiVariationsPopup(
@@ -439,9 +391,7 @@ private fun EmojiKey(
                     onEmojiInput(emoji)
                     showVariantsBox = false
                 },
-                onDismiss = {
-                    showVariantsBox = false
-                },
+                onDismiss = { showVariantsBox = false },
             )
         }
     }
@@ -517,8 +467,10 @@ private fun EmojiHistoryPopup(
     onHistoryAction: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val prefs by FlorisPreferenceStore
+    // Dismissal must not cancel an accepted action, but hidden keys need no preference collectors.
     val scope = rememberCoroutineScope()
+    if (!visible) return
+    val prefs by FlorisPreferenceStore
     val emojiKeyHeight = FlorisImeSizing.smartbarHeight
     val context = LocalContext.current
     val pinnedUS by prefs.emoji.historyPinnedUpdateStrategy.collectAsState()
@@ -548,46 +500,37 @@ private fun EmojiHistoryPopup(
         }
     }
 
-    if (visible) {
-        Popup(
-            alignment = Alignment.TopCenter,
-            offset = with(LocalDensity.current) {
-                IntOffset(x = 0, y = (-emojiKeyHeight).toPx().toInt())
-            },
-            onDismissRequest = onDismiss,
+    Popup(
+        alignment = Alignment.TopCenter,
+        offset = with(LocalDensity.current) {
+            IntOffset(x = 0, y = (-emojiKeyHeight).toPx().toInt())
+        },
+        onDismissRequest = onDismiss,
+    ) {
+        SnyggRow(
+            elementName = FlorisImeUi.MediaEmojiKeyPopupBox.elementName,
+            modifier = Modifier.widthIn(max = EmojiBaseWidth * 6),
         ) {
-            SnyggRow(
-                elementName = FlorisImeUi.MediaEmojiKeyPopupBox.elementName,
-                modifier = Modifier
-                    .widthIn(max = EmojiBaseWidth * 6),
-            ) {
-                key(isCurrentlyPinned) {
-                    Action(icon = Icons.Outlined.PushPin) {
-                        if (isCurrentlyPinned) {
-                            EmojiHistoryHelper.unpinEmoji(prefs, emoji)
-                        } else {
-                            EmojiHistoryHelper.pinEmoji(prefs, emoji)
-                        }
+            key(isCurrentlyPinned) {
+                Action(icon = Icons.Outlined.PushPin) {
+                    if (isCurrentlyPinned) {
+                        EmojiHistoryHelper.unpinEmoji(prefs, emoji)
+                    } else {
+                        EmojiHistoryHelper.pinEmoji(prefs, emoji)
                     }
                 }
-                if (showMoves) {
-                    Action(icon = Icons.AutoMirrored.Default.KeyboardArrowLeft) {
-                        EmojiHistoryHelper.moveEmoji(prefs, emoji, -1)
-                    }
-                    Action(icon = Icons.AutoMirrored.Default.KeyboardArrowRight) {
-                        EmojiHistoryHelper.moveEmoji(prefs, emoji, 1)
-                    }
+            }
+            if (showMoves) {
+                Action(icon = Icons.AutoMirrored.Default.KeyboardArrowLeft) {
+                    EmojiHistoryHelper.moveEmoji(prefs, emoji, -1)
                 }
-                Action(
-                    icon = Icons.Outlined.Delete,
-                    action = {
-                        EmojiHistoryHelper.removeEmoji(prefs, emoji)
-                        context.showShortToast(
-                            R.string.emoji__history__removal_success_message,
-                            "emoji" to emoji.value,
-                        )
-                    },
-                )
+                Action(icon = Icons.AutoMirrored.Default.KeyboardArrowRight) {
+                    EmojiHistoryHelper.moveEmoji(prefs, emoji, 1)
+                }
+            }
+            Action(icon = Icons.Outlined.Delete) {
+                EmojiHistoryHelper.removeEmoji(prefs, emoji)
+                context.showShortToast(R.string.emoji__history__removal_success_message, "emoji" to emoji.value)
             }
         }
     }
