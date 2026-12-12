@@ -32,26 +32,26 @@ class ClipboardMediaPasteLeaseAndroidTest {
     fun resolvedGraceLeaseAllowsImmediateRepeatPaste() {
         val media = requireNotNull(OwnedClipboardMediaUri.create(1L, ItemType.IMAGE))
         val registry = ClipboardMediaPasteLeaseRegistry()
-        val first = requireNotNull(
-            (registry.acquireForPaste(media) as? ClipboardMediaPasteLeaseAcquisition.Acquired)
-                ?.lease,
-        )
+        fun acquire() = (registry.acquireForPaste(media) as ClipboardMediaPasteLeaseAcquisition.Acquired).lease
 
-        assertTrue(
-            registry.acquireForPaste(media) ===
-                ClipboardMediaPasteLeaseAcquisition.Busy,
-        )
+        val first = acquire()
+        assertTrue(registry.acquireForPaste(media) === ClipboardMediaPasteLeaseAcquisition.Busy)
         first.renew()
-        val second = requireNotNull(
-            (registry.acquireForPaste(media) as? ClipboardMediaPasteLeaseAcquisition.Acquired)
-                ?.lease,
-        )
+        val second = acquire()
         assertFalse(registry.reserveDeletion(media))
 
         first.close()
+        first.renew()
+        assertTrue(registry.acquireForPaste(media) === ClipboardMediaPasteLeaseAcquisition.Busy)
         second.close()
         assertTrue(registry.reserveDeletion(media))
+        assertTrue(registry.acquireForPaste(media) === ClipboardMediaPasteLeaseAcquisition.Rejected)
         registry.releaseDeletion(media)
+
+        val stale = acquire()
+        registry.clear()
+        stale.renew()
+        assertTrue(registry.activeMedia().isEmpty())
     }
 
     @Test

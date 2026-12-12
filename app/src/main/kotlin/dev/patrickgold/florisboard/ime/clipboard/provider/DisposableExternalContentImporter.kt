@@ -86,26 +86,13 @@ internal class DisposableExternalContentImporter(
             requestedMaximumBytes = maximumBytes,
             requestedMinimumBytes = minimumBytes,
         )
-        val future = FutureTask(task)
-        task.future = future
         if (!admit(task)) return null
-        return stageAdmittedTask(task, future, externalCancellation)
-    }
-
-    private fun stageAdmittedTask(
-        task: StageTask,
-        future: FutureTask<StagedExternalContent>,
-        externalCancellation: CancellationSignal?,
-    ): StagedExternalContent? {
         if (closed.get()) {
             releaseUnstartedTask(task)
             return null
         }
-        try {
-            val cancellationRegistered =
-                registerExternalCancellation(externalCancellation, task)
-            val started = cancellationRegistered && startTask(task, future)
-            return if (started) awaitTask(task, future) else null
+        return try {
+            if (registerExternalCancellation(externalCancellation, task) && startTask(task)) awaitTask(task) else null
         } finally {
             clearExternalCancellation(externalCancellation)
         }
@@ -128,11 +115,12 @@ internal class DisposableExternalContentImporter(
         }
     }
 
-    private fun startTask(task: StageTask, future: FutureTask<StagedExternalContent>): Boolean = try {
+    private fun startTask(task: StageTask): Boolean = try {
         executor.execute {
             try {
-                future.run()
+                task.future.run()
             } finally {
+                // A cancelled future can finish before its producer exits.
                 task.markReleased()
             }
         }
@@ -148,12 +136,12 @@ internal class DisposableExternalContentImporter(
         task.markReleased()
     }
 
-    private fun awaitTask(task: StageTask, future: FutureTask<StagedExternalContent>): StagedExternalContent? {
+    private fun awaitTask(task: StageTask): StagedExternalContent? {
         val remainingMs =
             task.deadlineElapsedRealtimeMs - SystemClock.elapsedRealtime()
         if (remainingMs <= 0L) return task.abandonAndAwait()
         return try {
-            val staged = future.get(remainingMs, TimeUnit.MILLISECONDS)
+            val staged = task.future.get(remainingMs, TimeUnit.MILLISECONDS)
             if (task.claim()) {
                 activeTask.compareAndSet(task, null)
                 staged
@@ -218,7 +206,7 @@ internal class DisposableExternalContentImporter(
         private val runnerLock = Any()
         private var runner: Thread? = null
 
-        lateinit var future: FutureTask<StagedExternalContent>
+        val future = FutureTask(this)
 
         override fun call(): StagedExternalContent {
             val currentThread = Thread.currentThread()
@@ -312,9 +300,7 @@ internal class DisposableExternalContentImporter(
         }
 
         private fun cancelWork() {
-            if (::future.isInitialized) {
-                future.cancel(false)
-            }
+            future.cancel(false)
             try {
                 cleanupExecutor.execute {
                     cancelRemoteSession(remoteSession.get())
@@ -378,12 +364,7 @@ internal class DisposableExternalContentImporter(
                 )
                 activeResource.set(destination)
                 val result = try {
-                    importInWorker(
-                        sourceUri = sourceUri,
-                        destination = destination,
-                        minimumBytes = requestedMinimumBytes,
-                        maximumBytes = maximumBytes,
-                    )
+                    importInWorker(sourceUri, destination, maximumBytes)
                 } finally {
                     closeActiveResource()
                 }
@@ -412,42 +393,25 @@ internal class DisposableExternalContentImporter(
         private fun importInWorker(
             sourceUri: String,
             destination: ParcelFileDescriptor,
-            minimumBytes: Long,
             maximumBytes: Long,
         ): Wire.ImportResult {
             val session = registerRemoteSession()
-            var completed = false
-            var workerDied = false
+            var needsCancellation = true
             try {
                 val admission = admitWorker(session)
                 try {
-                    startWorker(
-                        admission = admission,
-                        session = session,
-                        sourceUri = sourceUri,
-                        destination = destination,
-                        minimumBytes = minimumBytes,
-                        maximumBytes = maximumBytes,
-                    )
-                    val result = pollWorker(
-                        admission = admission,
-                        session = session,
-                        minimumBytes = minimumBytes,
-                        maximumBytes = maximumBytes,
-                    )
-                    completed = true
+                    val result = admission.stageAndPoll(sourceUri, destination, maximumBytes)
+                    needsCancellation = false
                     return result
                 } catch (error: WorkerTerminatedException) {
-                    workerDied = true
+                    needsCancellation = false
                     throw error
                 } finally {
                     admission.client.close()
                 }
             } finally {
                 remoteSession.compareAndSet(session, null)
-                if (!completed && !workerDied) {
-                    cancelRemoteSession(session)
-                }
+                if (needsCancellation) cancelRemoteSession(session)
             }
         }
 
@@ -460,8 +424,7 @@ internal class DisposableExternalContentImporter(
         }
 
         private fun admitWorker(session: RemoteImportSession): WorkerAdmission {
-            var admission: WorkerAdmission? = null
-            while (admission == null) {
+            while (true) {
                 ensureRunning()
                 requireWorkerTimeRemaining()
                 val client = acquireWorkerClient()
@@ -471,17 +434,15 @@ internal class DisposableExternalContentImporter(
                     val generation = beginWorker(client, session.requestToken)
                     if (generation != null) {
                         session.generation.set(generation)
-                        admission = WorkerAdmission(client, generation)
+                        val admission = WorkerAdmission(client, session.requestToken, generation)
                         retainClient = true
+                        return admission
                     }
                 } finally {
                     if (!retainClient) client.close()
                 }
-                if (admission == null) {
-                    awaitWorkerRetry(deadlineElapsedRealtimeMs)
-                }
+                awaitWorkerRetry(deadlineElapsedRealtimeMs)
             }
-            return requireNotNull(admission)
         }
 
         // Only a busy or disconnected worker can be retried before admission.
@@ -496,66 +457,33 @@ internal class DisposableExternalContentImporter(
             return result.generation ?: workerRejectedRequest()
         }
 
-        private fun startWorker(
-            admission: WorkerAdmission,
-            session: RemoteImportSession,
+        private fun WorkerAdmission.stageAndPoll(
             sourceUri: String,
             destination: ParcelFileDescriptor,
-            minimumBytes: Long,
-            maximumBytes: Long,
-        ) {
-            ensureRunning()
-            val started = callActiveWorker(
-                client = admission.client,
-                method = Wire.METHOD_STAGE,
-                requestToken = session.requestToken,
-                request = Wire.stageRequest(
-                    generation = admission.generation,
-                    sourceUri = sourceUri,
-                    destination = destination,
-                    minimumBytes = minimumBytes,
-                    maximumBytes = maximumBytes,
-                ),
-            )
-            Wire.readStageResponse(started, admission.generation)
-        }
-
-        private fun pollWorker(
-            admission: WorkerAdmission,
-            session: RemoteImportSession,
-            minimumBytes: Long,
             maximumBytes: Long,
         ): Wire.ImportResult {
-            var result: Wire.ImportResult? = null
-            while (result == null) {
+            ensureRunning()
+            val stage = Wire.stageRequest(
+                generation = generation,
+                sourceUri = sourceUri,
+                destination = destination,
+                minimumBytes = requestedMinimumBytes,
+                maximumBytes = maximumBytes,
+            )
+            Wire.readStageResponse(request(Wire.METHOD_STAGE, stage), generation)
+
+            while (true) {
                 ensureRunning()
                 awaitWorkerRetry(deadlineElapsedRealtimeMs)
                 requireWorkerTimeRemaining()
-                val polled = callActiveWorker(
-                    client = admission.client,
-                    method = Wire.METHOD_POLL,
-                    requestToken = session.requestToken,
-                    request = Wire.generationRequest(admission.generation),
-                )
-                result = Wire.readPollResponse(
-                    bundle = polled,
-                    expectedGeneration = admission.generation,
-                    minimumBytes = minimumBytes,
+                val result = Wire.readPollResponse(
+                    bundle = request(Wire.METHOD_POLL, Wire.generationRequest(generation)),
+                    expectedGeneration = generation,
+                    minimumBytes = requestedMinimumBytes,
                     maximumBytes = maximumBytes,
                 )
+                if (result != null) return result
             }
-            return result
-        }
-
-        private fun callActiveWorker(
-            client: ContentProviderClient,
-            method: String,
-            requestToken: String,
-            request: Bundle,
-        ): Bundle = try {
-            client.call(method, requestToken, request) ?: workerUnavailable()
-        } catch (_: RemoteException) {
-            throw WorkerTerminatedException()
         }
 
         private fun requireIsolatedWorker(client: ContentProviderClient) {
@@ -643,7 +571,17 @@ internal class DisposableExternalContentImporter(
         val generation = AtomicReference<String?>()
     }
 
-    private class WorkerAdmission(val client: ContentProviderClient, val generation: String)
+    private class WorkerAdmission(
+        val client: ContentProviderClient,
+        private val requestToken: String,
+        val generation: String,
+    ) {
+        fun request(method: String, payload: Bundle): Bundle = try {
+            client.call(method, requestToken, payload) ?: workerUnavailable()
+        } catch (_: RemoteException) {
+            throw WorkerTerminatedException()
+        }
+    }
 
     private class WorkerTerminatedException : IOException("Clipboard import worker terminated.")
 
