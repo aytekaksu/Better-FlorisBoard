@@ -183,110 +183,77 @@ class CacheManager(context: Context) {
         if (uriList.size !in 1..MaxImportFiles) {
             throw ExtensionImportException()
         }
-        val workspace = try {
-            importer.new()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: InterruptedException) {
-            throw error
-        } catch (_: Exception) {
-            throw ExtensionImportException()
-        }
-        var completed = false
+        var pending: ImporterWorkspace? = null
         try {
-            val importBudget = ExtensionImportBudget()
-            workspace.inputFileInfos = buildList {
-                for (uri in uriList) {
-                    importBudget.beginInput().use { admission ->
-                        requireImportStorage(workspace.dir, MaxImportSourceSize)
-                        val sourceLimit = minOf(
-                            MaxImportSourceSize,
-                            admission.remainingSourceBytes(),
-                        )
-                        if (sourceLimit <= 0L) throw ExtensionImportLimitException()
-                        extensionSourceImporter.stage(
-                            source = uri,
-                            maximumBytes = sourceLimit,
-                            minimumBytes = 0L,
-                        ).useForExtensionImport { staged ->
-                            val file = workspace.inputDir.subFile("${UUID.randomUUID()}.flex")
-                            val displayLabel = sanitizeImportDisplayLabel(staged.displayName)
-                            val actualSize = staged.byteCount
-                            val sourceMimeType = staged.sourceMimeType
-                            Files.move(staged.path, file.toPath())
-                            admission.addSourceBytes(actualSize.toInt())
-                            requireImportStorage(
-                                workspace.dir,
-                                BoundedExtensionArchive.DefaultLimits.maxExpandedBytes,
-                            )
-                            val stagingDir = workspace.outputDir.subDir(file.nameWithoutExtension)
-                            val stagedExtension = try {
-                                val extension = BoundedExtensionArchive.extractAfterInspectingText(
-                                    source = file.toPath(),
-                                    destination = stagingDir.toPath(),
-                                    relativePath = ExtensionDefaults.MANIFEST_FILE_NAME,
-                                    maxTextBytes = MaxManifestSize,
-                                    admission = admission,
-                                ) { manifestJson ->
-                                    decodeExtensionManifest(manifestJson)
-                                        .getOrThrow()
-                                        .also {
-                                            check(it.validateForImport().isValid) {
-                                                "Extension manifest is invalid."
-                                            }
-                                        }
-                                    }
-                                ensureImportThreadActive()
-                                StagedExtension(extension, stagingDir)
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: InterruptedException) {
-                                throw error
-                            } catch (error: ExtensionImportLimitException) {
-                                throw error
-                            } catch (_: Exception) {
-                                null
-                            }
-                            ensureImportThreadActive()
-                            if (stagedExtension == null) {
-                                removeRejectedImport(file, stagingDir)
-                                admission.commitAttempt()
-                            } else {
-                                admission.commit()
-                            }
-                            add(
-                                FileInfo(
-                                    file,
-                                    displayLabel,
-                                    when (sourceMimeType) {
-                                        "application/zip", "application/octet-stream" ->
-                                            "application/vnd.florisboard.extension+zip"
-                                        else -> sourceMimeType
-                                    },
-                                    actualSize,
-                                    stagedExtension,
-                                ),
-                            )
-                        }
-                    }
-                }
+            val workspace = importer.new().also { pending = it }
+            val budget = ExtensionImportBudget()
+            workspace.inputFileInfos = buildList(uriList.size) {
+                for (uri in uriList) add(budget.beginInput().use { stageImportInput(workspace, uri, it) })
             }
-            completed = true
+            pending = null
             return workspace
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: InterruptedException) {
-            throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            if (error is CancellationException || error is InterruptedException) throw error
             throw ExtensionImportException()
         } finally {
-            if (!completed) {
+            pending?.let { workspace ->
                 if (runCatching { workspace.close() }.isFailure) {
                     flogError { "Partial import workspace cleanup failed." }
                     queueFailedImporterCleanup(workspace)
                 }
             }
         }
+    }
+
+    private fun stageImportInput(
+        workspace: ImporterWorkspace,
+        uri: Uri,
+        admission: ExtensionImportBudget.Admission,
+    ): FileInfo {
+        requireImportStorage(workspace.dir, MaxImportSourceSize)
+        val sourceLimit = minOf(MaxImportSourceSize, admission.remainingSourceBytes())
+        if (sourceLimit <= 0L) throw ExtensionImportLimitException()
+        return extensionSourceImporter.stage(uri, maximumBytes = sourceLimit, minimumBytes = 0L)
+            .useForExtensionImport { staged ->
+                val file = workspace.inputDir.subFile("${UUID.randomUUID()}.flex")
+                val displayLabel = sanitizeImportDisplayLabel(staged.displayName)
+                val mimeType = when (val fromProvider = staged.sourceMimeType) {
+                    "application/zip", "application/octet-stream" -> "application/vnd.florisboard.extension+zip"
+                    else -> fromProvider
+                }
+                Files.move(staged.path, file.toPath())
+                admission.addSourceBytes(staged.byteCount.toInt())
+                requireImportStorage(workspace.dir, BoundedExtensionArchive.DefaultLimits.maxExpandedBytes)
+                val stagingDir = workspace.outputDir.subDir(file.nameWithoutExtension)
+                val stagedExtension = try {
+                    val extension = BoundedExtensionArchive.extractAfterInspectingText(
+                        source = file.toPath(),
+                        destination = stagingDir.toPath(),
+                        relativePath = ExtensionDefaults.MANIFEST_FILE_NAME,
+                        maxTextBytes = MaxManifestSize,
+                        admission = admission,
+                    ) { json ->
+                        decodeExtensionManifest(json).getOrThrow().also {
+                            check(it.validateForImport().isValid) { "Extension manifest is invalid." }
+                        }
+                    }
+                    ensureImportThreadActive()
+                    StagedExtension(extension, stagingDir)
+                } catch (error: Exception) {
+                    when (error) {
+                        is CancellationException, is InterruptedException, is ExtensionImportLimitException -> throw error
+                        else -> null
+                    }
+                }
+                ensureImportThreadActive()
+                if (stagedExtension == null) {
+                    removeRejectedImport(file, stagingDir)
+                    admission.commitAttempt()
+                } else {
+                    admission.commit()
+                }
+                FileInfo(file, displayLabel, mimeType, staged.byteCount, stagedExtension)
+            }
     }
 
     open inner class WorkspacesContainer<T : Workspace> internal constructor(
@@ -328,10 +295,12 @@ class CacheManager(context: Context) {
 
     abstract inner class Workspace(val uuid: String, private val container: WorkspacesContainer<*>) : Closeable {
         val dir: FsDir = container.dir.subDir(uuid)
+        protected abstract val directoriesToCreate: List<FsDir>
         private var cleanupComplete = false
 
-        open fun mkdirs() {
+        fun mkdirs() {
             createWorkspaceDirectory(dir)
+            directoriesToCreate.forEach(::createWorkspaceDirectory)
         }
 
         fun isOpen() = dir.exists()
@@ -377,6 +346,7 @@ class CacheManager(context: Context) {
 
         val inputDir: FsDir = dir.subDir(InputDirName)
         val outputDir: FsDir = dir.subDir(OutputDirName)
+        override val directoriesToCreate get() = listOf(inputDir, outputDir)
 
         internal var inputFileInfos = emptyList<FileInfo>()
 
@@ -387,16 +357,12 @@ class CacheManager(context: Context) {
 
         suspend fun retire() = retirement.retire()
 
-        override fun mkdirs() {
-            super.mkdirs()
-            createWorkspaceDirectory(inputDir)
-            createWorkspaceDirectory(outputDir)
-        }
     }
 
     inner class ThemeEditorWorkspace(uuid: String) : Workspace(uuid, themeEditor) {
         val extDir: FsDir = dir.subDir("ext")
         val saverDir: FsDir = dir.subDir("saver")
+        override val directoriesToCreate get() = listOf(extDir, saverDir)
         val previewMaterialization = ThemeMaterialization(extDir) { }
 
         var currentAction by mutableStateOf<ThemeEditorAction?>(null)
@@ -409,12 +375,6 @@ class CacheManager(context: Context) {
 
         val isModified get() = version > 0
         val hasEditor get() = this::editor.isInitialized
-
-        override fun mkdirs() {
-            super.mkdirs()
-            createWorkspaceDirectory(extDir)
-            createWorkspaceDirectory(saverDir)
-        }
 
         fun setEditor(editor: ThemeExtensionEditor) {
             check(!hasEditor) { "Theme editor is already initialized." }
@@ -429,6 +389,7 @@ class CacheManager(context: Context) {
     inner class BackupAndRestoreWorkspace(uuid: String) : Workspace(uuid, backupAndRestore) {
         val inputDir: FsDir = dir.subDir(InputDirName)
         val outputDir: FsDir = dir.subDir(OutputDirName)
+        override val directoriesToCreate get() = listOf(inputDir, outputDir)
 
         lateinit var zipFile: FsFile
         internal lateinit var metadata: BackupArchive.Metadata
@@ -478,12 +439,6 @@ class CacheManager(context: Context) {
             workspaceFailure?.let { error ->
                 flogError { "Backup workspace cleanup failed: failureClass=${error.javaClass.simpleName}" }
             }
-        }
-
-        override fun mkdirs() {
-            super.mkdirs()
-            createWorkspaceDirectory(inputDir)
-            createWorkspaceDirectory(outputDir)
         }
 
         override fun close() {

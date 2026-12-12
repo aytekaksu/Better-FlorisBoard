@@ -18,7 +18,6 @@ import java.nio.channels.ClosedByInterruptException
 import java.nio.channels.FileChannel
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -79,11 +78,7 @@ internal object BoundedExtensionArchive {
     fun <T> protect(block: () -> T): T = failClosed(block)
 
     fun extract(source: Path, destination: Path, limits: Limits = DefaultLimits) = failClosed {
-        withArchive(source, limits) { zipFile, archive ->
-            publishDirectory(destination) { staging ->
-                extractValidated(zipFile, archive, staging, limits)
-            }
-        }
+        withArchive(source, limits) { it.extractTo(destination) }
     }
 
     /**
@@ -103,50 +98,26 @@ internal object BoundedExtensionArchive {
         val limits = DefaultLimits
         rejectUnless(maxTextBytes in 0L..limits.maxReadBytes)
         val validatedPath = validatePath(relativePath, EntryKind.FILE, limits)
-        withArchive(source, limits) { zipFile, archive ->
-            admission.reserveArchive(
-                expandedBytes = archive.expandedBytes,
-                entries = archive.entries.size,
-            )
-            val inspected = inspect(
-                readValidatedText(
-                    zipFile = zipFile,
-                    archive = archive,
-                    validatedPath = validatedPath,
-                    maxReadBytes = maxTextBytes,
-                ),
-            )
+        withArchive(source, limits) { archive ->
+            admission.reserveArchive(expandedBytes = archive.expandedBytes, entries = archive.entries.size)
+            val inspected = inspect(archive.readText(validatedPath, maxTextBytes))
             ensureNotInterrupted()
-            publishDirectory(destination) { staging ->
-                extractValidated(zipFile, archive, staging, limits)
-            }
+            archive.extractTo(destination)
             inspected
         }
     }
 
     fun readText(source: Path, relativePath: String, limits: Limits = DefaultLimits): String = failClosed {
         val validatedPath = validatePath(relativePath, EntryKind.FILE, limits)
-        withArchive(source, limits) { zipFile, archive ->
-            readValidatedText(
-                zipFile = zipFile,
-                archive = archive,
-                validatedPath = validatedPath,
-                maxReadBytes = limits.maxReadBytes,
-            )
-        }
+        withArchive(source, limits) { it.readText(validatedPath, limits.maxReadBytes) }
     }
 
     fun readTrustedText(relativePath: String, limits: Limits = DefaultLimits, open: (String) -> InputStream): String =
         failClosed {
             val validatedPath = validatePath(relativePath, EntryKind.FILE, limits)
-            val bytes = ByteArrayOutputStream(READ_BUFFER_BYTES).use { output ->
-                open(validatedPath).use { input ->
-                    copyBounded(input, output, limits.maxReadBytes)
-                }
-                output.toByteArray()
+            readUtf8(READ_BUFFER_BYTES) { output ->
+                open(validatedPath).use { input -> copyBounded(input, output, limits.maxReadBytes) }
             }
-            ensureNotInterrupted()
-            decodeStrictUtf8(bytes)
         }
 
     /**
@@ -157,12 +128,8 @@ internal object BoundedExtensionArchive {
         publishDirectory(destination, populate)
     }
 
-    private fun <T> withArchive(source: Path, limits: Limits, block: (ZipFile, ValidatedArchive) -> T): T {
-        val sourceAttributes = Files.readAttributes(
-            source,
-            BasicFileAttributes::class.java,
-            LinkOption.NOFOLLOW_LINKS,
-        )
+    private fun <T> withArchive(source: Path, limits: Limits, block: (ValidatedArchive) -> T): T {
+        val sourceAttributes = source.attributesNoFollow()
         rejectUnless(
             !sourceAttributes.isSymbolicLink &&
                 sourceAttributes.isRegularFile &&
@@ -188,16 +155,12 @@ internal object BoundedExtensionArchive {
                 .setUseUnicodeExtraFields(false)
                 .setIgnoreLocalFileHeader(true)
                 .get()
-                .use { zipFile ->
-                    val archive = inspect(zipFile, sourceAttributes.size(), limits)
-                    return block(zipFile, archive)
-                }
+                .use { zipFile -> return block(inspect(zipFile, sourceAttributes.size(), limits)) }
         }
     }
 
     private fun inspect(zipFile: ZipFile, archiveBytes: Long, limits: Limits): ValidatedArchive {
-        val entries = ArrayList<ValidatedEntry>()
-        val byPath = HashMap<String, ValidatedEntry>()
+        val entries = LinkedHashMap<String, ValidatedEntry>()
         val requiredDirectories = HashSet<String>()
         var declaredCompressedBytes = 0L
         var declaredExpandedBytes = 0L
@@ -207,13 +170,13 @@ internal object BoundedExtensionArchive {
             rejectUnless(entries.size < limits.maxEntries)
             val zipEntry = zipEntries.nextElement()
             val validated = validateEntry(zipFile, zipEntry, limits)
-            rejectUnless(byPath.put(validated.path, validated) == null)
+            rejectUnless(entries.put(validated.path, validated) == null)
 
             val segments = validated.path.split('/')
             var parent = ""
             for (index in 0 until segments.lastIndex) {
                 parent = if (parent.isEmpty()) segments[index] else "$parent/${segments[index]}"
-                rejectUnless(byPath[parent]?.kind != EntryKind.FILE)
+                rejectUnless(entries[parent]?.kind != EntryKind.FILE)
                 requiredDirectories += parent
             }
             if (validated.kind == EntryKind.FILE) {
@@ -226,9 +189,8 @@ internal object BoundedExtensionArchive {
             rejectUnless(validated.size <= limits.maxExpandedBytes - declaredExpandedBytes)
             declaredCompressedBytes += validated.compressedSize
             declaredExpandedBytes += validated.size
-            entries += validated
         }
-        return ValidatedArchive(entries, byPath, declaredExpandedBytes)
+        return ValidatedArchive(zipFile, entries, declaredExpandedBytes, limits.maxExpandedBytes)
     }
 
     private fun validateEntry(zipFile: ZipFile, zipEntry: ZipArchiveEntry, limits: Limits): ValidatedEntry {
@@ -262,23 +224,17 @@ internal object BoundedExtensionArchive {
         return ValidatedEntry(zipEntry, path, kind, size, compressedSize, crc)
     }
 
-    private fun readValidatedText(
-        zipFile: ZipFile,
-        archive: ValidatedArchive,
-        validatedPath: String,
-        maxReadBytes: Long,
-    ): String {
-        val entry = archive.byPath[validatedPath] ?: reject()
+    private fun ValidatedArchive.readText(path: String, maxReadBytes: Long): String {
+        val entry = entries[path] ?: throw BoundaryFailure()
         rejectUnless(entry.kind == EntryKind.FILE && entry.size <= maxReadBytes)
-        val bytes = ByteArrayOutputStream(
-            minOf(entry.size, READ_BUFFER_BYTES.toLong()).toInt(),
-        ).use { output ->
-            copyAndVerify(
-                input = zipFile.getInputStream(entry.zipEntry),
-                output = output,
-                entry = entry,
-                expandedBudget = ExpandedBudget(maxReadBytes),
-            )
+        return readUtf8(minOf(entry.size, READ_BUFFER_BYTES.toLong()).toInt()) { output ->
+            ArchiveReader(zipFile, maxReadBytes).copyAndVerify(entry, output)
+        }
+    }
+
+    private inline fun readUtf8(initialSize: Int, write: (OutputStream) -> Unit): String {
+        val bytes = ByteArrayOutputStream(initialSize).use { output ->
+            write(output)
             output.toByteArray()
         }
         ensureNotInterrupted()
@@ -292,21 +248,18 @@ internal object BoundedExtensionArchive {
             maxSegmentBytes = limits.maxSegmentBytes,
             directory = kind == EntryKind.DIRECTORY,
             maxDepth = limits.maxDepth,
-        ) ?: reject()
+        ) ?: throw BoundaryFailure()
         return if (kind == EntryKind.DIRECTORY) rawPath.removeSuffix("/") else rawPath
     }
 
-    private fun extractValidated(zipFile: ZipFile, archive: ValidatedArchive, staging: Path, limits: Limits) {
-        val expandedBudget = ExpandedBudget(limits.maxExpandedBytes)
-        fun copyEntry(entry: ValidatedEntry, output: OutputStream) =
-            copyAndVerify(zipFile.getInputStream(entry.zipEntry), output, entry, expandedBudget)
-
-        for (entry in archive.entries) {
+    private fun ValidatedArchive.extractTo(destination: Path) = publishDirectory(destination) { staging ->
+        val reader = ArchiveReader(zipFile, maxExpandedBytes)
+        for (entry in entries.values) {
             ensureNotInterrupted()
             when (entry.kind) {
                 EntryKind.DIRECTORY -> {
                     ensureDirectory(staging, entry.path)
-                    copyEntry(entry, DISCARDING_OUTPUT)
+                    reader.copyAndVerify(entry, DISCARDING_OUTPUT)
                 }
 
                 EntryKind.FILE -> {
@@ -318,43 +271,49 @@ internal object BoundedExtensionArchive {
                         StandardOpenOption.WRITE,
                         LinkOption.NOFOLLOW_LINKS,
                     ).use { output ->
-                        copyEntry(entry, output)
+                        reader.copyAndVerify(entry, output)
                     }
                 }
             }
         }
     }
 
-    private fun copyAndVerify(
-        input: InputStream,
-        output: OutputStream,
-        entry: ValidatedEntry,
-        expandedBudget: ExpandedBudget,
-    ) {
-        input.use {
-            val crc = CRC32()
-            val actualBytes = consumeBounded(it, entry.size) { buffer, readBytes ->
-                expandedBudget.add(readBytes)
-                output.write(buffer, 0, readBytes)
-                crc.update(buffer, 0, readBytes)
+    /** A single text read or extraction owns its buffer and remaining expanded-byte budget. */
+    private class ArchiveReader(private val zipFile: ZipFile, private var remainingBytes: Long) {
+        private val buffer = ByteArray(READ_BUFFER_BYTES)
+
+        fun copyAndVerify(entry: ValidatedEntry, output: OutputStream) {
+            zipFile.getInputStream(entry.zipEntry).use { input ->
+                val crc = CRC32()
+                val actualBytes = consumeBounded(input, entry.size, buffer) { readBytes ->
+                    rejectUnless(readBytes.toLong() <= remainingBytes)
+                    remainingBytes -= readBytes
+                    output.write(buffer, 0, readBytes)
+                    crc.update(buffer, 0, readBytes)
+                }
+                rejectUnless(actualBytes == entry.size && crc.value == entry.crc)
             }
-            rejectUnless(actualBytes == entry.size && crc.value == entry.crc)
         }
     }
 
     private fun copyBounded(input: InputStream, output: OutputStream, maxBytes: Long) {
-        consumeBounded(input, maxBytes) { buffer, readBytes -> output.write(buffer, 0, readBytes) }
+        val buffer = ByteArray(READ_BUFFER_BYTES)
+        consumeBounded(input, maxBytes, buffer) { readBytes -> output.write(buffer, 0, readBytes) }
     }
 
-    private inline fun consumeBounded(input: InputStream, maxBytes: Long, onChunk: (ByteArray, Int) -> Unit): Long {
-        val buffer = ByteArray(READ_BUFFER_BYTES)
+    private inline fun consumeBounded(
+        input: InputStream,
+        maxBytes: Long,
+        buffer: ByteArray,
+        onChunk: (Int) -> Unit,
+    ): Long {
         var copiedBytes = 0L
         while (true) {
             ensureNotInterrupted()
             val readBytes = input.read(buffer)
             if (readBytes < 0) break
             rejectUnless(readBytes > 0 && readBytes.toLong() <= maxBytes - copiedBytes)
-            onChunk(buffer, readBytes)
+            onChunk(readBytes)
             copiedBytes += readBytes
         }
         return copiedBytes
@@ -363,12 +322,8 @@ internal object BoundedExtensionArchive {
     private fun publishDirectory(destination: Path, populate: (Path) -> Unit) {
         ensureNotInterrupted()
         val target = destination.toAbsolutePath().normalize()
-        val parent = target.parent ?: reject()
-        val parentAttributes = Files.readAttributes(
-            parent,
-            BasicFileAttributes::class.java,
-            LinkOption.NOFOLLOW_LINKS,
-        )
+        val parent = target.parent ?: throw BoundaryFailure()
+        val parentAttributes = parent.attributesNoFollow()
         rejectUnless(!parentAttributes.isSymbolicLink && parentAttributes.isDirectory)
         val destinationWasEmpty = inspectDestination(target)
         val staging = createPrivateStaging(parent)
@@ -378,22 +333,10 @@ internal object BoundedExtensionArchive {
             ensureNotInterrupted()
             if (destinationWasEmpty) {
                 rejectUnless(inspectDestination(target))
+                Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             } else {
                 rejectUnless(Files.notExists(target, LinkOption.NOFOLLOW_LINKS))
-            }
-            try {
-                if (destinationWasEmpty) {
-                    Files.move(
-                        staging,
-                        target,
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                } else {
-                    Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE)
-                }
-            } catch (_: AtomicMoveNotSupportedException) {
-                reject()
+                Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE)
             }
             published = true
         } finally {
@@ -409,11 +352,7 @@ internal object BoundedExtensionArchive {
      */
     private fun inspectDestination(destination: Path): Boolean {
         if (Files.notExists(destination, LinkOption.NOFOLLOW_LINKS)) return false
-        val attributes = Files.readAttributes(
-            destination,
-            BasicFileAttributes::class.java,
-            LinkOption.NOFOLLOW_LINKS,
-        )
+        val attributes = destination.attributesNoFollow()
         rejectUnless(!attributes.isSymbolicLink && attributes.isDirectory)
         Files.newDirectoryStream(destination).use { children ->
             rejectUnless(!children.iterator().hasNext())
@@ -439,11 +378,7 @@ internal object BoundedExtensionArchive {
             if (Files.notExists(current, LinkOption.NOFOLLOW_LINKS)) {
                 Files.createDirectory(current)
             } else {
-                val attributes = Files.readAttributes(
-                    current,
-                    BasicFileAttributes::class.java,
-                    LinkOption.NOFOLLOW_LINKS,
-                )
+                val attributes = current.attributesNoFollow()
                 rejectUnless(!attributes.isSymbolicLink && attributes.isDirectory)
             }
         }
@@ -483,16 +418,12 @@ internal object BoundedExtensionArchive {
         throw error
     } catch (error: CancellationException) {
         throw error
-    } catch (_: BoundaryFailure) {
-        throw BoundaryFailure()
     } catch (_: Exception) {
         throw BoundaryFailure()
     }
 
-    private fun reject(): Nothing = throw BoundaryFailure()
-
     private fun rejectUnless(condition: Boolean) {
-        if (!condition) reject()
+        if (!condition) throw BoundaryFailure()
     }
 
     private fun ensureNotInterrupted() {
@@ -501,19 +432,11 @@ internal object BoundedExtensionArchive {
 
     private class BoundaryFailure : IllegalStateException(FAILURE_MESSAGE)
 
-    private class ExpandedBudget(private val maxBytes: Long) {
-        private var copiedBytes = 0L
-
-        fun add(readBytes: Int) {
-            rejectUnless(readBytes > 0 && readBytes.toLong() <= maxBytes - copiedBytes)
-            copiedBytes += readBytes
-        }
-    }
-
     private class ValidatedArchive(
-        val entries: List<ValidatedEntry>,
-        val byPath: Map<String, ValidatedEntry>,
+        val zipFile: ZipFile,
+        val entries: Map<String, ValidatedEntry>,
         val expandedBytes: Long,
+        val maxExpandedBytes: Long,
     )
 
     private class ValidatedEntry(
@@ -540,9 +463,12 @@ internal object BoundedExtensionArchive {
             UnixStat.FILE_FLAG -> EntryKind.FILE
             UnixStat.DIR_FLAG -> EntryKind.DIRECTORY
             0 -> if (isDirectory) EntryKind.DIRECTORY else EntryKind.FILE
-            else -> reject()
+            else -> throw BoundaryFailure()
         }
     }
+
+    private fun Path.attributesNoFollow(): BasicFileAttributes =
+        Files.readAttributes(this, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
 
     private const val READ_BUFFER_BYTES = 16 * 1_024
     private const val CLEANUP_ATTEMPTS = 2
