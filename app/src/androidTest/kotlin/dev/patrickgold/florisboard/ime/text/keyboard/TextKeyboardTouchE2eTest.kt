@@ -61,8 +61,11 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionReplacement
 import dev.patrickgold.florisboard.ime.nlp.SuggestionSeparatorBehavior
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.smartbar.CandidatesDisplayMode
+import dev.patrickgold.florisboard.ime.smartbar.SharedActionsTransitionMode
 import dev.patrickgold.florisboard.ime.smartbar.SmartbarLayout
 import dev.patrickgold.florisboard.ime.smartbar.SmartbarMotionMode
+import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickAction
+import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangement
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
@@ -937,15 +940,19 @@ class TextKeyboardTouchE2eTest {
         val originalLayout = prefs.smartbar.layout.get()
         val originalMotion = prefs.smartbar.motionMode.get()
         val originalExpanded = prefs.smartbar.sharedActionsExpanded.get()
+        val originalTransition = prefs.smartbar.sharedActionsTransitionMode.get()
+        val originalFlip = prefs.smartbar.flipToggles.get()
+        val originalArrangement = prefs.smartbar.actionArrangement.get()
         var originalFlags = false to false
         instrumentation.runOnMainSync {
             originalFlags = keyboardManager.activeState.let { it.isComposingEnabled to it.isIncognitoMode }
         }
         val automation = instrumentation.uiAutomation
         val originalAccessibilityFlags = automation.serviceInfo.flags
-        val labels = setOf("chosen", "first", "second")
+        val sticky = "Ω"
+        val labels = setOf("chosen", "first", "second", sticky)
 
-        fun candidatePoints(): Map<String, PointF> = buildMap {
+        fun smartbarPoints(): Map<String, PointF> = buildMap {
             fun visit(node: AccessibilityNodeInfo) {
                 val text = node.text?.toString()
                 if (node.isVisibleToUser && text != null && text in labels) {
@@ -1013,12 +1020,12 @@ class TextKeyboardTouchE2eTest {
             var previousPoints: Map<String, PointF>? = null
             var stablePolls = 0
             waitUntil("the production Smartbar row did not render both visible choices") {
-                val points = candidatePoints()
+                val points = smartbarPoints()
                 stablePolls = if (points.keys == setOf("first", "second") && points == previousPoints) stablePolls + 1 else 0
                 previousPoints = points
                 stablePolls >= REQUIRED_STABLE_LAYOUT_POLLS
             }
-            assertTrue("the hidden choice leaked into the row", "chosen" !in candidatePoints())
+            assertTrue("the hidden choice leaked into the row", "chosen" !in smartbarPoints())
             tap(awaitStableKeyCenter(KeyCode.SPACE))
             waitForText("chosen ")
             waitUntil("the editor did not acknowledge the hidden separator commit") {
@@ -1029,7 +1036,7 @@ class TextKeyboardTouchE2eTest {
             publishForDraft()
             var firstPoint: PointF? = null
             waitUntil("the republished visible choice did not reach the row") {
-                firstPoint = candidatePoints()["first"]
+                firstPoint = smartbarPoints()["first"]
                 firstPoint != null
             }
             tap(requireNotNull(firstPoint))
@@ -1039,6 +1046,25 @@ class TextKeyboardTouchE2eTest {
             }
 
             publishForDraft()
+            sharedActions.setExpandedByUser(false)
+            waitUntil("the shared actions preference did not collapse") {
+                !prefs.smartbar.sharedActionsExpanded.get()
+            }
+            runBlocking {
+                prefs.smartbar.actionArrangement.set(
+                    QuickActionArrangement(QuickAction.InsertText(sticky), emptyList(), emptyList()),
+                ).getOrThrow()
+                prefs.smartbar.sharedActionsTransitionMode.set(SharedActionsTransitionMode.CLASSIC).getOrThrow()
+                prefs.smartbar.flipToggles.set(true).getOrThrow()
+                prefs.smartbar.layout.set(SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED).getOrThrow()
+            }
+            waitUntil("classic shared row did not place the sticky action before its candidates") {
+                val row = smartbarPoints()
+                if (row.keys != setOf("first", "second", sticky)) return@waitUntil false
+                // Relative distances also work on right-to-left keyboards.
+                val x = row.getValue(sticky).x
+                abs(x - row.getValue("first").x) < abs(x - row.getValue("second").x)
+            }
             nlp.clearSuggestions()
             assertTrue(candidates.activeCandidatesFlow.value.isEmpty())
             assertNull(candidates.autoCommitCandidate)
@@ -1054,6 +1080,9 @@ class TextKeyboardTouchE2eTest {
             { runBlocking { prefs.smartbar.enabled.set(originalSmartbar).getOrThrow() } },
             { runBlocking { prefs.smartbar.layout.set(originalLayout).getOrThrow() } },
             { runBlocking { prefs.smartbar.motionMode.set(originalMotion).getOrThrow() } },
+            { runBlocking { prefs.smartbar.sharedActionsTransitionMode.set(originalTransition).getOrThrow() } },
+            { runBlocking { prefs.smartbar.flipToggles.set(originalFlip).getOrThrow() } },
+            { runBlocking { prefs.smartbar.actionArrangement.set(originalArrangement).getOrThrow() } },
             {
                 instrumentation.runOnMainSync {
                     keyboardManager.activeState.isComposingEnabled = originalFlags.first
