@@ -67,6 +67,28 @@ class SubtypeSelectionTest :
             adjacentSubtypeInOrder(listOf(first, first, second).asReversed(), first) shouldBe first
         }
 
+        test("edits use the first matching ID but removal uses the first matching configuration") {
+            runTest {
+                val store = jetprefDataStoreOf(FlorisPreferenceModel::class)
+                store.init(LoadStrategy.Disabled, PersistStrategy.Disabled).getOrThrow()
+                val model by store
+                val prefs = model.localization
+                val imported = listOf(first, second, first, third, first)
+                prefs.subtypes.set(SubtypeJsonConfig.encodeToString(imported)).getOrThrow()
+                val manager = SubtypeManager(prefs, backgroundScope)
+                testScheduler.runCurrent()
+
+                val edited = first.copy(layoutMap = SubtypeLayoutMap(characters = extCoreLayout("custom")))
+                manager.modifySubtypeWithSameId(edited)
+                testScheduler.runCurrent()
+                manager.removeSubtype(first)
+                testScheduler.runCurrent()
+
+                SubtypeJsonConfig.decodeFromString<List<Subtype>>(prefs.subtypes.get()) shouldBe
+                    listOf(edited, second, third, first)
+            }
+        }
+
         test("a language switch survives a pending fallback save") {
             runTest(timeout = 10.seconds) {
                 val store = jetprefDataStoreOf(FlorisPreferenceModel::class)

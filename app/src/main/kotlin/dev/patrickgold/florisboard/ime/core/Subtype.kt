@@ -14,26 +14,12 @@ import dev.patrickgold.florisboard.ime.keyboard.extCoreLayout
 import dev.patrickgold.florisboard.ime.keyboard.extCorePopupMapping
 import dev.patrickgold.florisboard.ime.keyboard.extCorePunctuationRule
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
-import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * Data class which represents an user-specified set of language and layout. String representations
- * of this object are stored as an Json array in the preference datastore.
- *
- * @property id The ID of this subtype.
- * @property primaryLocale The primary locale of this subtype.
- * @property secondaryLocales The secondary locales of this subtype. May be an empty list.
- * @property nlpProviders The NLP provider map to instantiate the correct provider for each category.
- * @property composer The composer name to composer characters the way they should.
- * @property currencySet The currency set name to display the correct currency symbols for this subtype.
- * @property punctuationRule The punctuation rule to correctly insert auto-spaces.
- * @property popupMapping The popup mapping name to correctly show popups for this subtype.
- * @property layoutMap The layout map to properly display the correct layout for each layout type.
- */
+/** A saved keyboard language, its layouts, and the extension components it uses. */
 @Serializable
 data class Subtype(
     val id: Long,
@@ -47,39 +33,24 @@ data class Subtype(
     val layoutMap: SubtypeLayoutMap,
 ) {
     companion object {
-        /**
-         * Subtype to use when prefs do not contain any valid subtypes.
-         */
+        /** Used when no language is configured. */
         val DEFAULT = Subtype(
             id = -1,
             primaryLocale = FlorisLocale.from("en", "US"),
             secondaryLocales = emptyList(),
-            nlpProviders = SubtypeNlpProviderMap(),
             composer = extCoreComposer("appender"),
             currencySet = extCoreCurrencySet("dollar"),
-            punctuationRule = extCorePunctuationRule("default"),
             popupMapping = extCorePopupMapping("en"),
-            layoutMap = SubtypeLayoutMap(characters = extCoreLayout("qwerty")),
+            layoutMap = SubtypeLayoutMap(),
         )
     }
 
-    /**
-     * Returns an accumulated list of all locales of this subtype.
-     */
-    fun locales(): List<FlorisLocale> {
-        val locales = mutableListOf(primaryLocale)
-        locales.addAll(secondaryLocales)
-        return locales
+    fun locales(): List<FlorisLocale> = buildList(1 + secondaryLocales.size) {
+        add(primaryLocale)
+        addAll(secondaryLocales)
     }
 
-    /**
-     * Converts this object into its short string representation, used for debugging. Format:
-     *  <id>/<language_tag>/<currency_set_name>
-     */
-    fun toShortString(): String {
-        val languageTag = primaryLocale.languageTag()
-        return "$id/$languageTag/$currencySet/${layoutMap.characters}"
-    }
+    fun toShortString(): String = "$id/${primaryLocale.languageTag()}/$currencySet/${layoutMap.characters}"
 
     fun equalsExcludingId(other: Subtype): Boolean = copy(id = other.id) == other
 }
@@ -91,27 +62,23 @@ data class SubtypeLayoutMap(
     @SerialName(LayoutTypeId.SYMBOLS)
     val symbols: ExtensionComponentName = SYMBOLS_DEFAULT,
     @SerialName(LayoutTypeId.SYMBOLS2)
-    val symbols2: ExtensionComponentName = SYMBOLS2_DEFAULT,
+    val symbols2: ExtensionComponentName = SYMBOLS_DEFAULT,
     @SerialName(LayoutTypeId.NUMERIC)
     val numeric: ExtensionComponentName = NUMERIC_DEFAULT,
     @SerialName(LayoutTypeId.NUMERIC_ADVANCED)
-    val numericAdvanced: ExtensionComponentName = NUMERIC_ADVANCED_DEFAULT,
+    val numericAdvanced: ExtensionComponentName = NUMERIC_DEFAULT,
     @SerialName(LayoutTypeId.NUMERIC_ROW)
-    val numericRow: ExtensionComponentName = NUMERIC_ROW_DEFAULT,
+    val numericRow: ExtensionComponentName = NUMERIC_DEFAULT,
     @SerialName(LayoutTypeId.PHONE)
     val phone: ExtensionComponentName = PHONE_DEFAULT,
     @SerialName(LayoutTypeId.PHONE2)
-    val phone2: ExtensionComponentName = PHONE2_DEFAULT,
+    val phone2: ExtensionComponentName = PHONE_DEFAULT,
 ) {
     companion object {
-        private val CHARACTERS_DEFAULT =          extCoreLayout("qwerty")
-        private val SYMBOLS_DEFAULT =             extCoreLayout("western")
-        private val SYMBOLS2_DEFAULT =            extCoreLayout("western")
-        private val NUMERIC_DEFAULT =             extCoreLayout("western_arabic")
-        private val NUMERIC_ADVANCED_DEFAULT =    extCoreLayout("western_arabic")
-        private val NUMERIC_ROW_DEFAULT =         extCoreLayout("western_arabic")
-        private val PHONE_DEFAULT =               extCoreLayout("telpad")
-        private val PHONE2_DEFAULT =              extCoreLayout("telpad")
+        private val CHARACTERS_DEFAULT = extCoreLayout("qwerty")
+        private val SYMBOLS_DEFAULT = extCoreLayout("western")
+        private val NUMERIC_DEFAULT = extCoreLayout("western_arabic")
+        private val PHONE_DEFAULT = extCoreLayout("telpad")
     }
 
     operator fun get(layoutType: LayoutType): ExtensionComponentName? {
@@ -150,13 +117,7 @@ data class SubtypeNlpProviderMap(
     val suggestion: String = LatinLanguageProvider.ProviderId,
 )
 
-/**
- * Data class which represents a predefined set of language and preferred layout.
- *
- * @property locale The locale of this subtype. Beware its different name in json: 'languageTag'.
- * @property currencySet The currency set name of this subtype.
- * @property preferred The preferred layout map for this subtype's locale.
- */
+/** An extension's suggested starting configuration for a language. */
 @Serializable
 data class SubtypePreset(
     @Serializable(with = FlorisLocale.Serializer::class)

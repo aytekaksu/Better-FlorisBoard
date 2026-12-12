@@ -43,16 +43,9 @@ class FlorisLocale private constructor(val base: Locale) {
          * Parses a tag with `-` or `_` separators. Uses the language, optional
          * country and optional variant; any later parts are ignored.
          */
-        fun fromTag(str: String) = when {
-            str.contains(DELIMITER_SPLITTER) -> {
-                val lc = str.split(DELIMITER_SPLITTER)
-                if (lc.size >= 3) {
-                    from(lc[0], lc[1], lc[2])
-                } else {
-                    from(lc[0], lc[1])
-                }
-            }
-            else -> from(str)
+        fun fromTag(str: String): FlorisLocale {
+            val parts = str.split(DELIMITER_SPLITTER, limit = 4)
+            return from(parts[0], parts.getOrNull(1).orEmpty(), parts.getOrNull(2).orEmpty())
         }
 
         /** Wraps the JVM's current default locale. */
@@ -63,17 +56,10 @@ class FlorisLocale private constructor(val base: Locale) {
     }
 
     private fun buildLocaleString(delimiter: Char) = buildString {
-        val language = base.language
-        val country = base.country
-        val variant = base.variant
         append(language)
-        if (language.isNotBlank() && country.isNotBlank()) {
-            append(delimiter)
-        }
+        if (language.isNotBlank() && country.isNotBlank()) append(delimiter)
         append(country)
-        if (country.isNotBlank() && variant.isNotBlank()) {
-            append(delimiter)
-        }
+        if (country.isNotBlank() && variant.isNotBlank()) append(delimiter)
         append(variant)
     }
 
@@ -120,25 +106,17 @@ class FlorisLocale private constructor(val base: Locale) {
      * variant in [locale]. Returns empty when all parts are empty.
      */
     fun displayName(locale: FlorisLocale = default()) = buildString {
-        val languageName = displayLanguage(locale).ifBlank { base.language }
-        val countryName = displayCountry(locale).ifBlank { base.country }
-        val variantName = displayVariant(locale).ifBlank { base.variant }
+        val languageName = displayLanguage(locale).ifBlank { language }
+        val countryName = displayCountry(locale).ifBlank { country }
+        val variantName = displayVariant(locale).ifBlank { variant }
         append(languageName)
         if (countryName.isNotBlank()) {
-            if (languageName.isNotBlank()) {
-                append(' ')
-            }
-            append('(')
-            append(countryName)
-            append(')')
+            if (languageName.isNotBlank()) append(' ')
+            append('(').append(countryName).append(')')
         }
         if (variantName.isNotBlank()) {
-            if (languageName.isNotBlank() || countryName.isNotBlank()) {
-                append(' ')
-            }
-            append('[')
-            append(variantName.uppercase(locale))
-            append(']')
+            if (languageName.isNotBlank() || countryName.isNotBlank()) append(' ')
+            append('[').append(variantName.uppercase(locale)).append(']')
         }
     }
 
