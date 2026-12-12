@@ -7,6 +7,7 @@
 package dev.patrickgold.florisboard.ime.smartbar
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloat
@@ -188,7 +189,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
         ToggleSurface(
             elementName = FlorisImeUi.SmartbarSharedActionsToggle.elementName,
             onClick = {
-                if (/* was */ sharedActionsExpanded) {
+                if (sharedActionsExpanded) {
                     keyboardManager.activeState.isActionsOverflowVisible = false
                 }
                 sharedActions.setExpandedByUser(!sharedActionsExpanded)
@@ -207,36 +208,25 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 Icons.AutoMirrored.Default.KeyboardArrowRight
             }
             val incognitoIcon = ImageVector.vectorResource(id = R.drawable.ic_incognito)
-            val incognitoDisplayMode = prefs.keyboard.incognitoDisplayMode.collectAsState()
+            val mode = prefs.keyboard.incognitoDisplayMode.collectAsState().value
+            val replaceToggle = mode == IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE
             val isIncognitoMode = keyboardManager.activeState.isIncognitoMode
-            val icon = if (isIncognitoMode) {
-                when (incognitoDisplayMode.value) {
-                    IncognitoDisplayMode.REPLACE_SHARED_ACTIONS_TOGGLE -> incognitoIcon
-                    IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD -> arrowIcon
-                }
-            } else {
-                arrowIcon
-            }
             val iconElementName = FlorisImeUi.SmartbarSharedActionsToggleIcon.elementName
+            val size = if (isSnyggThemeElementDefined(iconElementName)) Modifier else Modifier.size(32.dp)
             SnyggIcon(
                 elementName = iconElementName,
-                modifier = Modifier
-                    .rotate(
-                        if (incognitoDisplayMode.value == IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD) {
-                            rotation
-                        } else {
-                            0f
-                        },
-                    )
-                    .then(
-                        if (isSnyggThemeElementDefined(iconElementName)) {
-                            Modifier
-                        } else {
-                            Modifier.size(32.dp)
-                        },
-                    ),
-                imageVector = icon,
+                modifier = Modifier.rotate(if (replaceToggle) 0f else rotation).then(size),
+                imageVector = if (isIncognitoMode && replaceToggle) incognitoIcon else arrowIcon,
             )
+        }
+    }
+
+    @Composable
+    fun Suggestions() {
+        if (shouldShowInlineSuggestionsUi) {
+            InlineSuggestionsUi(inlineSuggestions)
+        } else {
+            CandidatesRow(candidates)
         }
     }
 
@@ -252,40 +242,18 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             val exitTransition = ExitTransition.horizontalTween(sharedActionsContentMotionDuration)
 
             @Composable
-            fun SharedActionsVisibility(
-                visible: Boolean,
-                content: @Composable () -> Unit,
-            ) {
+            fun SharedActionsVisibility(visible: Boolean, content: @Composable AnimatedVisibilityScope.() -> Unit) {
                 when (sharedActionsTransitionMode) {
-                    SharedActionsTransitionMode.CURRENT -> {
-                        this@CenterContent.AnimatedVisibility(
-                            visible = visible,
-                            enter = enterTransition,
-                            exit = exitTransition,
-                        ) {
-                            content()
-                        }
-                    }
-
-                    SharedActionsTransitionMode.CLASSIC -> {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = visible,
-                            enter = enterTransition,
-                            exit = exitTransition,
-                        ) {
-                            content()
-                        }
-                    }
+                    SharedActionsTransitionMode.CURRENT -> this@CenterContent.AnimatedVisibility(
+                        visible, enter = enterTransition, exit = exitTransition, content = content,
+                    )
+                    SharedActionsTransitionMode.CLASSIC -> androidx.compose.animation.AnimatedVisibility(
+                        visible, enter = enterTransition, exit = exitTransition, content = content,
+                    )
                 }
             }
 
-            SharedActionsVisibility(visible = !expanded) {
-                if (shouldShowInlineSuggestionsUi) {
-                    InlineSuggestionsUi(inlineSuggestions)
-                } else {
-                    CandidatesRow(candidates)
-                }
-            }
+            SharedActionsVisibility(visible = !expanded) { Suggestions() }
             SharedActionsVisibility(visible = expanded) {
                 QuickActionsRow(
                     FlorisImeUi.SmartbarSharedActionsRow.elementName,
@@ -300,7 +268,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
         ToggleSurface(
             elementName = FlorisImeUi.SmartbarExtendedActionsToggle.elementName,
             onClick = {
-                if (/* was */ extendedActionsExpanded) {
+                if (extendedActionsExpanded) {
                     keyboardManager.activeState.isActionsOverflowVisible = false
                 }
                 scope.launch {
@@ -322,27 +290,15 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 if (it) 180f else 0f
             }
             val iconElementName = FlorisImeUi.SmartbarExtendedActionsToggleIcon.elementName
-            val iconSizeModifier = if (isSnyggThemeElementDefined(iconElementName)) {
-                Modifier
-            } else {
-                Modifier.size(24.dp)
-            }
-            // Expanded icon
+            val size = if (isSnyggThemeElementDefined(iconElementName)) Modifier else Modifier.size(24.dp)
             SnyggIcon(
                 elementName = iconElementName,
-                modifier = Modifier
-                    .alpha(alpha)
-                    .rotate(rotation)
-                    .then(iconSizeModifier),
+                modifier = Modifier.alpha(alpha).rotate(rotation).then(size),
                 imageVector = Icons.Default.UnfoldLess,
             )
-            // Not expanded icon
             SnyggIcon(
                 elementName = iconElementName,
-                modifier = Modifier
-                    .alpha(1f - alpha)
-                    .rotate(rotation - 180f)
-                    .then(iconSizeModifier),
+                modifier = Modifier.alpha(1f - alpha).rotate(rotation - 180f).then(size),
                 imageVector = Icons.Default.UnfoldMore,
             )
         }
@@ -353,30 +309,27 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
         val actionArrangement by prefs.smartbar.actionArrangement.collectAsState()
         val evaluator by keyboardManager.activeSmartbarEvaluator.collectAsState()
 
-        val action = when {
-            actionArrangement.stickyAction != null -> {
-                actionArrangement.stickyAction
-            }
-
-            smartbarLayout == SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED && sharedActionsExpanded -> {
-                ToggleOverflowPanelAction
-            }
-
-            else -> null
-        }
-
+        val action = actionArrangement.stickyAction ?: if (
+            smartbarLayout == SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED && sharedActionsExpanded
+        ) ToggleOverflowPanelAction else null
+        val padding = Modifier.padding(horizontal = 4.dp)
         if (action != null) {
-            QuickActionButton(
-                modifier = Modifier.padding(horizontal = 4.dp),
-                action = action,
-                evaluator = evaluator,
-            )
+            QuickActionButton(action, evaluator, modifier = padding)
         } else {
-            Spacer(
-                modifier = Modifier
-                    .padding(horizontal = 4.dp)
-                    .aspectRatio(1f),
-            )
+            Spacer(modifier = padding.aspectRatio(1f))
+        }
+    }
+
+    @Composable
+    fun RowScope.WithToggle(toggle: @Composable () -> Unit) {
+        if (!flipToggles) {
+            toggle()
+            CenterContent()
+            StickyAction()
+        } else {
+            StickyAction()
+            CenterContent()
+            toggle()
         }
     }
 
@@ -392,14 +345,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             .height(FlorisImeSizing.smartbarHeight),
     ) {
         when (smartbarLayout) {
-            SmartbarLayout.SUGGESTIONS_ONLY -> {
-                if (shouldShowInlineSuggestionsUi) {
-                    InlineSuggestionsUi(inlineSuggestions)
-                } else {
-                    CandidatesRow(candidates)
-                }
-            }
-
+            SmartbarLayout.SUGGESTIONS_ONLY -> Suggestions()
             SmartbarLayout.ACTIONS_ONLY -> {
                 if (shouldShowInlineSuggestionsUi) {
                     InlineSuggestionsUi(inlineSuggestions)
@@ -407,30 +353,8 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                     QuickActionsRow(FlorisImeUi.SmartbarSharedActionsRow.elementName)
                 }
             }
-
-            SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> {
-                if (!flipToggles) {
-                    SharedActionsToggle()
-                    CenterContent()
-                    StickyAction()
-                } else {
-                    StickyAction()
-                    CenterContent()
-                    SharedActionsToggle()
-                }
-            }
-
-            SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED -> {
-                if (!flipToggles) {
-                    ExtendedActionsToggle()
-                    CenterContent()
-                    StickyAction()
-                } else {
-                    StickyAction()
-                    CenterContent()
-                    ExtendedActionsToggle()
-                }
-            }
+            SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> WithToggle { SharedActionsToggle() }
+            SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED -> WithToggle { ExtendedActionsToggle() }
         }
     }
 }
@@ -445,16 +369,13 @@ private fun SmartbarSecondaryRow(modifier: Modifier = Modifier) {
     val extendedActionsPlacement by prefs.smartbar.extendedActionsPlacement.collectAsState()
     val motionMode by prefs.smartbar.motionMode.collectAsState()
     val motionDuration = motionMode.durationMillis(AnimationDuration)
-    val background = secondaryRowStyle.background().let { color ->
-        if (extendedActionsPlacement == ExtendedActionsPlacement.OVERLAY_APP_UI) {
-            if (color.isUnspecified || color.alpha == 0f) {
-                windowStyle.background(default = Color.Black)
-            } else {
-                color
-            }
-        } else {
-            color
-        }
+    val color = secondaryRowStyle.background()
+    val background = if (extendedActionsPlacement == ExtendedActionsPlacement.OVERLAY_APP_UI &&
+        (color.isUnspecified || color.alpha == 0f)
+    ) {
+        windowStyle.background(default = Color.Black)
+    } else {
+        color
     }
 
     AnimatedVisibility(
