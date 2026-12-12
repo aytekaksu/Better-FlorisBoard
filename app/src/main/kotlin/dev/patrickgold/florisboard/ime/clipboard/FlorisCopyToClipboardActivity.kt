@@ -257,9 +257,8 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
     private val florisClipboardManager by clipboardManager()
     private val filter = mimeTypeFilterOf("image/*")
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var restoredOperationState: ClipboardShareSavedState? = null
+    private var savedOperation: ClipboardShareSavedState? = null
     private var restoredOperationStateInvalid = false
-    private var shareOperation: ClipboardShareOperation? = null
     private var shareCompleted = false
     private val finishWhenStopped = Runnable {
         if (!isChangingConfigurations && !isFinishing && !isDestroyed) {
@@ -275,48 +274,33 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
-            savedStateRegistry
-                .consumeRestoredStateForKey(SHARE_OPERATION_REGISTRY_KEY)
-                ?.let { savedState ->
-                    when (val restoration = savedState.clipboardShareRestorationOrNull()) {
-                        ClipboardShareRestoration.NotStarted -> Unit
-                        ClipboardShareRestoration.Terminal, null -> {
-                            restoredOperationStateInvalid = true
-                        }
-                        is ClipboardShareRestoration.Operation -> {
-                            restoredOperationState = restoration.state
-                        }
-                    }
+            savedStateRegistry.consumeRestoredStateForKey(SHARE_OPERATION_REGISTRY_KEY)?.let {
+                when (val restoration = it.clipboardShareRestorationOrNull()) {
+                    ClipboardShareRestoration.NotStarted -> Unit
+                    ClipboardShareRestoration.Terminal, null -> restoredOperationStateInvalid = true
+                    is ClipboardShareRestoration.Operation -> savedOperation = restoration.state
                 }
+            }
         } catch (_: RuntimeException) {
             restoredOperationStateInvalid = true
         }
         savedStateRegistry.registerSavedStateProvider(SHARE_OPERATION_REGISTRY_KEY) {
             Bundle().apply {
-                shareCompleted = clipboardShareCompletionWasObserved(
-                    previouslyCompleted = shareCompleted,
-                    restoredState = restoredOperationState,
-                    copyState = shareViewModel.copyState,
-                )
-                val state = shareOperation?.let {
-                    ClipboardShareSavedState(
-                        token = it.token.value,
-                        requestFingerprint = it.requestFingerprint.value,
-                        completed = shareCompleted,
-                    )
-                } ?: restoredOperationState?.copy(completed = shareCompleted)
-                when {
+                val state = savedOperation
+                val phase = when {
                     state != null -> {
-                        putString(SHARE_OPERATION_PHASE_KEY, SHARE_OPERATION_PHASE_OPERATION)
-                        putBundle(SHARE_OPERATION_NESTED_KEY, state.toBundle())
+                        shareCompleted = clipboardShareCompletionWasObserved(
+                            previouslyCompleted = shareCompleted,
+                            restoredState = state,
+                            copyState = shareViewModel.copyState,
+                        )
+                        putBundle(SHARE_OPERATION_NESTED_KEY, state.copy(completed = shareCompleted).toBundle())
+                        SHARE_OPERATION_PHASE_OPERATION
                     }
-                    shareViewModel.hasBegun -> {
-                        putString(SHARE_OPERATION_PHASE_KEY, SHARE_OPERATION_PHASE_TERMINAL)
-                    }
-                    else -> {
-                        putString(SHARE_OPERATION_PHASE_KEY, SHARE_OPERATION_PHASE_NOT_STARTED)
-                    }
+                    shareViewModel.hasBegun -> SHARE_OPERATION_PHASE_TERMINAL
+                    else -> SHARE_OPERATION_PHASE_NOT_STARTED
                 }
+                putString(SHARE_OPERATION_PHASE_KEY, phase)
             }
         }
 
@@ -395,11 +379,13 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
         val resolution = resolveClipboardShareOperation(
             sourceUri = uri.toString(),
             declaredMimeType = type,
-            restoredState = restoredOperationState,
+            restoredState = savedOperation,
             restoredStateInvalid = restoredOperationStateInvalid,
         ) ?: return shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
-        shareOperation = resolution.operation
-        restoredOperationState = null
+        savedOperation = savedOperation ?: ClipboardShareSavedState(
+            token = resolution.operation.token.value,
+            requestFingerprint = resolution.operation.requestFingerprint.value,
+        )
         if (!resolution.requiresPublication) return shareViewModel.completeRestored()
 
         // Resolve the app manager on Main; the awaited publication itself runs
@@ -516,26 +502,20 @@ internal fun Bundle.clipboardShareSavedStateOrNull(): ClipboardShareSavedState? 
 }
 
 internal fun Bundle.clipboardShareRestorationOrNull(): ClipboardShareRestoration? {
-    val phase = safelyRead(SHARE_OPERATION_PHASE_KEY) as? String ?: return null
-    val expectedKeys = when (phase) {
-        SHARE_OPERATION_PHASE_NOT_STARTED,
-        SHARE_OPERATION_PHASE_TERMINAL,
-        -> setOf(SHARE_OPERATION_PHASE_KEY)
-        SHARE_OPERATION_PHASE_OPERATION ->
-            setOf(SHARE_OPERATION_PHASE_KEY, SHARE_OPERATION_NESTED_KEY)
-        else -> return null
-    }
     val keys = try {
         keySet()
     } catch (_: RuntimeException) {
         return null
     }
-    if (keys != expectedKeys) return null
+    val phase = safelyRead(SHARE_OPERATION_PHASE_KEY) as? String ?: return null
+    if (phase == SHARE_OPERATION_PHASE_OPERATION) {
+        if (keys != setOf(SHARE_OPERATION_PHASE_KEY, SHARE_OPERATION_NESTED_KEY)) return null
+        return clipboardShareSavedStateOrNull()?.let { ClipboardShareRestoration.Operation(it) }
+    }
+    if (keys != setOf(SHARE_OPERATION_PHASE_KEY)) return null
     return when (phase) {
         SHARE_OPERATION_PHASE_NOT_STARTED -> ClipboardShareRestoration.NotStarted
         SHARE_OPERATION_PHASE_TERMINAL -> ClipboardShareRestoration.Terminal
-        SHARE_OPERATION_PHASE_OPERATION -> clipboardShareSavedStateOrNull()
-            ?.let { ClipboardShareRestoration.Operation(it) }
         else -> null
     }
 }

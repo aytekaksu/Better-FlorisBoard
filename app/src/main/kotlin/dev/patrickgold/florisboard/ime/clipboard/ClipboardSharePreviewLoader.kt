@@ -88,9 +88,8 @@ internal object ClipboardSharePreviewLoader {
             isDaemon = true
         }
     }.asCoroutineDispatcher()
-    private val importerLock = Any()
 
-    @Volatile
+    // Accessed only by the single preview worker.
     private var importer: ClipboardExternalMediaImporter? = null
 
     suspend fun load(
@@ -114,79 +113,57 @@ internal object ClipboardSharePreviewLoader {
                 var installed: InstalledClipboardMedia? = null
                 var completed = false
                 try {
-                    installed = ClipboardFileStorage.resumeShareOperation(
+                    val worker = currentCoroutineContext()
+                    val resumed = ClipboardFileStorage.resumeShareOperation(
                         context = appContext,
                         token = operation.token,
                         requestFingerprint = operation.requestFingerprint,
                     )
-                    installed?.let { resumed ->
-                        if (resumed.sharePublicationAttempted) {
-                            return@withContext null
-                        }
-                        val workerContext = currentCoroutineContext()
-                        workerContext.ensureActive()
-                        val ownedFile = ClipboardFileStorage.ownedFile(
-                            appContext,
-                            resumed.ownedUri,
-                        ) ?: error("Clipboard share media is unavailable.")
-                        val preview = decodeOrEmpty(
-                            path = ownedFile.toPath(),
-                            checkActive = workerContext::ensureActive,
-                        )
-                        decoded = preview
-                        workerContext.ensureActive()
-                        if (!publishOwnedMedia(
-                                resumed.ownedUri,
-                                operation.token,
-                                operation.requestFingerprint,
-                            )
-                        ) {
-                            return@withContext null
-                        }
-                        completed = true
-                        return@withContext preview
+                    installed = resumed
+                    val staged: StagedClipboardMedia?
+                    val path: Path
+                    if (resumed != null) {
+                        if (resumed.sharePublicationAttempted) return@withContext null
+                        worker.ensureActive()
+                        staged = null
+                        path = ClipboardFileStorage.ownedFile(appContext, resumed.ownedUri)?.toPath()
+                            ?: error("Clipboard share media is unavailable.")
+                    } else {
+                        if (operation.isRestored) return@withContext null
+                        staged = stageCancellable(importer(appContext), uri) ?: return@withContext null
+                        path = staged.path
                     }
-                    if (operation.isRestored) return@withContext null
 
-                    stageCancellable(importer(appContext), uri)?.use { staged ->
-                        val workerContext = currentCoroutineContext()
-                        workerContext.ensureActive()
-                        val preview = decodeOrEmpty(
-                            path = staged.path,
-                            checkActive = workerContext::ensureActive,
-                        )
+                    staged.use {
+                        val preview = decode(path, worker::ensureActive)
+                            ?: ClipboardSharePreview(bitmap = null, mimeType = null)
                         decoded = preview
-                        val mimeTypes = clipboardShareMimeTypes(
-                            decodedMimeType = preview.mimeType,
-                            declaredMimeType = declaredMimeType,
-                            sourceMimeType = staged.sourceMimeType,
-                        )
-                        val receipt = ClipboardFileStorage.installFromBackup(
-                            context = appContext,
-                            source = staged.path,
-                            expectedBytes = staged.byteCount,
-                            type = ItemType.IMAGE,
-                            mimeTypes = mimeTypes,
-                            displayName = staged.displayName,
-                            shareOperationToken = operation.token,
-                            shareRequestFingerprint = operation.requestFingerprint,
-                            checkActive = workerContext::ensureActive,
-                        )
-                        installed = receipt
-
-                        // This is the last cancellation point before ownership
-                        // transfers to the non-cancellable clipboard actor.
-                        workerContext.ensureActive()
-                        if (!publishOwnedMedia(
-                                receipt.ownedUri,
-                                operation.token,
-                                operation.requestFingerprint,
+                        if (staged != null) {
+                            installed = ClipboardFileStorage.installFromBackup(
+                                context = appContext,
+                                source = path,
+                                expectedBytes = staged.byteCount,
+                                type = ItemType.IMAGE,
+                                mimeTypes = clipboardShareMimeTypes(
+                                    decodedMimeType = preview.mimeType,
+                                    declaredMimeType = declaredMimeType,
+                                    sourceMimeType = staged.sourceMimeType,
+                                ),
+                                displayName = staged.displayName,
+                                shareOperationToken = operation.token,
+                                shareRequestFingerprint = operation.requestFingerprint,
+                                checkActive = worker::ensureActive,
                             )
-                        ) {
-                            return@use null
                         }
-                        completed = true
-                        preview
+
+                        // The actor takes ownership after this last cancellation check.
+                        worker.ensureActive()
+                        completed = publishOwnedMedia(
+                            checkNotNull(installed).ownedUri,
+                            operation.token,
+                            operation.requestFingerprint,
+                        )
+                        if (completed) preview else null
                     }
                 } finally {
                     if (!completed) {
@@ -223,23 +200,13 @@ internal object ClipboardSharePreviewLoader {
         }
     }
 
-    private fun importer(context: Context): ClipboardExternalMediaImporter {
-        importer?.let { return it }
-        return synchronized(importerLock) {
-            importer ?: ClipboardExternalMediaImporter(
-                context = context,
-                timeoutMs = SHARE_PREVIEW_TIMEOUT_MS,
-                stageCapacity = ClipboardFileStorage::externalStageCapacity,
-                stagingDirectory = SHARE_PREVIEW_STAGING_DIRECTORY,
-            ).also { importer = it }
-        }
-    }
-
-    private fun decodeOrEmpty(
-        path: Path,
-        checkActive: () -> Unit,
-    ): ClipboardSharePreview = decode(path, checkActive)
-        ?: ClipboardSharePreview(bitmap = null, mimeType = null)
+    private fun importer(context: Context): ClipboardExternalMediaImporter =
+        importer ?: ClipboardExternalMediaImporter(
+            context = context,
+            timeoutMs = SHARE_PREVIEW_TIMEOUT_MS,
+            stageCapacity = ClipboardFileStorage::externalStageCapacity,
+            stagingDirectory = SHARE_PREVIEW_STAGING_DIRECTORY,
+        ).also { importer = it }
 
     private fun decode(
         path: Path,

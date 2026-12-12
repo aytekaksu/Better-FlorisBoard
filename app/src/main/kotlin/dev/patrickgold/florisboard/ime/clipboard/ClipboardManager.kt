@@ -192,8 +192,9 @@ internal class BoundedCoalescingDrain<T : Any>(
     }
 }
 
-internal class ForeignMediaObservationIdentity private constructor(
-    private val sourceFingerprint: ByteArray,
+@ConsistentCopyVisibility
+internal data class ForeignMediaObservationIdentity private constructor(
+    private val sourceFingerprint: String,
     private val type: ItemType,
     private val mimeTypes: List<String>,
     private val itemCount: Int,
@@ -202,28 +203,6 @@ internal class ForeignMediaObservationIdentity private constructor(
     private val isSensitive: Boolean,
     private val isRemoteDevice: Boolean,
 ) {
-    override fun equals(other: Any?): Boolean =
-        other is ForeignMediaObservationIdentity &&
-            sourceFingerprint.contentEquals(other.sourceFingerprint) &&
-            type == other.type &&
-            mimeTypes == other.mimeTypes &&
-            itemCount == other.itemCount &&
-            descriptionTimestamp == other.descriptionTimestamp &&
-            hasText == other.hasText &&
-            isSensitive == other.isSensitive &&
-            isRemoteDevice == other.isRemoteDevice
-
-    override fun hashCode(): Int {
-        var result = sourceFingerprint.contentHashCode()
-        result = 31 * result + type.hashCode()
-        result = 31 * result + mimeTypes.hashCode()
-        result = 31 * result + itemCount
-        result = 31 * result + descriptionTimestamp.hashCode()
-        result = 31 * result + hasText.hashCode()
-        result = 31 * result + isSensitive.hashCode()
-        return 31 * result + isRemoteDevice.hashCode()
-    }
-
     override fun toString(): String =
         "ForeignMediaObservationIdentity(type=$type, mimeTypeCount=${mimeTypes.size}, " +
             "itemCount=$itemCount, hasText=$hasText, isSensitive=$isSensitive, " +
@@ -250,7 +229,7 @@ internal class ForeignMediaObservationIdentity private constructor(
             }
             return ForeignMediaObservationIdentity(
                 sourceFingerprint = MessageDigest.getInstance("SHA-256")
-                    .digest(sourceUri.toByteArray(Charsets.UTF_8)),
+                    .digest(sourceUri.toByteArray(Charsets.UTF_8)).toHexString(),
                 type = type,
                 mimeTypes = mimeTypes.sorted(),
                 itemCount = itemCount,
@@ -357,23 +336,16 @@ internal class ClipboardMediaPasteAccess internal constructor(
 ) {
     private val resolved = AtomicBoolean(false)
 
-    fun commitSucceededOrMayHaveSucceeded() {
-        if (resolved.compareAndSet(false, true)) {
-            try {
-                acceptAction()
-            } finally {
-                resolvedAction()
-            }
-        }
-    }
+    fun commitSucceededOrMayHaveSucceeded() = resolve(acceptAction)
 
-    fun commitRejected() {
-        if (resolved.compareAndSet(false, true)) {
-            try {
-                rejectAction()
-            } finally {
-                resolvedAction()
-            }
+    fun commitRejected() = resolve(rejectAction)
+
+    private fun resolve(action: () -> Unit) {
+        if (!resolved.compareAndSet(false, true)) return
+        try {
+            action()
+        } finally {
+            resolvedAction()
         }
     }
 }
@@ -695,51 +667,40 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
 
     private fun enqueueCommand(action: suspend ClipboardActorState.() -> Unit) {
         if (!acceptingCommands.get()) return
-        commandChannel.trySend(FireAndForgetCommand(action))
+        commandChannel.trySend(QueuedCommand(action))
     }
 
     private suspend fun <T> awaitCommand(action: suspend ClipboardActorState.() -> T): T {
         if (!acceptingCommands.get()) throw ClipboardHistoryUnavailableException()
         val response = CompletableDeferred<T>()
-        if (commandChannel.trySend(AwaitedCommand(response, action)).isFailure) {
+        if (commandChannel.trySend(QueuedCommand(action, response)).isFailure) {
             throw ClipboardHistoryUnavailableException()
         }
         return response.await()
     }
 
-    private abstract inner class ClipboardCommand {
+    private abstract class ClipboardCommand {
         abstract suspend fun execute(state: ClipboardActorState)
 
         open fun reject() = Unit
     }
 
-    private inner class FireAndForgetCommand(
-        private val action: suspend ClipboardActorState.() -> Unit,
-    ) : ClipboardCommand() {
-        override suspend fun execute(state: ClipboardActorState) {
-            try {
-                state.action()
-            } catch (_: Exception) {
-                // Public clipboard operations are asynchronous. Keep the actor
-                // alive and leave the last fully applied state intact.
-            }
-        }
-    }
-
-    private inner class AwaitedCommand<T>(
-        private val response: CompletableDeferred<T>,
+    private class QueuedCommand<T>(
         private val action: suspend ClipboardActorState.() -> T,
+        private val response: CompletableDeferred<T>? = null,
     ) : ClipboardCommand() {
         override suspend fun execute(state: ClipboardActorState) {
             try {
-                response.complete(state.action())
+                val result = state.action()
+                response?.complete(result)
             } catch (error: Exception) {
-                response.completeExceptionally(error)
+                // Async commands leave the actor running; awaited commands also report the failure.
+                response?.completeExceptionally(error)
             }
         }
 
         override fun reject() {
-            response.completeExceptionally(ClipboardHistoryUnavailableException())
+            response?.completeExceptionally(ClipboardHistoryUnavailableException())
         }
     }
 
@@ -889,23 +850,9 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
         }
     }
 
-    /**
-     * Clears all unpinned items from the clipboard history.
-     */
-    fun clearHistory() {
-        enqueueCommand {
-            this.clearHistory()
-        }
-    }
+    fun clearHistory() = enqueueCommand { clearHistory(includePinned = false) }
 
-    /**
-     * Clears the full clipboard history.
-     */
-    fun clearFullHistory() {
-        enqueueCommand {
-            this.clearFullHistory()
-        }
-    }
+    fun clearFullHistory() = enqueueCommand { clearHistory(includePinned = true) }
 
     /**
      * Atomically merges or replaces selected clipboard history types.
@@ -939,25 +886,10 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
         }
     }
 
-    private sealed interface MediaPasteAccessPreparation {
-        data class Ready(val access: ClipboardMediaPasteAccess) :
-            MediaPasteAccessPreparation
-
-        data object Busy : MediaPasteAccessPreparation
-
-        data object Rejected : MediaPasteAccessPreparation
-    }
-
-    private fun acquireMediaPasteAccess(
+    private fun prepareMediaPasteAccess(
         media: OwnedClipboardMediaUri,
-    ): MediaPasteAccessPreparation {
-        if (!acceptingCommands.get()) return MediaPasteAccessPreparation.Rejected
-        val lease = when (val result = pasteLeaseRegistry.acquireForPaste(media)) {
-            is ClipboardMediaPasteLeaseAcquisition.Acquired -> result.lease
-            ClipboardMediaPasteLeaseAcquisition.Busy -> return MediaPasteAccessPreparation.Busy
-            ClipboardMediaPasteLeaseAcquisition.Rejected ->
-                return MediaPasteAccessPreparation.Rejected
-        }
+        lease: ClipboardMediaPasteLease,
+    ): ClipboardMediaPasteAccess? {
         val admission = try {
             ClipboardFileStorage.markPasteRoot(
                 context = appContext,
@@ -966,7 +898,7 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
             )
         } catch (_: Exception) {
             lease.close()
-            return MediaPasteAccessPreparation.Rejected
+            return null
         }
         if (admission.expiredRoots.isNotEmpty()) {
             val expiredRoots = admission.expiredRoots
@@ -974,13 +906,11 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
                 registerExpiredPasteRoots(expiredRoots)
             }
         }
-        val fileInfo = admission.fileInfo ?: run {
+        val fileInfo = admission.fileInfo
+        val receipt = admission.receipt
+        if (fileInfo == null || receipt == null) {
             lease.close()
-            return MediaPasteAccessPreparation.Rejected
-        }
-        val receipt = admission.receipt ?: run {
-            lease.close()
-            return MediaPasteAccessPreparation.Rejected
+            return null
         }
         lateinit var access: ClipboardMediaPasteAccess
         access = ClipboardMediaPasteAccess(
@@ -1007,9 +937,9 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
             // This path is already on the IO dispatcher, so restore it before
             // the rollback scope can finish.
             rollbackPasteAdmissionNow(receipt, lease)
-            return MediaPasteAccessPreparation.Rejected
+            return null
         }
-        return MediaPasteAccessPreparation.Ready(access)
+        return access
     }
 
     private fun rollbackPasteAdmissionDirectly(
@@ -1069,18 +999,9 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
         }
     }
 
-    fun pinClip(item: ClipboardItem) {
+    fun setClipPinned(item: ClipboardItem, isPinned: Boolean) {
         val itemId = item.id
-        enqueueCommand {
-            this.setPinned(itemId, isPinned = true)
-        }
-    }
-
-    fun unpinClip(item: ClipboardItem) {
-        val itemId = item.id
-        enqueueCommand {
-            this.setPinned(itemId, isPinned = false)
-        }
+        enqueueCommand { setPinned(itemId, isPinned) }
     }
 
     internal fun pasteItem(
@@ -1162,15 +1083,13 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
                     while (resolution.get() == MediaPasteResolution.PENDING &&
                         acceptingCommands.get()
                     ) {
-                        when (val prepared = acquireMediaPasteAccess(media)) {
-                            is MediaPasteAccessPreparation.Ready -> {
-                                access.set(prepared.access)
+                        when (val result = pasteLeaseRegistry.acquireForPaste(media)) {
+                            is ClipboardMediaPasteLeaseAcquisition.Acquired -> {
+                                access.set(prepareMediaPasteAccess(media, result.lease))
                                 break
                             }
-                            MediaPasteAccessPreparation.Busy -> {
-                                delay(PASTE_BUSY_RETRY_DELAY_MS)
-                            }
-                            MediaPasteAccessPreparation.Rejected -> break
+                            ClipboardMediaPasteLeaseAcquisition.Busy -> delay(PASTE_BUSY_RETRY_DELAY_MS)
+                            ClipboardMediaPasteLeaseAcquisition.Rejected -> break
                         }
                     }
                     resolveOnMain()
@@ -1525,20 +1444,12 @@ private class ClipboardActorState(
         dao.delete(items)
     }
 
-    suspend fun clearHistory() {
-        val storedItems = dao.getAll().filterNot(ClipboardItem::isPinned)
-        if (storedItems.isNotEmpty()) {
-            prepareItemRetirement(storedItems)
-            dao.deleteAllUnpinned()
-        }
-        finishHistoryMutation()
-    }
-
-    suspend fun clearFullHistory() {
-        val storedItems = dao.getAll()
-        if (storedItems.isNotEmpty()) {
-            prepareItemRetirement(storedItems)
-            dao.deleteAll()
+    suspend fun clearHistory(includePinned: Boolean) {
+        val all = dao.getAll()
+        val removed = if (includePinned) all else all.filterNot(ClipboardItem::isPinned)
+        if (removed.isNotEmpty()) {
+            prepareItemRetirement(removed)
+            if (includePinned) dao.deleteAll() else dao.deleteAllUnpinned()
         }
         finishHistoryMutation()
     }
