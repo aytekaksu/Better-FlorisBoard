@@ -129,6 +129,12 @@ class MimeTypeFilterTest : FunSpec({
             filter.matches("application/ld+json") shouldBe true
             filter.matches("application/ldXjson") shouldBe false
         }
+
+        test("each adjacent wildcard consumes at least one character") {
+            val filter = mimeTypeFilterOf("text/**")
+            filter.matches("text/ab") shouldBe true
+            filter.matches("text/a") shouldBe false
+        }
     }
 
 })

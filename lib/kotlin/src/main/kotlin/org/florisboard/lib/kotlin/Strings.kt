@@ -6,20 +6,11 @@
 
 package org.florisboard.lib.kotlin
 
-fun String.safeSubstring(startIndex: Int): String {
-    return try {
-        this.substring(startIndex)
-    } catch (_: IndexOutOfBoundsException) {
-        ""
-    }
-}
+fun String.safeSubstring(startIndex: Int): String = safeSubstring(startIndex, length)
 
 fun String.safeSubstring(startIndex: Int, endIndex: Int): String {
-    return try {
-        this.substring(startIndex, endIndex)
-    } catch (_: IndexOutOfBoundsException) {
-        ""
-    }
+    if (startIndex < 0 || endIndex < startIndex || endIndex > length) return ""
+    return substring(startIndex, endIndex)
 }
 
 private val curlyArgRegex = """\{([^{}]*)\}""".toRegex()

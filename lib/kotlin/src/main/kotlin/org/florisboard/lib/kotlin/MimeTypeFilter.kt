@@ -7,74 +7,38 @@
 package org.florisboard.lib.kotlin
 
 /**
- * Utility class for matching MIME types against predefined filters.
- *
- * Supports wildcards at any position. E.g. &ast;/&ast;, font/&ast;, and application/font-&ast; are valid filter types.
- * Neither type nor subtype can be empty.
- *
- * MIME types can be null or ill-formatted. In such case they won't match anything.
- *
- * MIME type filters must be correctly formatted, or an exception will be thrown.
+ * Matches a MIME type against [types]. Both filter parts must be nonempty, and each
+ * `*` matches one or more non-whitespace characters within a part.
  *
  * Inspired by the Android [MimeTypeFilter](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/content/MimeTypeFilter.java)
  */
-class MimeTypeFilter {
-    /**
-     * The original list of filter types.
-     */
-    val types: List<String>
-
-    private val filters: List<Pair<Regex, Regex>>
-
-    internal constructor(filterTypes: List<String>) {
-        types = filterTypes
-        filters = filterTypes.map { filterType ->
-            val filterTypeParts = filterType.split("/")
-            require(filterTypeParts.size == 2) {
-                "Ill-formatted MIME type filter '$filterType'. Must be type/subtype."
-            }
-            require(filterTypeParts[0].isNotEmpty() && filterTypeParts[1].isNotEmpty()) {
-                "Ill-formatted MIME type filter '$filterType'. Type or subtype empty."
-            }
-            val filter0 = filterTypeParts[0].toMimeTypePartRegex()
-            val filter1 = filterTypeParts[1].toMimeTypePartRegex()
-            filter0 to filter1
+class MimeTypeFilter internal constructor(val types: List<String>) {
+    private val filters = types.map { filter ->
+        val parts = filter.split('/')
+        require(parts.size == 2) {
+            "Ill-formatted MIME type filter '$filter'. Must be type/subtype."
         }
+        val (type, subtype) = parts
+        require(type.isNotEmpty() && subtype.isNotEmpty()) {
+            "Ill-formatted MIME type filter '$filter'. Type or subtype empty."
+        }
+        type.toMimeTypePartRegex() to subtype.toMimeTypePartRegex()
     }
 
-    /**
-     * Matches a given [mimeType] against the filter types of this [MimeTypeFilter]. If the MIME type is null or
-     * ill-formatted, it will not match.
-     */
+    /** Null, missing, or extra MIME parts do not match. */
     fun matches(mimeType: String?): Boolean {
         if (mimeType.isNullOrEmpty()) return false
-        val mimeTypeParts = mimeType.split("/")
-        if (mimeTypeParts.size != 2 || mimeTypeParts[0].isEmpty() || mimeTypeParts[1].isEmpty()) return false
+        val parts = mimeType.split('/')
+        if (parts.size != 2) return false
+        val (type, subtype) = parts
+        if (type.isEmpty() || subtype.isEmpty()) return false
         return filters.any { (typeFilter, subtypeFilter) ->
-            mimeTypeParts[0].matches(typeFilter) && mimeTypeParts[1].matches(subtypeFilter)
+            typeFilter.matches(type) && subtypeFilter.matches(subtype)
         }
     }
-
 }
 
-private fun String.toMimeTypePartRegex(): Regex {
-    val part = this
-    return buildString {
-        var literalStart = 0
-        part.forEachIndexed { index, char ->
-            if (char == '*') {
-                append(Regex.escape(part.substring(literalStart, index)))
-                append("""[^\s]+""")
-                literalStart = index + 1
-            }
-        }
-        append(Regex.escape(part.substring(literalStart)))
-    }.toRegex()
-}
+private fun String.toMimeTypePartRegex(): Regex =
+    split('*').joinToString("""[^\s]+""", transform = Regex::escape).toRegex()
 
-/**
- * Creates a new [MimeTypeFilter] with given [filterTypes].
- */
-fun mimeTypeFilterOf(vararg filterTypes: String): MimeTypeFilter {
-    return MimeTypeFilter(filterTypes.toList())
-}
+fun mimeTypeFilterOf(vararg filterTypes: String): MimeTypeFilter = MimeTypeFilter(filterTypes.toList())
