@@ -38,14 +38,21 @@ internal object ExtensionZipContainerGate {
         private val maxNameBytes: Int,
     ) {
         private val reader = ZipRecordReader(channel, ::ensureNotInterrupted)
+        private var extraFieldCount = 0
+        private var metadataBytes = 0L
 
         fun inspect(): Boolean {
             if (archiveBytes < END_RECORD_BYTES || maxEntries < 0 || maxNameBytes < 0) return false
-            val endRecord = inspectEndRecordPhase() ?: return false
-            return inspectCentralDirectoryPhase(endRecord)
+            val endRecord = inspectEndRecord() ?: return false
+            var cursor = endRecord.centralDirectoryOffset
+            repeat(endRecord.totalEntries.toInt()) {
+                ensureNotInterrupted()
+                cursor = nextEntryOffset(cursor, endRecord) ?: return false
+            }
+            return cursor == endRecord.offset
         }
 
-        private fun inspectEndRecordPhase(): ZipEndRecord? {
+        private fun inspectEndRecord(): ZipEndRecord? {
             val endRecord = (reader.findEndRecord(archiveBytes) as? ZipEndRecordSearch.Found)?.record ?: return null
             val centralEnd = endRecord.centralDirectoryOffset.zipCheckedAdd(endRecord.centralDirectoryBytes)
             if (!endRecord.hasSingleDiskLayout || endRecord.totalEntries > maxEntries ||
@@ -58,48 +65,44 @@ internal object ExtensionZipContainerGate {
             }
         }
 
-        private fun inspectCentralDirectoryPhase(endRecord: ZipEndRecord): Boolean {
-            val state = CentralDirectoryState(endRecord)
-            repeat(endRecord.totalEntries.toInt()) {
-                ensureNotInterrupted()
-                if (!inspectCentralEntryPhase(state)) return false
-            }
-            return state.cursor == endRecord.offset
+        private fun nextEntryOffset(cursor: Long, endRecord: ZipEndRecord): Long? {
+            val header = readCentralHeader(cursor) ?: return null
+            val name = readCentralNameAndCheckExtras(cursor, header) ?: return null
+            val local = readLocalEntry(header, name, endRecord.centralDirectoryOffset) ?: return null
+            return checkedEndOffset(cursor, endRecord.offset, header, local)
         }
 
-        private fun inspectCentralEntryPhase(state: CentralDirectoryState): Boolean {
-            val entry = readCentralEntry(state.cursor) ?: return false
-            if (!state.addExtraFields(entry.extraFieldCount)) return false
-            val localEntry = inspectLocalEntryPhase(entry, state.start) ?: return false
-            return state.accept(entry.header, localEntry)
+        private fun checkedEndOffset(cursor: Long, end: Long, header: ZipCentralHeader, local: ZipLocalHeader): Long? {
+            val entryBytes = header.nameBytes.toLong() + header.extraBytes + header.commentBytes +
+                local.nameBytes + local.extraBytes
+            metadataBytes = metadataBytes.zipCheckedAdd(entryBytes)?.takeIf { it <= MAX_METADATA_BYTES } ?: return null
+            return cursor.zipCheckedAdd(header.recordBytes)?.takeIf { it <= end }
         }
 
-        private fun readCentralEntry(cursor: Long): CentralEntry? {
+        private fun readCentralHeader(cursor: Long): ZipCentralHeader? {
             val header = reader.centralHeader(cursor) ?: return null
             val supportedLengths = header.nameBytes in 1..maxNameBytes &&
                 header.extraBytes <= MAX_ENTRY_EXTRA_BYTES && header.commentBytes <= MAX_ENTRY_COMMENT_BYTES
             val classicLocation = header.diskStart == 0 && header.compressedBytes != ZIP64_U32_SENTINEL &&
                 header.expandedBytes != ZIP64_U32_SENTINEL && header.localHeaderOffset != ZIP64_U32_SENTINEL
-            if (!supportedLengths || !classicLocation) return null
-            return readCentralPayload(cursor, header)
+            return header.takeIf { supportedLengths && classicLocation }
         }
 
-        private fun readCentralPayload(cursor: Long, header: ZipCentralHeader): CentralEntry? {
+        private fun readCentralNameAndCheckExtras(cursor: Long, header: ZipCentralHeader): ByteArray? {
             val name = reader.readExact(cursor + CENTRAL_HEADER_BYTES, header.nameBytes) ?: return null
             val extra = reader.readExact(cursor + CENTRAL_HEADER_BYTES + header.nameBytes, header.extraBytes)
                 ?: return null
-            val extraFieldCount = extra.validExtraFieldCount() ?: return null
-            return CentralEntry(header, name, extraFieldCount)
+            extraFieldCount += extra.validExtraFieldCount() ?: return null
+            return name.takeIf { extraFieldCount <= MAX_TOTAL_EXTRA_FIELDS }
         }
 
-        private fun inspectLocalEntryPhase(centralEntry: CentralEntry, centralOffset: Long): ZipLocalHeader? {
-            val central = centralEntry.header
+        private fun readLocalEntry(central: ZipCentralHeader, name: ByteArray, centralOffset: Long): ZipLocalHeader? {
             val local = readMatchingLocalHeader(central) ?: return null
             val localName = reader.readExact(central.localHeaderOffset + LOCAL_HEADER_BYTES, local.nameBytes)
                 ?: return null
             val dataEnd = local.dataOffset(central.localHeaderOffset)?.zipCheckedAdd(central.compressedBytes)
                 ?: return null
-            return local.takeIf { localName.contentEquals(centralEntry.name) && dataEnd <= centralOffset }
+            return local.takeIf { localName.contentEquals(name) && dataEnd <= centralOffset }
         }
 
         private fun readMatchingLocalHeader(central: ZipCentralHeader): ZipLocalHeader? =
@@ -115,30 +118,6 @@ internal object ExtensionZipContainerGate {
     private val ZipEndRecord.hasClassicOffsets: Boolean
         get() = totalEntries != ZIP64_U16_SENTINEL && centralDirectoryBytes != ZIP64_U32_SENTINEL &&
             centralDirectoryOffset != ZIP64_U32_SENTINEL
-
-    private data class CentralEntry(val header: ZipCentralHeader, val name: ByteArray, val extraFieldCount: Int)
-
-    private class CentralDirectoryState(endRecord: ZipEndRecord) {
-        val start = endRecord.centralDirectoryOffset
-        private val end = endRecord.offset
-        var cursor = start
-            private set
-        private var extraFieldCount = 0
-        private var metadataBytes = 0L
-
-        fun addExtraFields(entryFields: Int): Boolean {
-            extraFieldCount += entryFields
-            return extraFieldCount <= MAX_TOTAL_EXTRA_FIELDS
-        }
-
-        fun accept(header: ZipCentralHeader, local: ZipLocalHeader): Boolean {
-            val entryBytes = header.nameBytes.toLong() + header.extraBytes + header.commentBytes +
-                local.nameBytes + local.extraBytes
-            metadataBytes = metadataBytes.zipCheckedAdd(entryBytes)?.takeIf { it <= MAX_METADATA_BYTES } ?: return false
-            cursor = cursor.zipCheckedAdd(header.recordBytes)?.takeIf { it <= end } ?: return false
-            return true
-        }
-    }
 
     private fun ByteArray.validExtraFieldCount(): Int? {
         var cursor = 0

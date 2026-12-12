@@ -21,51 +21,6 @@ import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.channels.NonReadableChannelException
 
-/**
- * Bounds central-directory work before a full ZIP reader is allowed to parse
- * the same open channel.
- */
-internal object BackupArchiveZipGate {
-    fun inspect(
-        channel: FileChannel,
-        archiveSize: Long,
-        maxEntries: Int,
-        maxCentralDirectoryBytes: Long,
-        maxNameBytes: Int,
-        maxExtraBytes: Int,
-        maxCommentBytes: Int,
-    ): BackupArchiveZipGateResult {
-        if (archiveSize < 0L) {
-            return BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.INVALID_ARCHIVE_SIZE)
-        }
-        val entryLimits = intArrayOf(maxEntries, maxNameBytes, maxExtraBytes, maxCommentBytes)
-        if (maxCentralDirectoryBytes < 0L || entryLimits.any { it < 0 }) {
-            return BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.INVALID_LIMITS)
-        }
-        return try {
-            if (channel.size() != archiveSize) {
-                BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.ARCHIVE_SIZE_MISMATCH)
-            } else {
-                BackupArchiveZipGateInspector(
-                    channel = channel,
-                    archiveSize = archiveSize,
-                    maxEntries = maxEntries,
-                    maxCentralDirectoryBytes = maxCentralDirectoryBytes,
-                    maxNameBytes = maxNameBytes,
-                    maxExtraBytes = maxExtraBytes,
-                    maxCommentBytes = maxCommentBytes,
-                ).inspect()
-            }
-        } catch (_: IOException) {
-            BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.IO_FAILURE)
-        } catch (_: NonReadableChannelException) {
-            BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.IO_FAILURE)
-        } catch (_: SecurityException) {
-            BackupArchiveZipGateResult.Invalid(BackupArchiveZipGateFailure.IO_FAILURE)
-        }
-    }
-}
-
 internal enum class BackupArchiveZipGateFailure {
     INVALID_ARCHIVE_SIZE,
     INVALID_LIMITS,
@@ -97,8 +52,12 @@ internal class BackupArchiveZipLayout(
             "centralDirectoryBytes=$centralDirectoryBytes, usesZip64=$usesZip64)"
 }
 
-private class BackupArchiveZipGateInspector(
-    channel: FileChannel,
+/**
+ * Bounds central-directory work before a full ZIP reader is allowed to parse
+ * the same open channel.
+ */
+internal class BackupArchiveZipGate(
+    private val channel: FileChannel,
     private val archiveSize: Long,
     private val maxEntries: Int,
     private val maxCentralDirectoryBytes: Long,
@@ -109,16 +68,34 @@ private class BackupArchiveZipGateInspector(
     private val reader = ZipRecordReader(channel)
 
     fun inspect(): BackupArchiveZipGateResult {
+        if (archiveSize < 0L) return invalid(BackupArchiveZipGateFailure.INVALID_ARCHIVE_SIZE)
+        val entryLimits = intArrayOf(maxEntries, maxNameBytes, maxExtraBytes, maxCommentBytes)
+        if (maxCentralDirectoryBytes < 0L || entryLimits.any { it < 0 }) {
+            return invalid(BackupArchiveZipGateFailure.INVALID_LIMITS)
+        }
+        return try {
+            if (channel.size() != archiveSize) {
+                invalid(BackupArchiveZipGateFailure.ARCHIVE_SIZE_MISMATCH)
+            } else {
+                inspectEndRecord()
+            }
+        } catch (_: IOException) {
+            invalid(BackupArchiveZipGateFailure.IO_FAILURE)
+        } catch (_: NonReadableChannelException) {
+            invalid(BackupArchiveZipGateFailure.IO_FAILURE)
+        } catch (_: SecurityException) {
+            invalid(BackupArchiveZipGateFailure.IO_FAILURE)
+        }
+    }
+
+    private fun inspectEndRecord(): BackupArchiveZipGateResult {
         val endRecord = when (val search = reader.findEndRecord(archiveSize)) {
             is ZipEndRecordSearch.Found -> search.record
 
-            ZipEndRecordSearch.Missing -> {
-                return invalid(BackupArchiveZipGateFailure.END_RECORD_NOT_FOUND)
-            }
+            ZipEndRecordSearch.Missing -> return invalid(BackupArchiveZipGateFailure.END_RECORD_NOT_FOUND)
 
-            ZipEndRecordSearch.TrailingMismatch -> {
+            ZipEndRecordSearch.TrailingMismatch ->
                 return invalid(BackupArchiveZipGateFailure.END_RECORD_TRAILING_MISMATCH)
-            }
         }
         val hasLocator = reader.hasZip64Locator(endRecord.offset, archiveSize) == true
         return if (endRecord.hasZip64Sentinel || hasLocator) {
@@ -147,11 +124,8 @@ private class BackupArchiveZipGateInspector(
     private fun inspectZip64(endRecord: ZipEndRecord, hasLocator: Boolean): BackupArchiveZipGateResult {
         if (!hasLocator) return invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
         val locatorOffset = endRecord.offset - ZIP64_LOCATOR_BYTES
-        val locator = reader.readExact(
-            locatorOffset,
-            ZIP64_LOCATOR_BYTES.toInt(),
-            archiveSize,
-        )?.let(Zip64Locator::parse)
+        val locator = reader.readExact(locatorOffset, ZIP64_LOCATOR_BYTES.toInt(), archiveSize)
+            ?.let(Zip64Locator::parse)
         val recordOffset = locator?.recordOffset?.toLongOrNull()
         if (locator == null || recordOffset == null) {
             return invalid(BackupArchiveZipGateFailure.INVALID_ZIP64)
@@ -201,12 +175,13 @@ private class BackupArchiveZipGateInspector(
         centralDirectoryBoundary: Long,
         usesZip64: Boolean,
     ): BackupArchiveZipGateResult {
-        val budgetFailure = directoryBudgetFailure(entryCount, centralDirectoryBytes)
-        if (budgetFailure != null) return invalid(budgetFailure)
+        if (entryCount > maxEntries.toULong()) return invalid(BackupArchiveZipGateFailure.TOO_MANY_ENTRIES)
+        if (centralDirectoryBytes > maxCentralDirectoryBytes.toULong()) {
+            return invalid(BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE)
+        }
         val offset = centralDirectoryOffset.toLongOrNull()
-            ?: return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         val size = centralDirectoryBytes.toLongOrNull()
-            ?: return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
+        if (offset == null || size == null) return invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         val count = entryCount.toLong()
         val end = size.zipCheckedAdd(offset)
         // The entry count was bounded by maxEntries (an Int) before this multiplication.
@@ -215,27 +190,10 @@ private class BackupArchiveZipGateInspector(
         ) {
             invalid(BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY)
         } else {
-            centralDirectoryFailure(offset, end, count)?.let(::invalid) ?: BackupArchiveZipGateResult.Valid(
-                BackupArchiveZipLayout(
-                    entryCount = count,
-                    centralDirectoryOffset = offset,
-                    centralDirectoryBytes = size,
-                    usesZip64 = usesZip64,
-                ),
-            )
+            centralDirectoryFailure(offset, end, count)?.let(::invalid)
+                ?: BackupArchiveZipGateResult.Valid(BackupArchiveZipLayout(count, offset, size, usesZip64))
         }
     }
-
-    private fun directoryBudgetFailure(entryCount: ULong, centralDirectoryBytes: ULong): BackupArchiveZipGateFailure? =
-        when {
-            entryCount > maxEntries.toULong() -> BackupArchiveZipGateFailure.TOO_MANY_ENTRIES
-
-            centralDirectoryBytes > maxCentralDirectoryBytes.toULong() -> {
-                BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE
-            }
-
-            else -> null
-        }
 
     private fun centralDirectoryFailure(
         startOffset: Long,
@@ -246,13 +204,20 @@ private class BackupArchiveZipGateInspector(
         var actualEntries = 0L
         while (cursor < endOffset) {
             val header = reader.centralHeader(cursor, archiveSize)
-            if (header == null) {
-                return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
-            }
+                ?: return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
             actualEntries++
             val nextOffset = cursor.zipCheckedAdd(header.recordBytes)
-            val entryFailure = centralEntryLayoutFailure(actualEntries, header, nextOffset, endOffset)
-                ?: centralEntryDiskFailure(header, cursor)
+            val entryFailure = when {
+                actualEntries > maxEntries -> BackupArchiveZipGateFailure.TOO_MANY_ENTRIES
+
+                header.nameBytes > maxNameBytes ||
+                    header.extraBytes > maxExtraBytes ||
+                    header.commentBytes > maxCommentBytes -> BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE
+
+                nextOffset == null || nextOffset > endOffset -> BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
+
+                else -> centralEntryDiskFailure(header, cursor)
+            }
             if (entryFailure != null) return entryFailure
             cursor = nextOffset ?: return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
         }
@@ -260,41 +225,16 @@ private class BackupArchiveZipGateInspector(
             .takeIf { actualEntries != expectedEntries }
     }
 
-    private fun centralEntryLayoutFailure(
-        entryNumber: Long,
-        header: ZipCentralHeader,
-        nextOffset: Long?,
-        endOffset: Long,
-    ): BackupArchiveZipGateFailure? = when {
-        entryNumber > maxEntries -> BackupArchiveZipGateFailure.TOO_MANY_ENTRIES
-
-        header.nameBytes > maxNameBytes ||
-            header.extraBytes > maxExtraBytes ||
-            header.commentBytes > maxCommentBytes -> BackupArchiveZipGateFailure.CENTRAL_DIRECTORY_TOO_LARGE
-
-        nextOffset == null || nextOffset > endOffset -> BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
-
-        else -> null
-    }
-
     private fun centralEntryDiskFailure(header: ZipCentralHeader, headerOffset: Long): BackupArchiveZipGateFailure? {
         val diskNumber = header.diskStart.toLong()
-        return when {
-            diskNumber == SINGLE_DISK_NUMBER -> null
+        if (diskNumber == SINGLE_DISK_NUMBER) return null
+        if (diskNumber != UINT16_MAX) return BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE
 
-            diskNumber != UINT16_MAX -> BackupArchiveZipGateFailure.MULTI_DISK_ARCHIVE
-
-            else -> {
-                val extraOffset = headerOffset.zipCheckedAdd(CENTRAL_HEADER_BYTES.toLong())
-                    ?.zipCheckedAdd(header.nameBytes.toLong())
-                val extra = extraOffset?.let { reader.readExact(it, header.extraBytes, archiveSize) }
-                if (extra == null) {
-                    BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
-                } else {
-                    resolveZip64DiskNumber(header, extra)
-                }
-            }
-        }
+        val extra = headerOffset.zipCheckedAdd(CENTRAL_HEADER_BYTES.toLong())
+            ?.zipCheckedAdd(header.nameBytes.toLong())
+            ?.let { reader.readExact(it, header.extraBytes, archiveSize) }
+            ?: return BackupArchiveZipGateFailure.INVALID_CENTRAL_DIRECTORY
+        return resolveZip64DiskNumber(header, extra)
     }
 
     private fun resolveZip64DiskNumber(header: ZipCentralHeader, extra: ByteArray): BackupArchiveZipGateFailure? {
@@ -330,15 +270,9 @@ private class BackupArchiveZipGateInspector(
 
     private fun zip64DiskOffset(header: ZipCentralHeader): Int {
         var offset = 0
-        if (header.expandedBytes == UINT32_MAX) {
-            offset += Long.SIZE_BYTES
-        }
-        if (header.compressedBytes == UINT32_MAX) {
-            offset += Long.SIZE_BYTES
-        }
-        if (header.localHeaderOffset == UINT32_MAX) {
-            offset += Long.SIZE_BYTES
-        }
+        if (header.expandedBytes == UINT32_MAX) offset += Long.SIZE_BYTES
+        if (header.compressedBytes == UINT32_MAX) offset += Long.SIZE_BYTES
+        if (header.localHeaderOffset == UINT32_MAX) offset += Long.SIZE_BYTES
         return offset
     }
 

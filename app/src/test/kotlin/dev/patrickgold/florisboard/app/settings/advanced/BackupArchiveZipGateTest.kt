@@ -42,7 +42,7 @@ class BackupArchiveZipGateTest :
             withChannel(fixture.bytes) { channel ->
                 channel.position(7)
 
-                BackupArchiveZipGate.inspect(
+                BackupArchiveZipGate(
                     channel = channel,
                     archiveSize = fixture.bytes.size.toLong(),
                     maxEntries = TEST_MAX_ENTRIES,
@@ -50,7 +50,7 @@ class BackupArchiveZipGateTest :
                     maxNameBytes = TEST_MAX_NAME_BYTES,
                     maxExtraBytes = TEST_MAX_EXTRA_BYTES,
                     maxCommentBytes = TEST_MAX_COMMENT_BYTES,
-                ) shouldBeValid true
+                ).inspect() shouldBeValid true
                 channel.position() shouldBe 7
             }
         }
@@ -271,7 +271,7 @@ private fun gate(
     maxExtraBytes: Int = TEST_MAX_EXTRA_BYTES,
     maxCommentBytes: Int = TEST_MAX_COMMENT_BYTES,
 ): BackupArchiveZipGateResult = withChannel(fixture.bytes) { channel ->
-    BackupArchiveZipGate.inspect(
+    BackupArchiveZipGate(
         channel = channel,
         archiveSize = archiveSize,
         maxEntries = maxEntries,
@@ -279,7 +279,7 @@ private fun gate(
         maxNameBytes = maxNameBytes,
         maxExtraBytes = maxExtraBytes,
         maxCommentBytes = maxCommentBytes,
-    )
+    ).inspect()
 }
 
 private fun ZipFixture.patchCentralDisk(

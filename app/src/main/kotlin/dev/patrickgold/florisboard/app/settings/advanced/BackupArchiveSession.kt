@@ -160,7 +160,7 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
             }
 
             val layout = when (
-                val gate = BackupArchiveZipGate.inspect(
+                val gate = BackupArchiveZipGate(
                     channel = channel,
                     archiveSize = snapshot.size,
                     maxEntries = limits.maxEntries,
@@ -168,7 +168,7 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
                     maxNameBytes = limits.maxPathBytes,
                     maxExtraBytes = MAX_CENTRAL_EXTRA_BYTES,
                     maxCommentBytes = MAX_CENTRAL_COMMENT_BYTES,
-                )
+                ).inspect()
             ) {
                 is BackupArchiveZipGateResult.Invalid ->
                     return invalid(BackupArchiveSessionFailure.ZipGateRejected(gate.failure))
