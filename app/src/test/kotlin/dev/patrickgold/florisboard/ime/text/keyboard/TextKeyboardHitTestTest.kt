@@ -329,6 +329,37 @@ class TextKeyboardHitTestTest : FunSpec({
         updated.keys.single().left shouldBe 0.1f
     }
 
+    test("keyboard modes give special keys the right width and room to flex") {
+        fun factors(mode: KeyboardMode, vararg data: TextKeyData): List<Triple<Float, Float, Float>> {
+            val keys = data.map(::TextKey).toTypedArray()
+            createTextKeyboard(mode, arrayOf(keys))
+            return keys.map { Triple(it.flayWidthFactor, it.flayShrink, it.flayGrow) }
+        }
+
+        factors(
+            KeyboardMode.CHARACTERS,
+            TextKeyData.SHIFT,
+            TextKeyData.VIEW_SYMBOLS,
+            TextKeyData.SPACE,
+            TextKeyData(code = KeyCode.CJK_SPACE),
+            TextKeyData(code = KeyCode.HALF_SPACE),
+        ) shouldBe listOf(
+            Triple(1.56f, 1.5f, 0f), Triple(1.56f, 0f, 0f),
+            Triple(1f, 1f, 1f), Triple(1f, 1f, 1f), Triple(1f, 1f, 0f),
+        )
+
+        val digit = TextKeyData(type = KeyType.NUMERIC, code = '7'.code)
+        for (mode in listOf(KeyboardMode.NUMERIC, KeyboardMode.PHONE, KeyboardMode.PHONE2)) {
+            factors(mode, digit) shouldBe listOf(Triple(2.68f, 1f, 0f))
+        }
+        factors(
+            KeyboardMode.NUMERIC_ADVANCED,
+            digit,
+            TextKeyData(code = ','.code),
+            TextKeyData(code = '='.code),
+        ) shouldBe listOf(Triple(1.56f, 1f, 1f), Triple(1f, 1f, 0f), Triple(1.26f, 1f, 0f))
+    }
+
     test("layout preserves grow shrink and edge touch bounds") {
         fun key(width: Float, grow: Float = 0f, shrink: Float = 0f) =
             TextKey(TextKeyData.UNSPECIFIED).apply {

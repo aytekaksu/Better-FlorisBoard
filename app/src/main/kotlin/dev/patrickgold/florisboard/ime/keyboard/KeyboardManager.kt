@@ -477,19 +477,18 @@ class KeyboardManager(
         autocorrectPluginManager.notifyTextEvent(editorInstance.activeContent.currentWordText, kind)
     }
 
-    /**
-     * Handles a [KeyCode.DELETE] event.
-     */
+    private fun clearManualSelection() = activeState.batchEdit {
+        it.isManualSelectionMode = false
+        it.isManualSelectionModeStart = false
+        it.isManualSelectionModeEnd = false
+    }
+
     private fun handleBackwardDelete(unit: OperationUnit) {
         autocorrectPluginManager.clearInputTrace()
         if (inputEventDispatcher.isPressed(KeyCode.SHIFT)) {
             return handleForwardDelete(unit)
         }
-        activeState.batchEdit {
-            it.isManualSelectionMode = false
-            it.isManualSelectionModeStart = false
-            it.isManualSelectionModeEnd = false
-        }
+        clearManualSelection()
         if (unit == OperationUnit.CHARACTERS) {
             val candidate = editorInstance.phantomSpace.candidateForRevert
             when (editorInstance.revertAutoCorrection()) {
@@ -505,23 +504,13 @@ class KeyboardManager(
         editorInstance.deleteBackwards(unit)
     }
 
-    /**
-     * Handles a [KeyCode.FORWARD_DELETE] event.
-     */
     private fun handleForwardDelete(unit: OperationUnit) {
         autocorrectPluginManager.clearInputTrace()
         notifyTextDeletion(AutocorrectTextEventKind.DELETE_FORWARD)
-        activeState.batchEdit {
-            it.isManualSelectionMode = false
-            it.isManualSelectionModeStart = false
-            it.isManualSelectionModeEnd = false
-        }
+        clearManualSelection()
         editorInstance.deleteForwards(unit)
     }
 
-    /**
-     * Handles a [KeyCode.ENTER] event.
-     */
     private fun handleEnter() {
         autocorrectPluginManager.notifyTextEvent(
             editorInstance.activeContent.currentWordText,
@@ -535,26 +524,19 @@ class KeyboardManager(
         }
         if (info.imeOptions.flagNoEnterAction || info.inputAttributes.flagTextMultiLine && isShiftPressed) {
             editorInstance.performEnter()
-        } else {
-            when (val action = info.imeOptions.action) {
-                ImeOptions.Action.DONE,
-                ImeOptions.Action.GO,
-                ImeOptions.Action.NEXT,
-                ImeOptions.Action.PREVIOUS,
-                ImeOptions.Action.SEARCH,
-                ImeOptions.Action.SEND -> {
-                    suggestions.finishAutocorrectSession()
-                    editorInstance.performEnterAction(action)
-                }
-                else -> editorInstance.performEnter()
+            return
+        }
+        when (val action = info.imeOptions.action) {
+            ImeOptions.Action.DONE, ImeOptions.Action.GO, ImeOptions.Action.NEXT,
+            ImeOptions.Action.PREVIOUS, ImeOptions.Action.SEARCH, ImeOptions.Action.SEND -> {
+                suggestions.finishAutocorrectSession()
+                editorInstance.performEnterAction(action)
             }
+            else -> editorInstance.performEnter()
         }
     }
 
-    /**
-     * Handles a [KeyCode.LANGUAGE_SWITCH] event. Also handles if the language switch should cycle
-     * FlorisBoard internal or system-wide.
-     */
+    // The utility key can cycle keyboard languages instead of switching apps.
     private fun handleLanguageSwitch(actions: KeyboardImeActions) {
         when (prefs.keyboard.utilityKeyAction.get()) {
             UtilityKeyAction.DYNAMIC_SWITCH_LANGUAGE_EMOJIS,
@@ -563,30 +545,17 @@ class KeyboardManager(
         }
     }
 
-    /**
-     * Handles a [KeyCode.SHIFT] down event.
-     */
     private fun handleShiftDown(data: KeyData) {
-        val prefs = prefs.keyboard.capitalizationBehavior
-        when (prefs.get()) {
-            CapitalizationBehavior.CAPSLOCK_BY_DOUBLE_TAP -> {
-                if (inputEventDispatcher.isConsecutiveDown(data)) {
-                    activeState.inputShiftState = InputShiftState.CAPS_LOCK
-                } else {
-                    if (activeState.inputShiftState == InputShiftState.UNSHIFTED) {
-                        activeState.inputShiftState = InputShiftState.SHIFTED_MANUAL
-                    } else {
-                        activeState.inputShiftState = InputShiftState.UNSHIFTED
-                    }
-                }
+        activeState.inputShiftState = when (prefs.keyboard.capitalizationBehavior.get()) {
+            CapitalizationBehavior.CAPSLOCK_BY_DOUBLE_TAP -> when {
+                inputEventDispatcher.isConsecutiveDown(data) -> InputShiftState.CAPS_LOCK
+                activeState.inputShiftState == InputShiftState.UNSHIFTED -> InputShiftState.SHIFTED_MANUAL
+                else -> InputShiftState.UNSHIFTED
             }
-            CapitalizationBehavior.CAPSLOCK_BY_CYCLE -> {
-                activeState.inputShiftState = when (activeState.inputShiftState) {
-                    InputShiftState.UNSHIFTED -> InputShiftState.SHIFTED_MANUAL
-                    InputShiftState.SHIFTED_MANUAL -> InputShiftState.CAPS_LOCK
-                    InputShiftState.SHIFTED_AUTOMATIC -> InputShiftState.UNSHIFTED
-                    InputShiftState.CAPS_LOCK -> InputShiftState.UNSHIFTED
-                }
+            CapitalizationBehavior.CAPSLOCK_BY_CYCLE -> when (activeState.inputShiftState) {
+                InputShiftState.UNSHIFTED -> InputShiftState.SHIFTED_MANUAL
+                InputShiftState.SHIFTED_MANUAL -> InputShiftState.CAPS_LOCK
+                InputShiftState.SHIFTED_AUTOMATIC, InputShiftState.CAPS_LOCK -> InputShiftState.UNSHIFTED
             }
         }
     }
@@ -599,20 +568,6 @@ class KeyboardManager(
             !inputEventDispatcher.isUninterruptedEventSequence(data)) {
             activeState.inputShiftState = InputShiftState.UNSHIFTED
         }
-    }
-
-    /**
-     * Handles a [KeyCode.CAPS_LOCK] event.
-     */
-    private fun handleCapsLock() {
-        activeState.inputShiftState = InputShiftState.CAPS_LOCK
-    }
-
-    /**
-     * Handles a [KeyCode.SHIFT] cancel event.
-     */
-    private fun handleShiftCancel() {
-        activeState.inputShiftState = InputShiftState.UNSHIFTED
     }
 
     /**
@@ -700,19 +655,13 @@ class KeyboardManager(
         activeState.isIncognitoMode = newState
         suggestions.finishAutocorrectSession()
         lastToastReference.get()?.cancel()
-        lastToastReference = WeakReference(
-            if (newState) {
-                appContext.showLongToast(
-                    R.string.incognito_mode__toast_after_enabled,
-                    "app_name" to appContext.getString(R.string.floris_app_name),
-                )
-            } else {
-                appContext.showLongToast(
-                    R.string.incognito_mode__toast_after_disabled,
-                    "app_name" to appContext.getString(R.string.floris_app_name),
-                )
-            }
-        )
+        val message = if (newState) {
+            R.string.incognito_mode__toast_after_enabled
+        } else {
+            R.string.incognito_mode__toast_after_disabled
+        }
+        val appName = appContext.getString(R.string.floris_app_name)
+        lastToastReference = WeakReference(appContext.showLongToast(message, "app_name" to appName))
     }
 
     override fun onInputKeyDown(data: KeyData) {
@@ -732,7 +681,7 @@ class KeyboardManager(
                 editorInstance.massSelection.end()
                 handleArrow(data.code)
             }
-            KeyCode.CAPS_LOCK -> handleCapsLock()
+            KeyCode.CAPS_LOCK -> activeState.inputShiftState = InputShiftState.CAPS_LOCK
             KeyCode.CHAR_WIDTH_SWITCHER -> activeState.isCharHalfWidth = !activeState.isCharHalfWidth
             KeyCode.CHAR_WIDTH_FULL -> activeState.isCharHalfWidth = false
             KeyCode.CHAR_WIDTH_HALF -> activeState.isCharHalfWidth = true
@@ -801,8 +750,7 @@ class KeyboardManager(
                 activeState.isActionsEditorVisible = !activeState.isActionsEditorVisible
             }
             KeyCode.TOGGLE_INCOGNITO_MODE -> scope.launch { handleToggleIncognitoMode() }
-            KeyCode.TOGGLE_AUTOCORRECT -> autocorrectPluginManager.showKeyboardPluginUi()
-            KeyCode.AUTOCORRECT_PLUGIN_UI -> autocorrectPluginManager.showKeyboardPluginUi()
+            KeyCode.TOGGLE_AUTOCORRECT, KeyCode.AUTOCORRECT_PLUGIN_UI -> autocorrectPluginManager.showKeyboardPluginUi()
             KeyCode.UNDO -> editorInstance.performUndo()
             KeyCode.VIEW_CHARACTERS -> activeState.keyboardMode = KeyboardMode.CHARACTERS
             KeyCode.VIEW_NUMERIC -> activeState.keyboardMode = KeyboardMode.NUMERIC
@@ -823,18 +771,16 @@ class KeyboardManager(
                     KeyboardMode.NUMERIC,
                     KeyboardMode.NUMERIC_ADVANCED,
                     KeyboardMode.PHONE,
-                    KeyboardMode.PHONE2 -> when (data.type) {
-                        KeyType.CHARACTER,
-                        KeyType.NUMERIC -> {
-                            val text = data.asString(isForDisplay = false)
-                            editorInstance.commitText(text)
-                        }
-                        else -> when (data.code) {
-                            KeyCode.PHONE_PAUSE,
-                            KeyCode.PHONE_WAIT -> {
-                                val text = data.asString(isForDisplay = false)
-                                editorInstance.commitText(text)
+                    KeyboardMode.PHONE2 -> {
+                        val canCommit = when (data.type) {
+                            KeyType.CHARACTER, KeyType.NUMERIC -> true
+                            else -> when (data.code) {
+                                KeyCode.PHONE_PAUSE, KeyCode.PHONE_WAIT -> true
+                                else -> false
                             }
+                        }
+                        if (canCommit) {
+                            editorInstance.commitText(data.asString(isForDisplay = false))
                         }
                     }
                     else -> when (data.type) {
@@ -875,7 +821,7 @@ class KeyboardManager(
             in KeyCode.MOVE_END_OF_LINE..KeyCode.ARROW_LEFT -> {
                 editorInstance.massSelection.end()
             }
-            KeyCode.SHIFT -> handleShiftCancel()
+            KeyCode.SHIFT -> activeState.inputShiftState = InputShiftState.UNSHIFTED
         }
     }
 

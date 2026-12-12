@@ -75,9 +75,7 @@ class TextKey(val data: AbstractKeyData) {
             isEnabled = false
             isVisible = false
 
-            flayShrink = 0.0f
-            flayGrow = 0.0f
-            flayWidthFactor = 0.0f
+            setLayoutFactors(width = 0f, shrink = 0f)
         } else {
             computedData = computed
             computedPopups.clear()
@@ -117,54 +115,35 @@ class TextKey(val data: AbstractKeyData) {
             isEnabled = evaluator.evaluateEnabled(computed)
             isVisible = true
 
-            flayShrink = when (keyboardMode) {
+            when (keyboardMode) {
                 KeyboardMode.NUMERIC,
-                KeyboardMode.NUMERIC_ADVANCED,
                 KeyboardMode.PHONE,
-                KeyboardMode.PHONE2 -> 1.0f
+                KeyboardMode.PHONE2 -> setLayoutFactors(width = 2.68f)
+                KeyboardMode.NUMERIC_ADVANCED -> {
+                    val width = when (computed.code) {
+                        ','.code, '.'.code -> 1f
+                        KeyCode.VIEW_SYMBOLS, '='.code -> 1.26f
+                        else -> 1.56f
+                    }
+                    setLayoutFactors(width, grow = if (computed.type == KeyType.NUMERIC) 1f else 0f)
+                }
                 else -> when (computed.code) {
-                    KeyCode.SHIFT,
-                    KeyCode.DELETE -> 1.5f
+                    KeyCode.SHIFT, KeyCode.DELETE -> setLayoutFactors(width = 1.56f, shrink = 1.5f)
                     KeyCode.VIEW_CHARACTERS,
                     KeyCode.VIEW_SYMBOLS,
                     KeyCode.VIEW_SYMBOLS2,
-                    KeyCode.ENTER -> 0.0f
-                    else -> 1.0f
-                }
-            }
-            flayGrow = when (keyboardMode) {
-                KeyboardMode.NUMERIC,
-                KeyboardMode.PHONE,
-                KeyboardMode.PHONE2 -> 0.0f
-                KeyboardMode.NUMERIC_ADVANCED -> when (computed.type) {
-                    KeyType.NUMERIC -> 1.0f
-                    else -> 0.0f
-                }
-                else -> when (computed.code) {
-                    KeyCode.SPACE, KeyCode.CJK_SPACE -> 1.0f
-                    else -> 0.0f
-                }
-            }
-            flayWidthFactor = when (keyboardMode) {
-                KeyboardMode.NUMERIC,
-                KeyboardMode.PHONE,
-                KeyboardMode.PHONE2 -> 2.68f
-                KeyboardMode.NUMERIC_ADVANCED -> when (computed.code) {
-                    44, 46 -> 1.00f
-                    KeyCode.VIEW_SYMBOLS, 61 -> 1.26f
-                    else -> 1.56f
-                }
-                else -> when (computed.code) {
-                    KeyCode.SHIFT,
-                    KeyCode.DELETE,
-                    KeyCode.VIEW_CHARACTERS,
-                    KeyCode.VIEW_SYMBOLS,
-                    KeyCode.VIEW_SYMBOLS2,
-                    KeyCode.ENTER -> 1.56f
-                    else -> 1.00f
+                    KeyCode.ENTER -> setLayoutFactors(width = 1.56f, shrink = 0f)
+                    KeyCode.SPACE, KeyCode.CJK_SPACE -> setLayoutFactors(width = 1f, grow = 1f)
+                    else -> setLayoutFactors(width = 1f)
                 }
             }
         }
+    }
+
+    private fun setLayoutFactors(width: Float, shrink: Float = 1f, grow: Float = 0f) {
+        flayWidthFactor = width
+        flayShrink = shrink
+        flayGrow = grow
     }
 
     private fun addComputedHints(

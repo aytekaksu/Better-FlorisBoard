@@ -1166,7 +1166,7 @@ class TextKeyboardTouchE2eTest {
     }
 
     @Test
-    fun navigationArrowMovesCursorAndExtendsManualSelection() {
+    fun navigationExtendsManualSelectionAndDeleteClearsIt() {
         val keyboardManager by instrumentation.targetContext.keyboardManager()
         var previousFlags = Triple(false, false, false)
         instrumentation.runOnMainSync {
@@ -1204,6 +1204,24 @@ class TextKeyboardTouchE2eTest {
             instrumentation.runOnMainSync {
                 assertTrue(keyboardManager.activeState.isManualSelectionModeStart)
                 assertEquals(false, keyboardManager.activeState.isManualSelectionModeEnd)
+            }
+
+            for ((key, expected) in listOf(TextKeyData.DELETE to "acd", TextKeyData.FORWARD_DELETE to "abd")) {
+                setEditorText("abcd", cursor = 2)
+                instrumentation.runOnMainSync {
+                    keyboardManager.activeState.batchEdit {
+                        it.isManualSelectionMode = true
+                        it.isManualSelectionModeStart = key == TextKeyData.DELETE
+                        it.isManualSelectionModeEnd = key == TextKeyData.FORWARD_DELETE
+                    }
+                    keyboardManager.onInputKeyUp(key)
+                    keyboardManager.activeState.snapshots.value.let { state ->
+                        assertEquals(false, state.isManualSelectionMode)
+                        assertEquals(false, state.isManualSelectionModeStart)
+                        assertEquals(false, state.isManualSelectionModeEnd)
+                    }
+                }
+                waitUntil("delete did not update the editor to $expected") { readEditorText() == expected }
             }
         } finally {
             instrumentation.runOnMainSync {
