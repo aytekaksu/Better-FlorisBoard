@@ -12,13 +12,10 @@ import androidx.compose.runtime.remember
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.kotlin.CurlyArg
 import org.florisboard.lib.kotlin.curlyFormat
-import kotlin.contracts.contract
 
 sealed class ValidationResult {
     companion object {
-        fun resultValid(): ValidationResult = Valid()
-
-        fun resultValid(@StringRes hint: Int): ValidationResult = Valid(hint)
+        fun resultValid(@StringRes hint: Int? = null): ValidationResult = Valid(hint)
 
         fun resultInvalid(@StringRes error: Int, vararg args: CurlyArg): ValidationResult =
             Invalid(error, args.asList())
@@ -37,19 +34,9 @@ sealed class ValidationResult {
         fun errorMessage() = stringRes(errorMessageId).curlyFormat(args)
     }
 
-    fun isValid(): Boolean {
-        contract {
-            returns(true) implies (this@ValidationResult is Valid)
-        }
-        return this is Valid
-    }
+    fun isValid(): Boolean = this is Valid
 
-    fun isInvalid(): Boolean {
-        contract {
-            returns(true) implies (this@ValidationResult is Invalid)
-        }
-        return this is Invalid
-    }
+    fun isInvalid(): Boolean = this is Invalid
 }
 
 class ValidationRule<T : Any>(private val validator: ValidationResult.Companion.(T) -> ValidationResult) {
