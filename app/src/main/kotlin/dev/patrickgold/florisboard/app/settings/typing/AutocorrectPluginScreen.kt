@@ -23,6 +23,7 @@ import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.autocorrectPluginManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.florisboard.ime.nlp.plugin.AutocorrectPluginDescriptor
 import dev.patrickgold.florisboard.ime.nlp.plugin.AutocorrectPluginUiHost
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.Preference
@@ -52,6 +53,20 @@ fun AutocorrectPluginScreen() = FlorisScreen {
         manager.refreshProviders()
     }
 
+    @Composable
+    fun ProviderRow(provider: AutocorrectPluginDescriptor?) {
+        val selected = if (provider == null) selectedProviderId.isBlank() else provider.id == selectedProviderId
+        JetPrefListItem(
+            modifier = Modifier.rippleClickable {
+                scope.launch { prefs.suggestion.autocorrectPluginComponent.set(provider?.id.orEmpty()) }
+            },
+            icon = { RadioButton(selected = selected, onClick = null) },
+            text = provider?.label ?: stringRes(R.string.settings__autocorrect_plugins__none),
+            secondaryText = provider?.componentName?.packageName
+                ?: stringRes(R.string.settings__autocorrect_plugins__none_summary),
+        )
+    }
+
     content {
         FlorisWarningCard(
             text = stringRes(R.string.settings__autocorrect_plugins__privacy_warning),
@@ -61,38 +76,8 @@ fun AutocorrectPluginScreen() = FlorisScreen {
         )
 
         PreferenceGroup(title = stringRes(R.string.settings__autocorrect_plugins__providers)) {
-            JetPrefListItem(
-                modifier = Modifier.rippleClickable {
-                    scope.launch {
-                        prefs.suggestion.autocorrectPluginComponent.set("")
-                    }
-                },
-                icon = {
-                    RadioButton(
-                        selected = selectedProviderId.isBlank(),
-                        onClick = null,
-                    )
-                },
-                text = stringRes(R.string.settings__autocorrect_plugins__none),
-                secondaryText = stringRes(R.string.settings__autocorrect_plugins__none_summary),
-            )
-            providers.forEach { provider ->
-                JetPrefListItem(
-                    modifier = Modifier.rippleClickable {
-                        scope.launch {
-                            prefs.suggestion.autocorrectPluginComponent.set(provider.id)
-                        }
-                    },
-                    icon = {
-                        RadioButton(
-                            selected = provider.id == selectedProviderId,
-                            onClick = null,
-                        )
-                    },
-                    text = provider.label,
-                    secondaryText = provider.componentName.packageName,
-                )
-            }
+            ProviderRow(null)
+            providers.forEach { ProviderRow(it) }
         }
 
         if (providers.isEmpty()) {
