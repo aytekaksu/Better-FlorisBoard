@@ -196,15 +196,8 @@ internal object LegacySmartbarPreferenceMigration {
 
     private fun List<TextKeyData>.asQuickActions(): List<QuickAction> = map(QuickAction::InsertKey)
 
-    private fun isLegacyUniverseAction(action: QuickAction): Boolean {
-        if (action !is QuickAction.InsertKey) return false
-        val code = if (action.data.code == KeyCode.COMPACT_LAYOUT_TO_RIGHT) {
-            KeyCode.TOGGLE_COMPACT_LAYOUT
-        } else {
-            action.data.code
-        }
-        return code in legacyUniverseCodes
-    }
+    private fun isLegacyUniverseAction(action: QuickAction): Boolean =
+        action is QuickAction.InsertKey && action.data.code in legacyKeyDataByCode
 
     private fun resolveSchema(wire: LegacyPreferencePayload, source: LegacyPreferenceSource): Schema {
         val declaredSchema = source.versionName?.toSchema()
@@ -228,52 +221,37 @@ internal object LegacySmartbarPreferenceMigration {
         else -> Schema.CURRENT
     }
 
-    private fun String.toSchema(): Schema? = toSemanticVersion()
-        ?.takeUnless(SemanticVersion::isPlaceholder)
-        ?.toSchema()
-
-    private fun String.toSemanticVersion(): SemanticVersion? {
-        val match = semanticVersion.matchEntire(this) ?: return null
-        val numbers = match.groupValues
-            .subList(1, 4)
-            .map(String::toIntOrNull)
-        if (numbers.any { it == null }) return null
-        return SemanticVersion(
-            major = requireNotNull(numbers[0]),
-            minor = requireNotNull(numbers[1]),
-            patch = requireNotNull(numbers[2]),
-            qualifier = match.groupValues[4].lowercase(),
-            qualifierValue = match.groupValues[5].toIntOrNull(),
-        )
+    private fun String.toSchema(): Schema? {
+        val groups = semanticVersion.matchEntire(this)?.groups ?: return null
+        val major = groups["major"]?.value?.toIntOrNull()
+        val minor = groups["minor"]?.value?.toIntOrNull()
+        val patch = groups["patch"]?.value?.toIntOrNull()
+        if (major == null || minor == null || patch == null) return null
+        if (major == 0 && minor == 0 && patch == 0) return null // Uninitialized version, not a release.
+        return when {
+            major != LEGACY_MAJOR_VERSION -> Schema.CURRENT
+            minor < LEGACY_MINOR_VERSION -> Schema.UNSUPPORTED
+            minor > CANONICAL_MINOR_VERSION -> Schema.CURRENT
+            else -> rowSchema(
+                minor, patch, groups["qualifier"]?.value.orEmpty().lowercase(), groups["serial"]?.value?.toIntOrNull(),
+            )
+        }
     }
 
-    private fun SemanticVersion.toSchema(): Schema = when {
-        major != LEGACY_MAJOR_VERSION -> Schema.CURRENT
-        minor == LEGACY_MINOR_VERSION -> toSchemaForLegacyMinor()
-        minor == CANONICAL_MINOR_VERSION -> toSchemaForCanonicalMinor()
-        minor < LEGACY_MINOR_VERSION -> Schema.UNSUPPORTED
-        else -> Schema.CURRENT
-    }
+    private fun rowSchema(minor: Int, patch: Int, qualifier: String, number: Int?): Schema = when {
+        minor == CANONICAL_MINOR_VERSION -> {
+            val preview = patch == CANONICAL_PREVIEW_PATCH_VERSION && qualifier == "alpha"
+            if (preview && number != null && number <= LAST_TYPED_ROWS_ALPHA) Schema.TYPED_ROWS else Schema.CURRENT
+        }
 
-    private fun SemanticVersion.toSchemaForLegacyMinor(): Schema = when {
         patch < ACTION_ROWS_PATCH_VERSION -> Schema.UNSUPPORTED
-        patch > ACTION_ROWS_PATCH_VERSION -> Schema.TYPED_ROWS
-        qualifier == "beta" -> qualifierValue?.toSchemaForActionRowsBeta() ?: Schema.UNSUPPORTED
-        else -> Schema.TYPED_ROWS
-    }
 
-    private fun SemanticVersion.toSchemaForCanonicalMinor(): Schema = when {
-        patch == CANONICAL_PREVIEW_PATCH_VERSION &&
-            qualifier == "alpha" &&
-            qualifierValue != null &&
-            qualifierValue <= LAST_TYPED_ROWS_ALPHA -> Schema.TYPED_ROWS
+        patch > ACTION_ROWS_PATCH_VERSION || qualifier != "beta" -> Schema.TYPED_ROWS
 
-        else -> Schema.CURRENT
-    }
+        number == null || number < FIRST_FIXED_ROWS_BETA -> Schema.UNSUPPORTED
 
-    private fun Int.toSchemaForActionRowsBeta(): Schema = when {
-        this < FIRST_FIXED_ROWS_BETA -> Schema.UNSUPPORTED
-        this <= LAST_FIXED_ROWS_BETA -> Schema.FIXED_ROWS
+        number <= LAST_FIXED_ROWS_BETA -> Schema.FIXED_ROWS
+
         else -> Schema.TYPED_ROWS
     }
 
@@ -299,16 +277,6 @@ internal object LegacySmartbarPreferenceMigration {
         CLIPBOARD_TOOLS,
     }
 
-    private data class SemanticVersion(
-        val major: Int,
-        val minor: Int,
-        val patch: Int,
-        val qualifier: String,
-        val qualifierValue: Int?,
-    ) {
-        val isPlaceholder = major == 0 && minor == 0 && patch == 0
-    }
-
     private val legacyQuickActions = listOf(
         TextKeyData.UNDO,
         TextKeyData.REDO,
@@ -332,8 +300,6 @@ internal object LegacySmartbarPreferenceMigration {
         .associateBy(TextKeyData::code) +
         (KeyCode.COMPACT_LAYOUT_TO_RIGHT to TextKeyData.TOGGLE_COMPACT_LAYOUT)
     private val legacyQuickActionCodes = legacyQuickActions.mapTo(mutableSetOf(), TextKeyData::code)
-    private val legacyUniverseCodes = (legacyQuickActions + legacyClipboardActions)
-        .mapTo(mutableSetOf(), TextKeyData::code)
     private val fixedRowMarkerKeys = setOf(
         "smartbar__primary_row_flip_toggles",
         SECONDARY_ROW_ENABLED_KEY,
@@ -378,7 +344,7 @@ internal object LegacySmartbarPreferenceMigration {
         ),
     )
     private val semanticVersion = Regex(
-        pattern = """v?(\d+)\.(\d+)\.(\d+)(?:-([A-Za-z]+)(\d+))?""",
+        pattern = """v?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-(?<qualifier>[A-Za-z]+)(?<serial>\d+))?""",
         option = RegexOption.IGNORE_CASE,
     )
 }

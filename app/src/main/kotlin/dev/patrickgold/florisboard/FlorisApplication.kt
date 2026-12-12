@@ -22,6 +22,7 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.initAndroidWithLegacyMigrations
 import dev.patrickgold.florisboard.app.settings.advanced.BackupShareLeaseStore
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardManager
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardExternalMediaImportWorkerContract
 import dev.patrickgold.florisboard.ime.core.SubtypeManager
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.editor.EditorComposingPolicy
@@ -77,7 +78,6 @@ private const val ASYNC_BOOTSTRAP_STAGE = 1
 private const val RUNTIME_BOOTSTRAP_STAGE = 1 shl 1
 private const val ALL_BOOTSTRAP_STAGES =
     ASYNC_BOOTSTRAP_STAGE or RUNTIME_BOOTSTRAP_STAGE
-private const val CLIPBOARD_IMPORT_PROCESS_SUFFIX = ":clipboard_import"
 private const val PROCESS_NAME_BYTE_LIMIT = 512
 private const val PROC_SELF_CMDLINE = "/proc/self/cmdline"
 
@@ -86,13 +86,8 @@ private const val PROC_SELF_CMDLINE = "/proc/self/cmdline"
  * Missing or unexpected process information deliberately falls through to the
  * normal bootstrap so a lookup failure cannot disable the main app.
  */
-internal fun shouldInitializeFlorisApplication(
-    packageName: String,
-    processName: String?,
-): Boolean {
-    if (packageName.isEmpty()) return true
-    return processName != packageName + CLIPBOARD_IMPORT_PROCESS_SUFFIX
-}
+internal fun shouldInitializeFlorisApplication(packageName: String, processName: String?): Boolean =
+    packageName.isEmpty() || processName != packageName + ClipboardExternalMediaImportWorkerContract.PROCESS_SUFFIX
 
 internal fun currentFlorisApplicationProcessName(context: Context): String? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -137,23 +132,26 @@ private fun currentProcessNameFromProc(): String? {
 
 internal fun readBoundedProcessName(input: InputStream): String? {
     val bytes = ByteArray(PROCESS_NAME_BYTE_LIMIT + 1)
-    var byteCount = 0
-    var terminator = -1
-    while (byteCount < bytes.size && terminator < 0) {
-        val read = input.read(bytes, byteCount, bytes.size - byteCount)
-        if (read <= 0) break
-        val end = byteCount + read
-        for (index in byteCount until end) {
+    var offset = 0
+    while (offset < bytes.size) {
+        val read = input.read(bytes, offset, bytes.size - offset)
+        if (read <= 0) return null
+        for (index in offset until offset + read) {
             if (bytes[index] == 0.toByte()) {
-                terminator = index
-                break
+                return if (index == 0) null else String(bytes, 0, index, Charsets.UTF_8)
             }
         }
-        byteCount = end
+        offset += read
     }
-    if (terminator !in 1..PROCESS_NAME_BYTE_LIMIT) return null
-    return String(bytes, 0, terminator, Charsets.UTF_8)
-        .takeIf(String::isNotEmpty)
+    return null
+}
+
+private inline fun bootstrapLog(log: () -> Unit) {
+    try {
+        log()
+    } catch (_: Exception) {
+        // Diagnostics must not decide bootstrap success or mask the original failure.
+    }
 }
 
 class FlorisApplication : Application(), Configuration.Provider {
@@ -364,12 +362,8 @@ class FlorisApplication : Application(), Configuration.Provider {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    try {
-                        flogError {
-                            "Startup backup share cleanup failed: failureClass=${error.javaClass.simpleName}"
-                        }
-                    } catch (_: Exception) {
-                        // Diagnostics must not decide bootstrap success.
+                    bootstrapLog {
+                        flogError { "Startup backup share cleanup failed: failureClass=${error.javaClass.simpleName}" }
                     }
                 }
             }
@@ -388,38 +382,22 @@ class FlorisApplication : Application(), Configuration.Provider {
     private suspend fun initializePreferencesAndClipboard(
         initializedClipboardManager: ClipboardManager,
     ) {
-        val result = try {
-            FlorisPreferenceStore.initAndroidWithLegacyMigrations(this)
+        try {
+            FlorisPreferenceStore.initAndroidWithLegacyMigrations(this).getOrThrow()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Result.failure(error)
-        }
-        val error = result.exceptionOrNull()
-        if (error != null) {
-            if (error is CancellationException) throw error
-            if (error !is Exception) throw error
-            preferenceStoreInitializationState.value =
-                PreferenceStoreInitializationState.FAILED
+            preferenceStoreInitializationState.value = PreferenceStoreInitializationState.FAILED
             failApplicationBootstrap(error, stage = "preferences")
             return
         }
 
-        preferenceStoreInitializationState.value =
-            PreferenceStoreInitializationState.READY
-        try {
-            flogInfo { "Preference store initialization completed" }
-        } catch (_: Exception) {
-            // Diagnostics must never decide bootstrap success.
-        }
+        preferenceStoreInitializationState.value = PreferenceStoreInitializationState.READY
+        bootstrapLog { flogInfo { "Preference store initialization completed" } }
         // The IME needs preferences promptly; only cache consumers wait.
         val cleanup = startupCacheCleanup.await()
         if (cleanup.failures > 0) {
-            try {
-                flogError { "Startup cache cleanup left some stale workspaces." }
-            } catch (_: Exception) {
-                // Diagnostics must never decide bootstrap success.
-            }
+            bootstrapLog { flogError { "Startup cache cleanup left some stale workspaces." } }
         }
         try {
             initializedClipboardManager.initializeForContext(this)
@@ -453,13 +431,7 @@ class FlorisApplication : Application(), Configuration.Provider {
         )
         clipboardInitializationFailure.fail()
         if (!firstFailure) return
-        try {
-            flogError {
-                "Application bootstrap failed at $stage: ${error::class.simpleName}"
-            }
-        } catch (_: Exception) {
-            // Diagnostics must not replace the original failure state.
-        }
+        bootstrapLog { flogError { "Application bootstrap failed at $stage: ${error::class.simpleName}" } }
     }
 
     private inner class BootComplete : BroadcastReceiver() {
@@ -476,13 +448,7 @@ class FlorisApplication : Application(), Configuration.Provider {
             try {
                 unregisterReceiver(this)
             } catch (error: Exception) {
-                try {
-                    flogError {
-                        "Failed to unregister unlock receiver: ${error::class.simpleName}"
-                    }
-                } catch (_: Exception) {
-                    // Unlock initialization must still proceed.
-                }
+                bootstrapLog { flogError { "Failed to unregister unlock receiver: ${error::class.simpleName}" } }
             }
             try {
                 mainHandler.post { init() }
