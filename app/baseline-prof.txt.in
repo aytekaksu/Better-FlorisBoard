@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1022 methods=6100 sha256=a928c168115665a973af76ee0682028439d8460fc1a2d140eab2d5e5baea00ed
+# wildcard-coverage-v1 classes=1022 methods=6095 sha256=00c94f699e83a25d73437597a9a0f54c93ffde0c4dea811d0bae97c7408f4aa5
 @class Landroidx/activity/ActivityFlags; HSP **(**)**
 @lambda Landroidx/activity/ComponentActivity; 10 HSP <init>(Landroidx/activity/ComponentActivity;)V
 @lambda Landroidx/activity/ComponentActivity; 11 HSP <init>(Landroidx/activity/ComponentActivity;)V invoke/0
@@ -4943,7 +4943,6 @@ HSPLdev/patrickgold/florisboard/app/ext/ExtensionListScreenType;->values()[Ldev/
 @class Ldev/patrickgold/florisboard/app/settings/advanced/BackupShareLeaseProvider$Companion; HSP **(**)**
 @class Ldev/patrickgold/florisboard/app/settings/advanced/BackupShareLeaseProvider; HSP <clinit>()V
   HSP <init>()V
-  HSP onCreate()Z
 @class Ldev/patrickgold/florisboard/app/settings/advanced/BackupShareLeaseStore$Companion; HSP **(**)**
 @class Ldev/patrickgold/florisboard/app/settings/advanced/BackupShareLeaseStore; HSP <clinit>()V
   HSP <init>(Landroid/content/Context;)V
@@ -5291,7 +5290,6 @@ Ldev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImp
 HSPLdev/patrickgold/florisboard/ime/clipboard/provider/DisposableExternalContentImporter;-><init>(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ExactClipboardMediaProvider; HSP <clinit>()V
   HSP <init>()V
-  HSP onCreate()Z
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ItemType$Companion; HSP <init>(**)**
 @class Ldev/patrickgold/florisboard/ime/clipboard/provider/ItemType; HSP $values()[Ldev/patrickgold/florisboard/ime/clipboard/provider/ItemType;
   HSP <clinit>()V
@@ -6104,10 +6102,9 @@ HSPLdev/patrickgold/florisboard/ime/nlp/latin/LatinLanguageProvider;->suggest(Ld
   HSP onSelectedProviderChanged()V
   HSP reconcileUiBindingDemand()V
   HSP reduceHost(Lorg/florisboard/autocorrect/host/core/HostEvent;)Lorg/florisboard/autocorrect/host/core/HostTransition;
-  HSP releaseBindingIfIdle()Z
   HSP resetInputTrace()V
   HSP syncSelectedProvider()V
-  HSP updateUiBindingDemand()V
+  HSP updateUiBindingDemand()Z
 @class Ldev/patrickgold/florisboard/ime/nlp/plugin/AutocorrectPluginManagerKt; HSP isPredictionHintLeaseCurrent(Ldev/patrickgold/florisboard/ime/nlp/plugin/PredictionHintLease;J)Z
 @class Ldev/patrickgold/florisboard/ime/nlp/plugin/ConnectionReadySlot; HSP <clinit>()V
   HSP <init>()V
@@ -6640,8 +6637,7 @@ HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->getTOG
 HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->getUNDO()Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
 HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->getUNSPECIFIED()Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
 HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->getVOICE_INPUT()Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
-HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->predefinedKey(Ldev/patrickgold/florisboard/ime/text/key/KeyType;ILjava/lang/String;ILdev/patrickgold/florisboard/ime/popup/PopupSet;Z)Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
-HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->predefinedKey$default(Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;Ldev/patrickgold/florisboard/ime/text/key/KeyType;ILjava/lang/String;ILdev/patrickgold/florisboard/ime/popup/PopupSet;ZILjava/lang/Object;)Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
+HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->predefinedKey(Ldev/patrickgold/florisboard/ime/text/key/KeyType;ILjava/lang/String;)Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData;
 HSPLdev/patrickgold/florisboard/ime/text/keyboard/TextKeyData$Companion;->serializer()Lkotlinx/serialization/KSerializer;
 @class Ldev/patrickgold/florisboard/ime/text/keyboard/TextKeyData; HSP $r8$lambda$8C9ZvOgGNs-IF9HCDrhhraTY55I()Lkotlinx/serialization/KSerializer;
   HSP $r8$lambda$L16PXz5DbfO2M5My1HyrKZQC04Q()Lkotlinx/serialization/KSerializer;
@@ -7054,24 +7050,12 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConfig$Companion;->getDefaul
   HSP getFixedMode()Ldev/patrickgold/florisboard/ime/window/ImeWindowMode$Fixed;
   HSP getFixedProps()Ljava/util/Map;
   HSP getMode()Ldev/patrickgold/florisboard/ime/window/ImeWindowMode;
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints; 0,1 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints; 2,3,4 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints; 5 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)V invoke/0
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion$WhenMappings; HSP <clinit>()V
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion; HSP <init>(**)**
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Companion;->of(Ldev/patrickgold/florisboard/ime/window/ImeInsets$Root;Ldev/patrickgold/florisboard/ime/window/ImeWindowMode$Fixed;)Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed; 0,10,11,12 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed; 13 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed; 14,1,2,3,4,5,7,8 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed; 9 HSP <init>(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)V
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed$WhenMappings; HSP <clinit>()V
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed; HSP <clinit>()V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;-><init>(**)**
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyMarginH_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyMarginV_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->normalKeyboardHeight$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defKeyboardWidth_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->defaultProps_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Ldev/patrickgold/florisboard/ime/window/ImeWindowProps$Fixed;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyMarginH-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyMarginV-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getDefKeyboardHeight-D9Ej5fM()F
@@ -7083,19 +7067,8 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMaxPa
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMinKeyboardHeight-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMinKeyboardWidth-D9Ej5fM()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getMinPaddingHorizontal-D9Ej5fM()F
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->getSizing()Ldev/patrickgold/florisboard/ime/window/FixedSizing;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->maxKeyboardHeight_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->maxKeyboardWidth_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->maxPaddingHorizontal_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->minKeyboardHeight_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->minKeyboardWidth_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->minPaddingHorizontal_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;->sizing_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$Fixed;)Ldev/patrickgold/florisboard/ime/window/FixedSizing;
-@class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints$WhenMappings; HSP <clinit>()V
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints; HSP <clinit>()V
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;-><init>(**)**
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->calculation(Lkotlin/jvm/functions/Function0;)Lkotlin/Lazy;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->dockToFixedHeight_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)Landroidx/compose/ui/unit/Dp;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getBaselineRowCount()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getBaselineScreen-MYxV2XQ()J
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getDockToFixedBorder-D9Ej5fM()F
@@ -7106,15 +7079,9 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getResizeHandl
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getRootBounds()Landroidx/compose/ui/unit/DpRect;
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getSmartbarDynamicScalingFactor()F
 HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->getSmartbarStaticScalingFactor()F
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->resizeHandleTouchOffsetFloating_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)Landroidx/compose/ui/unit/Dp;
-HSPLdev/patrickgold/florisboard/ime/window/ImeWindowConstraints;->smartbarStaticScalingFactor_delegate$lambda$0(Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraints;)F
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt$WhenMappings; HSP <clinit>()V
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowConstraintsKt; HSP access$fixedSizing(Ldev/patrickgold/florisboard/ime/window/ImeFormFactor$Type;)Ldev/patrickgold/florisboard/ime/window/FixedSizing;
-  HSP access$scaledIn-sWRgOFQ(FFFF)F
-  HSP access$scaledMin-De6cCo0(FFF)F
   HSP fixedSizing(Ldev/patrickgold/florisboard/ime/window/ImeFormFactor$Type;)Ldev/patrickgold/florisboard/ime/window/FixedSizing;
-  HSP scaledIn-sWRgOFQ(FFFF)F
-  HSP scaledMin-De6cCo0(FFF)F
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowController$1; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowController$2; HSP **(**)**
 @class Ldev/patrickgold/florisboard/ime/window/ImeWindowController$3; HSP **(**)**
@@ -7268,6 +7235,11 @@ HSPLdev/patrickgold/florisboard/ime/window/ImeWindowSpec;->keyMarginV_delegate$l
 @class Ldev/patrickgold/florisboard/ime/window/KeyboardContentScaleMode; HSP $values()[Ldev/patrickgold/florisboard/ime/window/KeyboardContentScaleMode;
   HSP <clinit>()V
   HSP values()[Ldev/patrickgold/florisboard/ime/window/KeyboardContentScaleMode;
+@class Ldev/patrickgold/florisboard/ime/window/ScaledAxis; HSP <init>(FFFFF)V
+  HSP <init>(FFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+  HSP getDefault-D9Ej5fM()F
+  HSP getMaximum-D9Ej5fM()F
+  HSP getMinimum-D9Ej5fM()F
 Ldev/patrickgold/florisboard/lib/FlorisLocale$*;
 HSPLdev/patrickgold/florisboard/lib/FlorisLocale$Companion;-><init>(**)**
 HSPLdev/patrickgold/florisboard/lib/FlorisLocale$Companion;->default()Ldev/patrickgold/florisboard/lib/FlorisLocale;
@@ -7609,6 +7581,9 @@ HSPLdev/patrickgold/florisboard/lib/io/FlorisRef;->is*(**)**
 HSPLdev/patrickgold/florisboard/lib/io/FlorisRef;->subRef-fdzsPeM(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 HSPLdev/patrickgold/florisboard/lib/io/FlorisRef;->unbox-impl()Landroid/net/Uri;
 @class Ldev/patrickgold/florisboard/lib/io/PortablePathSyntaxKt; HSP **(**)**
+@class Ldev/patrickgold/florisboard/lib/io/ReadOnlyFileProvider; HSP <clinit>()V
+  HSP <init>(Ljava/lang/String;)V
+  HSP onCreate()Z
 @lambda Ldev/patrickgold/florisboard/lib/io/ZipUtils; 1 HSP <init>(Landroid/net/Uri;Ljava/io/File;Landroid/content/Context;Ldev/patrickgold/florisboard/lib/io/ZipUtils;)V invoke/0
 @lambda Ldev/patrickgold/florisboard/lib/io/ZipUtils; 2 HSP <init>(Ljava/lang/String;Landroid/content/Context;)V invoke/1
 @lambda Ldev/patrickgold/florisboard/lib/io/ZipUtils; 3 HSP <init>(Landroid/content/Context;Landroid/net/Uri;)V invoke/1
@@ -10059,7 +10034,7 @@ Lorg/florisboard/autocorrect/host/core/HostEvent;
 @class Lorg/florisboard/autocorrect/host/core/HostReduction; HSP <init>(Lorg/florisboard/autocorrect/host/core/HostState;Lorg/florisboard/autocorrect/host/core/CircuitPolicy;)V
   HSP bindingLease()Lorg/florisboard/autocorrect/host/core/BindingLease;
   HSP cancelPendingRequest(Lorg/florisboard/autocorrect/host/core/RequestCancellationReason;Lorg/florisboard/autocorrect/host/core/RetiredRequestReason;)V
-  HSP forceUnbind()V
+  HSP forceUnbind(Lorg/florisboard/autocorrect/host/core/RequestCancellationReason;)V
   HSP getState()Lorg/florisboard/autocorrect/host/core/HostState;
   HSP ignore(Lorg/florisboard/autocorrect/host/core/HostEvent;Lorg/florisboard/autocorrect/host/core/IgnoredReason;)V
   HSP result()Lorg/florisboard/autocorrect/host/core/HostTransition;
