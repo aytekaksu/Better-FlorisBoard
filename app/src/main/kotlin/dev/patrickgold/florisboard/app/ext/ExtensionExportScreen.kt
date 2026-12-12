@@ -29,8 +29,6 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.OwnedRoutePopResult
 import dev.patrickgold.florisboard.app.popOwnedRouteWhenResumed
-import dev.patrickgold.florisboard.extensionManager
-import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.Extension
 import dev.patrickgold.florisboard.lib.ext.ExtensionDefaults
 import dev.patrickgold.florisboard.lib.ext.ExtensionManager
@@ -89,29 +87,14 @@ internal class ExtensionExportViewModel : ViewModel() {
 }
 
 @Composable
-fun ExtensionExportScreen(id: String, routeEntry: NavBackStackEntry) {
-    val context = LocalContext.current
-    val extensionManager by context.extensionManager()
-
-    val ext = extensionManager.getExtensionById(id)
-    if (ext != null) {
-        ExportScreen(ext, routeEntry)
-    } else {
-        ExtensionNotFoundScreen(id)
-    }
-}
-
-@Composable
-private fun ExportScreen(
-    ext: Extension,
+fun ExtensionExportScreen(
+    id: String,
     routeEntry: NavBackStackEntry,
-) = FlorisScreen {
-    title = ext.meta.title
+) = InstalledExtensionScreen(id) { ext, extensionManager ->
     scrollable = false
 
     val navController = LocalNavController.current
     val context = LocalContext.current
-    val extensionManager by context.extensionManager()
     val genericErrorMessage = stringRes(R.string.error__snackbar_message)
     val model = remember(routeEntry) {
         ViewModelProvider(routeEntry)[ExtensionExportViewModel::class.java]
@@ -132,34 +115,21 @@ private fun ExportScreen(
 
     LaunchedEffect(state, routeEntry) {
         when (state) {
-            ExtensionExportState.SUCCEEDED -> {
-                if (
-                    navController.popOwnedRouteWhenResumed(routeEntry) ==
-                    OwnedRoutePopResult.POPPED
-                ) {
-                    context.showLongToast(R.string.ext__export__success)
+            ExtensionExportState.WAITING_FOR_DESTINATION, ExtensionExportState.WRITING -> Unit
+            ExtensionExportState.CANCELLED -> navController.popOwnedRouteWhenResumed(routeEntry)
+            ExtensionExportState.SUCCEEDED, ExtensionExportState.FAILED -> {
+                if (navController.popOwnedRouteWhenResumed(routeEntry) != OwnedRoutePopResult.POPPED) {
+                    return@LaunchedEffect
                 }
-            }
-
-            ExtensionExportState.FAILED -> {
-                if (
-                    navController.popOwnedRouteWhenResumed(routeEntry) ==
-                    OwnedRoutePopResult.POPPED
-                ) {
+                if (state == ExtensionExportState.SUCCEEDED) {
+                    context.showLongToast(R.string.ext__export__success)
+                } else {
                     context.showLongToast(
                         R.string.ext__export__failure,
                         "error_message" to genericErrorMessage,
                     )
                 }
             }
-
-            ExtensionExportState.CANCELLED -> {
-                navController.popOwnedRouteWhenResumed(routeEntry)
-            }
-
-            ExtensionExportState.WAITING_FOR_DESTINATION,
-            ExtensionExportState.WRITING,
-            -> Unit
         }
     }
 

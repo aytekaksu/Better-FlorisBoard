@@ -7,6 +7,7 @@
 package dev.patrickgold.florisboard.app.ext
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,103 +36,82 @@ import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.kotlin.curlyFormat
 
 @Composable
-fun ImportExtensionBox(navController: NavController) {
-    val context = LocalContext.current
+internal fun ExtensionActions(content: @Composable RowScope.() -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp), content = content)
+}
+
+@Composable
+internal fun AddonBox(
+    text: String,
+    title: String? = null,
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit,
+) {
     FlorisOutlinedBox(
         modifier = Modifier.defaultFlorisOutlinedBox(),
+        title = title,
+        subtitle = subtitle,
     ) {
         Text(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
-            text = stringRes(id = R.string.ext__home__info),
+            modifier = Modifier.padding(
+                start = 16.dp,
+                top = if (title == null) 8.dp else 4.dp,
+                end = 16.dp,
+                bottom = 4.dp,
+            ),
+            text = text,
             style = MaterialTheme.typography.bodySmall,
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp),
-        ) {
-            FlorisTextButton(
-                onClick = {
-                    context.launchUrl("https://${BuildConfig.FLADDONS_STORE_URL}/")
-                },
-                icon = Icons.Default.Shop,
-                text = stringRes(id = R.string.ext__home__visit_store),
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            FlorisTextButton(
-                onClick = {
-                    navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_ANY, null))
-                },
-                icon = Icons.AutoMirrored.Filled.Input,
-                text = stringRes(R.string.action__import),
-            )
-        }
+        ExtensionActions(actions)
+    }
+}
+
+@Composable
+fun ImportExtensionBox(navController: NavController) {
+    val context = LocalContext.current
+    AddonBox(text = stringRes(R.string.ext__home__info)) {
+        FlorisTextButton(
+            onClick = { context.launchUrl("https://${BuildConfig.FLADDONS_STORE_URL}/") },
+            icon = Icons.Default.Shop,
+            text = stringRes(R.string.ext__home__visit_store),
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        FlorisTextButton(
+            onClick = { navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_ANY, null)) },
+            icon = Icons.AutoMirrored.Filled.Input,
+            text = stringRes(R.string.action__import),
+        )
     }
 }
 
 @Composable
 fun UpdateBox(extensionIndex: List<Extension>) {
     val context = LocalContext.current
-    FlorisOutlinedBox(
-        modifier = Modifier.defaultFlorisOutlinedBox(),
-    ) {
-        Text(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
-            text = stringRes(id = R.string.ext__update_box__internet_permission_hint),
-            style = MaterialTheme.typography.bodySmall,
+    AddonBox(text = stringRes(R.string.ext__update_box__internet_permission_hint)) {
+        FlorisTextButton(
+            onClick = { context.launchUrl(extensionIndex.generateUpdateUrl()) },
+            icon = Icons.Outlined.FileDownload,
+            text = stringRes(R.string.ext__update_box__search_for_updates),
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp),
-        ) {
-            FlorisTextButton(
-                onClick = {
-                    context.launchUrl(extensionIndex.generateUpdateUrl())
-                },
-                icon = Icons.Outlined.FileDownload,
-                text = stringRes(id = R.string.ext__update_box__search_for_updates)
-            )
-            Spacer(modifier = Modifier.weight(1f))
-        }
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-fun AddonManagementReferenceBox(
-    type: ExtensionListScreenType
-) {
+fun AddonManagementReferenceBox(type: ExtensionListScreenType) {
     val navController = LocalNavController.current
-
-    FlorisOutlinedBox(
-        modifier = Modifier.defaultFlorisOutlinedBox(),
-        title = stringRes(id = R.string.ext__addon_management_box__managing_placeholder).curlyFormat(
-            "extensions" to stringRes(id = type.titleResId)
-        )
+    val extensions = stringRes(type.titleResId)
+    AddonBox(
+        title = stringRes(R.string.ext__addon_management_box__managing_placeholder)
+            .curlyFormat("extensions" to extensions),
+        text = stringRes(R.string.ext__addon_management_box__addon_manager_info),
     ) {
-        Text(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            text = stringRes(id = R.string.ext__addon_management_box__addon_manager_info),
-            style = MaterialTheme.typography.bodySmall,
+        Spacer(modifier = Modifier.weight(1f))
+        FlorisTextButton(
+            onClick = { navController.navigate(Routes.Ext.List(type, showUpdate = true)) },
+            icon = Icons.Default.Shop,
+            text = stringRes(R.string.ext__addon_management_box__go_to_page)
+                .curlyFormat("ext_home_title" to extensions),
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp),
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            FlorisTextButton(
-                onClick = {
-                    val route = Routes.Ext.List(type, showUpdate = true)
-                    navController.navigate(
-                        route
-                    )
-                },
-                icon = Icons.Default.Shop,
-                text = stringRes(id = R.string.ext__addon_management_box__go_to_page).curlyFormat(
-                    "ext_home_title" to stringRes(type.titleResId),
-                ),
-            )
-        }
     }
 }

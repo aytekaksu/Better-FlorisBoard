@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -289,56 +290,32 @@ private fun FileInfoView(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            val grayColor = LocalContentColor.current.copy(alpha = 0.56f)
+            @Composable
+            fun Info(text: String, color: Color = Color.Unspecified, fontStyle: FontStyle? = null) {
+                Text(text = text, color = color, fontStyle = fontStyle, style = MaterialTheme.typography.bodyMedium)
+            }
+
             val ext = fileInfo.stagedExtension?.extension
             Row {
-                Text(
-                    text = Formatter.formatShortFileSize(LocalContext.current, fileInfo.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = grayColor,
-                )
+                val gray = LocalContentColor.current.copy(alpha = 0.56f)
+                Info(Formatter.formatShortFileSize(LocalContext.current, fileInfo.size), gray)
                 if (ext != null) {
                     FlorisBulletSpacer()
-                    Text(
-                        text = ext.meta.id,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = grayColor,
-                    )
+                    Info(ext.meta.id, gray)
                     FlorisBulletSpacer()
-                    Text(
-                        text = ext.meta.version,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = grayColor,
-                    )
+                    Info(ext.meta.version, gray)
                 }
             }
             if (ext != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = ext.meta.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                ext.meta.description?.let { description ->
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontStyle = FontStyle.Italic,
-                    )
-                }
+                Info(ext.meta.title)
+                ext.meta.description?.let { Info(it, fontStyle = FontStyle.Italic) }
                 Spacer(modifier = Modifier.height(8.dp))
-                val maintainers = remember(ext) {
-                    ext.meta.maintainers.joinToString { it.name }
-                }
-                Text(
-                    text = stringRes(R.string.ext__meta__maintainers_by, "maintainers" to maintainers),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                val maintainers = remember(ext) { ext.meta.maintainers.joinToString { it.name } }
+                Info(stringRes(R.string.ext__meta__maintainers_by, "maintainers" to maintainers))
                 Spacer(modifier = Modifier.height(8.dp))
                 for (component in ext.components()) {
-                    Text(
-                        text = component.id,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Info(component.id)
                 }
             }
             fileInfo.skipReason?.let { skipReason ->
@@ -347,17 +324,9 @@ private fun FileInfoView(
                     .height(19.dp)
                     .padding(top = 10.dp, bottom = 8.dp)
                     .background(MaterialTheme.colorScheme.error.copy(alpha = 0.56f)))
-                Text(
-                    text = stringRes(R.string.ext__import__file_skip),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                Text(
-                    text = stringRes(skipReason),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    fontStyle = FontStyle.Italic,
-                )
+                val error = MaterialTheme.colorScheme.error
+                Info(stringRes(R.string.ext__import__file_skip), error)
+                Info(stringRes(skipReason), error, FontStyle.Italic)
             }
         }
     }

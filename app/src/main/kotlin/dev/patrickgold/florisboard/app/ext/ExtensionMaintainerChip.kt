@@ -38,20 +38,18 @@ fun ExtensionMaintainerChip(
         maintainer.url?.safeMaintainerWebUrlOrNull()
     }
 
+    val icons = remember(maintainer.email, safeUrl) {
+        listOfNotNull(
+            maintainer.email?.let { Icons.Outlined.Mail },
+            safeUrl?.let { Icons.Default.Link },
+        )
+    }
     FlorisChip(
         modifier = modifier,
         text = maintainer.name,
-        trailingIcons = when {
-            maintainer.email != null && safeUrl != null -> listOf(
-                Icons.Outlined.Mail,
-                Icons.Default.Link,
-            )
-            maintainer.email != null -> listOf(Icons.Outlined.Mail)
-            safeUrl != null -> listOf(Icons.Default.Link)
-            else -> listOf()
-        },
+        trailingIcons = icons,
         onClick = { showDialog = !showDialog },
-        enabled = maintainer.email != null || safeUrl != null,
+        enabled = icons.isNotEmpty(),
         shape = RoundedCornerShape(4.dp),
     )
 
@@ -84,33 +82,10 @@ fun ExtensionMaintainerChip(
 
 @Preview(showBackground = true)
 @Composable
-private fun PreviewChipNameOnly() {
-    val maintainer = ExtensionMaintainer(
-        name = "Jane Doe",
-        email = null,
-        url = null,
-    )
-    ExtensionMaintainerChip(maintainer)
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewChipNameAndEmail() {
-    val maintainer = ExtensionMaintainer(
-        name = "Jane Doe",
-        email = "jane.doe@example.com",
-        url = null,
-    )
-    ExtensionMaintainerChip(maintainer)
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewChipNameAndUrl() {
-    val maintainer = ExtensionMaintainer(
-        name = "Jane Doe",
-        email = null,
-        url = "jane-doe.example.com",
-    )
-    ExtensionMaintainerChip(maintainer)
+private fun PreviewMaintainerChips() {
+    Column {
+        ExtensionMaintainerChip(ExtensionMaintainer("Jane Doe"))
+        ExtensionMaintainerChip(ExtensionMaintainer("Jane Doe", email = "jane.doe@example.com"))
+        ExtensionMaintainerChip(ExtensionMaintainer("Jane Doe", url = "jane-doe.example.com"))
+    }
 }

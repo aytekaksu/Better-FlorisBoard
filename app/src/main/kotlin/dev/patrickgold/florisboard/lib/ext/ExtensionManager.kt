@@ -89,9 +89,8 @@ internal fun <T> decodeExtensionManifest(
     ExtensionJsonConfig.decodeFromString(serializer, manifestJson)
 }
 
-internal fun decodeExtensionManifest(manifestJson: String): Result<Extension> {
-    return decodeExtensionManifest(manifestJson, serializer<Extension>())
-}
+internal fun decodeExtensionManifest(manifestJson: String): Result<Extension> =
+    decodeExtensionManifest(manifestJson, serializer<Extension>())
 
 internal data class InstalledExtensionArchiveFingerprint(
     val extensionId: String,
@@ -119,6 +118,13 @@ internal suspend fun <T> withExtensionExportWorkspace(
 }
 
 private const val EXTENSION_ARCHIVE_SUFFIX = ".${ExtensionDefaults.FILE_EXTENSION}"
+
+private inline fun <T> readExtensionIndex(operation: String, read: () -> T): T? =
+    runCatching(read).getOrElse { error ->
+        if (error is CancellationException || error is InterruptedException) throw error
+        flogError { "Failed to $operation: error=${error.javaClass.simpleName}" }
+        null
+    }
 
 /** A failed archive cannot discard healthy siblings or publish a partial index entry. */
 internal fun <T : Extension> indexInstalledExtension(
@@ -178,18 +184,14 @@ class ExtensionManager(context: Context) {
     val keyboardExtensions = ExtensionIndex(KeyboardExtension.serializer(), IME_KEYBOARD_PATH)
     val themes = ExtensionIndex(ThemeExtension.serializer(), IME_THEME_PATH)
     val languagePacks = ExtensionIndex(LanguagePackExtension.serializer(), IME_LANGUAGEPACK_PATH)
+    private val indexes: List<ExtensionIndex<out Extension>> = listOf(keyboardExtensions, themes, languagePacks)
 
-    val extensions = combine(
-        keyboardExtensions,
-        themes,
-        languagePacks,
-    ) { lists -> lists.flatMap { it } }.stateIn(defaultScope, SharingStarted.Eagerly, emptyList())
+    val extensions = combine(indexes) { lists -> lists.flatMap { it } }
+        .stateIn(defaultScope, SharingStarted.Eagerly, emptyList())
 
     fun init() {
         ioScope.launch {
-            keyboardExtensions.init()
-            themes.init()
-            languagePacks.init()
+            for (index in indexes) index.init()
         }
     }
 
@@ -420,15 +422,10 @@ class ExtensionManager(context: Context) {
         }
     }
 
-    fun getExtensionById(id: String): Extension? {
-        return keyboardExtensions.refreshed.value.extensions.find { it.meta.id == id }
-            ?: themes.refreshed.value.extensions.find { it.meta.id == id }
-            ?: languagePacks.refreshed.value.extensions.find { it.meta.id == id }
-    }
+    fun getExtensionById(id: String): Extension? =
+        indexes.firstNotNullOfOrNull { index -> index.refreshed.value.extensions.find { it.meta.id == id } }
 
-    fun canDelete(ext: Extension): Boolean {
-        return ext.sourceRef?.isInternal == true
-    }
+    fun canDelete(ext: Extension): Boolean = ext.sourceRef?.isInternal == true
 
     suspend fun delete(ext: Extension) = mutateStorageOnIo {
         check(canDelete(ext)) { "Cannot delete extension!" }
@@ -468,17 +465,14 @@ class ExtensionManager(context: Context) {
 
         suspend fun init() {
             initGuard.withLock {
-                // Update internal module dir to actual path and make directory if not exists
                 internalModuleDir = internalModuleRef.absoluteFile(appContext)
                 internalModuleDir.mkdirs()
 
-                // Refresh index to new state
                 refreshGuard.withLock {
                     staticExtensions = indexAssetsModule()
                     refresh()
                 }
 
-                // Stop watching on old file observer if one exists and start new observer on new path
                 fileObserver?.stopWatching()
                 fileObserver = FileObserver(internalModuleDir, FILE_OBSERVER_MASK) { _, path ->
                     if (path?.substringAfterLast('/')?.endsWith(EXTENSION_ARCHIVE_SUFFIX) != true) {
@@ -496,26 +490,18 @@ class ExtensionManager(context: Context) {
         }
 
         private fun indexAssetsModule(): List<T> {
-            val extRefs = runCatching {
+            val extRefs = readExtensionIndex("list bundled extensions") {
                 val path = assetsModuleRef.relativePath
                 appContext.assets.list(path)?.mapNotNull { fileName ->
                     val children = appContext.assets.list("$path/$fileName") ?: return@mapNotNull null
                     if (children.isNotEmpty()) assetsModuleRef.subRef(fileName) else null
                 }.orEmpty()
-            }.getOrElse { error ->
-                if (error is CancellationException || error is InterruptedException) throw error
-                flogError { "Failed to list bundled extensions: error=${error.javaClass.simpleName}" }
-                return emptyList()
-            }
+            } ?: return emptyList()
             return extRefs.mapNotNull { extRef ->
-                val ext = extRef.subRef(ExtensionDefaults.MANIFEST_FILE_NAME)
-                    .loadTextAsset(appContext)
-                    .mapCatching { decodeExtensionManifest(it, serializer).getOrThrow() }
-                    .getOrElse { error ->
-                        if (error is CancellationException || error is InterruptedException) throw error
-                        flogError { "Failed to parse bundled extension manifest: error=${error.javaClass.simpleName}" }
-                        return@mapNotNull null
-                    }
+                val manifest = extRef.subRef(ExtensionDefaults.MANIFEST_FILE_NAME).loadTextAsset(appContext)
+                val ext = readExtensionIndex("parse bundled extension manifest") {
+                    decodeExtensionManifest(manifest.getOrThrow(), serializer).getOrThrow()
+                } ?: return@mapNotNull null
                 if (!ext.validateForImport().isValid) {
                     flogError { "Bundled extension manifest validation failed" }
                     return@mapNotNull null
@@ -526,7 +512,7 @@ class ExtensionManager(context: Context) {
         }
 
         private fun indexInternalModule(): List<T> {
-            val extRefs = runCatching {
+            val extRefs = readExtensionIndex("list installed extensions") {
                 val dir = internalModuleRef.absoluteFile(appContext)
                 if (dir.isDirectory) {
                     dir.listFiles()!!.filter { it.isFile }
@@ -534,11 +520,7 @@ class ExtensionManager(context: Context) {
                 } else {
                     emptyList()
                 }
-            }.getOrElse { error ->
-                if (error is CancellationException || error is InterruptedException) throw error
-                flogError { "Failed to list installed extensions: error=${error.javaClass.simpleName}" }
-                return emptyList()
-            }
+            } ?: return emptyList()
             val bundledIds = staticExtensions.mapTo(HashSet()) { it.meta.id }
             return extRefs.mapNotNull { extRef ->
                 indexInstalledExtension(
