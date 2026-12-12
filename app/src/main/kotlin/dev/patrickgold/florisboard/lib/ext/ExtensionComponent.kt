@@ -16,22 +16,14 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import org.florisboard.lib.kotlin.tryOrNull
 
-/**
- * An extension component, typically a layout, theme, file, etc. descriptor.
- */
+/** A named component of an extension, such as a layout or theme. */
 interface ExtensionComponent {
     val id: String
     val label: String
     val authors: List<String>
 }
 
-/**
- * An extension component name is an identifier string which allows the resources manager to load a resource component
- * based on an [extensionId] and an [componentId] for a component type.
- *
- * Example component name:
- *  `org.florisboard.layouts:qwerty`
- */
+/** A component reference such as `org.florisboard.layouts:qwerty`. */
 @Serializable(with = ExtensionComponentName.Serializer::class)
 data class ExtensionComponentName(
     val extensionId: String,
@@ -41,38 +33,29 @@ data class ExtensionComponentName(
         private const val DELIMITER = ":"
 
         fun from(str: String): ExtensionComponentName {
-            val data = str.split(DELIMITER)
+            val data = str.split(DELIMITER, limit = 3)
             check(data.size == 2) { "Extension component name must be of format <ext_id>:<comp_id>" }
             return ExtensionComponentName(data[0], data[1])
         }
 
         val Saver = Saver<ExtensionComponentName?, String>(
             save = { it.toString() },
-            restore = { tryOrNull { from(it) } },
+            restore = { Serializer.deserialize(it) },
         )
     }
 
-    override fun toString(): String {
-        return "$extensionId$DELIMITER$componentId"
-    }
+    override fun toString(): String = "$extensionId$DELIMITER$componentId"
 
     object Serializer : PreferenceSerializer<ExtensionComponentName>, KSerializer<ExtensionComponentName> {
         override val descriptor = PrimitiveSerialDescriptor("ExtensionComponentName", PrimitiveKind.STRING)
 
-        override fun serialize(value: ExtensionComponentName): String {
-            return value.toString()
-        }
+        override fun serialize(value: ExtensionComponentName) = value.toString()
 
-        override fun serialize(encoder: Encoder, value: ExtensionComponentName) {
-            encoder.encodeString(value.toString())
-        }
+        override fun serialize(encoder: Encoder, value: ExtensionComponentName) = encoder.encodeString(serialize(value))
 
-        override fun deserialize(value: String): ExtensionComponentName? {
-            return tryOrNull { from(value) }
-        }
+        // Preferences can fall back when a reference is malformed; JSON decoding must reject it.
+        override fun deserialize(value: String): ExtensionComponentName? = tryOrNull { from(value) }
 
-        override fun deserialize(decoder: Decoder): ExtensionComponentName {
-            return from(decoder.decodeString())
-        }
+        override fun deserialize(decoder: Decoder) = from(decoder.decodeString())
     }
 }

@@ -75,8 +75,7 @@ class SubtypeManager(
     }
 
     private fun persistNewSubtypeList(list: List<Subtype>) = scope.launch {
-        val listRaw = SubtypeJsonConfig.encodeToString(list)
-        prefs.subtypes.set(listRaw)
+        prefs.subtypes.set(SubtypeJsonConfig.encodeToString(list))
     }
 
     /** Picks the saved subtype, first configured subtype, or the default. */
@@ -91,42 +90,28 @@ class SubtypeManager(
 
     /** Returns false if an equivalent language configuration already exists. */
     fun addSubtype(subtype: Subtype): Boolean {
-        val subtypeToAdd = subtype.copy(id = System.currentTimeMillis())
-        val subtypeList = subtypes
-        if (subtypeList.find { it.equalsExcludingId(subtype) } != null) {
-            return false
-        }
-        val newSubtypeList = subtypeList + subtypeToAdd
-        persistNewSubtypeList(newSubtypeList)
+        val current = subtypes
+        if (current.any { it.equalsExcludingId(subtype) }) return false
+        persistNewSubtypeList(current + subtype.copy(id = System.currentTimeMillis()))
         return true
     }
 
     fun getSubtypeById(id: Long): Subtype? = subtypes.find { it.id == id }
 
-    /** Replaces the details for a configured ID. */
+    /** An imported list can contain duplicate IDs. Edit only the first matching row. */
     fun modifySubtypeWithSameId(subtypeToModify: Subtype) {
-        val subtypeList = subtypes
-        val index = subtypeList.indexOfFirst { subtypeToModify.id == it.id }
-        if (index >= 0 && index < subtypeList.size) {
-            val newSubtypeList = subtypeList.mapIndexed { n, subtype ->
-                if (n == index) {
-                    subtypeToModify
-                } else {
-                    subtype
-                }
-            }
-            persistNewSubtypeList(newSubtypeList)
-        }
+        val current = subtypes
+        val index = current.indexOfFirst { it.id == subtypeToModify.id }
+        if (index < 0) return
+        val updated = current.toMutableList()
+        updated[index] = subtypeToModify
+        persistNewSubtypeList(updated)
     }
 
     /** Removes one matching configured subtype. */
     fun removeSubtype(subtypeToRemove: Subtype) {
-        val subtypeList = subtypes
-        val indexToRemove = subtypeList.indexOf(subtypeToRemove)
-        if (indexToRemove in subtypeList.indices) {
-            val newSubtypeList = subtypeList.filterIndexed { index, _ -> index != indexToRemove }
-            persistNewSubtypeList(newSubtypeList)
-        }
+        val updated = subtypes.toMutableList()
+        if (updated.remove(subtypeToRemove)) persistNewSubtypeList(updated)
     }
 
     fun switchToPrevSubtype() = switchToAdjacentSubtype(reverse = true)
@@ -144,7 +129,7 @@ class SubtypeManager(
 
     fun switchToSubtypeById(id: Long) = scope.launch {
         mutationMutex.withLock {
-            subtypes.firstOrNull { it.id == id }?.let { subtype ->
+            getSubtypeById(id)?.let { subtype ->
                 activeSubtype = subtype
                 prefs.activeSubtypeId.set(id)
             }

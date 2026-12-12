@@ -42,42 +42,14 @@ data class KeyboardExtension(
 
 }
 
-@Suppress("NOTHING_TO_INLINE")
-inline fun extCoreComposer(id: String): ExtensionComponentName {
-    return ExtensionComponentName(
-        extensionId = "org.florisboard.composers",
-        componentId = id,
-    )
-}
+private const val CORE_LOCALIZATION = "org.florisboard.localization"
 
-@Suppress("NOTHING_TO_INLINE")
-inline fun extCoreCurrencySet(id: String): ExtensionComponentName {
-    return ExtensionComponentName(
-        extensionId = "org.florisboard.currencysets",
-        componentId = id,
-    )
-}
+fun extCoreComposer(id: String) = ExtensionComponentName("org.florisboard.composers", id)
 
-@Suppress("NOTHING_TO_INLINE")
-inline fun extCoreLayout(id: String): ExtensionComponentName {
-    return ExtensionComponentName(
-        extensionId = "org.florisboard.layouts",
-        componentId = id,
-    )
-}
+fun extCoreCurrencySet(id: String) = ExtensionComponentName("org.florisboard.currencysets", id)
 
-@Suppress("NOTHING_TO_INLINE")
-inline fun extCorePunctuationRule(id: String): ExtensionComponentName {
-    return ExtensionComponentName(
-        extensionId = "org.florisboard.localization",
-        componentId = id,
-    )
-}
+fun extCoreLayout(id: String) = ExtensionComponentName("org.florisboard.layouts", id)
 
-@Suppress("NOTHING_TO_INLINE")
-inline fun extCorePopupMapping(id: String): ExtensionComponentName {
-    return ExtensionComponentName(
-        extensionId = "org.florisboard.localization",
-        componentId = id,
-    )
-}
+fun extCorePunctuationRule(id: String) = ExtensionComponentName(CORE_LOCALIZATION, id)
+
+fun extCorePopupMapping(id: String) = ExtensionComponentName(CORE_LOCALIZATION, id)

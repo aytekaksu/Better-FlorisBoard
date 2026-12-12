@@ -45,13 +45,9 @@ import kotlinx.serialization.json.Json
 import org.florisboard.lib.compose.FlorisWarningCard
 import org.florisboard.lib.compose.stringRes
 
-internal val SubtypeSaver = Saver<MutableState<Subtype?>, String>(
-    save = {
-        Json.encodeToString<Subtype?>(it.value)
-    },
-    restore = {
-        mutableStateOf(Json.decodeFromString(it))
-    },
+private val SubtypeSaver = Saver<MutableState<Subtype?>, String>(
+    save = { Json.encodeToString<Subtype?>(it.value) },
+    restore = { mutableStateOf(Json.decodeFromString(it)) },
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -68,18 +64,10 @@ fun LocalizationScreen() = FlorisScreen {
     var chosenSubtypeToDelete: Subtype? by rememberSaveable(saver = SubtypeSaver) { mutableStateOf(null) }
 
     floatingActionButton {
+        val addTitle = stringRes(R.string.settings__localization__subtype_add_title)
         ExtendedFloatingActionButton(
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringRes(R.string.settings__localization__subtype_add_title),
-                )
-            },
-            text = {
-                Text(
-                    text = stringRes(R.string.settings__localization__subtype_add_title),
-                )
-            },
+            icon = { Icon(Icons.Default.Add, contentDescription = addTitle) },
+            text = { Text(addTitle) },
             shape = FloatingActionButtonDefaults.extendedFabShape,
             onClick = { navController.navigate(Routes.Settings.SubtypeAdd) },
         )
@@ -125,49 +113,27 @@ fun LocalizationScreen() = FlorisScreen {
                         title = displayLanguageNamesIn.displayNameOf(subtype.primaryLocale),
                         summary = summary,
                         modifier = Modifier.combinedClickable(
-                            onClick = {
-                                navController.navigate(
-                                    Routes.Settings.SubtypeEdit(subtype.id)
-                                )
-                            },
-                            onLongClick = {
-                                chosenSubtypeToDelete = subtype
-                            },
-                        )
+                            onClick = { navController.navigate(Routes.Settings.SubtypeEdit(subtype.id)) },
+                            onLongClick = { chosenSubtypeToDelete = subtype },
+                        ),
                     )
                 }
             }
         }
     }
 
-    DeleteSubtypeConfirmationDialog(
-        subtypeToDelete = chosenSubtypeToDelete,
-        onDismiss = {
-            chosenSubtypeToDelete = null
-        },
-        onConfirm = {
-            chosenSubtypeToDelete?.let { subtypeManager.removeSubtype(subtypeToRemove = it) }
-            chosenSubtypeToDelete = null
-        }
-    )
-
-}
-
-@Composable
-fun DeleteSubtypeConfirmationDialog(
-    subtypeToDelete: Subtype?,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-)   {
-    subtypeToDelete?.let {
+    if (chosenSubtypeToDelete != null) {
         JetPrefAlertDialog(
             title = stringRes(R.string.settings__localization__subtype_delete_confirmation_title),
             confirmLabel = stringRes(R.string.action__yes),
             dismissLabel = stringRes(R.string.action__no),
-            onDismiss = onDismiss,
-            onConfirm = onConfirm,
-            ) {
-                Text(stringRes(R.string.settings__localization__subtype_delete_confirmation_warning))
-            }
+            onDismiss = { chosenSubtypeToDelete = null },
+            onConfirm = {
+                chosenSubtypeToDelete?.let { subtypeManager.removeSubtype(it) }
+                chosenSubtypeToDelete = null
+            },
+        ) {
+            Text(stringRes(R.string.settings__localization__subtype_delete_confirmation_warning))
+        }
     }
 }

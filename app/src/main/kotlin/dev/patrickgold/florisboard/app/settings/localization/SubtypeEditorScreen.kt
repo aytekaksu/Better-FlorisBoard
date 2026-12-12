@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +56,7 @@ import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.core.SubtypeJsonConfig
 import dev.patrickgold.florisboard.ime.core.SubtypeLayoutMap
 import dev.patrickgold.florisboard.ime.core.SubtypeNlpProviderMap
+import dev.patrickgold.florisboard.ime.core.SubtypePreset
 import dev.patrickgold.florisboard.ime.keyboard.LayoutType
 import dev.patrickgold.florisboard.ime.keyboard.extCorePopupMapping
 import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
@@ -151,8 +153,7 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
     val subtypePresets = keyboardExtensions.subtypePresets
 
     val subtypeEditor = rememberSaveable(saver = SubtypeEditorState.Saver) {
-        val subtype = id?.let { subtypeManager.getSubtypeById(id) }
-        SubtypeEditorState(subtype)
+        SubtypeEditorState(id?.let(subtypeManager::getSubtypeById))
     }
     var draft by subtypeEditor.draft
 
@@ -166,11 +167,13 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
     DisposableEffect(selectLocaleScreenResult, lifecycleOwner) {
         val observer = Observer<String> { languageTag ->
             val locale = FlorisLocale.fromTag(languageTag)
-            draft = draft.copy(primaryLocale = locale)
             val presets = keyboardExtensionRepository.snapshot.value.subtypePresets
             val preset = presets.find { it.locale == locale }
                 ?: presets.find { it.locale.language == locale.language }
-            draft = draft.copy(popupMapping = preset?.popupMapping ?: extCorePopupMapping("default"))
+            draft = draft.copy(
+                primaryLocale = locale,
+                popupMapping = preset?.popupMapping ?: extCorePopupMapping("default"),
+            )
         }
         selectLocaleScreenResult?.observe(lifecycleOwner, observer)
         onDispose { selectLocaleScreenResult?.removeObserver(observer) }
@@ -214,19 +217,24 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
         )
     }
 
+    @Composable
+    fun PresetRow(preset: SubtypePreset, background: Color, onClick: () -> Unit) {
+        JetPrefListItem(
+            modifier = Modifier.clickable(onClick = onClick),
+            text = nameMode.displayNameOf(preset.locale),
+            secondaryText = preset.preferred.characters.componentId,
+            colors = ListItemDefaults.colors(containerColor = background),
+        )
+    }
+
     actions {
         if (id != null) {
             IconButton(onClick = {
-                val subtype = subtypeManager.getSubtypeById(id)
-                if (subtype != null) {
-                    subtypeManager.removeSubtype(subtype)
-                    navController.popBackStack()
-                }
+                val subtype = subtypeManager.getSubtypeById(id) ?: return@IconButton
+                subtypeManager.removeSubtype(subtype)
+                navController.popBackStack()
             }) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = null,
-                )
+                Icon(Icons.Default.Delete, contentDescription = null)
             }
         }
     }
@@ -280,15 +288,10 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             systemLocales.mapNotNull { locale -> subtypePresets.find { it.locale == locale } }
                         }
                         if (suggestedPresets.isNotEmpty()) {
-                            for (suggestedPreset in suggestedPresets) {
-                                JetPrefListItem(
-                                    modifier = Modifier.clickable {
-                                        draft = suggestedPreset.toSubtype()
-                                    },
-                                    text = nameMode.displayNameOf(suggestedPreset.locale),
-                                    secondaryText = suggestedPreset.preferred.characters.componentId,
-                                    colors = ListItemDefaults.colors(containerColor = CardDefaults.cardColors().containerColor),
-                                )
+                            for (preset in suggestedPresets) {
+                                PresetRow(preset, CardDefaults.cardColors().containerColor) {
+                                    draft = preset.toSubtype()
+                                }
                             }
                         } else {
                             Text(
@@ -399,16 +402,11 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             .florisScrollbar(lazyListState).weight(1f),
                         state = lazyListState,
                     ) {
-                        items(subtypePresets) { subtypePreset ->
-                            JetPrefListItem(
-                                modifier = Modifier.clickable {
-                                    draft = subtypePreset.toSubtype()
-                                    showSubtypePresetsDialog = false
-                                },
-                                text = nameMode.displayNameOf(subtypePreset.locale),
-                                secondaryText = subtypePreset.preferred.characters.componentId,
-                                colors = ListItemDefaults.colors(containerColor = AlertDialogDefaults.containerColor),
-                            )
+                        items(subtypePresets) { preset ->
+                            PresetRow(preset, AlertDialogDefaults.containerColor) {
+                                draft = preset.toSubtype()
+                                showSubtypePresetsDialog = false
+                            }
                         }
                     }
                     HorizontalDivider()
@@ -420,12 +418,8 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
             JetPrefAlertDialog(
                 title = stringRes(R.string.error__title),
                 confirmLabel = stringRes(android.R.string.ok),
-                onConfirm = {
-                    errorDialogStrId = null
-                },
-                onDismiss = {
-                    errorDialogStrId = null
-                },
+                onConfirm = { errorDialogStrId = null },
+                onDismiss = { errorDialogStrId = null },
             ) {
                 Text(text = stringRes(strId))
             }
