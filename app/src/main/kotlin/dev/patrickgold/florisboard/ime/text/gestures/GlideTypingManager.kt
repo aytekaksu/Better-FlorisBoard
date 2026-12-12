@@ -144,14 +144,14 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         completionJob = scope.launch {
             try {
                 val providerAttempt = async {
-                    autocorrectPluginManager.suggestGesture(
+                    autocorrectPluginManager.suggestWithStatus(
                         subtype = pending.revision.subtype,
                         content = pending.content,
                         maxCandidateCount = MAX_SUGGESTION_COUNT,
                         allowPossiblyOffensive = pending.allowPossiblyOffensive,
                         isPrivateSession = pending.isPrivateSession,
-                        inputTrace = pending.trace,
                         requestEditorGeneration = pending.editorGeneration,
+                        gestureTrace = pending.trace,
                     )
                 }
                 pending.attachProviderAttempt(providerAttempt)

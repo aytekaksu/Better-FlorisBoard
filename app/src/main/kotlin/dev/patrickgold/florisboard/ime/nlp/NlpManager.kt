@@ -194,8 +194,7 @@ class NlpManager internal constructor(
 
     init {
         prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
-            autocorrectPluginManager.finishSession()
-            clearSuggestions()
+            finishAutocorrectSession()
         }
         prefs.suggestion.autocorrectPluginComponent.asFlow().collectLatestIn(scope) {
             autocorrectPluginManager.onSelectedProviderChanged()
@@ -285,21 +284,17 @@ class NlpManager internal constructor(
         }
     }
 
-    fun suggestDirectly(suggestions: List<SuggestionCandidate>) {
-        synchronized(suggestionJobGuard) {
-            suggestionJob?.cancel()
-            suggestionJob = null
-            candidateRequestRevision.next()
-            candidates.replaceCandidates(suggestions)
-        }
-    }
+    fun suggestDirectly(suggestions: List<SuggestionCandidate>) =
+        retireSuggestionRequest { candidates.replaceCandidates(suggestions) }
 
-    override fun clearSuggestions() {
+    override fun clearSuggestions() = retireSuggestionRequest { candidates.clearCandidates() }
+
+    private inline fun retireSuggestionRequest(publish: () -> Unit) {
         synchronized(suggestionJobGuard) {
             suggestionJob?.cancel()
             suggestionJob = null
             candidateRequestRevision.next()
-            candidates.clearCandidates()
+            publish()
         }
     }
 

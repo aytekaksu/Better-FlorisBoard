@@ -52,7 +52,8 @@ internal class HostReduction(initialState: HostState, val circuitPolicy: Circuit
         effects += HostEffect.CancelSuggestions(pending.lease, reason)
     }
 
-    fun forceUnbind() {
+    fun forceUnbind(reason: RequestCancellationReason) {
+        endActiveSession(reason, retainFinish = false)
         bindingLease()?.let { effects += HostEffect.Unbind(it) }
         state = state.copy(
             binding = BindingState.Unbound,
