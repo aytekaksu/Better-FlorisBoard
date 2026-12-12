@@ -240,70 +240,38 @@ fun Extension.validateForImport(): ExtensionImportValidationResult {
     validateDependencies(meta.id, dependencies, errors)
     when (this) {
         is KeyboardExtension -> validateKeyboardExtension(this, errors)
-
         is ThemeExtension -> validateThemeExtension(this, errors)
-
         is LanguagePackExtension -> validateLanguagePackExtension(this, errors)
-
-        else -> validateComponentGroup(
-            components = components(),
-            idRegex = KeyboardComponentIdRegex,
-            errors = errors,
-        )
+        else -> validateComponentGroup(components(), KeyboardComponentIdRegex, errors)
     }
     return ExtensionImportValidationResult(errors.toSet())
 }
 
-private fun validateMeta(meta: ExtensionMeta, errors: MutableSet<ExtensionImportValidationError>) {
-    if (!isMetaId(meta.id)) {
-        errors += ExtensionImportValidationError.META_ID
-    }
-    if (!meta.version.isBoundedSingleLine(ImportLimits.VERSION)) {
-        errors += ExtensionImportValidationError.META_VERSION
-    }
-    if (!meta.title.isBoundedSingleLine(ImportLimits.TITLE)) {
-        errors += ExtensionImportValidationError.META_TITLE
-    }
-    if (meta.description != null && !meta.description.isBoundedMultiline(ImportLimits.DESCRIPTION)) {
-        errors += ExtensionImportValidationError.META_DESCRIPTION
-    }
-    if (!meta.keywords.areValidKeywords()) {
-        errors += ExtensionImportValidationError.META_KEYWORDS
-    }
-    if (meta.homepage != null && !meta.homepage.isBoundedWebLink()) {
-        errors += ExtensionImportValidationError.META_HOMEPAGE
-    }
-    if (meta.issueTracker != null && !meta.issueTracker.isBoundedWebLink()) {
-        errors += ExtensionImportValidationError.META_ISSUE_TRACKER
-    }
-    if (!meta.maintainers.areValidMaintainers()) {
-        errors += ExtensionImportValidationError.META_MAINTAINERS
-    }
-    if (!meta.license.isBoundedSingleLine(ImportLimits.LICENSE)) {
-        errors += ExtensionImportValidationError.META_LICENSE
-    }
+private typealias ImportError = ExtensionImportValidationError
+
+private fun MutableSet<ImportError>.rejectIf(error: ImportError, condition: Boolean) {
+    if (condition) add(error)
 }
 
-private fun validateDependencies(
-    extensionId: String,
-    dependencies: List<String>?,
-    errors: MutableSet<ExtensionImportValidationError>,
-) {
-    if (dependencies == null) {
-        return
-    }
-    val withinLimit = dependencies.size <= ImportLimits.DEPENDENCIES
-    val hasValidIds = withinLimit && dependencies.all { isMetaId(it) && it != extensionId }
-    val hasUniqueIds = hasValidIds && dependencies.distinct().size == dependencies.size
-    if (!hasUniqueIds) {
-        errors += ExtensionImportValidationError.DEPENDENCIES
-    }
+private fun validateMeta(meta: ExtensionMeta, errors: MutableSet<ImportError>) {
+    errors.rejectIf(ImportError.META_ID, !isMetaId(meta.id))
+    errors.rejectIf(ImportError.META_VERSION, !meta.version.isBoundedSingleLine(ImportLimits.VERSION))
+    errors.rejectIf(ImportError.META_TITLE, !meta.title.isBoundedSingleLine(ImportLimits.TITLE))
+    val validDescription = meta.description?.isBoundedMultiline(ImportLimits.DESCRIPTION)
+    errors.rejectIf(ImportError.META_DESCRIPTION, validDescription == false)
+    errors.rejectIf(ImportError.META_KEYWORDS, !meta.keywords.areValidKeywords())
+    errors.rejectIf(ImportError.META_HOMEPAGE, meta.homepage?.isBoundedWebLink() == false)
+    errors.rejectIf(ImportError.META_ISSUE_TRACKER, meta.issueTracker?.isBoundedWebLink() == false)
+    errors.rejectIf(ImportError.META_MAINTAINERS, !meta.maintainers.areValidMaintainers())
+    errors.rejectIf(ImportError.META_LICENSE, !meta.license.isBoundedSingleLine(ImportLimits.LICENSE))
 }
 
-private fun validateKeyboardExtension(
-    extension: KeyboardExtension,
-    errors: MutableSet<ExtensionImportValidationError>,
-) {
+private fun validateDependencies(extensionId: String, dependencies: List<String>?, errors: MutableSet<ImportError>) {
+    val valid = dependencies.areBoundedAndUnique(ImportLimits.DEPENDENCIES) { isMetaId(it) && it != extensionId }
+    errors.rejectIf(ImportError.DEPENDENCIES, !valid)
+}
+
+private fun validateKeyboardExtension(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
     validateKeyboardComponentGroups(extension, errors)
     val layoutCount = extension.layouts.values.sumOf { it.size }
     val runtimeItemCount = extension.composers.size +
@@ -312,145 +280,84 @@ private fun validateKeyboardExtension(
         extension.popupMappings.size +
         layoutCount +
         extension.subtypePresets.size
-    if (
+    errors.rejectIf(
+        ImportError.COMPONENT_LIMIT,
         extension.layouts.size > ImportLimits.COMPONENT_GROUPS ||
-        layoutCount > ImportLimits.LAYOUT_COMPONENTS_TOTAL ||
-        runtimeItemCount > ImportLimits.KEYBOARD_RUNTIME_ITEMS ||
-        extension.subtypePresets.size > ImportLimits.SUBTYPE_PRESETS
-    ) {
-        errors += ExtensionImportValidationError.COMPONENT_LIMIT
-    }
+            layoutCount > ImportLimits.LAYOUT_COMPONENTS_TOTAL ||
+            runtimeItemCount > ImportLimits.KEYBOARD_RUNTIME_ITEMS ||
+            extension.subtypePresets.size > ImportLimits.SUBTYPE_PRESETS,
+    )
     validateKeyboardLayouts(extension, errors)
     for (preset in extension.subtypePresets) {
         validateSubtypePreset(preset, errors)
     }
 }
 
-private fun validateKeyboardComponentGroups(
-    extension: KeyboardExtension,
-    errors: MutableSet<ExtensionImportValidationError>,
-) {
-    validateComponentGroup(
-        extension.composers,
-        KeyboardComponentIdRegex,
-        errors,
-        id = { it.id },
-        label = { it.label },
-    )
+private fun validateKeyboardComponentGroups(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
+    val idRegex = KeyboardComponentIdRegex
+    validateComponentGroup(extension.composers, idRegex, errors, id = { it.id }, label = { it.label })
     validateComposerRules(extension, errors)
-    validateComponentGroup(
-        extension.currencySets,
-        KeyboardComponentIdRegex,
-        errors,
-        id = { it.id },
-        label = { it.label },
-    )
+    validateComponentGroup(extension.currencySets, idRegex, errors, id = { it.id }, label = { it.label })
     validateCurrencySets(extension, errors)
-    validateComponentGroup(
-        extension.punctuationRules,
-        KeyboardComponentIdRegex,
-        errors,
-    )
+    validateComponentGroup(extension.punctuationRules, idRegex, errors)
     validatePunctuationRules(extension, errors)
-    validateComponentGroup(
-        extension.popupMappings,
-        KeyboardComponentIdRegex,
-        errors,
-    )
+    validateComponentGroup(extension.popupMappings, idRegex, errors)
     validatePopupMappings(extension, errors)
 }
 
-private fun validateKeyboardLayouts(extension: KeyboardExtension, errors: MutableSet<ExtensionImportValidationError>) {
+private fun validateKeyboardLayouts(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
     for ((typeId, components) in extension.layouts) {
         val layoutType = LayoutType.fromId(typeId)
-        if (
-            typeId.length > ImportLimits.COMPONENT_ID ||
-            !KeyboardComponentGroupRegex.matches(typeId) ||
-            layoutType == null
-        ) {
-            errors += ExtensionImportValidationError.KEYBOARD_LAYOUT
-        }
+        val validGroup = typeId.length <= ImportLimits.COMPONENT_ID && KeyboardComponentGroupRegex.matches(typeId)
+        errors.rejectIf(ImportError.KEYBOARD_LAYOUT, !validGroup || layoutType == null)
         validateComponentGroup(components, KeyboardComponentIdRegex, errors)
         for (component in components) {
-            if (component.direction !in setOf("ltr", "rtl")) {
-                errors += ExtensionImportValidationError.KEYBOARD_LAYOUT
-            }
-            if (component.modifier?.isValidKeyboardReference() == false) {
-                errors += ExtensionImportValidationError.KEYBOARD_REFERENCE
-            }
+            val direction = component.direction
+            errors.rejectIf(ImportError.KEYBOARD_LAYOUT, direction != "ltr" && direction != "rtl")
+            errors.rejectIf(ImportError.KEYBOARD_REFERENCE, component.modifier?.isValidKeyboardReference() == false)
             val resourcePath = layoutType?.let(component::arrangementFile)
                 ?: component.arrangementFile
-            if (resourcePath == null || SafeRelativePath.parse(resourcePath).isFailure) {
-                errors += ExtensionImportValidationError.KEYBOARD_RESOURCE_PATH
-            }
+            val invalidPath = resourcePath == null || SafeRelativePath.parse(resourcePath).isFailure
+            errors.rejectIf(ImportError.KEYBOARD_RESOURCE_PATH, invalidPath)
         }
     }
 }
 
-private fun validateComposerRules(extension: KeyboardExtension, errors: MutableSet<ExtensionImportValidationError>) {
+private fun validateComposerRules(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
     var totalRules = 0
     var totalTextLength = 0L
-    var isValid = true
-    for (composer in extension.composers.asSequence().filterIsInstance<WithRules>()) {
+    val valid = extension.composers.asSequence().filterIsInstance<WithRules>().all { composer ->
         totalRules += composer.rules.size
-        if (
-            composer.rules.size > ImportLimits.COMPOSER_RULES ||
-            totalRules > ImportLimits.COMPOSER_RULES_TOTAL
-        ) {
-            isValid = false
-        } else {
-            val caseInsensitiveTriggers = HashSet<String>(composer.rules.size)
-            for ((trigger, replacement) in composer.rules) {
-                totalTextLength += trigger.length.toLong() + replacement.length
-                if (
-                    !trigger.isBoundedRuntimeText(ImportLimits.COMPOSER_RULE_KEY, allowEmpty = false) ||
-                    !replacement.isBoundedRuntimeText(ImportLimits.COMPOSER_RULE_VALUE) ||
-                    !caseInsensitiveTriggers.add(trigger.lowercase())
-                ) {
-                    isValid = false
-                }
-            }
+        if (composer.rules.size > ImportLimits.COMPOSER_RULES || totalRules > ImportLimits.COMPOSER_RULES_TOTAL) {
+            return@all false
+        }
+        val caseInsensitiveTriggers = HashSet<String>(composer.rules.size)
+        composer.rules.all { (trigger, replacement) ->
+            totalTextLength += trigger.length.toLong() + replacement.length
+            totalTextLength <= ImportLimits.COMPOSER_RULE_TEXT_TOTAL &&
+                trigger.isBoundedRuntimeText(ImportLimits.COMPOSER_RULE_KEY, allowEmpty = false) &&
+                replacement.isBoundedRuntimeText(ImportLimits.COMPOSER_RULE_VALUE) &&
+                caseInsensitiveTriggers.add(trigger.lowercase())
         }
     }
-    if (
-        !isValid ||
-        totalRules > ImportLimits.COMPOSER_RULES_TOTAL ||
-        totalTextLength > ImportLimits.COMPOSER_RULE_TEXT_TOTAL
-    ) {
-        errors += ExtensionImportValidationError.KEYBOARD_COMPOSER_RULES
-    }
+    errors.rejectIf(ImportError.KEYBOARD_COMPOSER_RULES, !valid)
 }
 
-private fun validateCurrencySets(extension: KeyboardExtension, errors: MutableSet<ExtensionImportValidationError>) {
-    val containsInvalidSet = extension.currencySets.any { currencySet ->
-        val invalidSlotCount = currencySet.slotsForValidation.size !in 1..ImportLimits.CURRENCY_SLOTS
-        if (invalidSlotCount) {
-            true
-        } else {
-            currencySet.slotsForValidation.any { slot ->
-                val validCharacter = slot.type == KeyType.CHARACTER &&
-                    slot.code in KeyCode.Spec.CHARACTERS &&
-                    slot.code !in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code
-                val validLabel = validCharacter && slot.label.isBoundedRuntimeText(
-                    ImportLimits.CURRENCY_LABEL,
-                    allowEmpty = false,
-                )
-                val validMetadata = validLabel &&
-                    slot.groupId == KeyData.GROUP_DEFAULT &&
-                    slot.popup == null
-                !validMetadata
-            }
+private fun validateCurrencySets(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
+    val valid = extension.currencySets.all { currencySet ->
+        val slots = currencySet.slotsForValidation
+        slots.size in 1..ImportLimits.CURRENCY_SLOTS && slots.all { slot ->
+            val character = slot.type == KeyType.CHARACTER &&
+                slot.code in KeyCode.Spec.CHARACTERS &&
+                slot.code !in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code
+            character && slot.label.isBoundedRuntimeText(ImportLimits.CURRENCY_LABEL, allowEmpty = false) &&
+                slot.groupId == KeyData.GROUP_DEFAULT && slot.popup == null
         }
     }
-    if (containsInvalidSet) {
-        errors += ExtensionImportValidationError.KEYBOARD_CURRENCY_SLOTS
-    }
+    errors.rejectIf(ImportError.KEYBOARD_CURRENCY_SLOTS, !valid)
 }
 
-private fun validatePunctuationRules(
-    extension: KeyboardExtension,
-    errors: MutableSet<ExtensionImportValidationError>,
-) {
+private fun validatePunctuationRules(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
     var totalTextLength = 0L
     val isValid = extension.punctuationRules.all { rule ->
         val fields = listOf(
@@ -467,32 +374,22 @@ private fun validatePunctuationRules(
                 it.toSet().size == it.length
         }
     }
-    if (!isValid || totalTextLength > ImportLimits.PUNCTUATION_TEXT_TOTAL) {
-        errors += ExtensionImportValidationError.KEYBOARD_PUNCTUATION
-    }
+    errors.rejectIf(ImportError.KEYBOARD_PUNCTUATION, !isValid || totalTextLength > ImportLimits.PUNCTUATION_TEXT_TOTAL)
 }
 
-private fun validatePopupMappings(extension: KeyboardExtension, errors: MutableSet<ExtensionImportValidationError>) {
-    if (extension.popupMappings.any { SafeRelativePath.parse(it.mappingFile()).isFailure }) {
-        errors += ExtensionImportValidationError.KEYBOARD_POPUP_MAPPING
-    }
+private fun validatePopupMappings(extension: KeyboardExtension, errors: MutableSet<ImportError>) {
+    val invalidPath = extension.popupMappings.any { SafeRelativePath.parse(it.mappingFile()).isFailure }
+    errors.rejectIf(ImportError.KEYBOARD_POPUP_MAPPING, invalidPath)
 }
 
-private fun validateSubtypePreset(preset: SubtypePreset, errors: MutableSet<ExtensionImportValidationError>) {
-    val localeTag = preset.locale.languageTag()
-    val providerIds = listOf(
-        preset.nlpProviders.spelling,
-        preset.nlpProviders.suggestion,
-    )
-    if (
-        localeTag.length !in 1..ImportLimits.LOCALE_TAG ||
-        !LocaleTagRegex.matches(localeTag) ||
-        providerIds.any {
-            it.length !in 1..ImportLimits.PROVIDER_ID || !ProviderIdRegex.matches(it)
-        }
-    ) {
-        errors += ExtensionImportValidationError.KEYBOARD_SUBTYPE_PRESET
+private fun String.isValidLocaleTag() = length in 1..ImportLimits.LOCALE_TAG && LocaleTagRegex.matches(this)
+
+private fun validateSubtypePreset(preset: SubtypePreset, errors: MutableSet<ImportError>) {
+    val providerIds = listOf(preset.nlpProviders.spelling, preset.nlpProviders.suggestion)
+    val valid = preset.locale.languageTag().isValidLocaleTag() && providerIds.all {
+        it.length in 1..ImportLimits.PROVIDER_ID && ProviderIdRegex.matches(it)
     }
+    errors.rejectIf(ImportError.KEYBOARD_SUBTYPE_PRESET, !valid)
     val references = listOf(
         preset.composer,
         preset.currencySet,
@@ -507,70 +404,43 @@ private fun validateSubtypePreset(preset: SubtypePreset, errors: MutableSet<Exte
         preset.preferred.phone,
         preset.preferred.phone2,
     )
-    if (references.any { !it.isValidKeyboardReference() }) {
-        errors += ExtensionImportValidationError.KEYBOARD_REFERENCE
-    }
+    errors.rejectIf(ImportError.KEYBOARD_REFERENCE, references.any { !it.isValidKeyboardReference() })
 }
 
 private fun ExtensionComponentName.isValidKeyboardReference(): Boolean = isMetaId(extensionId) &&
     componentId.length in 1..ImportLimits.COMPONENT_ID &&
     KeyboardComponentIdRegex.matches(componentId)
 
-private fun validateThemeExtension(extension: ThemeExtension, errors: MutableSet<ExtensionImportValidationError>) {
+private fun validateThemeExtension(extension: ThemeExtension, errors: MutableSet<ImportError>) {
     validateComponentGroup(extension.themes, ThemeComponentIdRegex, errors)
     for (component in extension.themes) {
         val configuredPath = component.stylesheetPath
-        if (
-            configuredPath?.let { it.isNotEmpty() && it.isBlank() } == true ||
+        val invalidPath = configuredPath?.let { it.isNotEmpty() && it.isBlank() } == true ||
             SafeRelativePath.parse(component.stylesheetPath()).isFailure
-        ) {
-            errors += ExtensionImportValidationError.THEME_STYLESHEET_PATH
-        }
+        errors.rejectIf(ImportError.THEME_STYLESHEET_PATH, invalidPath)
     }
 }
 
-private fun validateLanguagePackExtension(
-    extension: LanguagePackExtension,
-    errors: MutableSet<ExtensionImportValidationError>,
-) {
+private fun validateLanguagePackExtension(extension: LanguagePackExtension, errors: MutableSet<ImportError>) {
     validateComponentGroup(extension.items, LanguageComponentIdRegex, errors)
-    if (SafeRelativePath.parse(extension.hanShapeBasedSQLite).isFailure) {
-        errors += ExtensionImportValidationError.LANGUAGE_SQLITE_PATH
-    }
+    errors.rejectIf(ImportError.LANGUAGE_SQLITE_PATH, SafeRelativePath.parse(extension.hanShapeBasedSQLite).isFailure)
     for (component in extension.items) {
-        val localeTag = component.locale.languageTag()
-        if (
-            localeTag.length !in 1..ImportLimits.LOCALE_TAG ||
-            !LocaleTagRegex.matches(localeTag)
-        ) {
-            errors += ExtensionImportValidationError.LANGUAGE_LOCALE
-        }
+        errors.rejectIf(ImportError.LANGUAGE_LOCALE, !component.locale.languageTag().isValidLocaleTag())
         val keyCodes = component.hanShapeBasedKeyCode
-        if (
-            !keyCodes.isBoundedRuntimeText(
-                ImportLimits.LANGUAGE_KEY_CODES,
-                allowEmpty = false,
-            ) ||
-            keyCodes.any { it.isWhitespace() || Character.isSurrogate(it) } ||
-            keyCodes.toSet().size != keyCodes.length
-        ) {
-            errors += ExtensionImportValidationError.LANGUAGE_KEY_CODE
-        }
+        val validKeys = keyCodes.isBoundedRuntimeText(ImportLimits.LANGUAGE_KEY_CODES, allowEmpty = false) &&
+            keyCodes.none { it.isWhitespace() || Character.isSurrogate(it) } &&
+            keyCodes.toSet().size == keyCodes.length
+        errors.rejectIf(ImportError.LANGUAGE_KEY_CODE, !validKeys)
         val table = component.hanShapeBasedTable
-        if (
-            table.isEmpty() ||
-            table.length > ImportLimits.SQL_IDENTIFIER ||
-            !SqlIdentifierRegex.matches(table)
-        ) {
-            errors += ExtensionImportValidationError.LANGUAGE_SQL_TABLE
-        }
+        val validTable = table.length in 1..ImportLimits.SQL_IDENTIFIER && SqlIdentifierRegex.matches(table)
+        errors.rejectIf(ImportError.LANGUAGE_SQL_TABLE, !validTable)
     }
 }
 
 private fun validateComponentGroup(
     components: List<ExtensionComponent>,
     idRegex: Regex,
-    errors: MutableSet<ExtensionImportValidationError>,
+    errors: MutableSet<ImportError>,
 ) = validateComponentGroup(
     components,
     idRegex,
@@ -583,56 +453,35 @@ private fun validateComponentGroup(
 private fun <T> validateComponentGroup(
     components: List<T>,
     idRegex: Regex,
-    errors: MutableSet<ExtensionImportValidationError>,
+    errors: MutableSet<ImportError>,
     id: (T) -> String,
     label: (T) -> String,
     authors: ((T) -> List<String>)? = null,
 ) {
-    if (components.size > ImportLimits.COMPONENTS) {
-        errors += ExtensionImportValidationError.COMPONENT_LIMIT
-    }
-    if (
-        components.any { component ->
-            id(component).length > ImportLimits.COMPONENT_ID || !idRegex.matches(id(component))
-        }
-    ) {
-        errors += ExtensionImportValidationError.COMPONENT_ID
-    }
-    if (components.any { !label(it).isBoundedSingleLine(ImportLimits.COMPONENT_LABEL) }) {
-        errors += ExtensionImportValidationError.COMPONENT_LABEL
-    }
-    if (
-        authors != null && components.any { component ->
+    errors.rejectIf(ImportError.COMPONENT_LIMIT, components.size > ImportLimits.COMPONENTS)
+    val ids = components.map(id)
+    errors.rejectIf(ImportError.COMPONENT_ID, ids.any { it.length > ImportLimits.COMPONENT_ID || !idRegex.matches(it) })
+    val invalidLabel = components.any { !label(it).isBoundedSingleLine(ImportLimits.COMPONENT_LABEL) }
+    errors.rejectIf(ImportError.COMPONENT_LABEL, invalidLabel)
+    if (authors != null) {
+        val invalidAuthors = components.any { component ->
             val names = authors(component)
-            names.isEmpty() || names.size > ImportLimits.AUTHORS ||
-                names.any { !it.isBoundedSingleLine(ImportLimits.AUTHOR) }
+            names.size !in 1..ImportLimits.AUTHORS || names.any { !it.isBoundedSingleLine(ImportLimits.AUTHOR) }
         }
-    ) {
-        errors += ExtensionImportValidationError.COMPONENT_AUTHORS
+        errors.rejectIf(ImportError.COMPONENT_AUTHORS, invalidAuthors)
     }
-    if (components.map(id).distinct().size != components.size) {
-        errors += ExtensionImportValidationError.DUPLICATE_COMPONENT_ID
-    }
+    errors.rejectIf(ImportError.DUPLICATE_COMPONENT_ID, ids.toSet().size != ids.size)
 }
 
-private fun isMetaId(value: String): Boolean {
-    if (
-        value.length !in 1..ImportLimits.META_ID ||
-        !MetaIdRegex.matches(value)
-    ) {
-        return false
-    }
-    return value.split('.').all { it.length <= ImportLimits.COMPONENT_ID }
-}
+private fun isMetaId(value: String): Boolean = value.length in 1..ImportLimits.META_ID &&
+    MetaIdRegex.matches(value) &&
+    value.split('.').all { it.length <= ImportLimits.COMPONENT_ID }
 
-private fun List<String>?.areValidKeywords(): Boolean {
-    if (this == null) {
-        return true
-    }
-    return size <= ImportLimits.KEYWORDS &&
-        all { it.isBoundedSingleLine(ImportLimits.KEYWORD) } &&
-        distinct().size == size
-}
+private inline fun List<String>?.areBoundedAndUnique(max: Int, valid: (String) -> Boolean): Boolean =
+    this == null || (size <= max && all(valid) && toSet().size == size)
+
+private fun List<String>?.areValidKeywords(): Boolean =
+    areBoundedAndUnique(ImportLimits.KEYWORDS) { it.isBoundedSingleLine(ImportLimits.KEYWORD) }
 
 private fun List<ExtensionMaintainer>.areValidMaintainers(): Boolean {
     if (size !in 1..ImportLimits.MAINTAINERS) {
