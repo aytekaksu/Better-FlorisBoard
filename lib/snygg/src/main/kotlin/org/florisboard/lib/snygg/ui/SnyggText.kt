@@ -43,12 +43,7 @@ fun SnyggText(
             style
         }
         Text(
-            modifier = modifier
-                .snyggMargin(style)
-                .snyggShadow(style)
-                .snyggBorder(style)
-                .snyggBackground(style, allowClip = false)
-                .snyggPadding(style),
+            modifier = modifier.snyggSurface(style, allowClip = false),
             text = text,
             color = contentStyle.foreground(),
             fontSize = style.fontSize() * fontSizeScale,

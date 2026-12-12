@@ -8,7 +8,6 @@ package org.florisboard.lib.snygg.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
@@ -25,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.DefaultShadowColor
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -214,106 +212,54 @@ internal fun SnyggTheme.rememberQuery(
 
 /// Modifier helpers
 
-internal fun Modifier.snyggBackground(
+/** Clicks include padding but not margin. Spacers skip the border and fall back to the foreground. */
+internal fun Modifier.snyggSurface(
     style: SnyggSinglePropertySet,
-    default: Color = Color.Unspecified,
-    shape: Shape = style.shape(),
     allowClip: Boolean = true,
+    clickAndSemanticsModifier: Modifier = Modifier,
+    spacer: Boolean = false,
 ): Modifier {
-    val modifier = when (val bg = style.background) {
-        is SnyggStaticColorValue -> this.background(
-            color = bg.color,
-            shape = shape,
-        )
-        else if (default.isSpecified) -> {
-            this.background(
-                color = default,
-                shape = shape,
-            )
-        }
-        else -> this
+    val shape = style.shape()
+    val elevation = style.shadowElevation().takeOrElse { 0.dp }.coerceAtLeast(0.dp)
+    val shadow = style.shadowColor(DefaultShadowColor)
+    var surface = snyggPadding(style.margin)
+        .shadow(elevation, shape, clip = false, ambientColor = shadow, spotColor = shadow)
+
+    val border = style.borderColor.colorOrDefault(Color.Unspecified)
+    if (!spacer && border.isSpecified) {
+        val width = style.borderWidth.dpSize().takeOrElse { 0.dp }.coerceAtLeast(0.dp)
+        surface = surface.border(width, border, shape)
+    }
+    val background = style.background
+    if (background is SnyggStaticColorValue) {
+        surface = surface.background(background.color, shape)
+    } else if (spacer) {
+        val fallback = style.foreground()
+        if (fallback.isSpecified) surface = surface.background(fallback, shape)
     }
     if (allowClip && style.clip !is SnyggNoValue) {
-        return modifier.clip(shape)
+        surface = surface.clip(shape)
     }
-    return modifier
+    return surface.then(clickAndSemanticsModifier).snyggPadding(style.padding)
 }
 
-internal fun Modifier.snyggBorder(
-    style: SnyggSinglePropertySet,
-    width: Dp = style.borderWidth.dpSize().takeOrElse { 0.dp }.coerceAtLeast(0.dp),
-    color: Color = style.borderColor.colorOrDefault(default = Color.Unspecified),
-    shape: Shape = style.shape(),
-): Modifier {
-    return if (color.isSpecified) {
-        this.border(width, color, shape)
-    } else {
-        this
-    }
-}
-
-internal fun Modifier.snyggMargin(
-    style: SnyggSinglePropertySet,
-): Modifier {
-    return when (style.margin) {
-        is SnyggPaddingValue -> this.padding(style.margin.values)
-        else -> return this
-    }
-}
-
-internal fun Modifier.snyggPadding(
-    style: SnyggSinglePropertySet,
-    default: PaddingValues? = null,
-): Modifier {
-    return when (style.padding) {
-        is SnyggPaddingValue -> this.padding(style.padding.values)
-        else if (default != null) -> this.padding(default)
-        else -> return this
-    }
-}
-
-internal fun Modifier.snyggShadow(
-    style: SnyggSinglePropertySet,
-    elevation: Dp = style.shadowElevation.dpSize().takeOrElse { 0.dp }.coerceAtLeast(0.dp),
-    shape: Shape = style.shape(),
-    color: Color = style.shadowColor.colorOrDefault(default = DefaultShadowColor),
-): Modifier {
-    return this.shadow(elevation, shape, clip = false, ambientColor = color, spotColor = color)
-}
+private fun Modifier.snyggPadding(value: SnyggValue): Modifier =
+    if (value is SnyggPaddingValue) padding(value.values) else this
 
 @Composable
-internal fun Modifier.snyggIconSize(
-    style: SnyggSinglePropertySet,
-): Modifier {
-    return with(LocalDensity.current) {
-        val fontSize = style.fontSize(default = 0.sp)
-        if (fontSize.isSp && fontSize >= 1.sp) {
-            this@snyggIconSize.size(fontSize.toDp())
-        } else {
-            this@snyggIconSize
-        }
-    }
+internal fun Modifier.snyggIconSize(style: SnyggSinglePropertySet): Modifier {
+    val fontSize = style.fontSize(default = 0.sp)
+    return if (fontSize.isSp && fontSize >= 1.sp) {
+        size(with(LocalDensity.current) { fontSize.toDp() })
+    } else this
 }
 
 /// SnyggValue helpers
 
-internal fun SnyggValue.colorOrDefault(default: Color): Color {
-    return when (this) {
-        is SnyggStaticColorValue -> this.color
-        else -> default
-    }
-}
+internal fun SnyggValue.colorOrDefault(default: Color): Color =
+    (this as? SnyggStaticColorValue)?.color ?: default
 
-internal fun SnyggValue.dpSize(default: Dp = Dp.Unspecified): Dp {
-    return when (this) {
-        is SnyggDpSizeValue -> this.dp
-        else -> default
-    }
-}
+internal fun SnyggValue.dpSize(default: Dp = Dp.Unspecified): Dp =
+    (this as? SnyggDpSizeValue)?.dp ?: default
 
-fun SnyggValue.uriOrNull(): String? {
-    return when (this) {
-        is SnyggUriValue -> this.uri
-        else -> null
-    }
-}
+fun SnyggValue.uriOrNull(): String? = (this as? SnyggUriValue)?.uri

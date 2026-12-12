@@ -56,9 +56,10 @@ import org.florisboard.lib.snygg.value.SnyggContentScaleValue
 import org.florisboard.lib.snygg.value.SnyggCustomFontFamilyValue
 import org.florisboard.lib.snygg.value.SnyggCutCornerDpShapeValue
 import org.florisboard.lib.snygg.value.SnyggDefinedVarValue
+import org.florisboard.lib.snygg.value.SnyggDpShapeValue
 import org.florisboard.lib.snygg.value.SnyggDpSizeValue
+import org.florisboard.lib.snygg.value.SnyggDynamicColorValue
 import org.florisboard.lib.snygg.value.SnyggDynamicDarkColorValue
-import org.florisboard.lib.snygg.value.SnyggDynamicLightColorValue
 import org.florisboard.lib.snygg.value.SnyggFontStyleValue
 import org.florisboard.lib.snygg.value.SnyggFontWeightValue
 import org.florisboard.lib.snygg.value.SnyggGenericFontFamilyValue
@@ -75,33 +76,16 @@ import org.florisboard.lib.snygg.value.SnyggUriValue
 import org.florisboard.lib.snygg.value.SnyggValue
 import org.florisboard.lib.snygg.value.SnyggYesValue
 
-object SnyggValueIcon {
-    interface Spec {
-        val borderWith: Dp
-        val boxShape: Shape
-        val elevation: Dp
-        val gridSize: Dp
-        val iconSize: Dp
-        val iconSizeMinusBorder: Dp
-    }
+internal enum class ValueIconSpec(
+    val iconSize: Dp,
+    val borderWidth: Dp,
+    val boxShape: Shape,
+    val gridSize: Dp,
+) {
+    Small(16.dp, Dp.Hairline, RoundedCornerShape(4.dp), 2.dp),
+    Normal(24.dp, 1.dp, RoundedCornerShape(8.dp), 3.dp);
 
-    object Small : Spec {
-        override val borderWith = Dp.Hairline
-        override val boxShape = RoundedCornerShape(4.dp)
-        override val elevation = 4.dp
-        override val gridSize = 2.dp
-        override val iconSize = 16.dp
-        override val iconSizeMinusBorder = 16.dp
-    }
-
-    object Normal : Spec {
-        override val borderWith = 1.dp
-        override val boxShape = RoundedCornerShape(8.dp)
-        override val elevation = 4.dp
-        override val gridSize = 3.dp
-        override val iconSize = 24.dp
-        override val iconSizeMinusBorder = 22.dp
-    }
+    val iconSizeMinusBorder = iconSize - borderWidth * 2
 }
 
 @Composable
@@ -109,21 +93,19 @@ internal fun SnyggValueIcon(
     value: SnyggValue,
     definedVariables: Map<String, SnyggValue>,
     modifier: Modifier = Modifier,
-    spec: SnyggValueIcon.Spec = SnyggValueIcon.Normal,
+    spec: ValueIconSpec = ValueIconSpec.Normal,
 ) {
-    val prefs by FlorisPreferenceStore
-    val accentColor by prefs.theme.accentColor.collectAsState()
-
     when (value) {
         is SnyggStaticColorValue -> {
             SnyggValueColorBox(modifier = modifier, spec = spec, backgroundColor = value.color)
         }
-        is SnyggDynamicLightColorValue -> {
-            val colorScheme = dynamicColorScheme(systemAccentOrDefault(accentColor), isDark = false)
-            SnyggValueColorBox(modifier = modifier, spec = spec, backgroundColor = colorScheme.getColor(value.colorName))
-        }
-        is SnyggDynamicDarkColorValue -> {
-            val colorScheme = dynamicColorScheme(systemAccentOrDefault(accentColor), isDark = true)
+        is SnyggDynamicColorValue -> {
+            val prefs by FlorisPreferenceStore
+            val accentColor by prefs.theme.accentColor.collectAsState()
+            val colorScheme = dynamicColorScheme(
+                systemAccentOrDefault(accentColor),
+                isDark = value is SnyggDynamicDarkColorValue,
+            )
             SnyggValueColorBox(modifier = modifier, spec = spec, backgroundColor = colorScheme.getColor(value.colorName))
         }
 
@@ -131,7 +113,7 @@ internal fun SnyggValueIcon(
             Box(
                 modifier = modifier
                     .requiredSize(spec.iconSizeMinusBorder)
-                    .border(spec.borderWith, MaterialTheme.colorScheme.onBackground, value.alwaysPercentShape())
+                    .border(spec.borderWidth, MaterialTheme.colorScheme.onBackground, value.alwaysPercentShape())
             )
         }
 
@@ -144,7 +126,7 @@ internal fun SnyggValueIcon(
                     contentDescription = null,
                 )
             } else {
-                val smallSpec = SnyggValueIcon.Small
+                val smallSpec = ValueIconSpec.Small
                 Box(modifier = modifier
                     .requiredSize(spec.iconSize)
                     .offset(y = (-2).dp)) {
@@ -207,15 +189,15 @@ internal fun plainSnyggValueIcon(value: SnyggValue): ImageVector? = when (value)
 }
 
 @Composable
-internal fun SnyggValueColorBox(
+private fun SnyggValueColorBox(
     modifier: Modifier,
-    spec: SnyggValueIcon.Spec,
+    spec: ValueIconSpec,
     backgroundColor: Color
 ) {
     Surface(
         modifier = modifier.requiredSize(spec.iconSize),
         color = MaterialTheme.colorScheme.background,
-        shadowElevation = spec.elevation,
+        shadowElevation = 4.dp,
         shape = spec.boxShape,
     ) {
         Box(
@@ -230,24 +212,15 @@ internal fun SnyggValueColorBox(
 private const val UpscaleFactor = 3
 private const val UpscaleMaxAbsoluteValue = 100
 
-fun SnyggShapeValue.alwaysPercentShape(): Shape {
+private fun SnyggShapeValue.alwaysPercentShape(): Shape {
+    if (this !is SnyggDpShapeValue) return shape
+    fun Dp.percent() = (value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue)
     return when (this) {
-        is SnyggRoundedCornerDpShapeValue -> {
-            RoundedCornerShape(
-                (this.topStart.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.topEnd.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.bottomEnd.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.bottomStart.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-            )
-        }
-        is SnyggCutCornerDpShapeValue -> {
-            CutCornerShape(
-                (this.topStart.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.topEnd.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.bottomEnd.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-                (this.bottomStart.value.toInt() * UpscaleFactor).coerceAtMost(UpscaleMaxAbsoluteValue),
-            )
-        }
-        else -> this.shape
+        is SnyggRoundedCornerDpShapeValue -> RoundedCornerShape(
+            topStart.percent(), topEnd.percent(), bottomEnd.percent(), bottomStart.percent(),
+        )
+        is SnyggCutCornerDpShapeValue -> CutCornerShape(
+            topStart.percent(), topEnd.percent(), bottomEnd.percent(), bottomStart.percent(),
+        )
     }
 }

@@ -23,12 +23,6 @@ fun SnyggSpacer(
     selector: SnyggSelector? = null,
 ) {
     ProvideSnyggStyle(elementName, attributes, selector) { style ->
-        Spacer(
-            modifier = modifier
-                .snyggMargin(style)
-                .snyggShadow(style)
-                .snyggBackground(style, default = style.foreground())
-                .snyggPadding(style),
-        )
+        Spacer(modifier.snyggSurface(style, spacer = true))
     }
 }

@@ -30,12 +30,7 @@ fun SnyggColumn(
 ) {
     ProvideSnyggStyle(elementName, attributes, selector) { style ->
         Column(
-            modifier = modifier
-                .snyggMargin(style)
-                .snyggShadow(style)
-                .snyggBorder(style)
-                .snyggBackground(style)
-                .snyggPadding(style),
+            modifier = modifier.snyggSurface(style),
             verticalArrangement = verticalArrangement,
             horizontalAlignment = horizontalAlignment,
             content = content,
