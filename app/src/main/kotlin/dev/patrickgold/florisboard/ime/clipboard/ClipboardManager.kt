@@ -336,24 +336,8 @@ private class SystemEventGateAccess(
     val awaitMainFence: suspend () -> Unit,
 )
 
-internal class ClipboardMediaPasteLease internal constructor(
-    internal val media: OwnedClipboardMediaUri,
-    private val renewAction: () -> Unit,
-    private val releaseAction: () -> Unit,
-) : Closeable {
-    private val released = AtomicBoolean(false)
-
-    fun renew() {
-        if (!released.get()) {
-            renewAction()
-        }
-    }
-
-    override fun close() {
-        if (released.compareAndSet(false, true)) {
-            releaseAction()
-        }
-    }
+internal sealed interface ClipboardMediaPasteLease : Closeable {
+    fun renew()
 }
 
 internal sealed interface ClipboardMediaPasteLeaseAcquisition {
@@ -449,65 +433,48 @@ internal class ClipboardBackupSnapshot internal constructor(
 }
 
 internal class ClipboardMediaPasteLeaseRegistry {
-    private data class Entry(
-        val media: OwnedClipboardMediaUri,
-        val expiresAtNanos: Long,
-        val isResolved: Boolean,
-    )
+    // Two pastes of the same media can have overlapping grace periods. Each owns its own lease.
+    private inner class Lease(val media: OwnedClipboardMediaUri) : ClipboardMediaPasteLease {
+        var expiresAtNanos = System.nanoTime() + PASTE_LEASE_NANOS
+        var isResolved = false
+
+        override fun renew() {
+            synchronized(lock) {
+                if (this !in leases) return
+                expiresAtNanos = System.nanoTime() + PASTE_LEASE_NANOS
+                isResolved = true
+            }
+        }
+
+        override fun close() {
+            synchronized(lock) { leases.remove(this) }
+        }
+    }
 
     private val lock = Any()
-    private val entries = linkedMapOf<Long, Entry>()
+    private val leases = linkedSetOf<Lease>()
     private val deleting = mutableSetOf<OwnedClipboardMediaUri>()
-    private var nextId = 0L
 
     internal fun acquireForPaste(
         media: OwnedClipboardMediaUri,
     ): ClipboardMediaPasteLeaseAcquisition {
         return synchronized(lock) {
             pruneExpired()
-            if (media in deleting || entries.size >= MAX_ACTIVE_PASTE_LEASES) {
+            if (media in deleting || leases.size >= MAX_ACTIVE_PASTE_LEASES) {
                 return@synchronized ClipboardMediaPasteLeaseAcquisition.Rejected
             }
-            if (entries.values.any { it.media == media && !it.isResolved }) {
+            if (leases.any { it.media == media && !it.isResolved }) {
                 return@synchronized ClipboardMediaPasteLeaseAcquisition.Busy
             }
-            nextId = if (nextId == Long.MAX_VALUE) 1L else nextId + 1L
-            while (entries.containsKey(nextId)) {
-                nextId = if (nextId == Long.MAX_VALUE) 1L else nextId + 1L
-            }
-            val leaseId = nextId
-            val expiresAtNanos = System.nanoTime() + PASTE_LEASE_NANOS
-            entries[leaseId] = Entry(
-                media = media,
-                expiresAtNanos = expiresAtNanos,
-                isResolved = false,
-            )
-            ClipboardMediaPasteLeaseAcquisition.Acquired(
-                ClipboardMediaPasteLease(
-                    media = media,
-                    renewAction = {
-                        synchronized(lock) {
-                            entries[leaseId]?.let { entry ->
-                                entries[leaseId] = entry.copy(
-                                    expiresAtNanos = System.nanoTime() + PASTE_LEASE_NANOS,
-                                    isResolved = true,
-                                )
-                            }
-                        }
-                    },
-                    releaseAction = {
-                        synchronized(lock) {
-                            entries.remove(leaseId)
-                        }
-                    },
-                ),
-            )
+            val lease = Lease(media)
+            leases += lease
+            ClipboardMediaPasteLeaseAcquisition.Acquired(lease)
         }
     }
 
     fun reserveDeletion(media: OwnedClipboardMediaUri): Boolean = synchronized(lock) {
         pruneExpired()
-        if (media in deleting || entries.values.any { it.media == media }) {
+        if (media in deleting || leases.any { it.media == media }) {
             false
         } else {
             deleting += media
@@ -522,18 +489,18 @@ internal class ClipboardMediaPasteLeaseRegistry {
 
     fun activeMedia(): Set<OwnedClipboardMediaUri> = synchronized(lock) {
         pruneExpired()
-        entries.values.mapTo(mutableSetOf(), Entry::media)
+        leases.mapTo(mutableSetOf(), Lease::media)
     }
 
     fun clear() = synchronized(lock) {
-        entries.clear()
+        leases.clear()
         deleting.clear()
     }
 
     private fun pruneExpired() {
         val now = System.nanoTime()
-        entries.values.removeAll { entry ->
-            now - entry.expiresAtNanos >= 0L
+        leases.removeAll { lease ->
+            now - lease.expiresAtNanos >= 0L
         }
     }
 
