@@ -113,11 +113,15 @@ internal object LegacyPreferencePayloadPreprocessor {
     ): ImeWindowConfigByType {
         val configs = base.orEmpty().toMutableMap()
         val isMerge = base != null
-        val oneHand = resolveOneHand(
-            sourceSchema = sourceSchema,
-            legacy = legacy,
-            isMerge = isMerge,
-            recoverCombinedIntent = recoverCombinedOneHandIntent,
+        val oneHand = OneHandState(
+            active = resolveOneHandActive(
+                sourceSchema,
+                legacy.oneHandMode,
+                legacy.oneHandEnabled,
+                isMerge,
+                recoverCombinedOneHandIntent,
+            ),
+            side = resolveOneHandSide(legacy.oneHandMode, isMerge),
         )
 
         for (type in legacyWindowTypes) {
@@ -147,15 +151,26 @@ internal object LegacyPreferencePayloadPreprocessor {
         val rootInsets = baselineRootInsets(type)
         val normalConstraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.NORMAL)
         val currentNormal = config.fixedProps[ImeWindowMode.Fixed.NORMAL] ?: normalConstraints.defaultProps
-        val normal = migrateNormalProps(
-            constraints = normalConstraints,
-            current = currentNormal,
-            isMerge = isMerge,
-            heightPercent = if (isPortrait) legacy.heightPortrait else legacy.heightLandscape,
-            bottomOffset = if (isPortrait) legacy.offsetPortrait else legacy.offsetLandscape,
-        )
+        val baseNormal = if (isMerge) {
+            currentNormal
+        } else {
+            ImeWindowProps.Fixed(
+                keyboardHeight = normalConstraints.defKeyboardHeight,
+                paddingLeft = 0.dp,
+                paddingRight = 0.dp,
+                paddingBottom = DEFAULT_BOTTOM_OFFSET.dp,
+            )
+        }
+        val heightPercent = if (isPortrait) legacy.heightPortrait else legacy.heightLandscape
+        val bottomOffset = if (isPortrait) legacy.offsetPortrait else legacy.offsetLandscape
+        val normal = baseNormal.copy(
+            keyboardHeight = heightPercent?.let { normalConstraints.defKeyboardHeight * (it / FULL_PERCENT) }
+                ?: baseNormal.keyboardHeight,
+            paddingBottom = bottomOffset?.dp ?: baseNormal.paddingBottom,
+        ).constrained(normalConstraints)
+        val fixedProps = config.fixedProps + (ImeWindowMode.Fixed.NORMAL to normal)
         if (!isPortrait) {
-            return config.copy(fixedProps = config.fixedProps + (ImeWindowMode.Fixed.NORMAL to normal))
+            return config.copy(fixedProps = fixedProps)
         }
 
         val currentCompact = config.fixedProps[ImeWindowMode.Fixed.COMPACT]
@@ -171,26 +186,9 @@ internal object LegacyPreferencePayloadPreprocessor {
         )
         return config.copy(
             fixedMode = resolveFixedMode(config.fixedMode, oneHand.active, isMerge),
-            fixedProps = config.fixedProps.toMutableMap().apply {
-                this[ImeWindowMode.Fixed.NORMAL] = normal
-                this[ImeWindowMode.Fixed.COMPACT] = compact
-            },
+            fixedProps = fixedProps + (ImeWindowMode.Fixed.COMPACT to compact),
         )
     }
-
-    private fun migrateNormalProps(
-        constraints: ImeWindowConstraints.Fixed,
-        current: ImeWindowProps.Fixed,
-        isMerge: Boolean,
-        heightPercent: Int?,
-        bottomOffset: Int?,
-    ): ImeWindowProps.Fixed = ImeWindowProps.Fixed(
-        keyboardHeight = heightPercent?.let { constraints.defKeyboardHeight * (it / FULL_PERCENT) }
-            ?: if (isMerge) current.keyboardHeight else constraints.defKeyboardHeight,
-        paddingLeft = if (isMerge) current.paddingLeft else 0.dp,
-        paddingRight = if (isMerge) current.paddingRight else 0.dp,
-        paddingBottom = bottomOffset?.dp ?: if (isMerge) current.paddingBottom else DEFAULT_BOTTOM_OFFSET.dp,
-    ).constrained(constraints)
 
     private fun migrateCompactProps(
         constraints: ImeWindowConstraints.Fixed,
@@ -248,22 +246,6 @@ internal object LegacyPreferencePayloadPreprocessor {
         else -> current
     }
 
-    private fun resolveOneHand(
-        sourceSchema: SourceSchema,
-        legacy: LegacyWindowValues,
-        isMerge: Boolean,
-        recoverCombinedIntent: Boolean,
-    ): OneHandState = OneHandState(
-        active = resolveOneHandActive(
-            sourceSchema = sourceSchema,
-            mode = legacy.oneHandMode,
-            enabled = legacy.oneHandEnabled,
-            isMerge = isMerge,
-            recoverCombinedIntent = recoverCombinedIntent,
-        ),
-        side = resolveOneHandSide(legacy.oneHandMode, isMerge),
-    )
-
     private fun resolveOneHandActive(
         sourceSchema: SourceSchema,
         mode: LegacyOneHandMode?,
@@ -273,11 +255,7 @@ internal object LegacyPreferencePayloadPreprocessor {
     ): Boolean? = when {
         mode == LegacyOneHandMode.OFF -> false
 
-        sourceSchema == SourceSchema.COMBINED -> when (mode) {
-            LegacyOneHandMode.START, LegacyOneHandMode.END -> true
-            LegacyOneHandMode.OFF -> false
-            null -> if (isMerge) null else false
-        }
+        sourceSchema == SourceSchema.COMBINED -> if (mode != null) true else false.takeUnless { isMerge }
 
         sourceSchema == SourceSchema.SPLIT -> when {
             enabled != null -> enabled
@@ -286,9 +264,7 @@ internal object LegacyPreferencePayloadPreprocessor {
             else -> false
         }
 
-        enabled != null -> enabled
-
-        else -> null
+        else -> enabled
     }
 
     private fun resolveOneHandSide(mode: LegacyOneHandMode?, isMerge: Boolean): LegacyOneHandMode? = when (mode) {
