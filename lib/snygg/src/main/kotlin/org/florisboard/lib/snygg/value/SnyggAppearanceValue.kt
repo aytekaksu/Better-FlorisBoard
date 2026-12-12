@@ -70,15 +70,13 @@ data class SnyggStaticColorValue(val color: Color) : SnyggAppearanceValue {
 
         override fun defaultValue() = SnyggStaticColorValue(Color.Black)
 
-        override fun serialize(v: SnyggValue) = runCatching<String> {
-            require(v is SnyggStaticColorValue)
-            val map = snyggIdToValueMapOf(
-                RgbaColor.RedId to (v.color.red * RgbaColor.ColorRangeMax).roundToInt(),
-                RgbaColor.GreenId to (v.color.green * RgbaColor.ColorRangeMax).roundToInt(),
-                RgbaColor.BlueId to (v.color.blue * RgbaColor.ColorRangeMax).roundToInt(),
-                RgbaColor.AlphaId to v.color.alpha,
+        override fun serialize(v: SnyggValue) = encodeValue<SnyggStaticColorValue>(v) {
+            snyggIdToValueMapOf(
+                RgbaColor.RedId to (color.red * RgbaColor.ColorRangeMax).roundToInt(),
+                RgbaColor.GreenId to (color.green * RgbaColor.ColorRangeMax).roundToInt(),
+                RgbaColor.BlueId to (color.blue * RgbaColor.ColorRangeMax).roundToInt(),
+                RgbaColor.AlphaId to color.alpha,
             )
-            return@runCatching spec.pack(map)
         }
 
         override fun deserialize(v: String) = runCatching<SnyggValue> {

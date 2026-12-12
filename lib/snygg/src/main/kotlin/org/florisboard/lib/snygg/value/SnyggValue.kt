@@ -6,42 +6,13 @@
 
 package org.florisboard.lib.snygg.value
 
-/**
- * SnyggValue is the base interface for all possible property values a Snygg stylesheet can hold. In general, a Snygg
- * value can be one specific type of value (e.g. a color, a keyword describing a behavior, shape, etc.).
- *
- * At no point should a Snygg value be able to have to ways of representing the same value (except whitespace which can
- * be trimmed), to guarantee that a serialized value will always correspond to the same deserialized object. Should
- * there be the need to have two different representations, two different values must be defined and declared in the
- * `supportedValues` field of a property spec.
- */
+/** A typed stylesheet property. Its encoder can accept aliases but writes one canonical form. */
 interface SnyggValue {
-    /**
-     * Returns the associated encoder for this Snygg value, typically the Companion of the implementing value class.
-     */
     fun encoder(): SnyggValueEncoder
 }
 
-/**
- * Checks if any given Snygg value indicates that it should be inherited from the parent rule.
- */
 @Suppress("NOTHING_TO_INLINE")
-inline fun SnyggValue.isInherit(): Boolean {
-    return this is SnyggInheritValue
-}
-
-/**
- * Checks if any given Snygg value indicates that it is undefined.
- */
-@Suppress("NOTHING_TO_INLINE")
-inline fun SnyggValue.isUndefined(): Boolean {
-    return this is SnyggUndefinedValue
-}
-
-private const val INHERIT_KEYWORD = "inherit"
-private const val UNDEFINED_KEYWORD = "undefined"
-private const val YES_KEYWORD = "yes"
-private const val NO_KEYWORD = "no"
+inline fun SnyggValue.isUndefined(): Boolean = this is SnyggUndefinedValue
 
 /** Shared codec for stylesheet keywords with singleton values. */
 sealed class SnyggKeywordValue(private val keyword: String) : SnyggValue, SnyggValueEncoder {
@@ -61,26 +32,11 @@ sealed class SnyggKeywordValue(private val keyword: String) : SnyggValue, SnyggV
     override fun encoder() = this
 }
 
-/**
- * This value defines that a property value should be copied from the parent stylesheet.
- *
- * The inherit intent was defined explicitly by the creator of the stylesheet and thus should be kept internally in the
- * stylesheet rules. This value is kept in both ways during the serialization process and is shown in the UI for a
- * stylesheet editor.
- */
-object SnyggInheritValue : SnyggKeywordValue(INHERIT_KEYWORD) {
-    const val Inherit = INHERIT_KEYWORD
-}
+/** An explicit request to use the parent's value. The editor and saved stylesheet retain it. */
+object SnyggInheritValue : SnyggKeywordValue("inherit")
 
-/**
- * This value defines that a property value is undefined.
- *
- * The undefined intent was defined implicitly by the serialization process (when a required property was missing for a
- * rule). This value is thus **not** meant to be serialized, the serialization of this value is indeed prohibited and
- * an attempt to serialize this value will result in a serialization failure. Additionally, this value should be shown
- * as "Undefined" in a stylesheet editor UI.
- */
-object SnyggUndefinedValue : SnyggKeywordValue(UNDEFINED_KEYWORD) {
+/** Placeholder for an unset value. It never appears in a saved stylesheet. */
+object SnyggUndefinedValue : SnyggKeywordValue("undefined") {
     override fun serialize(v: SnyggValue) = runCatching<String> {
         error("Undefined is not meant to be serialized")
     }
@@ -90,16 +46,6 @@ object SnyggUndefinedValue : SnyggKeywordValue(UNDEFINED_KEYWORD) {
     }
 }
 
-/**
- * A simple yes value (useful for boolean style value).
- */
-object SnyggYesValue : SnyggKeywordValue(YES_KEYWORD) {
-    const val Yes = YES_KEYWORD
-}
+object SnyggYesValue : SnyggKeywordValue("yes")
 
-/**
- * A simple no value (useful for boolean style value).
- */
-object SnyggNoValue : SnyggKeywordValue(NO_KEYWORD) {
-    const val No = NO_KEYWORD
-}
+object SnyggNoValue : SnyggKeywordValue("no")

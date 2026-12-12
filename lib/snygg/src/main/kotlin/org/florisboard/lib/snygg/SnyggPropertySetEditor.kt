@@ -47,13 +47,7 @@ sealed interface SnyggPropertySetEditor {
 
 class SnyggSinglePropertySetEditor(initProperties: Map<String, SnyggValue>? = null) : SnyggPropertySetEditor {
     val uuid = UUID.randomUUID().toString()
-    val properties = mutableMapOf<String, SnyggValue>()
-
-    init {
-        if (initProperties != null) {
-            properties.putAll(initProperties)
-        }
-    }
+    val properties = initProperties.orEmpty().toMutableMap()
 
     @Suppress("NOTHING_TO_INLINE")
     private inline operator fun String.getValue(thisRef: SnyggSinglePropertySetEditor, property: KProperty<*>): SnyggValue? =
@@ -193,16 +187,10 @@ class SnyggSinglePropertySetEditor(initProperties: Map<String, SnyggValue>? = nu
 }
 
 class SnyggMultiplePropertySetsEditor(initSets: List<SnyggSinglePropertySet>? = null) : SnyggPropertySetEditor {
-    val sets = mutableListOf<SnyggSinglePropertySetEditor>()
-
-    init {
-        initSets?.forEach { sets.add(it.edit()) }
-    }
+    val sets = initSets.orEmpty().mapTo(mutableListOf()) { it.edit() }
 
     fun add(configure: SnyggSinglePropertySetEditor.() -> Unit) {
-        val editor = SnyggSinglePropertySetEditor()
-        editor.configure()
-        sets.add(editor)
+        sets.add(SnyggSinglePropertySetEditor().apply(configure))
     }
 
     override fun build() = SnyggMultiplePropertySets(sets.map { it.build() })

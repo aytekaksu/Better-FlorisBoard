@@ -9,44 +9,22 @@ package org.florisboard.lib.snygg.value
 import org.florisboard.lib.kotlin.getKeyByValue
 
 /**
- * SnyggValueEncoder is responsible for the representation of a [SnyggValue] specification and for providing methods
- * for encoding and decoding a [SnyggValue] for the serialization process.
- *
- * A SnyggValueEncoder is typically implemented in the Companion of a SnyggValue subclass, as this allows to use the
- * value class name in the Snygg stylesheet spec's `supportedValues` field. This is not a requirement though and any
- * subclass / object is allowed to be used.
+ * Reads and writes a stylesheet value. Encoders usually live on the value's companion object
+ * so a property can list supported types by name. Both operations report failures through [Result].
  */
 interface SnyggValueEncoder {
-    /**
-     * Describes the format of the [SnyggValue] in the serialized state of the value in the Json file. This spec is
-     * used in the serialization process of this encoder for both serializing and deserializing.
-     */
+    /** The canonical format for reading and writing. */
     val spec: SnyggValueSpec
 
-    /**
-     * Describes alternative formats of the [SnyggValue] in the serialized state of the value in the Json file. These
-     * specs are exclusively used in the deserialization process and ignored when serializing a value.
-     */
+    /** Other formats accepted only when reading. */
     val alternativeSpecs: List<SnyggValueSpec>
         get() = emptyList()
 
-    /**
-     * Returns a default value for this encoder, used for dynamic theme building in a user interface.
-     */
+    /** The editor's starting value when the user selects this type. */
     fun defaultValue(): SnyggValue
 
-    /**
-     * Serialize given Snygg value [v] and return a String representation of it. This method is exception-free, which
-     * means it must **never** throw an exception. If an error during serialization occurs, it should be returned as a
-     * failed result.
-     */
     fun serialize(v: SnyggValue): Result<String>
 
-    /**
-     * Deserialize given String [v] and return a Snygg value object of it. This method is exception-free, which
-     * means it must **never** throw an exception. If an error during deserialization occurs, it should be returned as
-     * a failed result.
-     */
     fun deserialize(v: String): Result<SnyggValue>
 }
 
@@ -78,21 +56,12 @@ abstract class SnyggEnumLikeValueEncoder<V> internal constructor(
 
     final override fun defaultValue() = construct(default)
 
-    @Suppress("UNCHECKED_CAST")
     final override fun serialize(v: SnyggValue) = runCatching<String> {
-        val entry = destruct(v)
-        val map = snyggIdToValueMapOf(
-            serializationId to serializationMapping.getKeyByValue(entry)
-        )
-        return@runCatching spec.pack(map)
+        val keyword = serializationMapping.getKeyByValue(destruct(v))
+        spec.pack(snyggIdToValueMapOf(serializationId to keyword))
     }
 
-    final override fun deserialize(v: String) = runCatching<SnyggValue> {
-        val map = snyggIdToValueMapOf()
-        spec.parse(v, map)
-        val entry = serializationMapping.getOrElse(map.getString(serializationId)) {
-            error("Given value \"v\" is not valid")
-        }
-        return@runCatching construct(entry)
+    final override fun deserialize(v: String) = decodeValue(v) {
+        construct(serializationMapping.getValue(getString(serializationId)))
     }
 }
