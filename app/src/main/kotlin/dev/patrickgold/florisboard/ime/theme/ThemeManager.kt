@@ -58,10 +58,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-/**
- * Core class which manages the keyboard theme. Note, that this does not affect the UI theme of the
- * Settings Activities.
- */
+/** Manages the keyboard theme independently of the settings UI. */
 class ThemeManager(context: Context) {
     private val prefs by FlorisPreferenceStore
     private val appContext by context.appContext()
@@ -119,11 +116,8 @@ class ThemeManager(context: Context) {
         }
     }
 
-    /**
-     * Updates the current theme ref and loads the corresponding theme, as well as notifies all
-     * callback receivers about the new theme.
-     */
-    suspend fun updateActiveTheme(action: () -> Unit = { }) = activeThemeGuard.withLock {
+    /** Keep the current theme visible until its replacement is ready and still selected. */
+    suspend fun updateActiveTheme(action: () -> Unit = { }): Unit = activeThemeGuard.withLock {
         action()
         previewThemeInfo.value?.let { preview ->
             try {
@@ -136,44 +130,31 @@ class ThemeManager(context: Context) {
                     },
                     publish = { compiled -> publishTheme(ActiveTheme(preview, compiled)) },
                 )
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: InterruptedException) {
-                throw error
             } catch (error: Exception) {
-                if (previewThemeInfo.value === preview) {
-                    publishTheme(defaultTheme.copy(info = ThemeInfo.DEFAULT.copy(loadFailure = LoadFailure(error))))
-                }
+                publishLoadFailure(error) { previewThemeInfo.value === preview }
             }
             return@withLock
         }
         val activeName = evaluateActiveThemeName()
         val cachedTheme = cachedThemes.find { it.info.name == activeName }
         if (cachedTheme != null) {
-            if (previewThemeInfo.value != null || evaluateActiveThemeName() != activeName) return@withLock
-            if (publishTheme(cachedTheme)) {
-                cachedThemes.remove(cachedTheme)
+            if (!isCurrent(activeName)) return@withLock
+            val published = publishTheme(cachedTheme)
+            cachedThemes.remove(cachedTheme)
+            if (published) {
                 cachedThemes.add(cachedTheme)
                 return@withLock
             }
-            cachedThemes.remove(cachedTheme)
             cachedTheme.info.materialization?.retire()
         }
         val themeExt = extensionManager.getExtensionById(activeName.extensionId) as? ThemeExtension
         val themeExtRef = themeExt?.sourceRef
-        if (themeExtRef == null) {
-            if (previewThemeInfo.value == null && evaluateActiveThemeName() == activeName) {
-                publishTheme(defaultTheme)
-            }
+        val themeConfig = themeExt?.themes?.find { it.id == activeName.componentId }
+        if (themeExtRef == null || themeConfig == null) {
+            if (isCurrent(activeName)) publishTheme(defaultTheme)
             return@withLock
         }
-        val themeConfig = themeExt.themes.find { it.id == activeName.componentId }
-        if (themeConfig == null) {
-            if (previewThemeInfo.value == null && evaluateActiveThemeName() == activeName) {
-                publishTheme(defaultTheme)
-            }
-            return@withLock
-        }
+        // Cancellation can discard the IO result before the caller resumes to take ownership.
         val pendingMaterialization = AtomicReference<ThemeMaterialization?>()
         val loaded = try {
             val materialized = runInterruptible(Dispatchers.IO) {
@@ -210,34 +191,28 @@ class ThemeManager(context: Context) {
             check(pendingMaterialization.compareAndSet(assets.info.materialization, null)) {
                 "Theme asset ownership transfer failed."
             }
-            Result.success(assets)
-        } catch (error: CancellationException) {
-            pendingMaterialization.getAndSet(null)?.retire()
-            throw error
-        } catch (error: InterruptedException) {
-            pendingMaterialization.getAndSet(null)?.retire()
-            throw error
+            assets
         } catch (error: Exception) {
             pendingMaterialization.getAndSet(null)?.retire()
-            Result.failure(error)
+            publishLoadFailure(error) { isCurrent(activeName) }
+            return@withLock
         }
-        loaded.fold(
-            onSuccess = { theme ->
-                if (previewThemeInfo.value != null || evaluateActiveThemeName() != activeName) {
-                    theme.info.materialization?.retire()
-                } else if (publishTheme(theme)) {
-                    flogInfo { "Theme extension loaded" }
-                    cacheTheme(theme)
-                } else {
-                    theme.info.materialization?.retire()
-                }
-            },
-            onFailure = { cause ->
-                if (previewThemeInfo.value == null && evaluateActiveThemeName() == activeName) {
-                    publishTheme(defaultTheme.copy(info = ThemeInfo.DEFAULT.copy(loadFailure = LoadFailure(cause))))
-                }
-            },
-        )
+        if (isCurrent(activeName) && publishTheme(loaded)) {
+            flogInfo { "Theme extension loaded" }
+            cacheTheme(loaded)
+        } else {
+            loaded.info.materialization?.retire()
+        }
+    }
+
+    private fun isCurrent(name: ExtensionComponentName) =
+        previewThemeInfo.value == null && evaluateActiveThemeName() == name
+
+    private inline fun publishLoadFailure(error: Exception, isCurrent: () -> Boolean) {
+        if (error is CancellationException || error is InterruptedException) throw error
+        if (isCurrent()) {
+            publishTheme(defaultTheme.copy(info = ThemeInfo.DEFAULT.copy(loadFailure = LoadFailure(error))))
+        }
     }
 
     private fun prepareMaterializationRoot() {
@@ -294,46 +269,28 @@ class ThemeManager(context: Context) {
 
     private fun evaluateActiveThemeName(): ExtensionComponentName {
         previewThemeId.value?.let { return it }
-        return when (prefs.theme.mode.get()) {
-            ThemeMode.ALWAYS_DAY -> {
-                prefs.theme.dayThemeId.get()
-            }
-            ThemeMode.ALWAYS_NIGHT -> {
-                prefs.theme.nightThemeId.get()
-            }
-            ThemeMode.FOLLOW_SYSTEM -> if (appContext.resources.configuration.uiMode and
+        val isNight = when (prefs.theme.mode.get()) {
+            ThemeMode.ALWAYS_DAY -> false
+            ThemeMode.ALWAYS_NIGHT -> true
+            ThemeMode.FOLLOW_SYSTEM -> appContext.resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            ) {
-                prefs.theme.nightThemeId.get()
-            } else {
-                prefs.theme.dayThemeId.get()
-            }
             ThemeMode.FOLLOW_TIME -> {
                 val current = LocalTime.now()
                 val sunrise = prefs.theme.sunriseTime.get().javaLocalTime
                 val sunset = prefs.theme.sunsetTime.get().javaLocalTime
-                if (current in sunrise..sunset) {
-                    prefs.theme.dayThemeId.get()
-                } else {
-                    prefs.theme.nightThemeId.get()
-                }
+                current !in sunrise..sunset
             }
         }
+        return if (isNight) prefs.theme.nightThemeId.get() else prefs.theme.dayThemeId.get()
     }
 
-    /**
-     * Creates a new inline suggestion UI bundle.
-     *
-     * @param context The context of the parent view/controller.
-     *
-     * @return A bundle containing all necessary attributes for the inline suggestion views to properly display.
-     */
+    /** Styles autofill suggestions when a keyboard chip style is available. */
     @SuppressLint("RestrictedApi")
     @RequiresApi(Build.VERSION_CODES.R)
     fun createInlineSuggestionUiStyleBundle(context: Context): Bundle? {
         val styleSet = CachedInlineSuggestionsChipStyleSet ?: return null
         val bgColor = styleSet.background(default = Color.White)
-        val fgColor = styleSet.foreground(default = Color.Black)
+        val fgColor = styleSet.foreground(default = Color.Black).toArgb()
         val bgHorizontalPadding = context.resources
             .getDimension(R.dimen.suggestion_chip_bg_padding_horizontal)
             .toInt()
@@ -341,44 +298,22 @@ class ThemeManager(context: Context) {
             .getDimension(R.dimen.suggestion_chip_fg_margin_horizontal)
             .toInt()
 
-        val bgDrawableId = R.drawable.inline_autofill_chip_bg
-        val bgDrawable = Icon.createWithResource(context, bgDrawableId).apply {
+        val bgDrawable = Icon.createWithResource(context, R.drawable.inline_autofill_chip_bg).apply {
             setTint(bgColor.toArgb())
         }
         val chipStyle = ViewStyle.Builder().run {
             setBackground(bgDrawable)
-            setPadding(
-                bgHorizontalPadding,
-                0,
-                bgHorizontalPadding,
-                0,
-            )
+            setPadding(bgHorizontalPadding, 0, bgHorizontalPadding, 0)
             build()
         }
         val iconStyle = ImageViewStyle.Builder().run {
             setLayoutMargin(0, 0, 0, 0)
             build()
         }
-        val titleStyle = TextViewStyle.Builder().run {
-            setLayoutMargin(
-                fgHorizontalMargin,
-                0,
-                fgHorizontalMargin,
-                0,
-            )
-            setTextColor(fgColor.toArgb())
-            setTextSize(16f)
-            build()
-        }
-        val subtitleStyle = TextViewStyle.Builder().run {
-            setLayoutMargin(
-                fgHorizontalMargin,
-                0,
-                fgHorizontalMargin,
-                0,
-            )
-            setTextColor(ColorUtils.setAlphaComponent(fgColor.toArgb(), 150))
-            setTextSize(14f)
+        fun textStyle(color: Int, size: Float) = TextViewStyle.Builder().run {
+            setLayoutMargin(fgHorizontalMargin, 0, fgHorizontalMargin, 0)
+            setTextColor(color)
+            setTextSize(size)
             build()
         }
         val suggestionStyle = InlineSuggestionUi.newStyleBuilder().run {
@@ -386,8 +321,8 @@ class ThemeManager(context: Context) {
             setChipStyle(chipStyle)
             setStartIconStyle(iconStyle)
             setEndIconStyle(iconStyle)
-            setTitleStyle(titleStyle)
-            setSubtitleStyle(subtitleStyle)
+            setTitleStyle(textStyle(fgColor, 16f))
+            setSubtitleStyle(textStyle(ColorUtils.setAlphaComponent(fgColor, 150), 14f))
             build()
         }
         return UiVersions.newStylesBuilder().run {

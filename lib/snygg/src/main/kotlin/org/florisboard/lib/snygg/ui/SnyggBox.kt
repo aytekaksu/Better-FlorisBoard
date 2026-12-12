@@ -52,13 +52,7 @@ fun SnyggBox(
         val imageUri = if (supportsBackgroundImage) style.backgroundImage.uriOrNull() else null
         val imagePath = rememberBackgroundImagePath(imageUri, assetResolver)
         Box(
-            modifier = modifier
-                .snyggMargin(style)
-                .snyggShadow(style)
-                .snyggBorder(style)
-                .snyggBackground(style, allowClip = allowClip)
-                .then(clickAndSemanticsModifier)
-                .snyggPadding(style),
+            modifier = modifier.snyggSurface(style, allowClip, clickAndSemanticsModifier),
             contentAlignment = contentAlignment,
             propagateMinConstraints = propagateMinConstraints,
         ) {

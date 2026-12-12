@@ -33,13 +33,7 @@ fun SnyggRow(
 ) {
     ProvideSnyggStyle(elementName, attributes, selector) { style ->
         Row(
-            modifier = modifier
-                .snyggMargin(style)
-                .snyggShadow(style)
-                .snyggBorder(style)
-                .snyggBackground(style)
-                .then(clickAndSemanticsModifier)
-                .snyggPadding(style),
+            modifier = modifier.snyggSurface(style, clickAndSemanticsModifier = clickAndSemanticsModifier),
             horizontalArrangement = horizontalArrangement,
             verticalAlignment = verticalAlignment,
             content = content,
