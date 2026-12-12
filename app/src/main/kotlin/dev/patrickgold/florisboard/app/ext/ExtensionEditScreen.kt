@@ -247,29 +247,22 @@ fun ExtensionEditScreen(
         }
     }
 
-    val title = stringRes(
-        if (isCreateExt) {
-            R.string.ext__editor__title_create_theme
-        } else {
-            R.string.ext__editor__title_edit_theme
-        },
-    )
     when (val state = openState) {
-        ExtensionEditorOpenState.Opening -> {
-            ExtensionEditorOpeningScreen(title)
-        }
-        is ExtensionEditorOpenState.Ready -> {
-            ExtensionEditScreenSheetSwitcher(
-                workspace = state.workspace,
-                isCreateExt = isCreateExt,
-                themeManager = themeManager,
-                routeEntry = routeEntry,
-            )
-        }
-        ExtensionEditorOpenState.Failed -> {
-            ExtensionEditorFailureScreen(title)
-        }
+        ExtensionEditorOpenState.Opening -> ExtensionEditorOpeningScreen(editorTitle(isCreateExt))
+        ExtensionEditorOpenState.Failed -> ExtensionEditorFailureScreen(editorTitle(isCreateExt))
+        is ExtensionEditorOpenState.Ready -> ExtensionEditScreenSheetSwitcher(
+            workspace = state.workspace,
+            isCreateExt = isCreateExt,
+            themeManager = themeManager,
+            routeEntry = routeEntry,
+        )
     }
+}
+
+@Composable
+private fun editorTitle(isCreateExt: Boolean): String {
+    val title = if (isCreateExt) R.string.ext__editor__title_create_theme else R.string.ext__editor__title_edit_theme
+    return stringRes(title)
 }
 
 private suspend fun openThemeEditorWorkspace(
@@ -421,21 +414,11 @@ private fun ExtensionEditScreenSheetSwitcher(
             exit = ActionScreenExitTransition,
         ) {
             when (val action = workspace.currentAction) {
-                ThemeEditorAction.ManageMetaData -> {
-                    ManageMetaDataScreen(workspace, isCreateExt)
-                }
-                ThemeEditorAction.ManageDependencies -> {
-                    ManageDependenciesScreen(workspace)
-                }
-                ThemeEditorAction.ManageFiles -> {
-                    ExtensionEditFilesScreen(workspace)
-                }
-                ThemeEditorAction.CreateTheme -> {
-                    CreateThemeScreen(workspace)
-                }
-                is ThemeEditorAction.EditTheme -> {
-                    ThemeEditorScreen(workspace, action)
-                }
+                ThemeEditorAction.ManageMetaData -> ManageMetaDataScreen(workspace, isCreateExt)
+                ThemeEditorAction.ManageDependencies -> ManageDependenciesScreen(workspace)
+                ThemeEditorAction.ManageFiles -> ExtensionEditFilesScreen(workspace)
+                ThemeEditorAction.CreateTheme -> CreateThemeScreen(workspace)
+                is ThemeEditorAction.EditTheme -> ThemeEditorScreen(workspace, action)
                 null -> Unit
             }
         }
@@ -449,13 +432,7 @@ private fun EditScreen(
     themeManager: ThemeManager,
     routeEntry: NavBackStackEntry,
 ) = FlorisScreen {
-    title = stringRes(
-        if (isCreateExt) {
-            R.string.ext__editor__title_create_theme
-        } else {
-            R.string.ext__editor__title_edit_theme
-        },
-    )
+    title = editorTitle(isCreateExt)
 
     val context = LocalContext.current
     val navController = LocalNavController.current
@@ -468,24 +445,27 @@ private fun EditScreen(
     var operation by remember { mutableStateOf(ExtensionEditorOperation.IDLE) }
     val isBusy = operation != ExtensionEditorOperation.IDLE || workspace.saveInProgress
 
-    suspend fun popEditorRouteAndScheduleCleanup() {
-        currentCoroutineContext().ensureActive()
-        when (navController.popOwnedRouteWhenResumed(routeEntry)) {
-            OwnedRoutePopResult.NOT_CURRENT -> return
-            OwnedRoutePopResult.POPPED -> Unit
-            OwnedRoutePopResult.FAILED -> error(
-                "The extension editor route could not be closed.",
-            )
-        }
-        ThemeEditorWorkspaceCleanupScope.launch {
-            try {
-                closeThemeEditorWorkspace(themeManager, workspace)
-            } catch (error: Throwable) {
-                flogError {
-                    "Extension editor cleanup failed: " +
-                        "failureClass=${error.javaClass.simpleName}"
+    suspend fun popEditorRouteAndScheduleCleanup(afterSave: Boolean) {
+        try {
+            currentCoroutineContext().ensureActive()
+            when (navController.popOwnedRouteWhenResumed(routeEntry)) {
+                OwnedRoutePopResult.NOT_CURRENT -> return
+                OwnedRoutePopResult.POPPED -> Unit
+                OwnedRoutePopResult.FAILED -> error("The extension editor route could not be closed.")
+            }
+            ThemeEditorWorkspaceCleanupScope.launch {
+                try {
+                    closeThemeEditorWorkspace(themeManager, workspace)
+                } catch (error: Throwable) {
+                    flogError { "Extension editor cleanup failed: failureClass=${error.javaClass.simpleName}" }
                 }
             }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            val stage = if (afterSave) "close after save" else "close"
+            flogError { "Extension editor $stage failed: failureClass=${error.javaClass.simpleName}" }
+            context.showLongToast(R.string.ext__editor__close_failure)
         }
     }
 
@@ -495,14 +475,7 @@ private fun EditScreen(
         showUnsavedChangesDialog = false
         operationScope.launch {
             try {
-                popEditorRouteAndScheduleCleanup()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                flogError {
-                    "Extension editor close failed: failureClass=${error.javaClass.simpleName}"
-                }
-                context.showLongToast(R.string.ext__editor__close_failure)
+                popEditorRouteAndScheduleCleanup(afterSave = false)
             } finally {
                 operation = ExtensionEditorOperation.IDLE
             }
@@ -519,12 +492,7 @@ private fun EditScreen(
     }
 
     fun handleSave() {
-        if (
-            isBusy ||
-            workspace.currentAction != null
-        ) {
-            return
-        }
+        if (isBusy || workspace.currentAction != null) return
         operation = ExtensionEditorOperation.SAVING
         workspace.saveInProgress = true
         showUnsavedChangesDialog = false
@@ -592,19 +560,7 @@ private fun EditScreen(
     }
 
     LaunchedEffect(workspace.archiveSaved, routeEntry) {
-        if (workspace.archiveSaved) {
-            try {
-                popEditorRouteAndScheduleCleanup()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                flogError {
-                    "Extension editor close after save failed: " +
-                        "failureClass=${error.javaClass.simpleName}"
-                }
-                context.showLongToast(R.string.ext__editor__close_failure)
-            }
-        }
+        if (workspace.archiveSaved) popEditorRouteAndScheduleCleanup(afterSave = true)
     }
 
     navigationIcon {
@@ -632,88 +588,59 @@ private fun EditScreen(
     }
 
     content {
-        BackHandler {
-            if (!isBusy) handleBackPress()
+        BackHandler { handleBackPress() }
+
+        @Composable
+        fun EditorOption(action: ThemeEditorAction, icon: ImageVector, @StringRes label: Int) {
+            Preference(
+                onClick = {
+                    if (operation == ExtensionEditorOperation.IDLE) workspace.currentAction = action
+                },
+                enabledIf = { !isBusy },
+                icon = icon,
+                title = stringRes(label),
+            )
         }
 
-        FlorisOutlinedBox(
-            modifier = Modifier.defaultFlorisOutlinedBox(),
-        ) {
-            Preference(
-                onClick = {
-                    if (operation == ExtensionEditorOperation.IDLE) {
-                        workspace.currentAction = ThemeEditorAction.ManageMetaData
-                    }
-                },
-                enabledIf = { !isBusy },
-                icon = Icons.Default.Code,
-                title = stringRes(R.string.ext__editor__metadata__title),
+        FlorisOutlinedBox(modifier = Modifier.defaultFlorisOutlinedBox()) {
+            EditorOption(ThemeEditorAction.ManageMetaData, Icons.Default.Code, R.string.ext__editor__metadata__title)
+            EditorOption(
+                ThemeEditorAction.ManageDependencies,
+                Icons.AutoMirrored.Outlined.LibraryBooks,
+                R.string.ext__editor__dependencies__title,
             )
-            Preference(
-                onClick = {
-                    if (operation == ExtensionEditorOperation.IDLE) {
-                        workspace.currentAction = ThemeEditorAction.ManageDependencies
-                    }
-                },
-                enabledIf = { !isBusy },
-                icon = Icons.AutoMirrored.Outlined.LibraryBooks,
-                title = stringRes(R.string.ext__editor__dependencies__title),
+            EditorOption(
+                ThemeEditorAction.ManageFiles,
+                ImageVector.vectorResource(R.drawable.ic_file_blank),
+                R.string.ext__editor__files__title,
             )
-            Preference(
-                onClick = {
-                    if (operation == ExtensionEditorOperation.IDLE) {
-                        workspace.currentAction = ThemeEditorAction.ManageFiles
-                    }
-                },
-                enabledIf = { !isBusy },
-                icon = ImageVector.vectorResource(R.drawable.ic_file_blank),
-                title = stringRes(R.string.ext__editor__files__title),
-            )
+        }
+
+        // Hide busy actions and recheck when a click arrives before recomposition.
+        fun whenIdle(action: () -> Unit): (() -> Unit)? {
+            if (isBusy) return null
+            return { if (operation == ExtensionEditorOperation.IDLE) action() }
         }
 
         ExtensionComponentListView(
             title = stringRes(R.string.ext__meta__components_theme),
             components = extEditor.themes,
-            onCreateBtnClick = if (isBusy) null else {
-                {
-                    if (operation == ExtensionEditorOperation.IDLE) {
-                        workspace.currentAction = ThemeEditorAction.CreateTheme
-                    }
-                }
-            },
+            onCreateBtnClick = whenIdle { workspace.currentAction = ThemeEditorAction.CreateTheme },
         ) { component ->
             ExtensionComponentView(
                 modifier = Modifier.defaultFlorisOutlinedBox(),
                 meta = extEditor.meta,
                 component = component,
-                onDeleteBtnClick = if (isBusy) null else {
-                    {
-                        if (operation == ExtensionEditorOperation.IDLE) {
-                            workspace.update { themes.remove(component) }
-                        }
-                    }
-                },
-                onEditBtnClick = if (isBusy) null else {
-                    {
-                        if (operation == ExtensionEditorOperation.IDLE) {
-                            workspace.currentAction = ThemeEditorAction.EditTheme(component)
-                        }
-                    }
-                },
+                onDeleteBtnClick = whenIdle { workspace.update { themes.remove(component) } },
+                onEditBtnClick = whenIdle { workspace.currentAction = ThemeEditorAction.EditTheme(component) },
             )
         }
 
         if (showUnsavedChangesDialog) {
             FlorisUnsavedChangesDialog(
-                onSave = {
-                    handleSave()
-                },
-                onDiscard = {
-                    closeEditor()
-                },
-                onDismiss = {
-                    showUnsavedChangesDialog = false
-                },
+                onSave = { handleSave() },
+                onDiscard = { closeEditor() },
+                onDismiss = { showUnsavedChangesDialog = false },
             )
         }
 
@@ -728,15 +655,9 @@ private fun EditScreen(
             JetPrefAlertDialog(
                 title = stringRes(titleResId),
                 confirmLabel = stringRes(R.string.action__ok),
-                onConfirm = {
-                    invalidDetailsMessageResId = null
-                },
-                onDismiss = {
-                    invalidDetailsMessageResId = null
-                },
-                content = {
-                    Text(text = stringRes(messageResId))
-                },
+                onConfirm = { invalidDetailsMessageResId = null },
+                onDismiss = { invalidDetailsMessageResId = null },
+                content = { Text(text = stringRes(messageResId)) },
             )
         }
     }
@@ -771,7 +692,7 @@ private fun stageExtensionEditorSave(
         text = savePlan.serializedManifest,
     )
 
-    for (assetDirectoryName in listOf("fonts", "images")) {
+    for (assetDirectoryName in listOf(FONTS, IMAGES)) {
         val sourceDirectory = workspace.extDir.subDir(assetDirectoryName)
         if (sourceDirectory.exists()) {
             ZipUtils.copyDirectoryNoFollow(
@@ -1044,113 +965,85 @@ private fun CreateThemeScreen(
     var newAuthors by rememberSaveable { mutableStateOf("") }
     val newAuthorsValidation = rememberValidationResult(ExtensionValidation.ComponentAuthors, newAuthors)
 
-    fun handleCreate() {
-        val invalid = createFrom == CreateFrom.EMPTY && (newIdValidation.isInvalid() ||
-            newLabelValidation.isInvalid() || newAuthorsValidation.isInvalid())
-        if (invalid) {
-            showValidationErrors = true
+    suspend fun copyTheme(name: ExtensionComponentName): ThemeExtensionComponentEditor? {
+        var id = name.componentId
+        var suffix = 1
+        while (editor.themes.any { it.id == id }) {
+            id = "${name.componentId}_${suffix++}"
+        }
+
+        val source = if (name.extensionId == extId) {
+            editor.themes.find { it.id == name.componentId } ?: return null
         } else {
-            if (isCreating) return
-            isCreating = true
-            createScope.launch {
-                try {
-                    when (createFrom) {
-                        CreateFrom.EMPTY -> {
-                            if (editor.themes.any { it.id == newId.trim() }) {
-                                context.showLongToast("A theme with this ID already exists!")
-                            } else {
-                                val componentEditor = newEmptyThemeComponentEditor(
-                                    id = newId.trim(),
-                                    label = newLabel.trim(),
-                                    authors = newAuthors.lines().map { it.trim() }.filter { it.isNotBlank() },
-                                )
-                                addThemeComponent(workspace, componentEditor)
-                            }
+            themeManager.indexedThemeConfigs.value.first[name] as? ThemeExtensionComponentImpl ?: return null
+        }
+        // A copy has its own default stylesheet path, even if the source uses a custom path.
+        val copy = ThemeExtensionComponentEditor(
+            id, source.label, source.authors, source.isNightTheme, source.materialYouFlags,
+        )
+        val destination = workspace.extDir.subFile(copy.stylesheetPath())
+        val stylesheet = if (source is ThemeExtensionComponentEditor) {
+            val draft = source.stylesheetEditor
+            if (draft == null) {
+                val file = workspace.extDir.subFile(source.stylesheetPath())
+                runInterruptible(Dispatchers.IO) { ZipUtils.copyFileNoFollow(file, destination) }
+                return copy
+            }
+            draft.build().toJson(PrettyPrintConfig).getOrThrow()
+        } else {
+            val extension = extensionManager.getExtensionById(name.extensionId) ?: return null
+            runInterruptible(Dispatchers.IO) {
+                ZipUtils.readFileFromArchive(context, checkNotNull(extension.sourceRef), source.stylesheetPath())
+                    .getOrThrow()
+            }
+        }
+        runInterruptible(Dispatchers.IO) { writeTextInterruptibly(destination, stylesheet) }
+        return copy
+    }
+
+    fun handleCreate() {
+        if (createFrom == CreateFrom.EMPTY &&
+            (newIdValidation.isInvalid() || newLabelValidation.isInvalid() || newAuthorsValidation.isInvalid())
+        ) {
+            showValidationErrors = true
+            return
+        }
+        if (isCreating) return
+        isCreating = true
+        createScope.launch {
+            try {
+                val component = when (createFrom) {
+                    CreateFrom.EMPTY -> {
+                        val id = newId.trim()
+                        if (editor.themes.any { it.id == id }) {
+                            context.showLongToast("A theme with this ID already exists!")
+                            return@launch
                         }
-                        CreateFrom.EXISTING -> {
-                            val componentName = selectedComponentName ?: return@launch
-                            val componentId = if (editor.themes.any { it.id == componentName.componentId }) {
-                                var suffix = 1
-                                var tempId: String
-                                do {
-                                    tempId = "${componentName.componentId}_${suffix++}"
-                                } while (editor.themes.any { it.id == tempId })
-                                tempId
-                            } else {
-                                componentName.componentId
-                            }
-                            if (componentName.extensionId == extId) {
-                                val component = editor.themes.find {
-                                    it.id == componentName.componentId
-                                } ?: return@launch
-                                val componentEditor = component.let { c ->
-                                    ThemeExtensionComponentEditor(
-                                        componentId, c.label, c.authors, c.isNightTheme,
-                                        c.materialYouFlags, stylesheetPath = "",
-                                    ).also { it.stylesheetEditor = c.stylesheetEditor }
-                                }
-                                if (componentEditor.stylesheetEditor != null) {
-                                    val stylesheetFile = workspace.extDir.subFile(componentEditor.stylesheetPath())
-                                    val stylesheet = componentEditor.stylesheetEditor!!.build()
-                                        .toJson(PrettyPrintConfig).getOrThrow()
-                                    runInterruptible(Dispatchers.IO) {
-                                        writeTextInterruptibly(stylesheetFile, stylesheet)
-                                    }
-                                    componentEditor.stylesheetEditor = null
-                                } else {
-                                    val srcStylesheetFile = workspace.extDir.subFile(component.stylesheetPath())
-                                    val dstStylesheetFile =
-                                        workspace.extDir.subFile(componentEditor.stylesheetPath())
-                                    runInterruptible(Dispatchers.IO) {
-                                        ZipUtils.copyFileNoFollow(
-                                            srcFile = srcStylesheetFile,
-                                            dstFile = dstStylesheetFile,
-                                        )
-                                    }
-                                }
-                                addThemeComponent(workspace, componentEditor)
-                            } else {
-                                val component = themeManager.indexedThemeConfigs.value.first
-                                    .get(componentName) ?: return@launch
-                                val componentEditor =
-                                    (component as? ThemeExtensionComponentImpl)?.edit() ?: return@launch
-                                componentEditor.id = componentId
-                                componentEditor.stylesheetPath = ""
-                                val externalExt = extensionManager.getExtensionById(
-                                    componentName.extensionId,
-                                ) ?: return@launch
-                                val stylesheetJson = runInterruptible(Dispatchers.IO) {
-                                    ZipUtils.readFileFromArchive(
-                                        context,
-                                        checkNotNull(externalExt.sourceRef),
-                                        component.stylesheetPath(),
-                                    ).getOrThrow()
-                                }
-                                val dstStylesheetFile =
-                                    workspace.extDir.subFile(componentEditor.stylesheetPath())
-                                runInterruptible(Dispatchers.IO) {
-                                    writeTextInterruptibly(dstStylesheetFile, stylesheetJson)
-                                }
-                                addThemeComponent(workspace, componentEditor)
-                            }
-                        }
+                        newEmptyThemeComponentEditor(
+                            id = id,
+                            label = newLabel.trim(),
+                            authors = newAuthors.lines().map { it.trim() }.filter { it.isNotBlank() },
+                        )
                     }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    context.showLongToast(R.string.error__snackbar_message)
-                } finally {
-                    isCreating = false
+                    CreateFrom.EXISTING -> {
+                        val name = selectedComponentName ?: return@launch
+                        copyTheme(name) ?: return@launch
+                    }
                 }
+                addThemeComponent(workspace, component)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                context.showLongToast(R.string.error__snackbar_message)
+            } finally {
+                isCreating = false
             }
         }
     }
 
-    fun hasSufficientInfoForCreating(): Boolean {
-        return when (createFrom) {
-            CreateFrom.EMPTY -> newId.isNotBlank() && newLabel.isNotBlank() && newAuthors.isNotBlank()
-            CreateFrom.EXISTING -> components.containsKey(selectedComponentName)
-        }
+    fun hasSufficientInfoForCreating() = when (createFrom) {
+        CreateFrom.EMPTY -> newId.isNotBlank() && newLabel.isNotBlank() && newAuthors.isNotBlank()
+        CreateFrom.EXISTING -> components.containsKey(selectedComponentName)
     }
 
     navigationIcon {
@@ -1214,46 +1107,35 @@ private fun CreateThemeScreen(
                     )
                 }
             }
-        } else if (createFrom == CreateFrom.EMPTY) {
+        } else {
             FlorisInfoCard(
                 modifier = Modifier.defaultFlorisOutlinedBox(),
                 text = stringRes(R.string.ext__editor__create_component__from_empty_warning),
             )
-            DialogProperty(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringRes(R.string.ext__meta__id),
-            ) {
-                JetPrefTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = newId,
-                    onValueChange = { newId = it },
-                    singleLine = true,
-                )
-                Validation(showValidationErrors, newIdValidation)
-            }
-            DialogProperty(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringRes(R.string.ext__meta__label),
-            ) {
-                JetPrefTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = newLabel,
-                    onValueChange = { newLabel = it },
-                    singleLine = true,
-                )
-                Validation(showValidationErrors, newLabelValidation)
 
-            }
-            DialogProperty(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringRes(R.string.ext__meta__authors),
+            @Composable
+            fun ThemeField(
+                @StringRes label: Int,
+                value: String,
+                validation: ValidationResult,
+                singleLine: Boolean = true,
+                onValueChange: (String) -> Unit,
             ) {
-                JetPrefTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = newAuthors,
-                    onValueChange = { newAuthors = it },
-                )
-                Validation(showValidationErrors, newAuthorsValidation)
+                DialogProperty(modifier = Modifier.padding(horizontal = 16.dp), text = stringRes(label)) {
+                    JetPrefTextField(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = singleLine,
+                    )
+                    Validation(showValidationErrors, validation)
+                }
+            }
+
+            ThemeField(R.string.ext__meta__id, newId, newIdValidation) { newId = it }
+            ThemeField(R.string.ext__meta__label, newLabel, newLabelValidation) { newLabel = it }
+            ThemeField(R.string.ext__meta__authors, newAuthors, newAuthorsValidation, singleLine = false) {
+                newAuthors = it
             }
         }
     }
