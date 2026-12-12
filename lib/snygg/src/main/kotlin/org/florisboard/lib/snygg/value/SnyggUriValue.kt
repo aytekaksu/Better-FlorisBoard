@@ -58,23 +58,11 @@ data class SnyggContentScaleValue(val contentScale: ContentScale) : SnyggValue {
 }
 
 /**
- * The assert resolver for [SnyggUriValue].
- *
- * Implement this interface if you want to use [SnyggUriValue] (image and custom font-family support)
- * and pass the instance to [org.florisboard.lib.snygg.ui.ProvideSnyggTheme]
- *
+ * Resolves theme images and fonts for [org.florisboard.lib.snygg.ui.ProvideSnyggTheme].
  * @since 0.5.0-alpha01
- * @see [org.florisboard.lib.snygg.ui.ProvideSnyggTheme]
  */
 interface SnyggAssetResolver {
-    /**
-     * Resolve a given flex URI to an absolute path.
-     * If the asset cannot be found i.e. the uri is invalid, return [Result.Failure].
-     *
-     * @param uri The URI of the asset.
-     * @return Result with the absolute path of the asset or a [Result.Failure].
-     * @since 0.5.0-alpha01
-     */
+    /** Returns the absolute path for a flex URI, or a failure for an invalid or missing asset. */
     fun resolveAbsolutePath(uri: String): Result<String>
 }
 

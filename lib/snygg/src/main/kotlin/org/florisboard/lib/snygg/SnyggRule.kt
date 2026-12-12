@@ -55,10 +55,7 @@ sealed interface SnyggAnnotationRule : SnyggRule {
         override fun toString(): String = "@defines"
 
         /** Returns [Defines] for `@defines`, or null for other text. */
-        fun fromOrNull(str: String): Defines? {
-            pattern.matchEntire(str) ?: return null
-            return Defines
-        }
+        fun fromOrNull(str: String): Defines? = if (pattern.matches(str)) Defines else null
     }
 
     data class Font(val fontName: String) : SnyggAnnotationRule {
@@ -103,18 +100,11 @@ data class SnyggElementRule(
     override fun decl() = Companion
 
     override fun compareTo(other: SnyggRule): Int {
-        if (other !is SnyggElementRule) {
-            return 1 // annotations always come first
-        }
+        if (other !is SnyggElementRule) return 1 // annotations always come first
         val elemDiff = elementName.compareTo(other.elementName)
         if (elemDiff != 0) return elemDiff
-        val selectorDiff = when {
-            selector == other.selector -> 0
-            selector == SnyggSelector.NONE -> -1
-            other.selector == SnyggSelector.NONE -> 1
-            else -> selector.compareTo(other.selector)
-        }
-        return selectorDiff.takeIf { it != 0 } ?: attributes.compareTo(other.attributes)
+        if (selector != other.selector) return selector.compareTo(other.selector)
+        return attributes.compareTo(other.attributes)
     }
 
     override fun toString() = buildString {
@@ -252,26 +242,17 @@ data class SnyggAttributes private constructor(private val attributes: Map<Strin
         }
 
         private fun serializeValues(values: List<String>): String = buildList {
-            val ranges = mutableListOf<IntRange>()
-            for (value in values.mapNotNull(String::toIntOrNull).sorted()) {
-                val last = ranges.lastOrNull()
-                if (last != null && last.last != Int.MAX_VALUE && last.last + 1 == value) {
-                    ranges[ranges.lastIndex] = last.first..value
+            val numbers = values.mapNotNull(String::toIntOrNull).sorted()
+            var start = 0
+            for (end in numbers.indices) {
+                if (end < numbers.lastIndex && numbers[end + 1].toLong() - numbers[end] == 1L) continue
+                // Only runs of three or more use range syntax.
+                if (end - start >= 2) {
+                    add("${numbers[start]}..${numbers[end]}")
                 } else {
-                    ranges.add(value..value)
+                    for (index in start..end) add(numbers[index].toString())
                 }
-            }
-            for (range in ranges) {
-                when {
-                    range.first == range.last -> add(range.first.toString())
-
-                    range.first.toLong() + 1 == range.last.toLong() -> {
-                        add(range.first.toString())
-                        add(range.last.toString())
-                    }
-
-                    else -> add(range.toString())
-                }
+                start = end + 1
             }
             values.filter { it.toIntOrNull() == null }.mapTo(this) { "`$it`" }
         }.joinToString(",")
@@ -322,7 +303,7 @@ data class SnyggAttributes private constructor(private val attributes: Map<Strin
 
 /**
  * An element's interaction state, used by stylesheet rules and style resolution.
- * [NONE] means no state selector.
+ * The declaration order sets rule precedence. [NONE] means no state selector and comes first.
  *
  * @since 0.5.0-alpha01
  */
@@ -344,11 +325,9 @@ enum class SnyggSelector(val id: String) {
 
     companion object {
         internal fun from(str: String): SnyggSelector {
-            if (str.isNotEmpty()) {
-                val selector = str.substring(1)
-                return entries.first { it.id == selector }
-            }
-            return NONE
+            if (str.isEmpty()) return NONE
+            val selector = str.substring(1)
+            return entries.first { it.id == selector }
         }
     }
 }

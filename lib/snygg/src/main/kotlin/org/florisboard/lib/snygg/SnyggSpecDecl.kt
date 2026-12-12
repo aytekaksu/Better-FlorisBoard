@@ -28,16 +28,9 @@ open class SnyggSpecDecl internal constructor(declaration: Declaration) {
 
     fun encodersOf(rule: SnyggRule, property: String): Set<SnyggValueEncoder>? {
         val propertySetSpec = propertySetSpecOf(rule) ?: return null
-        val encoders = propertySetSpec.properties[property]?.encoders
-        if (encoders != null) {
-            return encoders
-        }
-        for ((regex, patternPropertySetSpec) in propertySetSpec.patternProperties) {
-            if (regex.matchEntire(property) != null) {
-                return patternPropertySetSpec.encoders
-            }
-        }
-        return null
+        return propertySetSpec.properties[property]?.encoders
+            ?: propertySetSpec.patternProperties.entries.firstOrNull { (regex, _) -> regex.matches(property) }
+                ?.value?.encoders
     }
 
     interface RuleDecl {

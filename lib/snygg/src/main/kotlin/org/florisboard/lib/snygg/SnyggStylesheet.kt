@@ -10,29 +10,25 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.put
 
 data class SnyggStylesheet internal constructor(
     val schema: String,
     val rules: Map<SnyggRule, SnyggPropertySet>,
 ) {
-    fun edit(comparator: Comparator<SnyggRule>? = null): SnyggStylesheetEditor {
-        return SnyggStylesheetEditor(this.schema, this.rules, comparator)
-    }
+    fun edit(comparator: Comparator<SnyggRule>? = null) = SnyggStylesheetEditor(schema, rules, comparator)
 
     fun toJson(
         config: SnyggJsonConfiguration = SnyggJsonConfiguration.DEFAULT,
     ): Result<String> = runCatching {
-        val schemaElem = config.json.encodeToJsonElement(schema)
-        val ruleElems = rules.map { (rule, propertySet) ->
-            rule.toString() to propertySet.toJsonElement(rule, config)
-        }.toMap()
-        val jsonObject = JsonObject(
-            mapOf(
-                "\$schema" to schemaElem
-            ) + ruleElems
-        )
+        val jsonObject = buildJsonObject {
+            put("\$schema", schema)
+            for ((rule, propertySet) in rules) {
+                put(rule.toString(), propertySet.toJsonElement(rule, config))
+            }
+        }
         config.json.encodeToString(jsonObject)
     }
 
@@ -41,54 +37,36 @@ data class SnyggStylesheet internal constructor(
 
         private val SCHEMA_PATTERN = """^https://schemas.florisboard.org/snygg/v[0-9]+/stylesheet$""".toRegex()
 
-        fun v2(stylesheetBlock: SnyggStylesheetEditor.() -> Unit): SnyggStylesheet {
-            val builder = SnyggStylesheetEditor(SCHEMA_V2)
-            stylesheetBlock(builder)
-            return builder.build()
-        }
+        fun v2(stylesheetBlock: SnyggStylesheetEditor.() -> Unit) =
+            SnyggStylesheetEditor(SCHEMA_V2).apply(stylesheetBlock).build()
 
         fun fromJson(
             json: String,
             config: SnyggJsonConfiguration = SnyggJsonConfiguration.DEFAULT,
         ): Result<SnyggStylesheet> = runCatching {
             val jsonObject = config.json.decodeFromString<JsonObject>(json)
-            var schema: String? = jsonObject["\$schema"]?.let { config.json.decodeFromJsonElement(it) }
-            if (schema == null) {
-                if (config.ignoreMissingSchema) {
-                    // assume schema
-                    schema = SCHEMA_V2
-                } else {
-                    throw SnyggMissingSchemaException()
+            val declared: String? = jsonObject["\$schema"]?.let { config.json.decodeFromJsonElement(it) }
+            val schema = when {
+                declared == null -> {
+                    if (!config.ignoreMissingSchema) throw SnyggMissingSchemaException()
+                    SCHEMA_V2
                 }
-            } else {
-                val schemaMatch = SCHEMA_PATTERN.matchEntire(schema)
-                if (schemaMatch == null) {
-                    if (config.ignoreInvalidSchema) {
-                        // assume schema
-                        schema = SCHEMA_V2
-                    } else {
-                        throw SnyggInvalidSchemaException(schema)
-                    }
+                !SCHEMA_PATTERN.matches(declared) -> {
+                    if (!config.ignoreInvalidSchema) throw SnyggInvalidSchemaException(declared)
+                    SCHEMA_V2
                 }
-                if (schema != SCHEMA_V2 && !config.ignoreUnsupportedSchema) {
-                    throw SnyggUnsupportedSchemaException(schema)
-                }
+                declared == SCHEMA_V2 || config.ignoreUnsupportedSchema -> declared
+                else -> throw SnyggUnsupportedSchemaException(declared)
             }
             val ruleMap = mutableMapOf<SnyggRule, SnyggPropertySet>()
-            for ((key, jsonElement) in jsonObject.entries) {
-                if (key == "\$schema") {
-                    continue
-                } else {
-                    val rule = SnyggRule.fromOrNull(key)
-                    if (rule == null) {
-                        if (config.ignoreInvalidRules) {
-                            continue
-                        }
-                        throw SnyggInvalidRuleException(key)
-                    }
-                    val propertySet = SnyggPropertySet.fromJsonElement(rule, config, jsonElement)
-                    ruleMap[rule] = propertySet
+            for ((key, jsonElement) in jsonObject) {
+                if (key == "\$schema") continue
+                val rule = SnyggRule.fromOrNull(key)
+                if (rule == null) {
+                    if (config.ignoreInvalidRules) continue
+                    throw SnyggInvalidRuleException(key)
                 }
+                ruleMap[rule] = SnyggPropertySet.fromJsonElement(rule, config, jsonElement)
             }
             SnyggStylesheet(schema, ruleMap)
         }

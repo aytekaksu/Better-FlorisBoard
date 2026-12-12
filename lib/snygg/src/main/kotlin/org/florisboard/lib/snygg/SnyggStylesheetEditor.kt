@@ -14,25 +14,15 @@ class SnyggStylesheetEditor(
     val rules = sortedMapOf<SnyggRule, SnyggPropertySetEditor>(comparator ?: naturalOrder<SnyggRule>())
 
     init {
-        if (initRules != null) {
-            rules.putAll(
-                initRules.mapValues { (_, propertySet) -> propertySet.edit() }
-            )
-        }
+        initRules?.mapValuesTo(rules) { (_, propertySet) -> propertySet.edit() }
     }
 
     fun defines(propertySetBlock: SnyggSinglePropertySetEditor.() -> Unit) {
-        val propertySetEditor = SnyggSinglePropertySetEditor()
-        propertySetBlock(propertySetEditor)
-        val rule = SnyggAnnotationRule.Defines
-        rules[rule] = propertySetEditor
+        rules[SnyggAnnotationRule.Defines] = SnyggSinglePropertySetEditor().apply(propertySetBlock)
     }
 
     fun font(fontName: String, propertySetBlock: SnyggMultiplePropertySetsEditor.() -> Unit) {
-        val propertySetEditor = SnyggMultiplePropertySetsEditor()
-        propertySetBlock(propertySetEditor)
-        val rule = SnyggAnnotationRule.Font(fontName)
-        rules[rule] = propertySetEditor
+        rules[SnyggAnnotationRule.Font(fontName)] = SnyggMultiplePropertySetsEditor().apply(propertySetBlock)
     }
 
     operator fun String.invoke(
@@ -40,18 +30,9 @@ class SnyggStylesheetEditor(
         selector: SnyggSelector = SnyggSelector.NONE,
         propertySetBlock: SnyggSinglePropertySetEditor.() -> Unit,
     ) {
-        val propertySetEditor = SnyggSinglePropertySetEditor()
-        propertySetBlock(propertySetEditor)
-        val rule = SnyggElementRule(
-            elementName = this,
-            attributes = SnyggAttributes.of(*attributes),
-            selector = selector,
-        )
-        rules[rule] = propertySetEditor
+        val editor = SnyggSinglePropertySetEditor().apply(propertySetBlock)
+        rules[SnyggElementRule(this, SnyggAttributes.of(*attributes), selector)] = editor
     }
 
-    fun build(): SnyggStylesheet {
-        val rulesMap = rules.mapValues { (_, propertySetEditor) -> propertySetEditor.build() }
-        return SnyggStylesheet(schema, rulesMap)
-    }
+    fun build() = SnyggStylesheet(schema, rules.mapValues { (_, editor) -> editor.build() })
 }

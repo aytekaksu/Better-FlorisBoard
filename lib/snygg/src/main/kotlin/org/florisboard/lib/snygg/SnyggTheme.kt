@@ -23,8 +23,6 @@ import org.florisboard.lib.snygg.value.SnyggDefaultAssetResolver
 import org.florisboard.lib.snygg.value.SnyggDefinedVarValue
 import org.florisboard.lib.snygg.value.SnyggDynamicDarkColorValue
 import org.florisboard.lib.snygg.value.SnyggDynamicLightColorValue
-import org.florisboard.lib.snygg.value.SnyggFontStyleValue
-import org.florisboard.lib.snygg.value.SnyggFontWeightValue
 import org.florisboard.lib.snygg.value.SnyggInheritValue
 import org.florisboard.lib.snygg.value.SnyggSpSizeValue
 import org.florisboard.lib.snygg.value.SnyggStaticColorValue
@@ -35,17 +33,8 @@ import java.io.File
 import java.util.concurrent.CancellationException
 
 /**
- * Pre-compiled style data for a SnyggTheme.
- *
- * The map must fulfill the following contract:
- * 1. The map key represents the element name.
- * 2. All rules mapped to a key are guaranteed to have the same element
- *    name. This is not checked again during style querying.
- * 3. All rules per key are sorted in ascending order based on the comparison
- *    logic defined by SnyggRule.
- * 4. All SnyggPropertySet values are pre-computed and must not contain
- *    variable references.
- * 5. All annotation elements have been pre-processed and stripped from the data.
+ * Each element name maps only to its own rules, in ascending [SnyggRule] order.
+ * Compilation handles annotations and substitutes variables before rendering.
  */
 internal typealias CompiledStyleData = Map<String, List<Pair<SnyggElementRule, SnyggSinglePropertySet>>>
 
@@ -53,28 +42,19 @@ typealias SnyggQueryAttributes = Map<String, Any>
 
 internal typealias CompiledFontFamilyData = Map<String, FontFamily>
 
-/**
- * Represents the runtime style data, which is used for styling UI elements.
- */
+/** Styles and fonts ready for runtime queries. */
 data class SnyggTheme internal constructor(
     internal val style: CompiledStyleData,
     internal val fontFamilies: CompiledFontFamilyData,
 ) {
     /** Loads file fonts before text renders; failed families use the system font. */
     suspend fun preloadFonts(resolver: FontFamily.Resolver): SnyggTheme = withContext(Dispatchers.IO) {
-        val loaded = mutableMapOf<String, FontFamily>()
-        for ((name, family) in fontFamilies) {
+        val loaded = fontFamilies.mapValues { (_, family) ->
             currentCoroutineContext().ensureActive()
-            loaded[name] = try {
+            loadFontOrNull {
                 resolver.preload(family)
                 family
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: InterruptedException) {
-                throw error
-            } catch (_: Exception) {
-                FontFamily.Default
-            }
+            } ?: FontFamily.Default
         }
         copy(fontFamilies = loaded)
     }
@@ -137,7 +117,7 @@ data class SnyggTheme internal constructor(
         ): SnyggTheme {
             val elements = mutableMapOf<String, MutableList<Pair<SnyggElementRule, SnyggSinglePropertySet>>>()
             var variablesSet: SnyggSinglePropertySet? = null
-            val fonts = mutableMapOf<String, MutableList<Font>>()
+            val fonts = mutableMapOf<String, List<Font>>()
             stylesheet.rules.forEach { (rule, propertySet) ->
                 when (rule) {
                     is SnyggAnnotationRule.Defines -> {
@@ -147,35 +127,21 @@ data class SnyggTheme internal constructor(
 
                     is SnyggAnnotationRule.Font -> {
                         check(propertySet is SnyggMultiplePropertySets)
-                        val fontList = fonts.getOrDefault(rule.fontName, mutableListOf())
-                        propertySet.sets.forEach { fontSet ->
-                            val src = fontSet.src as? SnyggUriValue ?: return@forEach
-                            val fontPath = assetResolver.resolveAbsolutePath(src.uri).getOrNull()
-                            if (fontPath == null) return@forEach
-                            val fontStyle = (fontSet.fontStyle as? SnyggFontStyleValue)?.fontStyle
-                            val fontWeight = (fontSet.fontWeight as? SnyggFontWeightValue)?.fontWeight
-                            try {
-                                val file = File(fontPath)
+                        val faces = propertySet.sets.mapNotNull { fontSet ->
+                            val src = fontSet.src as? SnyggUriValue ?: return@mapNotNull null
+                            val path = assetResolver.resolveAbsolutePath(src.uri).getOrNull() ?: return@mapNotNull null
+                            loadFontOrNull {
+                                val file = File(path)
                                 // Compose can silently use a fallback for a damaged file.
-                                if (Typeface.Builder(file).build() == null) return@forEach
-                                fontList.add(
-                                    Font(
-                                        file = file,
-                                        weight = fontWeight ?: FontWeight.Normal,
-                                        style = fontStyle ?: FontStyle.Normal,
-                                    ),
+                                if (Typeface.Builder(file).build() == null) return@loadFontOrNull null
+                                Font(
+                                    file = file,
+                                    weight = fontSet.fontWeight() ?: FontWeight.Normal,
+                                    style = fontSet.fontStyle() ?: FontStyle.Normal,
                                 )
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: InterruptedException) {
-                                throw error
-                            } catch (_: Exception) {
-                                // One damaged face must not break the keyboard theme.
                             }
                         }
-                        if (fontList.isNotEmpty()) {
-                            fonts.put(rule.fontName, fontList)
-                        }
+                        if (faces.isNotEmpty()) fonts[rule.fontName] = faces
                     }
 
                     is SnyggElementRule -> {
@@ -195,12 +161,16 @@ data class SnyggTheme internal constructor(
                     )
                 }
             }
-            val fontFamilies = fonts.mapValues { (_, fonts) ->
-                FontFamily(fonts)
-            }
-            return SnyggTheme(style, fontFamilies)
+            return SnyggTheme(style, fonts.mapValues { (_, faces) -> FontFamily(faces) })
         }
     }
+}
+
+private inline fun <T> loadFontOrNull(load: () -> T): T? = try {
+    load()
+} catch (error: Exception) {
+    if (error is CancellationException || error is InterruptedException) throw error
+    null
 }
 
 private fun SnyggElementRule.isMatchForQuery(
