@@ -44,17 +44,18 @@ fun FlorisChip(
             )
         },
         modifier = modifier,
-        leadingIcon = { ChipIcons(leadingIcons, Modifier.padding(end = 8.dp)) },
-        trailingIcon = { ChipIcons(trailingIcons, Modifier.padding(start = 8.dp)) },
+        leadingIcon = { ChipIcons(leadingIcons, leading = true) },
+        trailingIcon = { ChipIcons(trailingIcons, leading = false) },
     )
 }
 
 @Composable
-private fun ChipIcons(icons: List<ImageVector>, iconModifier: Modifier) {
+private fun ChipIcons(icons: List<ImageVector>, leading: Boolean) {
+    val padding = if (leading) Modifier.padding(end = 8.dp) else Modifier.padding(start = 8.dp)
     Row {
         for (icon in icons) {
             Icon(
-                modifier = iconModifier.size(16.dp),
+                modifier = padding.size(16.dp),
                 imageVector = icon,
                 contentDescription = null,
             )

@@ -41,6 +41,12 @@ import org.florisboard.lib.snygg.value.SnyggTextOverflowValue
 import org.florisboard.lib.snygg.value.SnyggUndefinedValue
 import org.florisboard.lib.snygg.value.SnyggValue
 
+private fun propertySetType(rule: SnyggRule, operation: String): Type =
+    checkNotNull(SnyggSpec.propertySetSpecOf(rule)) {
+        "$operation passed rule '$rule' for which no property spec is associated. " +
+            "Please report this bug in the florisboard issue tracker."
+    }.type
+
 private fun Map<String, *>.missingRequiredProperty(rule: SnyggRule): String? =
     SnyggSpec.propertySetSpecOf(rule)!!.properties.entries.firstOrNull { (name, spec) ->
         spec.required && name !in this
@@ -65,12 +71,6 @@ sealed class SnyggPropertySet {
     internal abstract fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement
 
     companion object {
-        private fun propertySetType(rule: SnyggRule, operation: String): Type =
-            checkNotNull(SnyggSpec.propertySetSpecOf(rule)) {
-                "$operation passed rule '$rule' for which no property spec is associated. " +
-                    "Please report this bug in the florisboard issue tracker."
-            }.type
-
         internal fun fromJsonElement(
             rule: SnyggRule,
             config: SnyggJsonConfiguration,
