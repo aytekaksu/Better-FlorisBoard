@@ -118,14 +118,6 @@ internal suspend fun <T> withExtensionExportWorkspace(
     }
 }
 
-private fun ByteArray.toHexString(): String = buildString(size * 2) {
-    for (byte in this@toHexString) {
-        val value = byte.toInt() and 0xff
-        append("0123456789abcdef"[value ushr 4])
-        append("0123456789abcdef"[value and 0x0f])
-    }
-}
-
 private const val EXTENSION_ARCHIVE_SUFFIX = ".${ExtensionDefaults.FILE_EXTENSION}"
 
 /** A failed archive cannot discard healthy siblings or publish a partial index entry. */
@@ -219,30 +211,28 @@ class ExtensionManager(context: Context) {
         replaceExisting: Boolean,
         expected: InstalledExtensionArchiveFingerprint? = null,
     ) = importGuard.withLock {
-        withStorageMutation {
-            runInterruptible(Dispatchers.IO) {
-                installArchive(ext, stagingDir, replaceExisting, expected)
-            }
-        }
+        mutateStorageOnIo { installArchive(ext, stagingDir, replaceExisting, expected) }
     }
 
     internal suspend fun materializeForEditor(
         ext: Extension,
         destination: FsDir,
     ): InstalledExtensionArchiveFingerprint? = importGuard.withLock {
-        withStorageMutation {
-            runInterruptible(Dispatchers.IO) {
-                val sourceRef = requireNotNull(ext.sourceRef) { "Extension source is unavailable." }
-                val fingerprint = if (sourceRef.isInternal) {
-                    requireUnchangedInternalArchive(ext)
-                } else {
-                    check(sourceRef.isAssets) { "Unsupported extension source." }
-                    null
-                }
-                ZipUtils.unzip(appContext, sourceRef, destination).getOrThrow()
-                fingerprint
+        mutateStorageOnIo {
+            val sourceRef = requireNotNull(ext.sourceRef) { "Extension source is unavailable." }
+            val fingerprint = if (sourceRef.isInternal) {
+                requireUnchangedInternalArchive(ext)
+            } else {
+                check(sourceRef.isAssets) { "Unsupported extension source." }
+                null
             }
+            ZipUtils.unzip(appContext, sourceRef, destination).getOrThrow()
+            fingerprint
         }
+    }
+
+    private suspend inline fun <T> mutateStorageOnIo(crossinline block: () -> T): T = withStorageMutation {
+        runInterruptible(Dispatchers.IO) { block() }
     }
 
     private fun installArchive(
@@ -411,13 +401,11 @@ class ExtensionManager(context: Context) {
             val snapshot = workspace.resolve("extension.${ExtensionDefaults.FILE_EXTENSION}")
             when {
                 sourceRef.isInternal -> {
-                    withStorageMutation {
-                        runInterruptible(Dispatchers.IO) {
-                            ZipUtils.copyFileNoFollow(
-                                srcFile = sourceRef.absoluteFile(appContext),
-                                dstFile = snapshot,
-                            )
-                        }
+                    mutateStorageOnIo {
+                        ZipUtils.copyFileNoFollow(
+                            srcFile = sourceRef.absoluteFile(appContext),
+                            dstFile = snapshot,
+                        )
                     }
                     runInterruptible(Dispatchers.IO) {
                         appContext.contentResolver.writeFromFile(uri, snapshot)
@@ -442,13 +430,11 @@ class ExtensionManager(context: Context) {
         return ext.sourceRef?.isInternal == true
     }
 
-    suspend fun delete(ext: Extension) = withStorageMutation {
-        runInterruptible(Dispatchers.IO) {
-            check(canDelete(ext)) { "Cannot delete extension!" }
-            requireUnchangedInternalArchive(ext)
-            if (ext is LanguagePackExtension) ext.unloadForHanProvider().getOrThrow()
-            ext.sourceRef!!.absoluteFile(appContext).delete()
-        }
+    suspend fun delete(ext: Extension) = mutateStorageOnIo {
+        check(canDelete(ext)) { "Cannot delete extension!" }
+        requireUnchangedInternalArchive(ext)
+        if (ext is LanguagePackExtension) ext.unloadForHanProvider().getOrThrow()
+        ext.sourceRef!!.absoluteFile(appContext).delete()
     }
 
     @OptIn(ExperimentalForInheritanceCoroutinesApi::class)

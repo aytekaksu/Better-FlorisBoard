@@ -59,25 +59,19 @@ internal object ExtensionZipContainerGate {
         }
 
         private fun inspectCentralDirectoryPhase(endRecord: ZipEndRecord): Boolean {
-            val centralEnd = endRecord.centralDirectoryOffset.zipCheckedAdd(endRecord.centralDirectoryBytes)
-                ?: return false
-            val state = CentralDirectoryState(endRecord.centralDirectoryOffset)
+            val state = CentralDirectoryState(endRecord)
             repeat(endRecord.totalEntries.toInt()) {
                 ensureNotInterrupted()
-                if (!inspectCentralEntryPhase(endRecord.centralDirectoryOffset, centralEnd, state)) return false
+                if (!inspectCentralEntryPhase(state)) return false
             }
-            return state.cursor == centralEnd
+            return state.cursor == endRecord.offset
         }
 
-        private fun inspectCentralEntryPhase(
-            centralOffset: Long,
-            centralEnd: Long,
-            state: CentralDirectoryState,
-        ): Boolean {
+        private fun inspectCentralEntryPhase(state: CentralDirectoryState): Boolean {
             val entry = readCentralEntry(state.cursor) ?: return false
             if (!state.addExtraFields(entry.extraFieldCount)) return false
-            val localEntry = inspectLocalEntryPhase(entry, centralOffset) ?: return false
-            return state.accept(entry.header, localEntry, centralEnd)
+            val localEntry = inspectLocalEntryPhase(entry, state.start) ?: return false
+            return state.accept(entry.header, localEntry)
         }
 
         private fun readCentralEntry(cursor: Long): CentralEntry? {
@@ -124,7 +118,11 @@ internal object ExtensionZipContainerGate {
 
     private data class CentralEntry(val header: ZipCentralHeader, val name: ByteArray, val extraFieldCount: Int)
 
-    private class CentralDirectoryState(var cursor: Long) {
+    private class CentralDirectoryState(endRecord: ZipEndRecord) {
+        val start = endRecord.centralDirectoryOffset
+        private val end = endRecord.offset
+        var cursor = start
+            private set
         private var extraFieldCount = 0
         private var metadataBytes = 0L
 
@@ -133,29 +131,12 @@ internal object ExtensionZipContainerGate {
             return extraFieldCount <= MAX_TOTAL_EXTRA_FIELDS
         }
 
-        fun accept(header: ZipCentralHeader, local: ZipLocalHeader, centralEnd: Long): Boolean =
-            reserveMetadata(header, local) && advanceCursor(header, centralEnd)
-
-        private fun reserveMetadata(header: ZipCentralHeader, local: ZipLocalHeader): Boolean {
+        fun accept(header: ZipCentralHeader, local: ZipLocalHeader): Boolean {
             val entryBytes = header.nameBytes.toLong() + header.extraBytes + header.commentBytes +
                 local.nameBytes + local.extraBytes
-            val nextTotal = metadataBytes.zipCheckedAdd(entryBytes) ?: return false
-            return if (nextTotal <= MAX_METADATA_BYTES) {
-                metadataBytes = nextTotal
-                true
-            } else {
-                false
-            }
-        }
-
-        private fun advanceCursor(header: ZipCentralHeader, centralEnd: Long): Boolean {
-            val nextCursor = cursor.zipCheckedAdd(header.recordBytes) ?: return false
-            return if (nextCursor <= centralEnd) {
-                cursor = nextCursor
-                true
-            } else {
-                false
-            }
+            metadataBytes = metadataBytes.zipCheckedAdd(entryBytes)?.takeIf { it <= MAX_METADATA_BYTES } ?: return false
+            cursor = cursor.zipCheckedAdd(header.recordBytes)?.takeIf { it <= end } ?: return false
+            return true
         }
     }
 

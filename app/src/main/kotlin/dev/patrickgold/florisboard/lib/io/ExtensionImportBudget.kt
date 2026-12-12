@@ -48,100 +48,78 @@ internal class ExtensionImportBudget(private val limits: Limits = Limits.Default
     internal class Usage(val inputs: Int, val sourceBytes: Long, val expandedBytes: Long, val entries: Int)
 
     private var inputs = 0
-    private var sourceBytes = 0L
-    private var expandedBytes = 0L
-    private var entries = 0
+    private var totalSourceBytes = 0L
+    private var totalExpandedBytes = 0L
+    private var totalEntries = 0
 
     @Synchronized
     fun beginInput(): Admission {
         ensureWithinLimit(1, limits.maxInputs - inputs)
         inputs++
-        return Admission(this)
+        return Admission()
     }
 
     @Synchronized
-    fun usage(): Usage = Usage(inputs, sourceBytes, expandedBytes, entries)
+    fun usage(): Usage = Usage(inputs, totalSourceBytes, totalExpandedBytes, totalEntries)
 
-    @Synchronized
-    private fun addSourceBytes(admission: Admission, byteCount: Int) {
-        admission.ensureOpen()
-        ensureWithinLimit(byteCount.toLong(), limits.maxSourceBytes - sourceBytes)
-        sourceBytes += byteCount
-        admission.sourceBytes += byteCount
-        admission.hasSourceCharge = true
-    }
+    internal inner class Admission : Closeable {
+        private var state = AdmissionState.OPEN
+        private var sourceBytes = 0L
+        private var expandedBytes = 0L
+        private var entries = 0
+        private var hasArchiveReservation = false
+        private var hasSourceCharge = false
 
-    @Synchronized
-    private fun remainingSourceBytes(admission: Admission): Long {
-        admission.ensureOpen()
-        return limits.maxSourceBytes - sourceBytes
-    }
+        private inline fun <T> whileOpen(block: () -> T): T = synchronized(this@ExtensionImportBudget) {
+            rejectUnless(state == AdmissionState.OPEN)
+            block()
+        }
 
-    @Synchronized
-    private fun addArchive(admission: Admission, expandedByteCount: Long, entryCount: Int) {
-        admission.ensureOpen()
-        rejectUnless(!admission.hasArchiveReservation)
-        ensureWithinLimit(expandedByteCount, limits.maxExpandedBytes - expandedBytes)
-        ensureWithinLimit(entryCount, limits.maxEntries - entries)
-        expandedBytes += expandedByteCount
-        entries += entryCount
-        admission.expandedBytes = expandedByteCount
-        admission.entries = entryCount
-        admission.hasArchiveReservation = true
-    }
+        fun addSourceBytes(byteCount: Int) = whileOpen {
+            ensureWithinLimit(byteCount.toLong(), limits.maxSourceBytes - totalSourceBytes)
+            totalSourceBytes += byteCount
+            sourceBytes += byteCount
+            hasSourceCharge = true
+        }
 
-    @Synchronized
-    private fun commit(admission: Admission) {
-        admission.ensureOpen()
-        rejectUnless(admission.hasArchiveReservation)
-        admission.state = AdmissionState.COMMITTED
-    }
+        fun remainingSourceBytes(): Long = whileOpen { limits.maxSourceBytes - totalSourceBytes }
 
-    @Synchronized
-    private fun commitAttempt(admission: Admission) {
-        admission.ensureOpen()
-        rejectUnless(admission.hasSourceCharge)
-        admission.state = AdmissionState.COMMITTED
-    }
+        fun reserveArchive(expandedBytes: Long, entries: Int) = whileOpen {
+            rejectUnless(!hasArchiveReservation)
+            ensureWithinLimit(expandedBytes, limits.maxExpandedBytes - totalExpandedBytes)
+            ensureWithinLimit(entries, limits.maxEntries - totalEntries)
+            totalExpandedBytes += expandedBytes
+            totalEntries += entries
+            this.expandedBytes = expandedBytes
+            this.entries = entries
+            hasArchiveReservation = true
+        }
 
-    @Synchronized
-    private fun close(admission: Admission) {
-        if (admission.state != AdmissionState.OPEN) return
-        inputs--
-        sourceBytes -= admission.sourceBytes
-        expandedBytes -= admission.expandedBytes
-        entries -= admission.entries
-        admission.state = AdmissionState.CLOSED
-    }
-
-    internal class Admission internal constructor(private val owner: ExtensionImportBudget) : Closeable {
-        internal var state = AdmissionState.OPEN
-        internal var sourceBytes = 0L
-        internal var expandedBytes = 0L
-        internal var entries = 0
-        internal var hasArchiveReservation = false
-        internal var hasSourceCharge = false
-
-        fun addSourceBytes(byteCount: Int) = owner.addSourceBytes(this, byteCount)
-
-        fun remainingSourceBytes(): Long = owner.remainingSourceBytes(this)
-
-        fun reserveArchive(expandedBytes: Long, entries: Int) = owner.addArchive(this, expandedBytes, entries)
-
-        fun commit() = owner.commit(this)
+        fun commit() = whileOpen {
+            rejectUnless(hasArchiveReservation)
+            state = AdmissionState.COMMITTED
+        }
 
         /** Retains completed provider-copy work even when archive validation rejects the input. */
-        fun commitAttempt() = owner.commitAttempt(this)
+        fun commitAttempt() = whileOpen {
+            rejectUnless(hasSourceCharge)
+            state = AdmissionState.COMMITTED
+        }
 
-        override fun close() = owner.close(this)
-
-        internal fun ensureOpen() = rejectUnless(state == AdmissionState.OPEN)
+        override fun close() = synchronized(this@ExtensionImportBudget) {
+            if (state != AdmissionState.OPEN) return@synchronized
+            inputs--
+            totalSourceBytes -= sourceBytes
+            totalExpandedBytes -= expandedBytes
+            totalEntries -= entries
+            state = AdmissionState.CLOSED
+        }
 
         override fun toString(): String = "ExtensionImportAdmission(state=$state, sourceBytes=$sourceBytes, " +
             "expandedBytes=$expandedBytes, entries=$entries)"
     }
 
-    internal enum class AdmissionState {
+    private enum class AdmissionState {
         OPEN,
         COMMITTED,
         CLOSED,
