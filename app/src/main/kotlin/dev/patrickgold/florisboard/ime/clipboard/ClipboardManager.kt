@@ -28,6 +28,8 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardShareOperatio
 import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.clipboard.provider.InstalledClipboardMedia
 import dev.patrickgold.florisboard.ime.clipboard.provider.OwnedClipboardMediaUri
+import dev.patrickgold.florisboard.ime.clipboard.provider.clipboardMediaFamily
+import dev.patrickgold.florisboard.ime.clipboard.provider.hasValidClipboardMimeShape
 import dev.patrickgold.florisboard.ime.clipboard.provider.isValidClipboardTimestamp
 import dev.patrickgold.florisboard.ime.clipboard.provider.resolveObservedSystemClipboardMedia
 import dev.patrickgold.florisboard.ime.clipboard.provider.systemClipboardMediaUri
@@ -381,10 +383,7 @@ internal class ClipboardMediaPasteAccessRegistry : Closeable {
     }
 }
 
-private data class ClipboardBackupLeaseData(
-    val id: Long,
-    val items: List<ClipboardItem>,
-)
+private class ClipboardBackupLease
 
 internal class ClipboardBackupSnapshot internal constructor(
     val items: List<ClipboardItem>,
@@ -759,13 +758,7 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
 
     private inner class SystemEventCommand : ClipboardCommand() {
         override suspend fun execute(state: ClipboardActorState) {
-            val enqueueNextDrain = systemSignalDrain.drainBatch { signal ->
-                try {
-                    state.applySystemClipboardSignal(signal)
-                } catch (_: Exception) {
-                    state.noteSystemClipboardSignal(signal)
-                }
-            }
+            val enqueueNextDrain = systemSignalDrain.drainBatch { state.applySystemClipboardSignal(it) }
             state.finishHistoryMutation()
             if (enqueueNextDrain &&
                 commandChannel.trySend(SystemEventCommand()).isFailure
@@ -978,16 +971,13 @@ class ClipboardManager internal constructor(context: Context) : OnPrimaryClipCha
     ): ClipboardBackupSnapshot {
         require(selectedTypes.isNotEmpty())
         awaitInitialization()
-        val lease = withContext(NonCancellable) {
-            awaitCommand {
-                acquireBackupLease(selectedTypes)
-            }
+        val lease = ClipboardBackupLease()
+        val items = withContext(NonCancellable) {
+            awaitCommand { acquireBackupLease(lease, selectedTypes) }
         }
-        return ClipboardBackupSnapshot(lease.items) {
+        return ClipboardBackupSnapshot(items) {
             withContext(NonCancellable) {
-                awaitCommand {
-                    releaseBackupLease(lease.id)
-                }
+                awaitCommand { releaseBackupLease(lease) }
             }
         }
     }
@@ -1181,8 +1171,7 @@ private class ClipboardActorState(
     private val pendingMediaCleanup = linkedSetOf<OwnedClipboardMediaUri>()
     private val pendingPasteAdmissionAborts =
         linkedMapOf<ClipboardPasteAdmissionReceipt, ClipboardMediaPasteLease>()
-    private val backupLeaseMedia = linkedMapOf<Long, Set<OwnedClipboardMediaUri>>()
-    private var nextBackupLeaseId = 0L
+    private val backupLeaseMedia = mutableMapOf<ClipboardBackupLease, Set<OwnedClipboardMediaUri>>()
     private var systemPrimaryKnown = false
     private var systemPrimaryMedia = emptySet<OwnedClipboardMediaUri>()
     private var systemObservationConfirmed = false
@@ -1244,20 +1233,13 @@ private class ClipboardActorState(
         }
     }
 
-    fun noteSystemClipboardSignal(signal: SystemClipboardSignal) {
-        lastAppliedCallbackSequence = maxOf(
-            lastAppliedCallbackSequence,
-            signal.callbackSequence,
-        )
-    }
-
     fun applySystemClipboardSignal(signal: SystemClipboardSignal) {
-        if (!systemEventGate.isCurrent(signal)) {
-            noteSystemClipboardSignal(signal)
-            return
+        try {
+            if (systemEventGate.isCurrent(signal)) applyCurrentSystemClipboard(signal)
+        } catch (_: Exception) {
+            // Even a failed observation must let later signals pass the callback fence.
         }
-        applyCurrentSystemClipboard(signal)
-        noteSystemClipboardSignal(signal)
+        lastAppliedCallbackSequence = maxOf(lastAppliedCallbackSequence, signal.callbackSequence)
     }
 
     private fun applyCurrentSystemClipboard(signal: SystemClipboardSignal) {
@@ -1311,78 +1293,53 @@ private class ClipboardActorState(
                 } catch (_: Exception) {
                     return false
                 }
-                val foreignIdentity = when (plan) {
-                    is ClipboardItemImportPlan.Ready -> null
-                    is ClipboardItemImportPlan.ExternalMedia ->
-                        foreignMediaObservationIdentity(systemPrimaryClip, plan)
-                }
-                if (plan is ClipboardItemImportPlan.ExternalMedia &&
-                    foreignMediaObservationCache.shouldSkip(
-                        identity = foreignIdentity,
-                        currentOwner = ownedMediaFromItem(readPrimaryClip()),
-                    )
-                ) {
-                    return isCurrent()
-                }
-                val item = cloneSystemClipboardItem(plan) ?: return false
-                if (!isCurrent()) return false
-                val persistedItem = try {
-                    insertOrMoveBeginning(item)
-                } catch (_: Exception) {
-                    item
-                }
-                setInternalPrimaryClip(persistedItem, syncToSystem = false)
-                isCurrent().also { current ->
-                    if (current) {
-                        foreignMediaObservationCache.record(
-                            identity = foreignIdentity,
-                            owner = ownedMediaFromItem(persistedItem),
-                        )
+                val identity: ForeignMediaObservationIdentity?
+                val item = when (plan) {
+                    is ClipboardItemImportPlan.Ready -> {
+                        identity = null
+                        plan.item
+                    }
+                    is ClipboardItemImportPlan.ExternalMedia -> {
+                        identity = foreignMediaObservationIdentity(systemPrimaryClip, plan)
+                        if (foreignMediaObservationCache.shouldSkip(identity, ownedMediaFromItem(readPrimaryClip()))) {
+                            return isCurrent()
+                        }
+                        importExternalMedia(plan) ?: return false
                     }
                 }
+                if (!isCurrent()) return false
+                val persisted = rememberItem(item)
+                setInternalPrimaryClip(persisted, syncToSystem = false)
+                if (!isCurrent()) return false
+                foreignMediaObservationCache.record(identity, ownedMediaFromItem(persisted))
+                true
             }
         }
     }
 
-    private fun cloneSystemClipboardItem(
-        plan: ClipboardItemImportPlan,
-    ): ClipboardItem? {
-        return try {
-            when (plan) {
-                is ClipboardItemImportPlan.Ready -> plan.item
-                is ClipboardItemImportPlan.ExternalMedia -> {
-                    val staged = externalMediaImporter.stage(plan.source) ?: return null
-                    staged.use {
-                        plan.install(
-                            context = context,
-                            stagedFile = staged.path,
-                            byteCount = staged.byteCount,
-                            displayName = staged.displayName,
-                        ) { installed ->
-                            pendingInstallCleanup[installed.ownedUri] = installed
-                        }
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            retryPendingInstalls()
-            null
+    private fun importExternalMedia(plan: ClipboardItemImportPlan.ExternalMedia): ClipboardItem? = try {
+        externalMediaImporter.stage(plan.source)?.use { staged ->
+            plan.install(context, staged) { installed -> pendingInstallCleanup[installed.ownedUri] = installed }
         }
+    } catch (_: Exception) {
+        retryPendingInstalls()
+        null
     }
 
     private fun foreignMediaObservationIdentity(
         data: ClipData,
         plan: ClipboardItemImportPlan.ExternalMedia,
     ): ForeignMediaObservationIdentity? {
+        val item = plan.template
         return ForeignMediaObservationIdentity.create(
             sourceUri = plan.source.toString(),
-            type = plan.type,
-            mimeTypes = plan.mimeTypes,
+            type = item.type,
+            mimeTypes = item.mimeTypes,
             itemCount = data.itemCount,
             descriptionTimestamp = data.description.timestamp,
-            hasText = plan.text != null,
-            isSensitive = plan.isSensitive,
-            isRemoteDevice = plan.isRemoteDevice,
+            hasText = item.text != null,
+            isSensitive = item.isSensitive,
+            isRemoteDevice = item.isRemoteDevice,
         )
     }
 
@@ -1423,13 +1380,14 @@ private class ClipboardActorState(
         ) == AppOpsManager.MODE_ALLOWED
     }
 
+    private fun rememberItem(item: ClipboardItem): ClipboardItem = try {
+        insertOrMoveBeginning(item)
+    } catch (_: Exception) {
+        item
+    }
+
     suspend fun addNewClip(item: ClipboardItem) {
-        val persistedItem = try {
-            insertOrMoveBeginning(item)
-        } catch (_: Exception) {
-            item
-        }
-        setInternalPrimaryClip(persistedItem, syncToSystem = true)
+        setInternalPrimaryClip(rememberItem(item), syncToSystem = true)
         finishHistoryMutation()
     }
 
@@ -1554,32 +1512,22 @@ private class ClipboardActorState(
         finishHistoryMutation()
     }
 
-    fun acquireBackupLease(selectedTypes: Set<ItemType>): ClipboardBackupLeaseData {
+    fun acquireBackupLease(lease: ClipboardBackupLease, selectedTypes: Set<ItemType>): List<ClipboardItem> {
         require(selectedTypes.isNotEmpty())
         val items = loadSortedHistory()
             .filter { it.type in selectedTypes }
             .map { item -> item.copy(mimeTypes = item.mimeTypes.toList()) }
-        nextBackupLeaseId = if (nextBackupLeaseId == Long.MAX_VALUE) 1L else nextBackupLeaseId + 1L
-        while (backupLeaseMedia.containsKey(nextBackupLeaseId)) {
-            nextBackupLeaseId =
-                if (nextBackupLeaseId == Long.MAX_VALUE) 1L else nextBackupLeaseId + 1L
-        }
-        backupLeaseMedia[nextBackupLeaseId] =
-            items.mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem)
-        return ClipboardBackupLeaseData(nextBackupLeaseId, items)
+        backupLeaseMedia[lease] = items.mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem)
+        return items
     }
 
-    suspend fun releaseBackupLease(leaseId: Long) {
-        if (!backupLeaseMedia.remove(leaseId).isNullOrEmpty()) {
-            systemObservationConfirmed = false
-            systemObservationRequested = true
-            ownershipReconciliationRequested = true
-        }
+    suspend fun releaseBackupLease(lease: ClipboardBackupLease) {
+        if (!backupLeaseMedia.remove(lease).isNullOrEmpty()) requestOwnershipRefresh()
         finishHistoryMutation()
     }
 
     suspend fun registerExpiredPasteRoots(media: Set<OwnedClipboardMediaUri>) {
-        trackExpiredPasteRoots(media)
+        queueMediaCleanup(media)
         finishHistoryMutation()
     }
 
@@ -1598,12 +1546,16 @@ private class ClipboardActorState(
                 protectedRoots = activePasteMedia(),
             )
         }.getOrDefault(emptySet())
-        trackExpiredPasteRoots(expired)
+        queueMediaCleanup(expired)
     }
 
-    private fun trackExpiredPasteRoots(media: Set<OwnedClipboardMediaUri>) {
+    private fun queueMediaCleanup(media: Set<OwnedClipboardMediaUri>) {
         if (media.isEmpty()) return
         pendingMediaCleanup += media
+        requestOwnershipRefresh()
+    }
+
+    private fun requestOwnershipRefresh() {
         systemObservationConfirmed = false
         systemObservationRequested = true
         ownershipReconciliationRequested = true
@@ -1724,9 +1676,7 @@ private class ClipboardActorState(
         }
         systemPrimaryKnown = true
         systemPrimaryMedia = currentMedia
-        systemObservationConfirmed = false
-        systemObservationRequested = true
-        ownershipReconciliationRequested = true
+        requestOwnershipRefresh()
     }
 
     suspend fun publishOwnedClipboardShare(
@@ -1883,7 +1833,7 @@ private class ClipboardActorState(
             } catch (_: Exception) {
                 continue
             }
-            trackExpiredPasteRoots(expiredRoots)
+            queueMediaCleanup(expiredRoots)
             iterator.remove()
             lease.close()
         }
@@ -2009,10 +1959,7 @@ private class ClipboardActorState(
         val ownedMedia = media.toSet()
         if (ownedMedia.isEmpty()) return
         ClipboardFileStorage.markRetiring(context, ownedMedia)
-        pendingMediaCleanup += ownedMedia
-        systemObservationConfirmed = false
-        systemObservationRequested = true
-        ownershipReconciliationRequested = true
+        queueMediaCleanup(ownedMedia)
     }
 
     private fun requireValidRestoreItem(item: ClipboardItem) {
@@ -2020,57 +1967,27 @@ private class ClipboardActorState(
             "Clipboard restore item timestamp is invalid."
         }
         require(
-            item.mimeTypes.size in 1..MAX_RESTORE_MIME_TYPES &&
-                item.mimeTypes.distinctBy(String::lowercase).size == item.mimeTypes.size &&
-                item.mimeTypes.all { mimeType ->
-                    mimeType.length <= MAX_RESTORE_MIME_TYPE_LENGTH &&
-                        RESTORE_MIME_TYPE.matches(mimeType.lowercase())
-                },
-        ) {
-            "Clipboard restore MIME metadata is invalid."
+            item.mimeTypes.hasValidClipboardMimeShape() &&
+                item.mimeTypes.distinctBy(String::lowercase).size == item.mimeTypes.size,
+        ) { "Clipboard restore MIME metadata is invalid." }
+        if (item.type == ItemType.TEXT) {
+            require(
+                item.text != null && item.text.length <= MAX_RESTORE_TEXT_CHARS && item.uri == null &&
+                    item.mimeTypes.singleOrNull()?.equals("text/plain", ignoreCase = true) == true,
+            ) { "Clipboard restore text item is invalid." }
+            return
         }
-        when (item.type) {
-            ItemType.TEXT -> {
-                require(
-                    item.text != null &&
-                        item.text.length <= MAX_RESTORE_TEXT_CHARS &&
-                        item.uri == null &&
-                        item.mimeTypes.size == 1 &&
-                        item.mimeTypes.single().equals("text/plain", ignoreCase = true),
-                ) {
-                    "Clipboard restore text item is invalid."
-                }
-            }
-            ItemType.IMAGE, ItemType.VIDEO -> {
-                val mimePrefix = if (item.type == ItemType.IMAGE) "image/" else "video/"
-                val conflictingPrefix = if (item.type == ItemType.IMAGE) "video/" else "image/"
-                require(
-                    item.mimeTypes.isNotEmpty() &&
-                        item.mimeTypes.any { it.startsWith(mimePrefix, ignoreCase = true) } &&
-                        item.mimeTypes.none {
-                            it.startsWith(conflictingPrefix, ignoreCase = true)
-                        },
-                ) {
-                    "Clipboard restore media item is invalid."
-                }
-                val ownedMedia = item.uri
-                    ?.let { OwnedClipboardMediaUri.parse(it, item.type) }
-                require(
-                    ownedMedia != null &&
-                        ClipboardFileStorage.ownedFile(context, ownedMedia) != null,
-                ) {
-                    "Clipboard restore media is unavailable."
-                }
-            }
+        require(item.mimeTypes.clipboardMediaFamily() == item.type) {
+            "Clipboard restore media item is invalid."
+        }
+        val owned = ownedMediaFromItem(item)
+        require(owned != null && ClipboardFileStorage.ownedFile(context, owned) != null) {
+            "Clipboard restore media is unavailable."
         }
     }
 
     companion object {
         private const val MAX_RESTORE_TEXT_CHARS = 1_000_000
-        private const val MAX_RESTORE_MIME_TYPES = 16
-        private const val MAX_RESTORE_MIME_TYPE_LENGTH = 127
-        private val RESTORE_MIME_TYPE =
-            Regex("""[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+""")
     }
 }
 

@@ -6,9 +6,13 @@
 
 package dev.patrickgold.florisboard.ime.clipboard.provider
 
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.CancellationSignal
+import android.os.PersistableBundle
 import android.os.Process
 import android.os.SystemClock
 import android.provider.OpenableColumns
@@ -48,6 +52,43 @@ class ClipboardExternalMediaImporterAndroidTest {
     fun releaseSource() {
         ClipboardExternalMediaTestSource.releaseBlockingOpen()
         ClipboardExternalMediaTestSource.revokeReadAccess()
+    }
+
+    @Test
+    fun foreignClipKeepsItsCaptionPrivacyAndOwnedBytesAfterGrantRelease() {
+        val source = ClipboardExternalMediaTestSource.svgUri
+        val remote = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        val data = ClipData(
+            "external",
+            arrayOf("image/*", "image/svg+xml", "video/mp4", "application/octet-stream"),
+            ClipData.Item("fixture caption", null, source),
+        )
+        data.description.extras = PersistableBundle().apply {
+            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            if (remote) putBoolean(ClipDescription.EXTRA_IS_REMOTE_DEVICE, true)
+        }
+        val plan = ClipboardItem.planFromClipData(context, data) as ClipboardItemImportPlan.ExternalMedia
+        var installed: InstalledClipboardMedia? = null
+        try {
+            val item = newImporter("clipboard-importer-handoff-test").use { importer ->
+                requireNotNull(importer.stage(plan.source)).use { staged ->
+                    plan.install(context, staged) { installed = it }
+                }
+            }
+            ClipboardExternalMediaTestSource.revokeReadAccess(source)
+            val owned = requireNotNull(installed).ownedUri
+            assertTrue(item.uri == owned.uri)
+            assertEquals(ItemType.IMAGE, item.type)
+            assertTrue(item.text == "fixture caption")
+            assertTrue(item.isSensitive)
+            assertEquals(remote, item.isRemoteDevice)
+            assertEquals(listOf("image/svg+xml", "application/octet-stream"), item.mimeTypes)
+            requireNotNull(context.contentResolver.openInputStream(owned.uri)).use { input ->
+                assertArrayEquals(ClipboardExternalMediaTestSource.svgBytes, input.readBytes())
+            }
+        } finally {
+            installed?.cleanup()
+        }
     }
 
     @Test
