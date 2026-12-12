@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app.ext
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ import dev.patrickgold.florisboard.ime.theme.ThemeExtension
 import dev.patrickgold.florisboard.lib.compose.FlorisConfirmDeleteDialog
 import dev.patrickgold.florisboard.lib.compose.FlorisHyperlinkText
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.florisboard.lib.compose.FlorisScreenScope
 import dev.patrickgold.florisboard.lib.ext.Extension
+import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import dev.patrickgold.florisboard.lib.io.FlorisRef
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showLongToast
@@ -55,25 +58,29 @@ import org.florisboard.lib.compose.defaultFlorisOutlinedBox
 import org.florisboard.lib.compose.stringRes
 
 @Composable
-fun ExtensionViewScreen(id: String, routeEntry: NavBackStackEntry) {
-    val context = LocalContext.current
-    val extensionManager by context.extensionManager()
-
-    val ext = extensionManager.getExtensionById(id)
-    if (ext != null) {
-        ViewScreen(ext, routeEntry)
-    } else {
+internal fun InstalledExtensionScreen(
+    id: String,
+    buildScreen: @Composable FlorisScreenScope.(Extension, ExtensionManager) -> Unit,
+) {
+    val manager by LocalContext.current.extensionManager()
+    val extension = manager.getExtensionById(id)
+    if (extension == null) {
         ExtensionNotFoundScreen(id)
+    } else {
+        FlorisScreen {
+            title = extension.meta.title
+            buildScreen(extension, manager)
+        }
     }
 }
 
 @Composable
-private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisScreen {
-    title = ext.meta.title
-
+fun ExtensionViewScreen(
+    id: String,
+    routeEntry: NavBackStackEntry,
+) = InstalledExtensionScreen(id) { ext, extensionManager ->
     val navController = LocalNavController.current
     val context = LocalContext.current
-    val extensionManager by context.extensionManager()
     val operationScope = rememberCoroutineScope()
 
     var extToDelete by remember { mutableStateOf<Extension?>(null) }
@@ -110,22 +117,8 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
                     }
                 }
             }
-            ext.meta.homepage?.takeIf { it.isNotBlank() }?.let { homepage ->
-                ExtensionMetaRow(label = stringRes(R.string.ext__meta__homepage)) {
-                    FlorisHyperlinkText(
-                        text = FlorisRef.fromUrl(homepage).authority,
-                        url = homepage,
-                    )
-                }
-            }
-            ext.meta.issueTracker?.takeIf { it.isNotBlank() }?.let { issueTracker ->
-                ExtensionMetaRow(label = stringRes(R.string.ext__meta__issue_tracker)) {
-                    FlorisHyperlinkText(
-                        text = FlorisRef.fromUrl(issueTracker).authority,
-                        url = issueTracker,
-                    )
-                }
-            }
+            ExtensionLink(R.string.ext__meta__homepage, ext.meta.homepage)
+            ExtensionLink(R.string.ext__meta__issue_tracker, ext.meta.issueTracker)
             ExtensionMetaRow(label = stringRes(R.string.ext__meta__license)) {
                 // TODO: display human-readable License name instead of
                 //  SPDX identifier
@@ -192,6 +185,14 @@ private fun ViewScreen(ext: Extension, routeEntry: NavBackStackEntry) = FlorisSc
                 what = extToDelete!!.meta.title,
             )
         }
+    }
+}
+
+@Composable
+private fun ExtensionLink(@StringRes label: Int, url: String?) {
+    if (url.isNullOrBlank()) return
+    ExtensionMetaRow(label = stringRes(label)) {
+        FlorisHyperlinkText(text = FlorisRef.fromUrl(url).authority, url = url)
     }
 }
 

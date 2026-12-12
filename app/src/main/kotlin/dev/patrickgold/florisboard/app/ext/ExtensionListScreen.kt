@@ -8,11 +8,8 @@ package dev.patrickgold.florisboard.app.ext
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,11 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,9 +39,7 @@ import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.theme.ThemeExtension
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.ExtensionManager
-import org.florisboard.lib.compose.FlorisOutlinedBox
 import org.florisboard.lib.compose.FlorisTextButton
-import org.florisboard.lib.compose.defaultFlorisOutlinedBox
 import org.florisboard.lib.compose.florisScrollbar
 import org.florisboard.lib.compose.stringRes
 
@@ -84,7 +77,7 @@ fun ExtensionListScreen(type: ExtensionListScreenType, showUpdate: Boolean) = Fl
     var fabHeight by remember {
         mutableIntStateOf(0)
     }
-    val fabHeightDp = with(LocalDensity.current) { fabHeight.toDp()+16.dp }
+    val fabHeightDp = with(LocalDensity.current) { fabHeight.toDp() + 16.dp }
     val listState = rememberLazyListState()
 
     content {
@@ -104,40 +97,24 @@ fun ExtensionListScreen(type: ExtensionListScreenType, showUpdate: Boolean) = Fl
                 }
             }
             items(extensionIndex) { ext ->
-                FlorisOutlinedBox(
-                    modifier = Modifier.defaultFlorisOutlinedBox(),
+                AddonBox(
                     title = ext.meta.title,
                     subtitle = ext.meta.id,
+                    text = ext.meta.description.orEmpty(),
                 ) {
-                    Text(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        text = ext.meta.description ?: "",
-                        style = MaterialTheme.typography.bodySmall,
+                    FlorisTextButton(
+                        onClick = { navController.navigate(Routes.Ext.View(ext.meta.id)) },
+                        icon = Icons.Outlined.Info,
+                        text = stringRes(R.string.ext__list__view_details),
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 6.dp),
-                    ) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    if (type.editorSerialType != null) {
                         FlorisTextButton(
-                            onClick = {
-                                navController.navigate(Routes.Ext.View(ext.meta.id))
-                            },
-                            icon = Icons.Outlined.Info,
-                            text = stringRes(id = R.string.ext__list__view_details),//stringRes(R.string.action__add),
-                            colors = ButtonDefaults.textButtonColors(),
+                            onClick = { navController.navigate(Routes.Ext.Edit(ext.meta.id)) },
+                            icon = Icons.Default.Edit,
+                            text = stringRes(R.string.action__edit),
+                            enabled = extensionManager.canDelete(ext),
                         )
-                        Spacer(modifier = Modifier.weight(1f))
-                        if (type.editorSerialType != null) {
-                            FlorisTextButton(
-                                onClick = {
-                                    navController.navigate(Routes.Ext.Edit(ext.meta.id))
-                                },
-                                icon = Icons.Default.Edit,
-                                text = stringRes(R.string.action__edit),
-                                enabled = extensionManager.canDelete(ext),
-                            )
-                        }
                     }
                 }
             }
@@ -146,18 +123,10 @@ fun ExtensionListScreen(type: ExtensionListScreenType, showUpdate: Boolean) = Fl
 
     type.editorSerialType?.let { serialType ->
         floatingActionButton {
+            val createLabel = stringRes(R.string.ext__editor__title_create_any)
             ExtendedFloatingActionButton(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringRes(id = R.string.ext__editor__title_create_any),
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringRes(id = R.string.ext__editor__title_create_any),
-                    )
-                },
+                icon = { Icon(imageVector = Icons.Default.Add, contentDescription = createLabel) },
+                text = { Text(text = createLabel) },
                 modifier = Modifier.onGloballyPositioned {
                     fabHeight = it.size.height
                 },
