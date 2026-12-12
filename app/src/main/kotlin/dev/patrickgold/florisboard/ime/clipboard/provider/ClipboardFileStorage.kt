@@ -14,7 +14,6 @@ import android.provider.Settings
 import androidx.exifinterface.media.ExifInterface
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardShareRequestFingerprint
 import java.io.IOException
-import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
@@ -388,15 +387,20 @@ object ClipboardFileStorage {
     @Volatile
     private var cachedBootCount = UNREAD_BOOT_COUNT
 
-    // Published with the initial DAO, then guarded by mutationLock. Null means a
+    // Published with the database, then guarded by mutationLock. Null means a
     // copy or sweep may be incomplete: rescan before publishing another file.
     private var cleanStoredBytes: Long? = null
 
-    internal fun initialize(context: Context) = loadMetadata(context, MetadataStore::initialize)
+    internal fun initialize(context: Context) = loadMetadata(context, reload = false)
 
-    private inline fun loadMetadata(context: Context, load: (Context, Path, Int) -> Unit) {
+    private fun loadMetadata(context: Context, reload: Boolean) {
         try {
-            load(context.applicationContext, storageDirectory(context), currentBootCount(context))
+            MetadataStore.initialize(
+                context.applicationContext,
+                storageDirectory(context),
+                currentBootCount(context),
+                reload,
+            )
         } catch (error: ClipboardMediaStorageException) {
             throw error
         } catch (_: Exception) {
@@ -409,14 +413,10 @@ object ClipboardFileStorage {
         block()
     }
 
-    /**
-     * Re-runs legacy history recovery after initialization. This is useful
-     * when a history database becomes available after an earlier provider
-     * startup and keeps the recovery operation directly testable.
-     */
+    /** Recheck history made available after the provider first opened storage. */
     internal fun recoverLegacyHistoryMedia(context: Context) {
         withStorage(context) {
-            loadMetadata(context, MetadataStore::recoverLegacyHistoryMedia)
+            loadMetadata(context, reload = true)
         }
     }
 
@@ -548,6 +548,10 @@ object ClipboardFileStorage {
     ): FsFile? = currentSystemRootFileInfo(context, ownedUri)
         ?.let { fileForId(context, ownedUri.id) }
 
+    private fun ClipboardFileInfo.hasDurableRoot(now: Long, bootCount: Int): Boolean =
+        isSystemRoot || pasteRetainedUntilMs > now ||
+            externalCapabilityIsQuarantined(externalCapabilityBootCount, bootCount)
+
     internal fun deleteOwned(
         context: Context,
         ownedUri: OwnedClipboardMediaUri,
@@ -556,13 +560,7 @@ object ClipboardFileStorage {
     ): Boolean {
         return withStorage(context) {
             val info = MetadataStore.get(ownedUri) ?: return@withStorage false
-            if (info.isSystemRoot ||
-                info.pasteRetainedUntilMs > System.currentTimeMillis().coerceAtLeast(0L) ||
-                externalCapabilityIsQuarantined(
-                    info.externalCapabilityBootCount,
-                    observedBootCount,
-                )
-            ) {
+            if (info.hasDurableRoot(System.currentTimeMillis().coerceAtLeast(0L), observedBootCount)) {
                 return@withStorage false
             }
             if (!isSafeToDelete()) return@withStorage false
@@ -624,7 +622,9 @@ object ClipboardFileStorage {
         observedBootCount: Int = currentBootCount(context),
     ) {
         if (ownedUris.isEmpty()) return
-        updateSystemRoots(context, ownedUris, observedBootCount, retainExisting = true)
+        withStorage(context) {
+            updateSystemRoots(context, ownedUris, observedBootCount, retainExisting = true)
+        }
     }
 
     internal fun recordSystemRoots(
@@ -632,7 +632,9 @@ object ClipboardFileStorage {
         ownedUris: Set<OwnedClipboardMediaUri>,
         observedBootCount: Int = currentBootCount(context),
     ) {
-        updateSystemRoots(context, ownedUris, observedBootCount, retainExisting = false)
+        withStorage(context) {
+            updateSystemRoots(context, ownedUris, observedBootCount, retainExisting = false)
+        }
     }
 
     private fun updateSystemRoots(
@@ -641,16 +643,10 @@ object ClipboardFileStorage {
         observedBootCount: Int,
         retainExisting: Boolean,
     ) {
-        withStorage(context) {
-            if (ownedUris.any { fileInfo(context, it) == null }) {
-                throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
-            }
-            MetadataStore.setSystemRoots(
-                ownedUris = ownedUris,
-                retainExisting = retainExisting,
-                externalCapabilityBootCount = observedBootCount,
-            )
+        if (ownedUris.any { fileInfo(context, it) == null }) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
         }
+        MetadataStore.setSystemRoots(ownedUris, retainExisting, observedBootCount)
     }
 
     internal fun systemRoots(context: Context): Set<OwnedClipboardMediaUri> =
@@ -805,27 +801,14 @@ object ClipboardFileStorage {
             val shareNow = shareElapsedRealtimeMs ?: SystemClock.elapsedRealtime()
             if (systemClipboardObserved) {
                 if (!isSystemStateCurrent()) return@withStorage emptySet()
-                val validObservedRoots = observedSystemRoots.takeIf { candidates ->
-                    candidates.all { fileInfo(context, it) != null }
-                } ?: throw ClipboardMediaStorageException(
-                    ClipboardMediaStorageFailure.INVALID_SOURCE,
-                )
-                MetadataStore.setSystemRoots(
-                    ownedUris = validObservedRoots,
-                    retainExisting = false,
-                    externalCapabilityBootCount = observedBootCount,
-                )
+                updateSystemRoots(context, observedSystemRoots, observedBootCount, retainExisting = false)
             }
             // Snapshot caller-owned roots before running any deletion callbacks.
             val retainedHistory = historyRoots.toSet()
             val failed = linkedSetOf<OwnedClipboardMediaUri>()
             for (info in MetadataStore.all()) {
                 val ownedUri = ownedUriFromInfo(info) ?: continue
-                val isRetained = ownedUri in retainedHistory ||
-                    info.isSystemRoot ||
-                    info.pasteRetainedUntilMs > now ||
-                    externalCapabilityIsQuarantined(info.externalCapabilityBootCount, observedBootCount)
-                if (isRetained) {
+                if (ownedUri in retainedHistory || info.hasDurableRoot(now, observedBootCount)) {
                     if (info.ownershipState != ClipboardMediaOwnershipState.ACTIVE) {
                         runCatching {
                             MetadataStore.update(info.withSettledOwnership(ClipboardMediaOwnershipState.ACTIVE))
@@ -834,62 +817,37 @@ object ClipboardFileStorage {
                     liveInstalls.remove(ownedUri)
                     continue
                 }
-                when (
-                    sharePendingStatus(
-                        info = info,
-                        currentBootCount = observedBootCount,
-                        elapsedRealtimeMs = shareNow,
-                    )
-                ) {
-                    SharePendingStatus.UNEXPIRED -> {
-                        // A restored exported Activity claims this bounded
-                        // pending install after application bootstrap.
-                        continue
-                    }
-                    SharePendingStatus.UNVERIFIABLE -> {
-                        // BOOT_COUNT can be transiently unavailable. Do not
-                        // serve or delete the install until maintenance retries.
-                        continue
-                    }
+                // A restored share can still claim the file. Retry if the boot count is unavailable.
+                when (sharePendingStatus(info, observedBootCount, shareNow)) {
+                    SharePendingStatus.UNEXPIRED,
+                    SharePendingStatus.UNVERIFIABLE,
+                    -> continue
                     SharePendingStatus.EXPIRED,
                     SharePendingStatus.INVALID,
                     -> Unit
                 }
-                if (ownedUri in liveInstalls && info.shareOperationToken == null) {
+                if (ownedUri in liveInstalls && info.shareOperationToken == null) continue
+                if (!systemClipboardObserved && info.ownershipState != ClipboardMediaOwnershipState.PENDING) {
+                    // Keep the file and poll until Android allows an exact observation.
+                    failed += ownedUri
                     continue
                 }
-                val shouldDelete = systemClipboardObserved ||
-                    info.ownershipState == ClipboardMediaOwnershipState.PENDING
-                if (shouldDelete) {
-                    if (!isSystemStateCurrent()) break
-                    if (!reserveDeletion(ownedUri)) {
-                        failed += ownedUri
-                        continue
-                    }
-                    try {
-                        if (!isSystemStateCurrent()) {
-                            failed += ownedUri
-                            break
-                        }
-                        if (!runCatching {
-                                deleteOwned(
-                                    context = context,
-                                    ownedUri = ownedUri,
-                                    observedBootCount = observedBootCount,
-                                    isSafeToDelete = isSystemStateCurrent,
-                                )
-                            }.getOrDefault(false)
-                        ) {
-                            failed += ownedUri
-                        }
-                    } finally {
-                        releaseDeletion(ownedUri)
-                    }
-                } else {
-                    // Unknown system ownership must preserve this root, but the
-                    // actor still needs to poll until an exact observation can
-                    // decide its lifetime.
+                if (!isSystemStateCurrent()) break
+                if (!reserveDeletion(ownedUri)) {
                     failed += ownedUri
+                    continue
+                }
+                try {
+                    if (!isSystemStateCurrent()) {
+                        failed += ownedUri
+                        break
+                    }
+                    val deleted = runCatching {
+                        deleteOwned(context, ownedUri, observedBootCount, isSafeToDelete = isSystemStateCurrent)
+                    }.getOrDefault(false)
+                    if (!deleted) failed += ownedUri
+                } finally {
+                    releaseDeletion(ownedUri)
                 }
             }
             failed
@@ -950,11 +908,12 @@ object ClipboardFileStorage {
         if (expectedBytes !in 1..MAX_MEDIA_BYTES) {
             throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
         }
-        val attributes = readAttributes(source)
-        if (!attributes.isRegularFile ||
-            attributes.isSymbolicLink ||
-            attributes.size() != expectedBytes
-        ) {
+        val sourceSize = try {
+            regularFileSize(source)
+        } catch (_: Exception) {
+            null
+        }
+        if (sourceSize != expectedBytes) {
             throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
         }
         checkActive()
@@ -989,17 +948,7 @@ object ClipboardFileStorage {
             cleanStoredBytes = null
             var published = false
             try {
-                val copiedBytes = openStagedSource(source, checkActive).use { input ->
-                    copyToPartial(
-                        source = input,
-                        partial = partial,
-                        maximumBytes = expectedBytes,
-                        checkActive = checkActive,
-                    )
-                }
-                if (copiedBytes != expectedBytes) {
-                    throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
-                }
+                copyExactStage(source, partial, expectedBytes, checkActive)
                 checkActive()
                 val orientation = imageOrientation(type, partial)
                 checkActive()
@@ -1008,7 +957,7 @@ object ClipboardFileStorage {
                 val fileInfo = ClipboardFileInfo(
                     id = ownedUri.id,
                     displayName = normalizedDisplayName,
-                    size = copiedBytes,
+                    size = expectedBytes,
                     orientation = orientation,
                     mimeTypes = normalizedMimeTypes,
                     ownershipState = ClipboardMediaOwnershipState.PENDING,
@@ -1030,7 +979,7 @@ object ClipboardFileStorage {
                 }
                 liveInstalls += ownedUri
                 val receipt = installReceipt(context.applicationContext, ownedUri, fileInfo)
-                cleanStoredBytes = Math.addExact(storedBytes, copiedBytes)
+                cleanStoredBytes = Math.addExact(storedBytes, expectedBytes)
                 receipt
             } catch (error: Exception) {
                 if (published) {
@@ -1044,17 +993,6 @@ object ClipboardFileStorage {
             } finally {
                 deleteBestEffort(partial)
             }
-        }
-    }
-
-    private fun openStagedSource(source: Path, checkActive: () -> Unit): InputStream {
-        checkActive()
-        return try {
-            Channels.newInputStream(FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.SOURCE_UNREADABLE)
         }
     }
 
@@ -1160,16 +1098,18 @@ object ClipboardFileStorage {
         throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
     }
 
-    private fun copyToPartial(
-        source: InputStream,
+    private fun copyExactStage(
+        source: Path,
         partial: Path,
-        maximumBytes: Long,
+        expectedBytes: Long,
         checkActive: () -> Unit,
-    ): Long {
-        if (maximumBytes <= 0L || maximumBytes > MAX_MEDIA_BYTES) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
+    ) {
+        checkActive()
+        val staged = readSource {
+            Channels.newInputStream(FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS))
         }
-        try {
+        var remaining = expectedBytes
+        staged.use { input ->
             FileChannel.open(
                 partial,
                 StandardOpenOption.CREATE_NEW,
@@ -1177,46 +1117,33 @@ object ClipboardFileStorage {
                 LinkOption.NOFOLLOW_LINKS,
             ).use { output ->
                 val buffer = ByteArray(BUFFER_SIZE)
-                var copiedBytes = 0L
-                while (copiedBytes < maximumBytes) {
+                while (remaining > 0L) {
                     checkActive()
-                    val requestedBytes = minOf(
-                        buffer.size.toLong(),
-                        maximumBytes - copiedBytes,
-                    ).toInt()
-                    val read = readSource {
-                        source.read(buffer, 0, requestedBytes)
-                    }
+                    val requested = minOf(buffer.size.toLong(), remaining).toInt()
+                    var read = readSource { input.read(buffer, 0, requested) }
                     if (read < 0) break
                     if (read == 0) {
-                        val oneByte = readSource { source.read() }
+                        val oneByte = readSource { input.read() }
                         if (oneByte < 0) break
-                        writeFully(output, ByteBuffer.wrap(byteArrayOf(oneByte.toByte())))
-                        copiedBytes = Math.addExact(copiedBytes, 1L)
-                    } else {
-                        writeFully(output, ByteBuffer.wrap(buffer, 0, read))
-                        copiedBytes = Math.addExact(copiedBytes, read.toLong())
+                        buffer[0] = oneByte.toByte()
+                        read = 1
                     }
+                    writeFully(output, ByteBuffer.wrap(buffer, 0, read))
+                    remaining -= read
                 }
                 checkActive()
-                if (copiedBytes == maximumBytes &&
-                    readSource { source.read() } >= 0
-                ) {
+                if (remaining == 0L && readSource { input.read() } >= 0) {
                     throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
                 }
                 output.force(true)
-                return copiedBytes
             }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: ClipboardMediaStorageException) {
-            throw error
-        } catch (_: Exception) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
+        }
+        if (remaining != 0L) {
+            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
         }
     }
 
-    private inline fun readSource(read: () -> Int): Int {
+    private inline fun <T> readSource(read: () -> T): T {
         return try {
             read()
         } catch (error: CancellationException) {
@@ -1287,31 +1214,19 @@ object ClipboardFileStorage {
         return regularFileMatches(filePath(context, id), expectedSize)
     }
 
-    private fun regularFileMatches(path: Path, expectedSize: Long): Boolean {
-        return try {
-            val attributes = Files.readAttributes(
-                path,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-            attributes.isRegularFile && !attributes.isSymbolicLink && attributes.size() == expectedSize
-        } catch (_: NoSuchFileException) {
-            false
-        } catch (_: Exception) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
-        }
+    private fun regularFileMatches(path: Path, expectedSize: Long): Boolean = try {
+        regularFileSize(path) == expectedSize
+    } catch (_: Exception) {
+        throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.STORAGE_UNAVAILABLE)
     }
 
-    private fun readAttributes(path: Path): BasicFileAttributes {
-        return try {
-            Files.readAttributes(
-                path,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: Exception) {
-            throw ClipboardMediaStorageException(ClipboardMediaStorageFailure.INVALID_SOURCE)
+    private fun regularFileSize(path: Path): Long? {
+        val attributes = try {
+            Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        } catch (_: NoSuchFileException) {
+            return null
         }
+        return if (attributes.isRegularFile && !attributes.isSymbolicLink) attributes.size() else null
     }
 
     private fun forceDirectory(directory: Path) {
@@ -1435,8 +1350,8 @@ object ClipboardFileStorage {
         private val quarantinedLegacyFiles = mutableMapOf<Long, Long>()
 
         @Volatile
-        private var dao: ClipboardFilesDao? = null
-        private var database: ClipboardFilesDatabase? = null
+        private var opened: ClipboardFilesDatabase? = null
+        private val database get() = requireNotNull(opened) { "Clipboard metadata is unavailable." }
 
         // These storage APIs return synchronously, but Room work must stay off Main.
         private fun <T> blockingDatabaseIo(block: () -> T): T = runBlocking(Dispatchers.IO) {
@@ -1447,46 +1362,20 @@ object ClipboardFileStorage {
             context: Context,
             directory: Path,
             currentBootCount: Int,
+            reload: Boolean,
         ) {
-            if (dao != null) return
+            if (!reload && opened != null) return
             blockingDatabaseIo {
-                if (dao != null) return@blockingDatabaseIo
-                val initializedDatabase = ClipboardFilesDatabase.new(context)
+                val current = opened
+                if (!reload && current != null) return@blockingDatabaseIo
+                val target = current ?: ClipboardFilesDatabase.new(context)
                 try {
-                    val initializedDao = initializedDatabase.clipboardFilesDao()
-                    reconcileLegacyHistory(
-                        context = context,
-                        directory = directory,
-                        currentBootCount = currentBootCount,
-                        initializedDatabase = initializedDatabase,
-                        initializedDao = initializedDao,
-                    )
-                    database = initializedDatabase
-                    dao = initializedDao
+                    reconcileLegacyHistory(context, directory, currentBootCount, target)
+                    opened = target
                 } catch (error: Exception) {
-                    initializedDatabase.close()
+                    if (current == null) target.close()
                     throw error
                 }
-            }
-        }
-
-        fun recoverLegacyHistoryMedia(
-            context: Context,
-            directory: Path,
-            currentBootCount: Int,
-        ) {
-            blockingDatabaseIo {
-                reconcileLegacyHistory(
-                    context = context,
-                    directory = directory,
-                    currentBootCount = currentBootCount,
-                    initializedDatabase = requireNotNull(database) {
-                        "Clipboard metadata is unavailable."
-                    },
-                    initializedDao = requireNotNull(dao) {
-                        "Clipboard metadata is unavailable."
-                    },
-                )
             }
         }
 
@@ -1495,8 +1384,8 @@ object ClipboardFileStorage {
             directory: Path,
             currentBootCount: Int,
             initializedDatabase: ClipboardFilesDatabase,
-            initializedDao: ClipboardFilesDao,
         ) {
+            val initializedDao = initializedDatabase.clipboardFilesDao()
             val loaded = initializedDao.getAll()
             val loadedById = loaded.associateBy(ClipboardFileInfo::id)
             val historyTypesById = linkedMapOf<Long, ItemType>()
@@ -1544,7 +1433,7 @@ object ClipboardFileStorage {
                 val validShareBinding = shareOperationBindingHasValidShape(info)
                 val valid = info.id > 0L &&
                     normalizedMimeTypes != null &&
-                    regularFileMatches(directory, info)
+                    regularFileMatches(directory.resolve(info.id.toString()), info.size)
                 val normalizedInfo = when {
                     valid && (historyType == null || metadataType == historyType) -> {
                         info.copy(
@@ -1661,18 +1550,7 @@ object ClipboardFileStorage {
 
         private fun legacyFileSize(directory: Path, id: Long): Long? {
             if (id <= 0L) return null
-            val attributes = try {
-                Files.readAttributes(
-                    directory.resolve(id.toString()),
-                    BasicFileAttributes::class.java,
-                    LinkOption.NOFOLLOW_LINKS,
-                )
-            } catch (_: NoSuchFileException) {
-                return null
-            }
-            return attributes.size().takeIf {
-                attributes.isRegularFile && !attributes.isSymbolicLink && it > 0L
-            }
+            return regularFileSize(directory.resolve(id.toString()))?.takeIf { it > 0L }
         }
 
         fun contains(id: Long): Boolean = entries.containsKey(id)
@@ -1710,7 +1588,7 @@ object ClipboardFileStorage {
 
         fun insert(info: ClipboardFileInfo) {
             blockingDatabaseIo {
-                requireNotNull(dao) { "Clipboard metadata is unavailable." }.insert(info)
+                database.clipboardFilesDao().insert(info)
                 entries[info.id] = info
                 indexShareOperation(info)
             }
@@ -1718,7 +1596,7 @@ object ClipboardFileStorage {
 
         fun update(info: ClipboardFileInfo) {
             blockingDatabaseIo {
-                requireNotNull(dao) { "Clipboard metadata is unavailable." }.update(info)
+                database.clipboardFilesDao().update(info)
                 entries.put(info.id, info)?.shareOperationToken?.let(shareOperations::remove)
                 indexShareOperation(info)
             }
@@ -1783,11 +1661,10 @@ object ClipboardFileStorage {
         }
 
         private fun <T> commitRootUpdates(plan: (MutableList<ClipboardFileInfo>) -> T): T = blockingDatabaseIo {
-            val initializedDao = requireNotNull(dao) { "Clipboard metadata is unavailable." }
-            val initializedDatabase = requireNotNull(database) { "Clipboard metadata is unavailable." }
+            val initializedDao = database.clipboardFilesDao()
             val updates = mutableListOf<ClipboardFileInfo>()
             val result = plan(updates)
-            initializedDatabase.runInTransaction { updates.forEach(initializedDao::update) }
+            database.runInTransaction { updates.forEach(initializedDao::update) }
             // Publish the in-memory view only after the complete Room transaction succeeds.
             updates.forEach { entries[it.id] = it }
             result
@@ -1809,7 +1686,7 @@ object ClipboardFileStorage {
 
         fun delete(id: Long) {
             blockingDatabaseIo {
-                requireNotNull(dao) { "Clipboard metadata is unavailable." }.delete(id)
+                database.clipboardFilesDao().delete(id)
                 entries.remove(id)?.let { removed ->
                     cleanStoredBytes = cleanStoredBytes?.let { Math.subtractExact(it, removed.size) }
                     removed.shareOperationToken?.let(shareOperations::remove)
@@ -1819,13 +1696,6 @@ object ClipboardFileStorage {
 
         fun deleteBestEffort(id: Long) {
             runCatching { delete(id) }
-        }
-
-        private fun regularFileMatches(directory: Path, info: ClipboardFileInfo): Boolean {
-            return ClipboardFileStorage.regularFileMatches(
-                directory.resolve(info.id.toString()),
-                info.size,
-            )
         }
 
         fun cleanupOrphanedFiles(directory: Path, alreadyChanged: Boolean = false) {

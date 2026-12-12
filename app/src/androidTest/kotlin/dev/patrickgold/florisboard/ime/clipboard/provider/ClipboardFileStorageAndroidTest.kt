@@ -1185,25 +1185,45 @@ class ClipboardFileStorageAndroidTest {
 
     @Test
     fun rejectsBackupSourcesWhoseVerifiedSizeChanged() {
+        fun storedFiles() = Files.newDirectoryStream(directory).use { it.toSet() }
+        fun storedIds() = withFilesDatabase(context) { db -> db.clipboardFilesDao().getAll().map { it.id }.toSet() }
+        val filesBefore = storedFiles()
+        val idsBefore = storedIds()
         val source = Files.createTempFile(context.cacheDir.toPath(), "clipboard-size-", ".bin")
-        Files.write(source, byteArrayOf(1))
+        var installed: InstalledClipboardMedia? = null
 
-        try {
-            val result = runCatching {
-                ClipboardFileStorage.installFromBackup(
+        fun reject(initialSize: Int, resizeTo: Int? = null) {
+            Files.write(source, ByteArray(initialSize))
+            var resized = false
+            val failure = assertThrows(ClipboardMediaStorageException::class.java) {
+                installed = ClipboardFileStorage.installFromBackup(
                     context = context,
                     source = source,
                     expectedBytes = 2L,
                     type = ItemType.IMAGE,
                     mimeTypes = listOf("image/png"),
-                )
+                ) {
+                    // Change the real stage after the initial size check.
+                    if (resizeTo != null && !resized) {
+                        Files.write(source, ByteArray(resizeTo))
+                        resized = true
+                    }
+                }
             }
+            assertEquals(resizeTo != null, resized)
+            assertEquals(ClipboardMediaStorageFailure.INVALID_SOURCE, failure.failure)
+            assertTrue(filesBefore.containsAll(storedFiles()))
+            assertTrue(idsBefore.containsAll(storedIds()))
+        }
 
-            assertEquals(
-                ClipboardMediaStorageFailure.INVALID_SOURCE,
-                (result.exceptionOrNull() as? ClipboardMediaStorageException)?.failure,
-            )
+        try {
+            reject(initialSize = 1)
+            reject(initialSize = 2, resizeTo = 1)
+            reject(initialSize = 2, resizeTo = 3)
+            Files.write(source, ByteArray(2))
+            installed = installMedia(source, 2L)
         } finally {
+            installed?.cleanup()
             deleteIfPresent(source)
         }
     }
