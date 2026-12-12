@@ -98,11 +98,6 @@ class LayoutManager(context: Context) {
 
     val debugLayoutComputationResultFlow = MutableStateFlow<DebugLayoutComputationResult?>(null)
 
-    /**
-     * Loads the layout for the specified type and name.
-     *
-     * @return A deferred result for a layout.
-     */
     private fun loadLayoutAsync(
         ltn: LTN?,
         allowNullLTN: Boolean,
@@ -150,22 +145,7 @@ class LayoutManager(context: Context) {
         }
     }
 
-    /**
-     * Merges the specified layouts (LTNs) and returns the computed layout.
-     * The computed layout may look like this:
-     *   e e e e e e e e e e      e = extension
-     *   c c c c c c c c c c      c = main
-     *    c c c c c c c c c       m = mod
-     *   m c c c c c c c c m
-     *   m m m m m m m m m m
-     *
-     * @param keyboardMode The keyboard mode for the returning [TextKeyboard].
-     * @param subtype The subtype used for populating the extended popups.
-     * @param main The main layout type and name.
-     * @param modifier The modifier (mod) layout type and name.
-     * @param extension The extension layout type and name.
-     * @return a [TextKeyboard] object, regardless of the specified LTNs or errors.
-     */
+    /** Stack extension, main and modifier rows. A failed component leaves the others usable. */
     private suspend fun mergeLayouts(
         keyboardMode: KeyboardMode,
         subtype: Subtype,
@@ -177,34 +157,20 @@ class LayoutManager(context: Context) {
         val extendedPopupsDefault = loadPopupMappingAsync(snapshot)
         val extendedPopups = loadPopupMappingAsync(snapshot, subtype)
 
+        fun Result<CachedLayout?>.layoutOrWarn(role: String) = onFailure {
+            flogWarning { "Layout load failed: mode=$keyboardMode, role=$role, error=${it.javaClass.simpleName}" }
+        }.getOrNull()
+
         val mainLayoutResult = loadLayoutAsync(main, allowNullLTN = false, snapshot = snapshot).await()
-        val mainLayout = mainLayoutResult.onFailure {
-            flogWarning { "Layout load failed: mode=$keyboardMode, role=main, error=${it.javaClass.simpleName}" }
-        }.getOrNull()
-        val modifierToLoad = if (mainLayout?.meta?.modifier != null) {
-            val layoutType = when (mainLayout.type) {
-                LayoutType.SYMBOLS -> {
-                    LayoutType.SYMBOLS_MOD
-                }
-                LayoutType.SYMBOLS2 -> {
-                    LayoutType.SYMBOLS2_MOD
-                }
-                else -> {
-                    LayoutType.CHARACTERS_MOD
-                }
-            }
-            LTN(layoutType, mainLayout.meta.modifier)
-        } else {
-            modifier
-        }
+        val mainLayout = mainLayoutResult.layoutOrWarn("main")
+        val modifierToLoad = mainLayout?.meta?.modifier?.let { name ->
+            // An explicit modifier replaces the default name. Modes without a default use character modifiers.
+            LTN(modifier?.type ?: LayoutType.CHARACTERS_MOD, name)
+        } ?: modifier
         val modifierLayoutResult = loadLayoutAsync(modifierToLoad, allowNullLTN = true, snapshot = snapshot).await()
-        val modifierLayout = modifierLayoutResult.onFailure {
-            flogWarning { "Layout load failed: mode=$keyboardMode, role=modifier, error=${it.javaClass.simpleName}" }
-        }.getOrNull()
+        val modifierLayout = modifierLayoutResult.layoutOrWarn("modifier")
         val extensionLayoutResult = loadLayoutAsync(extension, allowNullLTN = true, snapshot = snapshot).await()
-        val extensionLayout = extensionLayoutResult.onFailure {
-            flogWarning { "Layout load failed: mode=$keyboardMode, role=extension, error=${it.javaClass.simpleName}" }
-        }.getOrNull()
+        val extensionLayout = extensionLayoutResult.layoutOrWarn("extension")
 
         debugLayoutComputationResultFlow.value = DebugLayoutComputationResult(
             main = mainLayoutResult,
@@ -228,7 +194,7 @@ class LayoutManager(context: Context) {
                 val merged = arrayListOf<TextKey>()
                 for (modKey in modifierLayout.arrangement.firstOrNull().orEmpty()) {
                     if (modKey is TextKeyData && modKey.code == 0) {
-                        merged.addAll(row.map { TextKey(it) })
+                        row.mapTo(merged, ::TextKey)
                     } else {
                         merged.add(TextKey(modKey))
                     }
@@ -244,25 +210,16 @@ class LayoutManager(context: Context) {
             }
         }
 
-        // Add hints to keys
         if (keyboardMode == KeyboardMode.CHARACTERS && computedArrangement.isNotEmpty()) {
-            val symbolsComputedArrangement = computeKeyboardAsync(KeyboardMode.SYMBOLS, subtype, snapshot).await().arrangement
-            // number row hint always happens on first row
-            if (prefs.keyboard.hintedNumberRowEnabled.get() && symbolsComputedArrangement.isNotEmpty()) {
-                val row = computedArrangement[0]
-                val symbolRow = symbolsComputedArrangement[0]
-                addRowHints(row, symbolRow, KeyType.NUMERIC)
+            val symbols = computeKeyboardAsync(KeyboardMode.SYMBOLS, subtype, snapshot).await().arrangement
+            // Number hints align at the top; other symbols align at the bottom.
+            if (prefs.keyboard.hintedNumberRowEnabled.get() && symbols.isNotEmpty()) {
+                addRowHints(computedArrangement.first(), symbols.first(), KeyType.NUMERIC)
             }
-            // all other symbols are added bottom-aligned
-            val rOffset = computedArrangement.size - symbolsComputedArrangement.size
-            for ((r, row) in computedArrangement.withIndex()) {
-                if (r < rOffset) {
-                    continue
-                }
-                val symbolRow = symbolsComputedArrangement.getOrNull(r - rOffset)
-                if (symbolRow != null) {
-                    addRowHints(row, symbolRow, KeyType.CHARACTER)
-                }
+            val offset = computedArrangement.size - symbols.size
+            for ((index, row) in computedArrangement.withIndex()) {
+                val symbolRow = symbols.getOrNull(index - offset) ?: continue
+                addRowHints(row, symbolRow, KeyType.CHARACTER)
             }
         }
 
@@ -279,22 +236,13 @@ class LayoutManager(context: Context) {
     }
 
     private fun addRowHints(main: Array<TextKey>, hint: Array<TextKey>, hintType: KeyType) {
-        for ((k,key) in main.withIndex()) {
-            val hintKey = hint.getOrNull(k)?.data?.compute(DefaultComputingEvaluator)
-            if (hintKey?.type != hintType) {
-                continue
-            }
-
+        for (index in 0 until minOf(main.size, hint.size)) {
+            val hintKey = hint[index].data.compute(DefaultComputingEvaluator)
+            if (hintKey?.type != hintType) continue
             when (hintType) {
-                KeyType.CHARACTER -> {
-                    key.computedSymbolHint = hintKey
-                }
-                KeyType.NUMERIC -> {
-                    key.computedNumberHint = hintKey
-                }
-                else -> {
-                    // do nothing
-                }
+                KeyType.CHARACTER -> main[index].computedSymbolHint = hintKey
+                KeyType.NUMERIC -> main[index].computedNumberHint = hintKey
+                else -> Unit
             }
         }
     }

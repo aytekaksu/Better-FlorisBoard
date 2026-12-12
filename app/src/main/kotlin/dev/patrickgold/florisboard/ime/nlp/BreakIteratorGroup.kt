@@ -30,52 +30,34 @@ class BreakIteratorGroup {
     }
 
     fun measureUChars(text: String, numUnicodeChars: Int, locale: FlorisLocale = FlorisLocale.default()): Int =
-        character(locale) {
-            it.setText(text)
-            val start = it.first()
-            var end: Int
-            var n = 0
-            do {
-                end = it.next()
-            } while (end != BreakIterator.DONE && ++n < numUnicodeChars)
-            (if (end == BreakIterator.DONE) text.length else end) - start
-        }.coerceIn(0, text.length)
+        measure(text, numUnicodeChars, fromEnd = false, words = false, locale)
 
     fun measureLastUChars(text: String, numUnicodeChars: Int, locale: FlorisLocale = FlorisLocale.default()): Int =
-        character(locale) {
-            it.setText(text)
-            val end = it.last()
-            var start: Int
-            var n = 0
-            do {
-                start = it.previous()
-            } while (start != BreakIterator.DONE && ++n < numUnicodeChars)
-            end - (if (start == BreakIterator.DONE) 0 else start)
-        }.coerceIn(0, text.length)
+        measure(text, numUnicodeChars, fromEnd = true, words = false, locale)
 
-    fun measureUWords(text: String, numUnicodeWords: Int, locale: FlorisLocale = FlorisLocale.default()): Int =
-        word(locale) {
-            it.setText(text)
-            val start = it.first()
-            var end: Int
-            var n = 0
-            do {
-                end = it.next()
-                if (it.ruleStatus != BreakIterator.WORD_NONE) n++
-            } while (end != BreakIterator.DONE && n < numUnicodeWords)
-            (if (end == BreakIterator.DONE) text.length else end) - start
-        }.coerceIn(0, text.length)
+    internal fun measure(text: String, count: Int, fromEnd: Boolean, words: Boolean, locale: FlorisLocale): Int {
+        val action: (BreakIterator) -> Int = { it.measure(text, count, fromEnd, words) }
+        return if (words) word(locale, action) else character(locale, action)
+    }
 
-    fun measureLastUWords(text: String, numUnicodeWords: Int, locale: FlorisLocale = FlorisLocale.default()): Int =
-        word(locale) {
-            it.setText(text)
-            val end = it.last()
-            var start: Int
-            var n = 0
-            do {
-                if (it.ruleStatus != BreakIterator.WORD_NONE) n++
-                start = it.previous()
-            } while (start != BreakIterator.DONE && n < numUnicodeWords)
-            end - (if (start == BreakIterator.DONE) 0 else start)
-        }.coerceIn(0, text.length)
+    private fun BreakIterator.measure(text: String, count: Int, fromEnd: Boolean, words: Boolean): Int {
+        setText(text)
+        val start = if (fromEnd) last() else first()
+        var boundary: Int
+        var seen = 0
+        do {
+            // ICU describes the segment ending at the current boundary.
+            if (fromEnd && words && ruleStatus != BreakIterator.WORD_NONE) seen++
+            boundary = if (fromEnd) previous() else next()
+            if (!words || (!fromEnd && ruleStatus != BreakIterator.WORD_NONE)) seen++
+        } while (boundary != BreakIterator.DONE && seen < count)
+        val end = if (boundary != BreakIterator.DONE) {
+            boundary
+        } else if (fromEnd) {
+            0
+        } else {
+            text.length
+        }
+        return (if (fromEnd) start - end else end - start).coerceIn(0, text.length)
+    }
 }

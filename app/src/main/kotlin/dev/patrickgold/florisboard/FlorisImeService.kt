@@ -108,10 +108,7 @@ class FlorisImeService : LifecycleInputMethodService(), KeyboardImeActions {
             return InputMethodUtils.showImePicker(ims)
         }
 
-        fun windowControllerOrNull(): ImeWindowController? {
-            val ims = FlorisImeServiceReference.get() ?: return null
-            return ims.windowController
-        }
+        fun windowControllerOrNull(): ImeWindowController? = FlorisImeServiceReference.get()?.windowController
 
         /** Returns the Compose root for screen-coordinate integration tests. */
         fun currentImeRootViewOrNull(): View? = FlorisImeServiceReference.get()?.imeRootView
@@ -141,48 +138,29 @@ class FlorisImeService : LifecycleInputMethodService(), KeyboardImeActions {
         }
     }
 
-    /**
-     * Requests the previous IME, using this IME's window token on Android 26/27.
-     * Returns platform-reported success (false if unavailable); tries the picker on exceptions.
-     */
-    override fun switchToPrevInputMethod(): Boolean {
-        val imm = systemServiceOrNull(InputMethodManager::class)
-        try {
-            if (AndroidVersion.ATLEAST_API28_P) {
-                return switchToPreviousInputMethod()
-            } else {
-                window.window?.let { window ->
-                    @Suppress("DEPRECATION")
-                    return imm?.switchToLastInputMethod(window.attributes.token) == true
-                }
-            }
-        } catch (e: Exception) {
-            flogError { "Unable to switch to the previous IME" }
-            imm?.showInputMethodPicker()
-        }
-        return false
-    }
+    override fun switchToPrevInputMethod(): Boolean = switchToAdjacentInputMethod(previous = true)
 
-    /**
-     * Requests the next IME, using this IME's window token on Android 26/27.
-     * Returns platform-reported success (false if unavailable); tries the picker on exceptions.
-     */
-    override fun switchToNextInputMethod(): Boolean {
+    override fun switchToNextInputMethod(): Boolean = switchToAdjacentInputMethod(previous = false)
+
+    // Android 26/27 need the window token. Try the picker only if a switch throws.
+    @Suppress("DEPRECATION")
+    private fun switchToAdjacentInputMethod(previous: Boolean): Boolean {
         val imm = systemServiceOrNull(InputMethodManager::class)
-        try {
+        return try {
             if (AndroidVersion.ATLEAST_API28_P) {
-                return switchToNextInputMethod(false)
+                if (previous) switchToPreviousInputMethod() else switchToNextInputMethod(false)
             } else {
-                window.window?.let { window ->
-                    @Suppress("DEPRECATION")
-                    return imm?.switchToNextInputMethod(window.attributes.token, false) == true
-                }
+                val oldWindow = window.window ?: return false
+                val manager = imm ?: return false
+                val token = oldWindow.attributes.token
+                if (previous) manager.switchToLastInputMethod(token) else manager.switchToNextInputMethod(token, false)
             }
-        } catch (e: Exception) {
-            flogError { "Unable to switch to the next IME" }
+        } catch (_: Exception) {
+            val direction = if (previous) "previous" else "next"
+            flogError { "Unable to switch to the $direction IME" }
             imm?.showInputMethodPicker()
+            false
         }
-        return false
     }
 
     /**
@@ -194,12 +172,11 @@ class FlorisImeService : LifecycleInputMethodService(), KeyboardImeActions {
         val list: List<InputMethodInfo> = imm.enabledInputMethodList
         for (el in list) {
             for (i in 0 until el.subtypeCount) {
-                // Check if the subtype is a voice input method.
-                // We need to hardcode 'voice' here because the SUBTYPE_MODE_VOICE constant is private.
-                // https://cs.android.com/android/platform/superproject/+/android-latest-release:frameworks/base/core/java/android/view/inputmethod/InputMethodManager.java;drc=2b278ab3ac73bb5596327aac1298df85cd94e454;l=309
-                if (el.getSubtypeAt(i).mode != "voice") continue
+                val subtype = el.getSubtypeAt(i)
+                // Android's constant for this subtype mode is private.
+                if (subtype.mode != "voice") continue
                 if (AndroidVersion.ATLEAST_API28_P) {
-                    switchInputMethod(el.id, el.getSubtypeAt(i))
+                    switchInputMethod(el.id, subtype)
                     return true
                 } else {
                     window.window?.let { window ->
@@ -325,10 +302,14 @@ class FlorisImeService : LifecycleInputMethodService(), KeyboardImeActions {
         themeManager.configurationChangeCounter.update { it + 1 }
     }
 
-    override fun onDestroy() {
+    private fun finishKeyboardInteraction() {
         glideTypingManager.cancelPendingInput()
         autocorrectPluginManager.hideKeyboardPluginUi()
         nlpManager.finishAutocorrectSession()
+    }
+
+    override fun onDestroy() {
+        finishKeyboardInteraction()
         super.onDestroy()
         unregisterReceiver(wallpaperChangeReceiver)
         imeRootView = null
@@ -388,17 +369,13 @@ class FlorisImeService : LifecycleInputMethodService(), KeyboardImeActions {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         flogInfo { "finishing=$finishingInput" }
-        glideTypingManager.cancelPendingInput()
-        autocorrectPluginManager.hideKeyboardPluginUi()
-        nlpManager.finishAutocorrectSession()
+        finishKeyboardInteraction()
         super.onFinishInputView(finishingInput)
         editorInstance.handleFinishInputView()
     }
 
     override fun onFinishInput() {
-        glideTypingManager.cancelPendingInput()
-        autocorrectPluginManager.hideKeyboardPluginUi()
-        nlpManager.finishAutocorrectSession()
+        finishKeyboardInteraction()
         super.onFinishInput()
         editorInstance.handleFinishInput()
         NlpInlineAutofill.clearInlineSuggestions()

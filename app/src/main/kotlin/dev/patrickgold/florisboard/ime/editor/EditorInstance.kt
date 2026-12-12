@@ -173,6 +173,11 @@ class EditorInstance(
         if (it) updateLastCommitPosition() else phantomSpace.setInactive()
     }
 
+    private fun clearSpacing(candidateToRetain: SuggestionCandidate? = null) {
+        autoSpace.setInactive()
+        phantomSpace.setInactive(candidateToRetain)
+    }
+
     public override fun reevaluateInputShiftState() {
         if (activeState.inputShiftState != InputShiftState.CAPS_LOCK && !isShiftPressed()) {
             activeState.inputShiftState = automaticShiftState(
@@ -257,8 +262,7 @@ class EditorInstance(
      * the connection's response, or false if no connection is available.
      */
     fun setSelection(start: Int, end: Int): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         val selection = EditorRange.normalized(start, end)
         return super.setSelection(selection)
     }
@@ -371,9 +375,7 @@ class EditorInstance(
      */
     override fun commitText(text: String): Boolean {
         val isPhantomSpaceActive = phantomSpace.determine(text)
-        val candidateForRevert = phantomSpace.candidateForRevert.takeIf { text == SPACE }
-        autoSpace.setInactive()
-        phantomSpace.setInactive(candidateForRevert)
+        clearSpacing(phantomSpace.candidateForRevert.takeIf { text == SPACE })
         val committedText = if (isPhantomSpaceActive) "$SPACE$text" else text
         val committed = super.commitText(committedText)
         if (!committed) {
@@ -429,13 +431,7 @@ class EditorInstance(
             phantomSpace.setActive(showComposingRegion = false)
             super.finalizeComposingText(text)
         } else {
-            val isPhantomSpaceActive = phantomSpace.determine(text)
-            phantomSpace.setActive(showComposingRegion = false)
-            (if (isPhantomSpaceActive) {
-                super.commitText("$SPACE$text")
-            } else {
-                super.commitText(text)
-            }).finishCommitAttempt()
+            commitWithPhantomSpacing(text, showComposingRegion = false)
         }
         if (!committed) phantomSpace.setInactive()
         return committed.asEditorEditResult()
@@ -471,13 +467,17 @@ class EditorInstance(
      */
     fun commitGesture(text: String): Boolean {
         if (text.isEmpty() || activeInfo.isRawInputEditor) return false
-        val isPhantomSpaceActive = phantomSpace.determine(text, forceActive = true)
-        phantomSpace.setActive(showComposingRegion = true)
-        return (if (isPhantomSpaceActive) {
-            super.commitText("$SPACE$text")
-        } else {
-            super.commitText(text)
-        }).finishCommitAttempt()
+        return commitWithPhantomSpacing(text, showComposingRegion = true, forceSpacing = true)
+    }
+
+    private fun commitWithPhantomSpacing(
+        text: String,
+        showComposingRegion: Boolean,
+        forceSpacing: Boolean = false,
+    ): Boolean {
+        val insertSpace = phantomSpace.determine(text, forceActive = forceSpacing)
+        phantomSpace.setActive(showComposingRegion)
+        return super.commitText(if (insertSpace) "$SPACE$text" else text).finishCommitAttempt()
     }
 
     /**
@@ -574,14 +574,12 @@ class EditorInstance(
         scope: OperationScope,
         content: EditorContent,
     ): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         return if (content.selection.isSelectionMode) commitText("") else deleteAroundCursor(unit, scope, n = 1)
     }
 
     fun setSelectionSurrounding(n: Int, unit: OperationUnit, scope: OperationScope): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         val content = activeContent
         val selection = content.selection
         val safeEditorBounds = content.safeEditorBounds
@@ -594,14 +592,7 @@ class EditorInstance(
         } else {
             content.text.substring(content.localSelection.start)
         }
-        val length = when (unit) {
-            OperationUnit.CHARACTERS ->
-                if (beforeCursor) breakIterators.measureLastUChars(textToAnalyze, n)
-                else breakIterators.measureUChars(textToAnalyze, n)
-            OperationUnit.WORDS ->
-                if (beforeCursor) breakIterators.measureLastUWords(textToAnalyze, n)
-                else breakIterators.measureUWords(textToAnalyze, n)
-        }
+        val length = measureAroundCursor(textToAnalyze, n, unit, beforeCursor)
         return if (beforeCursor) {
             setSelection((anchor - length).coerceAtLeast(safeEditorBounds.start), anchor)
         } else {
@@ -617,8 +608,7 @@ class EditorInstance(
 
     /** Copies the current selection before changing the editor selection. */
     private fun copySelectionToClipboard(action: String, addPlaintext: (String) -> Unit) {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         val text = activeContent.selectedText.ifBlank { currentInputConnection()?.getSelectedText(0) }
         if (text != null) {
             addPlaintext(text.toString())
@@ -638,8 +628,7 @@ class EditorInstance(
 
     /** Pastes text with its commit result, or reports media handoff; missing items return false. */
     fun performClipboardPaste(item: ClipboardItem?, pasteMedia: (ClipboardItem) -> Unit): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         if (item == null) return false
         if (item.type != ItemType.TEXT) {
             pasteMedia(item)
@@ -654,8 +643,7 @@ class EditorInstance(
 
     /** Selects all through the editor menu, or Ctrl+A for raw editors. */
     fun performClipboardSelectAll(): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         val ic = currentInputConnection() ?: return false
         ic.finishComposingText()
         return if (activeInfo.isRawInputEditor) {
@@ -667,8 +655,7 @@ class EditorInstance(
 
     /** Sends Enter to raw editors, or commits a newline to rich editors. */
     fun performEnter(): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         return if (activeInfo.isRawInputEditor) {
             sendDownUpKeyEvent(KeyEvent.KEYCODE_ENTER)
         } else {
@@ -686,30 +673,23 @@ class EditorInstance(
 
     /** Performs the requested editor action; returns false when no connection is active. */
     fun performEnterAction(action: ImeOptions.Action): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         val ic = currentInputConnection() ?: return false
         return ic.performEditorAction(action.toInt())
     }
 
-    /** Sends Ctrl+Z after clearing automatic and phantom spacing. */
-    fun performUndo(): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
-        return sendDownUpKeyEvent(KeyEvent.KEYCODE_Z, meta(ctrl = true))
-    }
+    fun performUndo(): Boolean = sendUndoShortcut(redo = false)
 
-    /** Sends Ctrl+Shift+Z after clearing automatic and phantom spacing. */
-    fun performRedo(): Boolean {
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
-        return sendDownUpKeyEvent(KeyEvent.KEYCODE_Z, meta(ctrl = true, shift = true))
+    fun performRedo(): Boolean = sendUndoShortcut(redo = true)
+
+    private fun sendUndoShortcut(redo: Boolean): Boolean {
+        clearSpacing()
+        return sendDownUpKeyEvent(KeyEvent.KEYCODE_Z, meta(ctrl = true, shift = redo))
     }
 
     override fun reset() {
         super.reset()
-        autoSpace.setInactive()
-        phantomSpace.setInactive()
+        clearSpacing()
         massSelection.reset()
     }
 

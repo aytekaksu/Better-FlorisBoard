@@ -50,46 +50,20 @@ class StatisticalGlideTypingClassifier(context: Context) {
             ::pruner.isInitialized
     private val prunerCache = LruCache<PrunerCacheKey, Pruner>(PRUNER_CACHE_SIZE)
 
-    /**
-     * The minimum distance between points to be added to a gesture.
-     */
+    /** Squared minimum distance between recorded points. */
     private var distanceThresholdSquared = 0
 
     companion object {
-        /**
-         * Describes the allowed length variance in a gesture. If a gesture is too long or too short, it is immediately
-         * discarded to save cycles.
-         */
+        /** Maximum difference from an ideal path length, in key radii. */
         private const val PRUNING_LENGTH_THRESHOLD = 8.42
+        private const val SAMPLING_POINTS = 200
 
-        /**
-         * describes the number of points to sample a gesture at, i.e the resolution.
-         */
-        private const val SAMPLING_POINTS: Int = 200
-
-        /**
-         * Standard deviation of the distribution of distances between the shapes of two gestures
-         * representing the same word. It's expressed for normalized gestures and is therefore
-         * independent of the keyboard or key size.
-         */
+        // Shape distances are normalized. Location distances scale with the key radius.
         private const val SHAPE_STD = 22.08f
-
-        /**
-         * Standard deviation of the distribution of distances between the locations of two gestures
-         * representing the same word. It's expressed as a factor of key radius as it's applied to
-         * un-normalized gestures and is therefore dependent on the size of the keys/keyboard.
-         */
         private const val LOCATION_STD = 0.5109f
 
-        /**
-         * This is a very small cache that caches suggestions, so that they aren't recalculated e.g when releasing
-         * a pointer when the suggestions were already calculated. Avoids a lot of micro pauses.
-         */
+        // A release can reuse the last preview if the path hasn't changed.
         private const val SUGGESTION_CACHE_SIZE = 5
-
-        /**
-         * For multiple subtypes, the pruner is cached.
-         */
         private const val PRUNER_CACHE_SIZE = 5
         private const val MAX_WORD_TOKENIZATIONS = 32
 
@@ -122,7 +96,10 @@ class StatisticalGlideTypingClassifier(context: Context) {
         private val directTokens: Map<Int, List<OutputToken>>,
         private val aliasTokens: Map<Int, List<OutputToken>>,
     ) {
-        private data class OutputToken(val text: String, val key: GlideTypingKey)
+        private data class OutputToken(val text: String, val key: GlideTypingKey) {
+            val firstCodePoint = text.codePointAt(0)
+            val isSingle = text.length == Character.charCount(firstCodePoint)
+        }
 
         fun keyForCodePoint(codePoint: Int): GlideTypingKey? {
             directByCharacter[codePoint]?.let { return it }
@@ -148,20 +125,10 @@ class StatisticalGlideTypingClassifier(context: Context) {
 
                 val codePoint = text.codePointAt(index)
                 val nextIndex = index + Character.charCount(codePoint)
-                val directMatches = directTokens[codePoint]
-                    .orEmpty()
-                    .filter { text.startsWith(it.text, index) }
-                val matches = buildList {
-                    addAll(directMatches)
-                    addAll(
-                        aliasTokens[codePoint]
-                            .orEmpty()
-                            .filter {
-                                it.text.codePointCount(0, it.text.length) > 1 &&
-                                    text.startsWith(it.text, index)
-                            },
-                    )
-                    val hasExactDirectKey = directMatches.any { it.text.length == nextIndex - index }
+                val matches = buildList<OutputToken> {
+                    directTokens[codePoint]?.filterTo(this) { text.startsWith(it.text, index) }
+                    val hasExactDirectKey = any { it.text.length == nextIndex - index }
+                    aliasTokens[codePoint]?.filterTo(this) { text.startsWith(it.text, index) }
                     if (!hasExactDirectKey) {
                         keyForCodePoint(codePoint)?.let { key ->
                             add(OutputToken(text.substring(index, nextIndex), key))
@@ -211,15 +178,6 @@ class StatisticalGlideTypingClassifier(context: Context) {
                     val output = geometryWord(key.output)
                     output.takeIf(String::isNotEmpty)?.let { OutputToken(it, key) }
                 }
-                directTokens.forEach { token ->
-                    if (
-                        token.text.codePointCount(0, token.text.length) == 1 &&
-                        directByCharacter.indexOfKey(token.text.codePointAt(0)) < 0
-                    ) {
-                        directByCharacter[token.text.codePointAt(0)] = token.key
-                    }
-                }
-
                 val directOutputs = directTokens.mapTo(hashSetOf(), OutputToken::text)
                 val localeAliasClaims = linkedMapOf<String, GlideTypingKey?>()
                 val fallbackAliasClaims = linkedMapOf<String, GlideTypingKey?>()
@@ -232,44 +190,39 @@ class StatisticalGlideTypingClassifier(context: Context) {
                     }
                 }
                 directTokens.forEach { token ->
-                    sequenceOf(
-                        token.text.lowercase(subtype.primaryLocale),
-                        token.text.uppercase(subtype.primaryLocale),
-                    ).forEach { alias ->
-                        claim(localeAliasClaims, geometryWord(alias), token.key)
-                    }
-                    if (token.text.codePointCount(0, token.text.length) == 1) {
-                        codePointCaseAndBaseVariants(token.text.codePointAt(0)).forEach { variant ->
-                            claim(
-                                fallbackAliasClaims,
-                                String(Character.toChars(variant)),
-                                token.key,
-                            )
+                    val locale = subtype.primaryLocale
+                    claim(localeAliasClaims, geometryWord(token.text.lowercase(locale)), token.key)
+                    claim(localeAliasClaims, geometryWord(token.text.uppercase(locale)), token.key)
+                    if (token.isSingle) {
+                        if (directByCharacter.indexOfKey(token.firstCodePoint) < 0) {
+                            directByCharacter[token.firstCodePoint] = token.key
+                        }
+                        codePointCaseAndBaseVariants(token.firstCodePoint).forEach { variant ->
+                            claim(fallbackAliasClaims, String(Character.toChars(variant)), token.key)
                         }
                     }
                 }
-                val aliasClaims = fallbackAliasClaims
-                    .filterKeys { it !in localeAliasClaims }
-                    .toMutableMap()
-                    .apply { putAll(localeAliasClaims) }
+                // Locale claims take precedence, even when two keys made the same claim ambiguous.
+                fallbackAliasClaims.keys.removeAll(localeAliasClaims.keys)
+                fallbackAliasClaims.putAll(localeAliasClaims)
 
                 val aliasesByCharacter = SparseArrayCompat<GlideTypingKey>()
-                val aliasTokens = aliasClaims.mapNotNull { (text, key) ->
-                    key?.let { OutputToken(text, it) }
-                }
-                aliasTokens.forEach { token ->
-                    if (token.text.codePointCount(0, token.text.length) == 1) {
-                        aliasesByCharacter[token.text.codePointAt(0)] = token.key
-                    }
+                // Single characters use keyForCodePoint. Only longer aliases need prefix matching.
+                val aliasTokens = fallbackAliasClaims.mapNotNull { (text, key) ->
+                    if (key == null) return@mapNotNull null
+                    val token = OutputToken(text, key)
+                    if (!token.isSingle) return@mapNotNull token
+                    aliasesByCharacter[token.firstCodePoint] = key
+                    null
                 }
                 val tokenOrder = compareByDescending<OutputToken> { it.text.length }.thenBy { it.key.id }
+                fun index(tokens: List<OutputToken>) = tokens.groupBy { it.firstCodePoint }
+                    .mapValues { (_, group) -> group.sortedWith(tokenOrder) }
                 return KeyIndex(
                     directByCharacter = directByCharacter,
                     aliasesByCharacter = aliasesByCharacter,
-                    directTokens = directTokens.groupBy { it.text.codePointAt(0) }
-                        .mapValues { (_, tokens) -> tokens.sortedWith(tokenOrder) },
-                    aliasTokens = aliasTokens.groupBy { it.text.codePointAt(0) }
-                        .mapValues { (_, tokens) -> tokens.sortedWith(tokenOrder) },
+                    directTokens = index(directTokens),
+                    aliasTokens = index(aliasTokens),
                 )
             }
         }
