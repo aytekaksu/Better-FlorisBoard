@@ -721,101 +721,73 @@ internal object ClipboardRestorePayload {
         private var completedDisplayNameKey = false
         private var displayNameValuePending = false
 
-        fun accept(char: Char): Boolean {
-            if (!inString) {
-                when {
-                    char == '"' -> {
-                        inString = true
-                        decodedChars = 0
-                        primitiveChars = 0
-                        currentStringLimit = if (displayNameValuePending) {
-                            ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH
-                        } else {
-                            maxChars
-                        }
-                        displayNameValuePending = false
-                        displayNameKeyMatch = true
-                    }
-                    char.isWhitespace() -> {
-                        primitiveChars = 0
-                    }
-                    completedDisplayNameKey && char == ':' -> {
-                        completedDisplayNameKey = false
-                        displayNameValuePending = true
-                        primitiveChars = 0
-                    }
-                    char in JSON_STRUCTURAL_CHARS -> {
-                        completedDisplayNameKey = false
-                        displayNameValuePending = false
-                        primitiveChars = 0
-                    }
-                    else -> {
-                        completedDisplayNameKey = false
-                        displayNameValuePending = false
-                        primitiveChars++
-                        if (primitiveChars > MAX_JSON_PRIMITIVE_CHARS) return false
-                    }
-                }
-                return true
+        fun accept(char: Char): Boolean = when {
+            !inString -> acceptOutsideString(char)
+            unicodeDigitsRemaining > 0 -> acceptUnicodeDigit(char)
+            escaped -> acceptEscape(char)
+            char == '\\' -> {
+                escaped = true
+                true
             }
-            if (unicodeDigitsRemaining > 0) {
-                val digit = char.digitToIntOrNull(16)
-                if (digit == null) {
-                    displayNameKeyMatch = false
+            char == '"' -> {
+                inString = false
+                completedDisplayNameKey = displayNameKeyMatch && decodedChars == DISPLAY_NAME_FIELD.length
+                true
+            }
+            else -> acceptDecodedChar(char)
+        }
+
+        private fun acceptOutsideString(char: Char): Boolean {
+            if (char == '"') {
+                inString = true
+                decodedChars = 0
+                currentStringLimit = if (displayNameValuePending) {
+                    ClipboardFileStorage.MAX_DISPLAY_NAME_LENGTH
                 } else {
-                    unicodeValue = (unicodeValue shl 4) or digit
+                    maxChars
                 }
-                unicodeDigitsRemaining--
-                if (unicodeDigitsRemaining == 0) {
-                    escaped = false
-                    return acceptDecodedChar(unicodeValue.toChar())
+                displayNameValuePending = false
+                displayNameKeyMatch = true
+            } else if (!char.isWhitespace()) {
+                displayNameValuePending = completedDisplayNameKey && char == ':'
+                completedDisplayNameKey = false
+                if (char !in JSON_STRUCTURAL_CHARS) {
+                    primitiveChars++
+                    return primitiveChars <= MAX_JSON_PRIMITIVE_CHARS
                 }
+            }
+            primitiveChars = 0
+            return true
+        }
+
+        private fun acceptEscape(char: Char): Boolean {
+            if (char == 'u') {
+                unicodeDigitsRemaining = 4
+                unicodeValue = 0
                 return true
             }
-            if (escaped) {
-                if (char == 'u') {
-                    unicodeDigitsRemaining = 4
-                    unicodeValue = 0
-                } else {
-                    escaped = false
-                    return acceptDecodedChar(
-                        when (char) {
-                            '"', '\\', '/' -> char
-                            'b' -> '\b'
-                            'f' -> '\u000c'
-                            'n' -> '\n'
-                            'r' -> '\r'
-                            't' -> '\t'
-                            else -> {
-                                displayNameKeyMatch = false
-                                char
-                            }
-                        },
-                    )
-                }
-                return true
+            escaped = false
+            // A short JSON escape counts as one character but cannot spell a letter in "displayName".
+            displayNameKeyMatch = false
+            return acceptDecodedChar(char)
+        }
+
+        private fun acceptUnicodeDigit(char: Char): Boolean {
+            val digit = char.digitToIntOrNull(16)
+            if (digit == null) {
+                displayNameKeyMatch = false
+            } else {
+                unicodeValue = (unicodeValue shl 4) or digit
             }
-            return when (char) {
-                '\\' -> {
-                    escaped = true
-                    true
-                }
-                '"' -> {
-                    inString = false
-                    completedDisplayNameKey =
-                        displayNameKeyMatch && decodedChars == DISPLAY_NAME_FIELD.length
-                    true
-                }
-                else -> acceptDecodedChar(char)
-            }
+            unicodeDigitsRemaining--
+            if (unicodeDigitsRemaining > 0) return true
+            escaped = false
+            return acceptDecodedChar(unicodeValue.toChar())
         }
 
         private fun acceptDecodedChar(char: Char): Boolean {
-            if (decodedChars >= DISPLAY_NAME_FIELD.length ||
-                char != DISPLAY_NAME_FIELD[decodedChars]
-            ) {
-                displayNameKeyMatch = false
-            }
+            displayNameKeyMatch = displayNameKeyMatch &&
+                decodedChars < DISPLAY_NAME_FIELD.length && DISPLAY_NAME_FIELD[decodedChars] == char
             decodedChars++
             return decodedChars <= currentStringLimit
         }

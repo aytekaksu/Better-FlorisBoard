@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app.settings.advanced
 
+import dev.patrickgold.florisboard.lib.io.zipCheckedAdd
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -173,7 +174,8 @@ private class StageOperation(
     private val budget: RestoreStagingBudget,
 ) {
     private val operationContext = scope.coroutineContext
-    private val activeCopy = AtomicReference<ActiveCopyResources?>()
+    private val activeCopy = AtomicReference<Closeable?>()
+    private var copyBuffer: ByteArray? = null
     private var stagedBytes = 0L
 
     suspend fun run(
@@ -184,7 +186,7 @@ private class StageOperation(
             try {
                 awaitCancellation()
             } finally {
-                closeQuietly(activeCopy.getAndSet(null))
+                activeCopy.getAndSet(null).closeBackupResourceQuietly()
             }
         }
         var result: BackupArchiveStagingResult
@@ -202,7 +204,7 @@ private class StageOperation(
             operationContext.ensureActive()
             result = BackupArchiveStagingResult.Invalid(BackupArchiveStagingFailure.IO_FAILURE)
         } finally {
-            closeQuietly(activeCopy.getAndSet(null))
+            activeCopy.getAndSet(null).closeBackupResourceQuietly()
             withContext(NonCancellable) {
                 cancellationWatcher.cancelAndJoin()
                 if (locations.containerOwned && !cleanupLocations()) {
@@ -221,10 +223,7 @@ private class StageOperation(
         val tree = SafeStageTree.create(locations)
         onPartialRootCreated(tree.root)
         operationContext.ensureActive()
-        stageEntries(tree, componentEntries)
-        if (stagedBytes != declaredComponentBytes) {
-            failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
-        }
+        stageEntries(tree, componentEntries, declaredComponentBytes)
 
         val referencedMedia = referencedClipboardMediaEntries(tree.root)
         val declaredMediaBytes = referencedMedia.asSequence().checkedUncompressedBytes()
@@ -232,16 +231,13 @@ private class StageOperation(
         if (declaredMediaBytes > ClipboardRestorePayloadLimits.Default.maxTotalMediaBytes) {
             failClipboardPayload(ClipboardRestorePayloadFailure.LIMIT_EXCEEDED)
         }
-        val declaredStageBytes = checkedAdd(declaredComponentBytes, declaredMediaBytes)
+        val declaredStageBytes = declaredComponentBytes.zipCheckedAdd(declaredMediaBytes)
             ?: failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
         if (declaredStageBytes > budget.maxBytes) {
             failStage(BackupArchiveStagingFailure.PAYLOAD_BUDGET_EXCEEDED)
         }
         enforceRuntimeBudget(declaredMediaBytes)
-        stageEntries(tree, referencedMedia)
-        if (stagedBytes != declaredStageBytes) {
-            failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
-        }
+        stageEntries(tree, referencedMedia, declaredStageBytes)
         tree.verifyComplete(operationContext)
         operationContext.ensureActive()
         publish()
@@ -255,10 +251,10 @@ private class StageOperation(
         )
     }
 
-    private fun stageEntries(tree: SafeStageTree, entries: List<ValidatedArchiveEntry>) {
+    private fun stageEntries(tree: SafeStageTree, entries: List<ValidatedArchiveEntry>, expectedTotal: Long) {
         entries.forEach { entry ->
             operationContext.ensureActive()
-            val staged = session.withEntry(entry) { zipFile, zipEntry ->
+            session.withEntry(entry) { zipFile, zipEntry ->
                 when (entry.kind) {
                     ArchiveEntryKind.FILE -> {
                         val input = readEntry { zipFile.getInputStream(zipEntry) }
@@ -271,17 +267,18 @@ private class StageOperation(
                     ArchiveEntryKind.SPECIAL,
                     -> failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
                 }
-            }
-            if (staged == null) {
-                failStage(BackupArchiveStagingFailure.ENTRY_UNAVAILABLE)
-            }
+            } ?: failStage(BackupArchiveStagingFailure.ENTRY_UNAVAILABLE)
         }
+        if (stagedBytes != expectedTotal) failStage(BackupArchiveStagingFailure.PLAN_INCONSISTENT)
     }
 
     private fun stageFile(tree: SafeStageTree, entry: ValidatedArchiveEntry, input: InputStream) {
         input.use {
             tree.openNewFile(entry.archivePath).use { output ->
-                val resources = ActiveCopyResources(input, output)
+                val resources = Closeable {
+                    input.closeBackupResourceQuietly()
+                    output.closeBackupResourceQuietly()
+                }
                 activeCopy.set(resources)
                 try {
                     operationContext.ensureActive()
@@ -294,7 +291,7 @@ private class StageOperation(
     }
 
     private fun copyExact(input: InputStream, output: FileChannel, entry: ValidatedArchiveEntry) {
-        val bytes = ByteArray(COPY_BUFFER_BYTES)
+        val bytes = copyBuffer ?: ByteArray(COPY_BUFFER_BYTES).also { copyBuffer = it }
         val checksum = CRC32()
         var entryBytes = 0L
         while (true) {
@@ -372,16 +369,8 @@ private class StageOperation(
         if (budget.maxBytes < 0L || budget.requiredFreeBytes < 0L) {
             failStage(BackupArchiveStagingFailure.INVALID_BUDGET)
         }
-        val parentAttributes = try {
-            Files.readAttributes(
-                stagingParent,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: Exception) {
-            failStage(BackupArchiveStagingFailure.UNSAFE_STAGING_ROOT)
-        }
-        if (parentAttributes.isSymbolicLink || !parentAttributes.isDirectory) {
+        val parentAttributes = stagingParent.stagingAttributes()
+        if (parentAttributes == null || parentAttributes.isSymbolicLink || !parentAttributes.isDirectory) {
             failStage(BackupArchiveStagingFailure.UNSAFE_STAGING_ROOT)
         }
         val usableBytes = try {
@@ -401,9 +390,6 @@ private class StageOperation(
     private suspend fun cleanupLocations(): Boolean = withContext(NonCancellable + Dispatchers.IO) {
         deleteTreeNoFollow(locations.container)
     }
-
-    private fun checkedAdd(first: Long, second: Long): Long? =
-        first.takeIf { it >= 0L && second >= 0L && it <= Long.MAX_VALUE - second }?.plus(second)
 
     private fun referencedClipboardMediaEntries(stagedRoot: Path): List<ValidatedArchiveEntry> {
         val selectedTypes = plan.componentsToStage
@@ -461,7 +447,7 @@ private class SafeStageTree private constructor(val root: Path, private val posi
         if (destination.parent != parent || destination in entries) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
-        val channel = try {
+        val channel = createStageEntry(destination) {
             FileChannel.open(
                 destination,
                 setOf<OpenOption>(
@@ -471,10 +457,6 @@ private class SafeStageTree private constructor(val root: Path, private val posi
                 ),
                 *privateAttributes(posix, directory = false),
             )
-        } catch (_: FileAlreadyExistsException) {
-            throw existingPathFailure(destination)
-        } catch (_: Exception) {
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
         }
         entries[destination] = ArchiveEntryKind.FILE
         return channel
@@ -540,24 +522,9 @@ private class SafeStageTree private constructor(val root: Path, private val posi
         if (entries[directory] != ArchiveEntryKind.DIRECTORY) {
             failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
         }
-        val attributes = try {
-            Files.readAttributes(
-                directory,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: Exception) {
-            failStage(BackupArchiveStagingFailure.IO_FAILURE)
-        }
-        when {
-            attributes.isSymbolicLink -> {
-                failStage(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
-            }
-
-            !attributes.isDirectory -> {
-                failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
-            }
-        }
+        val attributes = directory.stagingAttributes() ?: failStage(BackupArchiveStagingFailure.IO_FAILURE)
+        if (attributes.isSymbolicLink) failStage(BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED)
+        if (!attributes.isDirectory) failStage(BackupArchiveStagingFailure.DESTINATION_COLLISION)
     }
 
     companion object {
@@ -574,12 +541,8 @@ private class SafeStageTree private constructor(val root: Path, private val posi
         }
 
         private fun createPrivateDirectory(path: Path, posix: Boolean) {
-            try {
+            createStageEntry(path) {
                 Files.createDirectory(path, *privateAttributes(posix, directory = true))
-            } catch (_: FileAlreadyExistsException) {
-                throw existingPathFailure(path)
-            } catch (_: Exception) {
-                failStage(BackupArchiveStagingFailure.IO_FAILURE)
             }
         }
     }
@@ -603,31 +566,27 @@ private fun failStage(
     payloadFailure: ClipboardRestorePayloadFailure? = null,
 ): Nothing = throw StageFailureException(failure, payloadFailure)
 
-private class ActiveCopyResources(private val input: InputStream, private val output: FileChannel) : Closeable {
-    override fun close() {
-        closeQuietly(input)
-        closeQuietly(output)
-    }
+private fun Path.stagingAttributes(): BasicFileAttributes? = try {
+    Files.readAttributes(this, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+} catch (_: Exception) {
+    null
 }
 
-private fun existingPathFailure(path: Path): StageFailureException {
-    val attributes = try {
-        Files.readAttributes(
-            path,
-            BasicFileAttributes::class.java,
-            LinkOption.NOFOLLOW_LINKS,
-        )
-    } catch (_: Exception) {
-        null
-    }
-    return StageFailureException(
-        if (attributes?.isSymbolicLink == true) {
-            BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED
-        } else {
-            BackupArchiveStagingFailure.DESTINATION_COLLISION
-        },
-    )
+private inline fun <T> createStageEntry(path: Path, create: () -> T): T = try {
+    create()
+} catch (_: FileAlreadyExistsException) {
+    throw existingPathFailure(path)
+} catch (_: Exception) {
+    failStage(BackupArchiveStagingFailure.IO_FAILURE)
 }
+
+private fun existingPathFailure(path: Path): StageFailureException = StageFailureException(
+    if (path.stagingAttributes()?.isSymbolicLink == true) {
+        BackupArchiveStagingFailure.SYMBOLIC_LINK_DETECTED
+    } else {
+        BackupArchiveStagingFailure.DESTINATION_COLLISION
+    },
+)
 
 private fun privateAttributes(posix: Boolean, directory: Boolean): Array<FileAttribute<*>> {
     if (!posix) return emptyArray()
@@ -663,13 +622,5 @@ private fun deleteTreeNoFollow(root: Path): Boolean {
         Files.notExists(root, LinkOption.NOFOLLOW_LINKS)
     } catch (_: Exception) {
         false
-    }
-}
-
-private fun closeQuietly(closeable: Closeable?) {
-    try {
-        closeable?.close()
-    } catch (_: Exception) {
-        // The caller reports the original typed failure or cancellation.
     }
 }

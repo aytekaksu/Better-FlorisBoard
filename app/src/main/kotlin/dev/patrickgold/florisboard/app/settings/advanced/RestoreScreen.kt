@@ -57,7 +57,6 @@ import dev.patrickgold.jetpref.datastore.runtime.ImportStrategy
 import dev.patrickgold.jetpref.datastore.runtime.LoadStrategy
 import dev.patrickgold.jetpref.datastore.runtime.PersistStrategy
 import dev.patrickgold.jetpref.datastore.ui.Preference
-import java.io.File
 import java.nio.file.Path
 import java.text.DateFormat
 import java.util.Date
@@ -109,10 +108,12 @@ private enum class RestoreFlowFailure {
 
 private class RestoreFlowException(val failure: RestoreFlowFailure) : RuntimeException()
 
-private fun Exception.safeRestoreFailureName(): String = when (this) {
-    is RestoreFlowException -> failure.name
-    is RestoreTransactionRollbackException -> RestoreFlowFailure.RESTORE_ROLLBACK_FAILED.name
-    else -> RestoreFlowFailure.INTERNAL_FAILURE.name
+private fun rejectRestore(code: RestoreFlowFailure): Nothing = throw RestoreFlowException(code)
+
+private fun Exception.restoreFailure(): RestoreFlowFailure = when (this) {
+    is RestoreFlowException -> failure
+    is RestoreTransactionRollbackException -> RestoreFlowFailure.RESTORE_ROLLBACK_FAILED
+    else -> RestoreFlowFailure.INTERNAL_FAILURE
 }
 
 internal class RestoreScreenViewModel : ViewModel() {
@@ -181,6 +182,10 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
     var isRestoreBusy by model::isBusy
     navigationIconVisible = !isRestoreBusy
 
+    suspend fun showRestoreFailure(code: RestoreFlowFailure) {
+        context.showLongToast(R.string.backup_and_restore__restore__failure, "error_message" to code.name)
+    }
+
     suspend fun closeRestoreWorkspace(
         workspace: CacheManager.BackupAndRestoreWorkspace? = restoreWorkspace,
         stagedRestore: StagedRestore? = null,
@@ -203,32 +208,22 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
         closeRestoreWorkspace()
         // Keep cleanup ownership if cancellation happens during the dispatcher handoff.
         val pendingWorkspace = AtomicReference<CacheManager.BackupAndRestoreWorkspace?>()
-        var accepted = false
         try {
             val workspace = withContext(Dispatchers.IO) {
                 cacheManager.backupAndRestore.new().also(pendingWorkspace::set)
             }
             val destination = workspace.inputDir.subFile(Restore.BACKUP_ARCHIVE_FILE_NAME)
-            val snapshot = when (
-                val result = BackupArchiveSnapshot.capture(
-                    contentResolver = context.contentResolver,
-                    uri = uri,
-                    workspaceDir = workspace.dir.toPath(),
-                    destination = destination.toPath(),
-                )
-            ) {
-                is ArchiveSnapshotResult.Valid -> result.snapshot
-                is ArchiveSnapshotResult.Invalid -> {
-                    throw RestoreFlowException(RestoreFlowFailure.SNAPSHOT_REJECTED)
-                }
-            }
+            val capture = BackupArchiveSnapshot.capture(
+                contentResolver = context.contentResolver,
+                uri = uri,
+                workspaceDir = workspace.dir.toPath(),
+                destination = destination.toPath(),
+            )
+            if (capture !is ArchiveSnapshotResult.Valid) rejectRestore(RestoreFlowFailure.SNAPSHOT_REJECTED)
             workspace.zipFile = destination
-            val session = when (val result = BackupArchiveSession.open(snapshot)) {
-                is BackupArchiveSessionResult.Valid -> result.session
-                is BackupArchiveSessionResult.Invalid -> {
-                    throw RestoreFlowException(RestoreFlowFailure.ARCHIVE_REJECTED)
-                }
-            }
+            val opened = BackupArchiveSession.open(capture.snapshot)
+            if (opened !is BackupArchiveSessionResult.Valid) rejectRestore(RestoreFlowFailure.ARCHIVE_REJECTED)
+            val session = opened.session
             workspace.replaceRestoreSession(session)
             workspace.metadata = session.archive.metadata
             workspace.restoreWarningId = when {
@@ -241,13 +236,10 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                 else -> null
             }
             restoreFilesSelector.resetForRestore(session.archive.availableComponents)
-            accepted = true
             pendingWorkspace.set(null)
             return workspace
         } finally {
-            if (!accepted) {
-                closeRestoreWorkspace(pendingWorkspace.getAndSet(null))
-            }
+            pendingWorkspace.getAndSet(null)?.let { closeRestoreWorkspace(it) }
         }
     }
 
@@ -264,11 +256,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    val failureClass = error.safeRestoreFailureName()
-                    context.showLongToast(
-                        R.string.backup_and_restore__restore__failure,
-                        "error_message" to failureClass,
-                    )
+                    showRestoreFailure(error.restoreFailure())
                 } finally {
                     isRestoreBusy = false
                 }
@@ -277,7 +265,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
     )
 
     suspend fun performRestore(
-        stagedRoot: File,
+        stagedRoot: Path,
         metadata: BackupArchive.Metadata,
         selection: Set<BackupComponent>,
         strategy: ImportStrategy,
@@ -285,50 +273,39 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
         val shouldReset = strategy == ImportStrategy.Erase
         val preparedClipboard = withContext(Dispatchers.IO) {
             val clipboardTypes = selection.clipboardItemTypes()
-            val clipboardPayload = if (clipboardTypes.isNotEmpty()) {
-                val operationContext = currentCoroutineContext()
-                when (
-                    val result = ClipboardRestorePayload.prepare(
-                        stagedRoot = stagedRoot.toPath(),
-                        sourcePackageName = metadata.packageName,
-                        selectedTypes = clipboardTypes,
-                        checkActive = operationContext::ensureActive,
-                    )
-                ) {
-                    is ClipboardRestorePayloadResult.Valid -> result.payload
-                    is ClipboardRestorePayloadResult.Invalid -> {
-                        throw RestoreFlowException(RestoreFlowFailure.CLIPBOARD_PAYLOAD_REJECTED)
-                    }
-                }
-            } else {
-                null
+            if (clipboardTypes.isEmpty()) return@withContext null
+            val prepared = ClipboardRestorePayload.prepare(
+                stagedRoot = stagedRoot,
+                sourcePackageName = metadata.packageName,
+                selectedTypes = clipboardTypes,
+                checkActive = currentCoroutineContext()::ensureActive,
+            )
+            if (prepared !is ClipboardRestorePayloadResult.Valid) {
+                rejectRestore(RestoreFlowFailure.CLIPBOARD_PAYLOAD_REJECTED)
             }
-            clipboardPayload
+            prepared.payload
         }
 
         suspend fun commitClipboard() {
             val payload = preparedClipboard ?: return
-            when (
-                val result = ClipboardRestoreCommit.commit(
-                    context = context,
-                    clipboardManager = context.clipboardManager().value,
-                    payload = payload,
-                    replaceSelected = shouldReset,
-                )
-            ) {
+            val result = ClipboardRestoreCommit.commit(
+                context = context,
+                clipboardManager = context.clipboardManager().value,
+                payload = payload,
+                replaceSelected = shouldReset,
+            )
+            when (result) {
                 ClipboardRestoreCommitResult.Committed -> Unit
-                is ClipboardRestoreCommitResult.Failed -> {
-                    val failure = if (result.failure == ClipboardRestoreCommitFailure.MEDIA_CLEANUP_FAILED) {
+                is ClipboardRestoreCommitResult.Failed -> rejectRestore(
+                    if (result.failure == ClipboardRestoreCommitFailure.MEDIA_CLEANUP_FAILED) {
                         RestoreFlowFailure.CLIPBOARD_ROLLBACK_FAILED
                     } else {
                         RestoreFlowFailure.CLIPBOARD_COMMIT_FAILED
-                    }
-                    throw RestoreFlowException(failure)
-                }
+                    },
+                )
             }
         }
 
-        val preferenceSource = stagedRoot.toPath().resolve(BackupComponent.PREFERENCES.archivePath)
         val preferenceTransaction = if (BackupComponent.PREFERENCES in selection) {
             suspend fun replacePreferences(source: Path) {
                 FlorisPreferenceStore.import(
@@ -338,7 +315,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
             }
 
             RestorePreferenceTransaction(
-                stagedSource = preferenceSource,
+                stagedSource = stagedRoot.resolve(BackupComponent.PREFERENCES.archivePath),
                 snapshot = { destination ->
                     FlorisPreferenceStore.export(
                         FileBasedStorage(destination.toFile().path),
@@ -364,7 +341,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
         val directoryTransactions = BackupComponent.extensionDirectories.mapNotNull { (component, livePath) ->
             if (component !in selection) return@mapNotNull null
             RestoreDirectoryTransaction(
-                stagedSource = stagedRoot.toPath().resolve(component.archivePath),
+                stagedSource = stagedRoot.resolve(component.archivePath),
                 liveTarget = liveFilesRoot.resolve(livePath),
             )
         }
@@ -375,16 +352,16 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
             } else {
                 suspend fun executeRestore() {
                     RestoreTransaction.execute(
-                        scratchParent = requireNotNull(stagedRoot.toPath().parent),
+                        scratchParent = requireNotNull(stagedRoot.parent),
                         eraseExisting = shouldReset,
                         preferences = preferenceTransaction,
                         directories = directoryTransactions,
-                        finalCommit = { commitClipboard() },
+                        finalCommit = ::commitClipboard,
                     )
                 }
                 if (preferenceTransaction == null) executeRestore()
                 else QuickActionArrangementSave.withReplacement(
-                    flushPending = strategy != ImportStrategy.Erase,
+                    flushPending = !shouldReset,
                     invalidateOnFailure = { it is RestoreTransactionRollbackException },
                 ) { executeRestore() }
             }
@@ -417,56 +394,32 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                     }
                     restoreScope.launch {
                         var stagedRestore: StagedRestore? = null
-                        var restoreSucceeded = false
                         try {
                             val session = workspace?.restoreSession
-                                ?: throw RestoreFlowException(RestoreFlowFailure.ARCHIVE_REJECTED)
-                            val plan = when (
-                                val result = session.createPlan(selection)
-                            ) {
-                                is RestorePlanResult.Valid -> result.plan
-                                is RestorePlanResult.Invalid -> {
-                                    throw RestoreFlowException(RestoreFlowFailure.PLAN_REJECTED)
-                                }
+                                ?: rejectRestore(RestoreFlowFailure.ARCHIVE_REJECTED)
+                            val planned = session.createPlan(selection)
+                            if (planned !is RestorePlanResult.Valid) rejectRestore(RestoreFlowFailure.PLAN_REJECTED)
+                            val staged = BackupArchiveStager.stage(session, planned.plan, workspace.outputDir.toPath())
+                            if (staged !is BackupArchiveStagingResult.Valid) {
+                                rejectRestore(RestoreFlowFailure.STAGING_REJECTED)
                             }
-                            stagedRestore = when (
-                                val result = BackupArchiveStager.stage(
-                                    session = session,
-                                    plan = plan,
-                                    stagingParent = workspace.outputDir.toPath(),
-                                )
-                            ) {
-                                is BackupArchiveStagingResult.Valid -> result.stagedRestore
-                                is BackupArchiveStagingResult.Invalid -> {
-                                    throw RestoreFlowException(RestoreFlowFailure.STAGING_REJECTED)
-                                }
-                            }
-                            performRestore(
-                                stagedRoot = stagedRestore.root.toFile(),
-                                metadata = workspace.metadata,
-                                selection = selection,
-                                strategy = strategy,
-                            )
-                            restoreSucceeded = true
+                            stagedRestore = staged.stagedRestore
+                            performRestore(stagedRestore.root, workspace.metadata, selection, strategy)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            val failureClass = e.safeRestoreFailureName()
-                            flogError { "Restore failed: failureClass=$failureClass" }
-                            context.showLongToast(
-                                R.string.backup_and_restore__restore__failure,
-                                "error_message" to failureClass,
-                            )
+                            val code = e.restoreFailure()
+                            flogError { "Restore failed: failureClass=${code.name}" }
+                            showRestoreFailure(code)
+                            return@launch
                         } finally {
                             closeRestoreWorkspace(workspace, stagedRestore)
                             isRestoreBusy = false
                         }
-                        if (restoreSucceeded) {
-                            currentCoroutineContext().ensureActive()
-                            context.showLongToast(R.string.backup_and_restore__restore__success)
-                            navController.runOwnedNavigationActionWhenResumed(routeEntry) {
-                                navigateUp()
-                            }
+                        currentCoroutineContext().ensureActive()
+                        context.showLongToast(R.string.backup_and_restore__restore__success)
+                        navController.runOwnedNavigationActionWhenResumed(routeEntry) {
+                            navigateUp()
                         }
                     }
                 },
@@ -509,12 +462,7 @@ fun RestoreScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
                     restoreDataFromFileSystemLauncher.launch("*/*")
                 }.onFailure {
                     isRestoreBusy = false
-                    restoreScope.launch {
-                        context.showLongToast(
-                            R.string.backup_and_restore__restore__failure,
-                            "error_message" to "INTERNAL_FAILURE",
-                        )
-                    }
+                    restoreScope.launch { showRestoreFailure(RestoreFlowFailure.INTERNAL_FAILURE) }
                 }
             },
             modifier = Modifier

@@ -47,7 +47,6 @@ import dev.patrickgold.florisboard.lib.ext.ExtensionManager
 import dev.patrickgold.florisboard.lib.io.ZipUtils
 import dev.patrickgold.jetpref.datastore.runtime.FileBasedStorage
 import dev.patrickgold.jetpref.material.ui.JetPrefListItem
-import java.io.File
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
@@ -145,7 +144,7 @@ fun BackupScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
         ViewModelProvider(routeEntry)[BackupExportViewModel::class.java]
     }
     val phase = model.phase
-    val isBackupBusy = model.isBusy
+    val isBackupBusy = phase.isBusy
 
     val backUpToFileSystemLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
@@ -153,12 +152,7 @@ fun BackupScreen(routeEntry: NavBackStackEntry) = FlorisScreen {
     )
 
     LaunchedEffect(phase, routeEntry) {
-        if (
-            phase == BackupExportPhase.DOCUMENT_PICKER_PENDING ||
-            phase == BackupExportPhase.SHARE_PENDING ||
-            phase == BackupExportPhase.SUCCEEDED ||
-            phase == BackupExportPhase.FAILED
-        ) {
+        if (phase.requiresCurrentRoute) {
             val currentEntryFlow = navController.currentBackStackEntryFlow.onStart {
                 navController.currentBackStackEntry?.let { emit(it) }
             }
@@ -264,7 +258,6 @@ internal suspend fun prepareBackupWorkspace(
 ): CacheManager.BackupAndRestoreWorkspace {
     // Keep cleanup ownership if cancellation happens during the dispatcher handoff.
     val pendingWorkspace = AtomicReference<CacheManager.BackupAndRestoreWorkspace?>()
-    var accepted = false
     try {
         val workspace = withContext(Dispatchers.IO) {
             cacheManager.backupAndRestore.new().also(pendingWorkspace::set)
@@ -358,14 +351,11 @@ internal suspend fun prepareBackupWorkspace(
                 is BackupArchiveSessionResult.Invalid -> error("Generated backup failed validation.")
             }
         }
-        accepted = true
         pendingWorkspace.set(null)
         return workspace
     } finally {
-        if (!accepted) {
-            withContext(NonCancellable + Dispatchers.IO) {
-                pendingWorkspace.getAndSet(null)?.close()
-            }
+        pendingWorkspace.getAndSet(null)?.let { abandoned ->
+            withContext(NonCancellable + Dispatchers.IO) { abandoned.close() }
         }
     }
 }

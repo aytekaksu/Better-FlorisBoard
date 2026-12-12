@@ -104,7 +104,7 @@ internal class BackupArchiveSession internal constructor(
             if (closed) return
             closed = true
             boundEntries.clear()
-            closeQuietly(zipFile)
+            zipFile.closeBackupResourceQuietly()
         }
     }
 
@@ -154,7 +154,7 @@ private class BackupArchiveSessionOpener(private val snapshot: ArchiveSnapshot, 
 
     private suspend fun inspectChannel(channel: FileChannel): BackupArchiveSessionResult {
         var owned: Closeable? = channel
-        return Closeable { owned?.let(::closeQuietly) }.use {
+        return Closeable { owned.closeBackupResourceQuietly() }.use {
             if (channelSize(channel) != snapshot.size) {
                 return invalid(BackupArchiveSessionFailure.SnapshotSizeMismatch)
             }
@@ -409,11 +409,11 @@ private fun ArchivePreflight.retainedEntries(): Sequence<ValidatedArchiveEntry> 
     yieldAll(clipboardMediaEntries)
 }
 
-private fun closeQuietly(closeable: Closeable) {
+internal fun Closeable?.closeBackupResourceQuietly() {
     try {
-        closeable.close()
+        this?.close()
     } catch (_: Exception) {
-        // The session reports the original typed failure.
+        // Keep the original typed failure or cancellation.
     }
 }
 

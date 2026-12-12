@@ -240,44 +240,7 @@ object ZipUtils {
         check(rootAttributes.isDirectory) { "Cannot zip standalone file." }
 
         val collector = ZipSourceCollector(root, limits, transferBudget)
-        try {
-            Files.walkFileTree(
-                root,
-                object : SimpleFileVisitor<Path>() {
-                    override fun preVisitDirectory(
-                        dir: Path,
-                        attrs: BasicFileAttributes,
-                    ): FileVisitResult {
-                        check(!attrs.isSymbolicLink) { SYMBOLIC_LINK_ERROR }
-                        if (dir != root) {
-                            collector.add(dir, ZipSourceKind.DIRECTORY, attrs)
-                        }
-                        return FileVisitResult.CONTINUE
-                    }
-
-                    override fun visitFile(
-                        file: Path,
-                        attrs: BasicFileAttributes,
-                    ): FileVisitResult {
-                        check(!attrs.isSymbolicLink) { SYMBOLIC_LINK_ERROR }
-                        check(attrs.isRegularFile) { UNSUPPORTED_ENTRY_ERROR }
-                        collector.add(file, ZipSourceKind.FILE, attrs)
-                        openSourceFile(file).use { }
-                        return FileVisitResult.CONTINUE
-                    }
-
-                    override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult {
-                        throw IOException(SOURCE_INSPECTION_ERROR)
-                    }
-                },
-            )
-        } catch (error: IllegalStateException) {
-            throw error
-        } catch (_: IOException) {
-            error(SOURCE_INSPECTION_ERROR)
-        } catch (_: SecurityException) {
-            error(SOURCE_INSPECTION_ERROR)
-        }
+        archiveIo(SOURCE_INSPECTION_ERROR) { Files.walkFileTree(root, collector) }
         return collector.result()
     }
 
@@ -375,18 +338,8 @@ object ZipUtils {
         }
     }
 
-    private fun openSourceFile(path: Path): InputStream {
-        return try {
-            Files.newInputStream(
-                path,
-                StandardOpenOption.READ,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: IOException) {
-            error(SOURCE_INSPECTION_ERROR)
-        } catch (_: SecurityException) {
-            error(SOURCE_INSPECTION_ERROR)
-        }
+    private fun openSourceFile(path: Path): InputStream = archiveIo(SOURCE_INSPECTION_ERROR) {
+        Files.newInputStream(path, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)
     }
 
     private fun copySourceFile(
@@ -397,7 +350,7 @@ object ZipUtils {
         val attributes = readSourceAttributes(source)
         check(!attributes.isSymbolicLink) { SYMBOLIC_LINK_ERROR }
         check(attributes.isRegularFile) { UNSUPPORTED_ENTRY_ERROR }
-        try {
+        archiveIo(DESTINATION_ERROR) {
             openSourceFile(source).use { input ->
                 Files.newOutputStream(
                     destination,
@@ -408,12 +361,6 @@ object ZipUtils {
                     copySourceBytes(input, output, budget)
                 }
             }
-        } catch (error: IllegalStateException) {
-            throw error
-        } catch (_: IOException) {
-            error(DESTINATION_ERROR)
-        } catch (_: SecurityException) {
-            error(DESTINATION_ERROR)
         }
     }
 
@@ -433,36 +380,14 @@ object ZipUtils {
         }
     }
 
-    private fun createDestinationDirectory(path: Path) {
-        try {
-            Files.createDirectories(path)
-            val attributes = Files.readAttributes(
-                path,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-            check(!attributes.isSymbolicLink && attributes.isDirectory) { DESTINATION_ERROR }
-        } catch (error: IllegalStateException) {
-            throw error
-        } catch (_: IOException) {
-            error(DESTINATION_ERROR)
-        } catch (_: SecurityException) {
-            error(DESTINATION_ERROR)
-        }
+    private fun createDestinationDirectory(path: Path) = archiveIo(DESTINATION_ERROR) {
+        Files.createDirectories(path)
+        val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        check(!attributes.isSymbolicLink && attributes.isDirectory) { DESTINATION_ERROR }
     }
 
-    private fun readSourceAttributes(path: Path): BasicFileAttributes {
-        return try {
-            Files.readAttributes(
-                path,
-                BasicFileAttributes::class.java,
-                LinkOption.NOFOLLOW_LINKS,
-            )
-        } catch (_: IOException) {
-            error(SOURCE_INSPECTION_ERROR)
-        } catch (_: SecurityException) {
-            error(SOURCE_INSPECTION_ERROR)
-        }
+    private fun readSourceAttributes(path: Path): BasicFileAttributes = archiveIo(SOURCE_INSPECTION_ERROR) {
+        Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
     }
 
     private fun copyExactSource(
@@ -489,11 +414,25 @@ object ZipUtils {
         private val root: Path,
         private val limits: WriteLimits,
         private val transferBudget: TransferBudget?,
-    ) {
+    ) : SimpleFileVisitor<Path>() {
         private val entries = ArrayList<ZipSourceEntry>()
         private var sourceBytes = 0L
 
-        fun add(path: Path, kind: ZipSourceKind, attributes: BasicFileAttributes) {
+        override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+            check(!attrs.isSymbolicLink) { SYMBOLIC_LINK_ERROR }
+            if (dir != root) add(dir, ZipSourceKind.DIRECTORY, attrs)
+            return FileVisitResult.CONTINUE
+        }
+
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+            check(!attrs.isSymbolicLink) { SYMBOLIC_LINK_ERROR }
+            check(attrs.isRegularFile) { UNSUPPORTED_ENTRY_ERROR }
+            add(file, ZipSourceKind.FILE, attrs)
+            openSourceFile(file).use { }
+            return FileVisitResult.CONTINUE
+        }
+
+        private fun add(path: Path, kind: ZipSourceKind, attributes: BasicFileAttributes) {
             limits.ensureActive()
             transferBudget?.inspect(attributes)
             check(entries.size < limits.maxEntries) { ARCHIVE_LIMIT_ERROR }
@@ -607,4 +546,12 @@ object ZipUtils {
             BoundedExtensionArchive.extract(srcFile.toPath(), dstDir.toPath())
         }
     }
+}
+
+private inline fun <T> archiveIo(failure: String, block: () -> T): T = try {
+    block()
+} catch (_: IOException) {
+    error(failure)
+} catch (_: SecurityException) {
+    error(failure)
 }
