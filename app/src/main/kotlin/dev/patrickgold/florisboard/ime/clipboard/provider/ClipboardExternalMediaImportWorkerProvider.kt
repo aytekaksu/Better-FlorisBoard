@@ -8,7 +8,6 @@ package dev.patrickgold.florisboard.ime.clipboard.provider
 
 import android.content.ContentProvider
 import android.content.ContentProviderClient
-import android.content.ContentResolver
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
@@ -23,8 +22,6 @@ import android.system.Os
 import android.system.OsConstants
 import dev.patrickgold.florisboard.currentFlorisApplicationProcessName
 import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -56,11 +53,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         val providerContext = context ?: return false
-        val expectedProcessName =
-            providerContext.packageName +
-            Wire.PROCESS_SUFFIX
-        isExpectedProcess =
-            currentFlorisApplicationProcessName(providerContext) == expectedProcessName
+        val expectedProcessName = providerContext.packageName + Wire.PROCESS_SUFFIX
+        isExpectedProcess = currentFlorisApplicationProcessName(providerContext) == expectedProcessName
         return isExpectedProcess
     }
 
@@ -140,12 +134,9 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             return rejected()
         }
         val request = activeRequest.get()
-            ?.takeIf { it.token == token && it.generation == input.generation }
-            ?: run {
-                input.destination.closeQuietly()
-                return rejected()
-            }
-        if (!request.phase.compareAndSet(RequestPhase.RESERVED, RequestPhase.STAGING)) {
+        if (request == null || request.token != token || request.generation != input.generation ||
+            !request.phase.compareAndSet(RequestPhase.RESERVED, RequestPhase.STAGING)
+        ) {
             input.destination.closeQuietly()
             return rejected()
         }
@@ -223,26 +214,12 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         request.watchdog?.cancel(false)
     }
 
-    private fun acquireSourceClient(
-        resolver: ContentResolver,
-        source: Uri,
-    ): ContentProviderClient {
-        return resolver.acquireUnstableContentProviderClient(source)
-            ?: throw IOException("Clipboard media is unavailable.")
-    }
-
-    private fun sourceMimeType(
-        client: ContentProviderClient,
-        request: ActiveRequest,
-        source: Uri,
-    ): String? {
-        val mimeType = try {
-            client.getType(source)
-        } catch (_: Exception) {
-            ensureActive(request)
-            null
-        }
-        return Wire.normalizeSourceMimeType(mimeType)
+    // Provider metadata is optional, but cancellation and timeouts must still stop the copy.
+    private inline fun <T> optionalMetadata(request: ActiveRequest, read: () -> T): T? = try {
+        read()
+    } catch (_: Exception) {
+        ensureActive(request)
+        null
     }
 
     private fun copyForeignMedia(
@@ -251,11 +228,12 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
     ): Wire.ImportResult {
         ensureActive(request)
         requireRegularEmptyFile(input.destination)
-        val providerContext = context
-            ?: throw IOException("Clipboard import worker is unavailable.")
-        val client = acquireSourceClient(providerContext.contentResolver, input.source)
-        return try {
-            val sourceMimeType = sourceMimeType(client, request, input.source)
+        val client = context?.contentResolver?.acquireUnstableContentProviderClient(input.source)
+            ?: throw IOException("Clipboard media is unavailable.")
+        return client.use {
+            val sourceMimeType = Wire.normalizeSourceMimeType(
+                optionalMetadata(request) { client.getType(input.source) },
+            )
             val displayName = queryDisplayName(client, request, input.source)
             ensureActive(request)
             val descriptor = client.openAssetFile(
@@ -265,10 +243,8 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
             ) ?: throw IOException("Clipboard media is unavailable.")
             val byteCount = descriptor.use { source ->
                 source.createInputStream().use { sourceStream ->
-                    ParcelFileDescriptor.AutoCloseOutputStream(input.destination).channel.use {
-                            output ->
-                        output.truncate(0L)
-                        output.position(0L)
+                    ParcelFileDescriptor.AutoCloseOutputStream(input.destination).use { output ->
+                        output.channel.truncate(0L).position(0L)
                         val buffer = ByteArray(BUFFER_SIZE)
                         var total = 0L
                         while (true) {
@@ -279,11 +255,11 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                             if (read.toLong() > input.maximumBytes - total) {
                                 throw IOException("Clipboard media is too large.")
                             }
-                            writeFully(output, ByteBuffer.wrap(buffer, 0, read))
+                            output.write(buffer, 0, read)
                             total += read
                         }
                         ensureActive(request)
-                        output.force(true)
+                        output.channel.force(true)
                         total
                     }
                 }
@@ -296,8 +272,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                 displayName = displayName,
                 sourceMimeType = sourceMimeType,
             )
-        } finally {
-            client.close()
         }
     }
 
@@ -337,7 +311,7 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         request: ActiveRequest,
         source: Uri,
     ): String? {
-        val cursor = try {
+        val cursor = optionalMetadata(request) {
             client.query(
                 source,
                 arrayOf(OpenableColumns.DISPLAY_NAME),
@@ -346,20 +320,14 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
                 null,
                 request.cancellationSignal,
             )
-        } catch (_: Exception) {
-            ensureActive(request)
-            return null
         } ?: return null
         return cursor.use {
-            try {
+            optionalMetadata(request) {
                 ensureActive(request)
                 if (!it.moveToFirst()) return null
                 val column = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 if (column < 0 || it.isNull(column)) return null
                 normalizeClipboardMediaDisplayName(it.getString(column))
-            } catch (_: Exception) {
-                ensureActive(request)
-                null
             }
         }
     }
@@ -379,17 +347,6 @@ internal class ClipboardExternalMediaImportWorkerProvider : ContentProvider() {
         val stat = Os.fstat(destination.fileDescriptor)
         if (!OsConstants.S_ISREG(stat.st_mode) || stat.st_size != 0L) {
             throw IOException("Clipboard import destination is unavailable.")
-        }
-    }
-
-    private fun writeFully(
-        channel: FileChannel,
-        buffer: ByteBuffer,
-    ) {
-        while (buffer.hasRemaining()) {
-            if (channel.write(buffer) <= 0) {
-                throw IOException("Clipboard media staging failed.")
-            }
         }
     }
 
