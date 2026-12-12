@@ -26,6 +26,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -212,16 +213,12 @@ private fun loadVideoPreview(file: File): ImageBitmap? {
         val dataRetriever = MediaMetadataRetriever()
         try {
             dataRetriever.setDataSource(file.absolutePath)
-            val width = dataRetriever
-                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-                ?.toLongOrNull()
+            fun String?.dimension() = this?.toLongOrNull()
                 ?.takeIf { it in 1..MAX_PREVIEW_SOURCE_DIMENSION.toLong() }
-                ?: return null
-            val height = dataRetriever
-                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-                ?.toLongOrNull()
-                ?.takeIf { it in 1..MAX_PREVIEW_SOURCE_DIMENSION.toLong() }
-                ?: return null
+            val width = dataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                .dimension() ?: return null
+            val height = dataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                .dimension() ?: return null
             val scale = minOf(1.0, MAX_PREVIEW_EDGE.toDouble() / maxOf(width, height))
             val target = Size(
                 (width * scale).roundToInt().coerceAtLeast(1),
@@ -465,26 +462,17 @@ fun ClipboardInputLayout(
             ),
         ) {
             when {
-                item.isSensitive -> {
-                    SnyggText(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = item.displayText(),
-                    )
-                }
+                item.isSensitive -> SnyggText(modifier = Modifier.fillMaxWidth(), text = item.displayText())
                 item.type == ItemType.IMAGE || item.type == ItemType.VIDEO -> {
                     when (val preview = rememberClipboardMediaPreview(context, item)) {
-                        ClipboardMediaPreview.Loading -> {
-                            SnyggText(
-                                modifier = Modifier.fillMaxWidth(),
-                                text = item.stringRepresentation(),
-                            )
-                        }
-                        ClipboardMediaPreview.Unavailable -> {
-                            SnyggText(
-                                modifier = Modifier.fillMaxWidth(),
-                                text = stringRes(R.string.send_to_clipboard__unknown_error),
-                            )
-                        }
+                        ClipboardMediaPreview.Loading -> SnyggText(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = item.stringRepresentation(),
+                        )
+                        ClipboardMediaPreview.Unavailable -> SnyggText(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = stringRes(R.string.send_to_clipboard__unknown_error),
+                        )
                         is ClipboardMediaPreview.Ready -> {
                             Image(
                                 modifier = Modifier.fillMaxWidth(),
@@ -660,62 +648,38 @@ fun ClipboardInputLayout(
                 }
             }
 
-            if (popupItem != null) {
-                SnyggRow(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            detectTapGestures { popupItem = null }
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround,
-                ) {
+            popupItem?.let { item ->
+                PopupOverlay(onDismiss = { popupItem = null }) {
                     SnyggColumn(modifier = Modifier.weight(0.5f)) {
                         ClipItemView(
                             elementName = FlorisImeUi.ClipboardItemPopup.elementName,
                             modifier = Modifier
                                 .widthIn(max = ItemWidth)
                                 .weight(1f, fill = false),
-                            item = popupItem!!,
+                            item = item,
                             contentScrollInsteadOfClip = true,
                         )
                         SnyggBox(elementName = FlorisImeUi.ClipboardItemTimestamp.elementName) {
                             val formatter = LocalLocalizedDateTimeFormatter.current
                             SnyggText(
                                 modifier = Modifier.fillMaxWidth(),
-                                text = formatter.format(Instant.ofEpochMilli(popupItem!!.creationTimestampMs)),
+                                text = formatter.format(Instant.ofEpochMilli(item.creationTimestampMs)),
                             )
                         }
                     }
                     SnyggColumn(modifier = Modifier.weight(0.5f)) {
                         SnyggColumn(elementName = FlorisImeUi.ClipboardItemActions.elementName) {
-                            PopupAction(
-                                icon = Icons.Outlined.PushPin,
-                                text = stringRes(if (popupItem!!.isPinned) {
-                                    R.string.clip__unpin_item
-                                } else {
-                                    R.string.clip__pin_item
-                                }),
-                            ) {
-                                if (popupItem!!.isPinned) {
-                                    clipboardManager.unpinClip(popupItem!!)
-                                } else {
-                                    clipboardManager.pinClip(popupItem!!)
-                                }
+                            val pinLabel = if (item.isPinned) R.string.clip__unpin_item else R.string.clip__pin_item
+                            PopupAction(Icons.Outlined.PushPin, pinLabel) {
+                                clipboardManager.setClipPinned(item, isPinned = !item.isPinned)
                                 popupItem = null
                             }
-                            PopupAction(
-                                icon = Icons.Default.Delete,
-                                text = stringRes(R.string.clip__delete_item),
-                            ) {
-                                clipboardManager.deleteClip(popupItem!!, onlyIfUnpinned = false)
+                            PopupAction(Icons.Default.Delete, R.string.clip__delete_item) {
+                                clipboardManager.deleteClip(item, onlyIfUnpinned = false)
                                 popupItem = null
                             }
-                            PopupAction(
-                                icon = Icons.Outlined.ContentPasteGo,
-                                text = stringRes(R.string.clip__paste_item),
-                            ) {
-                                keyboardManager.pasteClipboardItem(popupItem!!)
+                            PopupAction(Icons.Outlined.ContentPasteGo, R.string.clip__paste_item) {
+                                keyboardManager.pasteClipboardItem(item)
                                 popupItem = null
                             }
                         }
@@ -724,15 +688,7 @@ fun ClipboardInputLayout(
             }
 
             if (showClearAllHistory) {
-                SnyggRow(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            detectTapGestures { showClearAllHistory = false }
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround,
-                ) {
+                PopupOverlay(onDismiss = { showClearAllHistory = false }) {
                     SnyggColumn(
                         elementName = FlorisImeUi.ClipboardClearAllDialog.elementName,
                         modifier = Modifier
@@ -753,29 +709,23 @@ fun ClipboardInputLayout(
                         )
                         SnyggRow(elementName = FlorisImeUi.ClipboardClearAllDialogButtons.elementName) {
                             Spacer(modifier = Modifier.weight(1f))
-                            SnyggButton(
-                                elementName = FlorisImeUi.ClipboardClearAllDialogButton.elementName,
-                                attributes = mapOf("action" to "no"),
-                                onClick = {
-                                    showClearAllHistory = false
-                                },
-                            ) {
-                                SnyggText(
-                                    text = stringRes(R.string.action__no),
-                                )
+                            @Composable
+                            fun ClearButton(action: String, @StringRes label: Int, onClick: () -> Unit = {}) {
+                                SnyggButton(
+                                    elementName = FlorisImeUi.ClipboardClearAllDialogButton.elementName,
+                                    attributes = mapOf("action" to action),
+                                    onClick = {
+                                        onClick()
+                                        showClearAllHistory = false
+                                    },
+                                ) {
+                                    SnyggText(text = stringRes(label))
+                                }
                             }
-                            SnyggButton(
-                                elementName = FlorisImeUi.ClipboardClearAllDialogButton.elementName,
-                                attributes = mapOf("action" to "yes"),
-                                onClick = {
-                                    clipboardManager.clearExactHistory(filteredHistory.unpinned)
-                                    scope.launch { context.showShortToast(R.string.clipboard__cleared_history) }
-                                    showClearAllHistory = false
-                                },
-                            ) {
-                                SnyggText(
-                                    text = stringRes(R.string.action__yes),
-                                )
+                            ClearButton("no", R.string.action__no)
+                            ClearButton("yes", R.string.action__yes) {
+                                clipboardManager.clearExactHistory(filteredHistory.unpinned)
+                                scope.launch { context.showShortToast(R.string.clipboard__cleared_history) }
                             }
                         }
                     }
@@ -882,9 +832,19 @@ private const val MAX_PREVIEW_TEXT_CHARS = 4_096
 private const val MAX_CLASSIFIED_TEXT_CHARS = 512
 
 @Composable
+private fun PopupOverlay(onDismiss: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    SnyggRow(
+        modifier = Modifier.fillMaxSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceAround,
+        content = content,
+    )
+}
+
+@Composable
 private fun PopupAction(
     icon: ImageVector,
-    text: String,
+    @StringRes label: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -897,7 +857,7 @@ private fun PopupAction(
         )
         SnyggText(elementName = FlorisImeUi.ClipboardItemActionText.elementName,
             modifier = Modifier.weight(1f),
-            text = text,
+            text = stringRes(label),
         )
     }
 }
