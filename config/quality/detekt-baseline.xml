@@ -30,7 +30,6 @@
   </ManuallySuppressedIssues>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:AutocorrectPluginManager.kt:internal fun EditorContent.buildAutocorrectWireRequest: AutocorrectWireRequest?</ID>
-    <ID>CyclomaticComplexMethod:AutocorrectPluginService.kt:HostUserDictionaryClient$private fun AutocorrectUserDictionaryPage.validatedFor: AutocorrectUserDictionaryPage</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPluginUi.kt:@Composable fun AutocorrectPluginUiHost</ID>
     <ID>CyclomaticComplexMethod:AutocorrectPublicApiCompatibilityTest.kt:AutocorrectPublicApiCompatibilityTest$private fun classSignature: String</ID>
     <ID>CyclomaticComplexMethod:AutocorrectUserDictionary.kt:fun userDictionaryRequestFromBundle: AutocorrectUserDictionaryRequest?</ID>
@@ -44,7 +43,6 @@
     <ID>ReturnCount:AutocorrectPluginManager.kt:AutocorrectPluginManager$@Synchronized private fun ensureSession: AutocorrectSession?</ID>
     <ID>ReturnCount:AutocorrectPluginManager.kt:AutocorrectPluginManager$override suspend fun removeSuggestion: Boolean</ID>
     <ID>ReturnCount:AutocorrectUserDictionary.kt:fun userDictionaryRequestFromBundle: AutocorrectUserDictionaryRequest?</ID>
-    <ID>ReturnCount:AutocorrectUserDictionary.kt:private fun AutocorrectUserDictionaryEntry.validated: AutocorrectUserDictionaryEntry?</ID>
     <ID>ReturnCount:AutocorrectUserDictionary.kt:private fun Bundle.toDictionaryEntry: AutocorrectUserDictionaryEntry?</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:Flog.kt:Flog$Throwable()</ID>
     <ID>TooGenericExceptionCaught:AutocorrectPluginService.kt:AutocorrectPluginService.IncomingBinding$error: Exception</ID>
