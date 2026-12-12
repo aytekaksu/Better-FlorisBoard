@@ -26,17 +26,19 @@ import kotlinx.coroutines.withContext
 import org.florisboard.lib.android.writeFromFile
 import java.util.concurrent.atomic.AtomicReference
 
-internal enum class BackupExportPhase {
+internal enum class BackupExportPhase(val isBusy: Boolean = false, val requiresCurrentRoute: Boolean = false) {
     IDLE,
-    PREPARING,
-    DOCUMENT_PICKER_PENDING,
-    AWAITING_DOCUMENT,
-    WRITING,
-    SHARE_PENDING,
-    SHARING,
-    SUCCEEDED,
-    FAILED,
+    PREPARING(isBusy = true),
+    DOCUMENT_PICKER_PENDING(isBusy = true, requiresCurrentRoute = true),
+    AWAITING_DOCUMENT(isBusy = true),
+    WRITING(isBusy = true),
+    SHARE_PENDING(isBusy = true, requiresCurrentRoute = true),
+    SHARING(isBusy = true),
+    SUCCEEDED(requiresCurrentRoute = true),
+    FAILED(requiresCurrentRoute = true),
 }
+
+private class PendingShare(val store: BackupShareLeaseStore, val lease: BackupShareLeaseStore.Lease)
 
 /** Owns one prepared archive across configuration changes and picker callbacks. */
 internal class BackupExportViewModel : ViewModel() {
@@ -51,18 +53,7 @@ internal class BackupExportViewModel : ViewModel() {
         private set
 
     private var workspace: CacheManager.BackupAndRestoreWorkspace? = null
-    private var pendingShare: BackupShareLeaseStore.Lease? = null
-    private var shareStore: BackupShareLeaseStore? = null
-    val isBusy: Boolean
-        get() = when (phase) {
-            BackupExportPhase.PREPARING,
-            BackupExportPhase.DOCUMENT_PICKER_PENDING,
-            BackupExportPhase.AWAITING_DOCUMENT,
-            BackupExportPhase.WRITING,
-            BackupExportPhase.SHARE_PENDING,
-            BackupExportPhase.SHARING -> true
-            else -> false
-        }
+    private var pendingShare: PendingShare? = null
 
     fun submit(context: Context, cacheManager: CacheManager) {
         if (phase != BackupExportPhase.IDLE || !filesSelector.atLeastOneSelected()) return
@@ -90,8 +81,7 @@ internal class BackupExportViewModel : ViewModel() {
                             }
                             withContext(NonCancellable + Dispatchers.IO) { closeWorkspace(prepared) }
                             currentCoroutineContext().ensureActive()
-                            shareStore = store
-                            pendingShare = lease
+                            pendingShare = PendingShare(store, lease)
                             unclaimed.set(null)
                             phase = BackupExportPhase.SHARE_PENDING
                         } finally {
@@ -107,18 +97,14 @@ internal class BackupExportViewModel : ViewModel() {
             } catch (error: Exception) {
                 val name = error.javaClass.simpleName
                 flogError { "Backup failed: destination=$selectedDestination, failureClass=$name" }
-                failureClass = name
-                phase = BackupExportPhase.FAILED
+                fail(name)
             }
         }
     }
 
     fun claimDocumentPicker(): String? {
         if (phase != BackupExportPhase.DOCUMENT_PICKER_PENDING) return null
-        val name = workspace?.zipFile?.name ?: run {
-            failSourceUnavailable()
-            return null
-        }
+        val name = sourceOrFail(workspace)?.zipFile?.name ?: return null
         phase = BackupExportPhase.AWAITING_DOCUMENT
         return name
     }
@@ -128,8 +114,7 @@ internal class BackupExportViewModel : ViewModel() {
         val name = error.javaClass.simpleName
         flogError { "Backup document picker failed: failureClass=$name" }
         retireWorkspace()
-        failureClass = name
-        phase = BackupExportPhase.FAILED
+        fail(name)
     }
 
     fun onDocumentResult(context: Context, uri: Uri?) {
@@ -139,10 +124,7 @@ internal class BackupExportViewModel : ViewModel() {
             phase = BackupExportPhase.IDLE
             return
         }
-        val source = workspace ?: run {
-            failSourceUnavailable()
-            return
-        }
+        val source = sourceOrFail(workspace) ?: return
         val appContext = context.applicationContext
         phase = BackupExportPhase.WRITING
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -163,26 +145,18 @@ internal class BackupExportViewModel : ViewModel() {
             if (writeFailure == null) {
                 phase = BackupExportPhase.SUCCEEDED
             } else {
-                failureClass = writeFailure
-                phase = BackupExportPhase.FAILED
+                fail(writeFailure)
             }
         }
     }
 
     suspend fun claimShareUri(): Uri? {
         if (phase != BackupExportPhase.SHARE_PENDING) return null
-        val lease = pendingShare ?: run {
-            failSourceUnavailable()
-            return null
-        }
-        val store = shareStore ?: run {
-            failSourceUnavailable()
-            return null
-        }
+        val share = sourceOrFail(pendingShare) ?: return null
         // A recreated route can retry this if cancellation happens during the IO handoff.
-        val uri = withContext(Dispatchers.IO) { store.renewPending(lease) }
+        val uri = withContext(Dispatchers.IO) { share.store.renewPending(share.lease) }
         currentCoroutineContext().ensureActive()
-        if (phase != BackupExportPhase.SHARE_PENDING || pendingShare !== lease) return null
+        if (phase != BackupExportPhase.SHARE_PENDING || pendingShare !== share) return null
         phase = BackupExportPhase.SHARING
         return uri
     }
@@ -191,7 +165,6 @@ internal class BackupExportViewModel : ViewModel() {
         if (phase != BackupExportPhase.SHARING) return
         // The launched lease is independent of this route until its fixed expiry.
         pendingShare = null
-        shareStore = null
         phase = BackupExportPhase.IDLE
     }
 
@@ -200,8 +173,7 @@ internal class BackupExportViewModel : ViewModel() {
         val name = error.javaClass.simpleName
         flogError { "Backup failed: destination=${Backup.Destination.SHARE_INTENT}, failureClass=$name" }
         retirePendingShare()
-        failureClass = name
-        phase = BackupExportPhase.FAILED
+        fail(name)
     }
 
     fun acknowledgeFailure() {
@@ -211,7 +183,7 @@ internal class BackupExportViewModel : ViewModel() {
     }
 
     fun discard() {
-        if (isBusy) return
+        if (phase.isBusy) return
         retireWorkspace()
         retirePendingShare()
     }
@@ -222,9 +194,8 @@ internal class BackupExportViewModel : ViewModel() {
     }
 
     private fun retirePendingShare() {
-        pendingShare?.let { shareStore?.requestRelease(it) }
+        pendingShare?.let { it.store.requestRelease(it.lease) }
         pendingShare = null
-        shareStore = null
     }
 
     private fun closeWorkspace(source: CacheManager.BackupAndRestoreWorkspace) {
@@ -237,8 +208,13 @@ internal class BackupExportViewModel : ViewModel() {
         }
     }
 
-    private fun failSourceUnavailable() {
-        failureClass = "SOURCE_UNAVAILABLE"
+    private fun <T : Any> sourceOrFail(source: T?): T? {
+        if (source == null) fail("SOURCE_UNAVAILABLE")
+        return source
+    }
+
+    private fun fail(name: String) {
+        failureClass = name
         phase = BackupExportPhase.FAILED
     }
 
