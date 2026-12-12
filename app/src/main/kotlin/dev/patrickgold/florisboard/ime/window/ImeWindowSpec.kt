@@ -17,19 +17,12 @@ import androidx.compose.ui.unit.width
 import kotlin.math.abs
 
 /**
- * The window spec describes the computed window props and constraints which is used within the UI.
+ * The current window, including any edit in progress. Gestures use visible distances;
+ * preferences store the baseline height for four keyboard rows and no Smartbar.
  */
 sealed class ImeWindowSpec {
-    /**
-     * The computed window props, constrained to the root bounds.
-     */
     abstract val props: ImeWindowProps
-
-    /**
-     * The constraints accompanying the root bounds and props.
-     */
     abstract val constraints: ImeWindowConstraints
-
     abstract val userPreferredOptions: UserPreferredOptions
 
     val keyMarginH: Dp by lazy { props.calcKeyMarginH(constraints) * userPreferredOptions.keySpacingFactorH }
@@ -44,31 +37,14 @@ sealed class ImeWindowSpec {
         windowScale * userPreferredOptions.fontScale
     }
 
-    /**
-     * Calculate how a move gesture would change the computed props.
-     *
-     * @param offset The offset by which the gesture moved. Must be a real number pair.
-     * @param rowCount The effective row count. Must be between 4 and 6.
-     * @param smartbarRowCount The effective Smartbar row count.
-     *
-     * @return A moved window spec, possibly unchanged.
-     */
+    /** Move by a finite offset for the current layout (4–6 keyboard rows, 0–2 Smartbar rows). */
     abstract fun movedBy(
         offset: DpOffset,
         rowCount: Int,
         smartbarRowCount: Int,
     ): ImeWindowSpec
 
-    /**
-     * Calculate how a resize gesture would change the computed props.
-     *
-     * @param offset The offset by which the gesture resized. Must be a real number pair.
-     * @param handle The resize handle. Determines from which angle the keyboard is resized.
-     * @param rowCount The effective row count. Must be between 4 and 6.
-     * @param smartbarRowCount The effective Smartbar row count.
-     *
-     * @return A resized window spec, possibly unchanged.
-     */
+    /** Resize from the dragged edges, leaving the opposite edges in place where possible. */
     abstract fun resizedBy(
         offset: DpOffset,
         handle: ImeWindowResizeHandle,
@@ -76,16 +52,8 @@ sealed class ImeWindowSpec {
         smartbarRowCount: Int,
     ): ImeWindowSpec
 
-    /**
-     * Calculates the row height for given baseline [keyboardHeight].
-     */
-    fun calcRowHeight(keyboardHeight: Dp): Dp {
-        return keyboardHeight / constraints.baselineRowCount
-    }
+    fun calcRowHeight(keyboardHeight: Dp): Dp = keyboardHeight / constraints.baselineRowCount
 
-    /**
-     * Calculates the Smartbar row height for given baseline [keyboardHeight].
-     */
     fun calcSmartbarRowHeight(keyboardHeight: Dp): Dp {
         val defRowHeight = calcRowHeight(constraints.defKeyboardHeight)
         val rowHeight = calcRowHeight(keyboardHeight)
@@ -93,26 +61,22 @@ sealed class ImeWindowSpec {
             rowHeight * constraints.smartbarDynamicScalingFactor
     }
 
-    protected fun Dp.toEffective(rowCount: Int, smartbarRowCount: Int): Dp = let { keyboardHeight ->
+    protected fun Dp.toEffective(rowCount: Int, smartbarRowCount: Int): Dp {
         require(rowCount in 4..6)
         require(smartbarRowCount in 0..2)
-        val effKeyboardHeight = calcRowHeight(keyboardHeight) * rowCount
-        val effSmartbarHeight = calcSmartbarRowHeight(keyboardHeight) * smartbarRowCount
-        return effKeyboardHeight + effSmartbarHeight
+        return calcRowHeight(this) * rowCount + calcSmartbarRowHeight(this) * smartbarRowCount
     }
 
-    protected fun Dp.toBaseline(rowCount: Int, smartbarRowCount: Int): Dp  = let { effKeyboardHeight ->
+    protected fun Dp.toBaseline(rowCount: Int, smartbarRowCount: Int): Dp {
         require(rowCount in 4..6)
         require(smartbarRowCount in 0..2)
-        val staticSmartbarHeight = calcRowHeight(constraints.defKeyboardHeight * constraints.smartbarStaticScalingFactor * smartbarRowCount)
-        val keyboardHeight = ((effKeyboardHeight - staticSmartbarHeight) * constraints.baselineRowCount) /
+        val staticSmartbarHeight = calcRowHeight(
+            constraints.defKeyboardHeight * constraints.smartbarStaticScalingFactor * smartbarRowCount,
+        )
+        return ((this - staticSmartbarHeight) * constraints.baselineRowCount) /
             (rowCount + constraints.smartbarDynamicScalingFactor * smartbarRowCount)
-        return keyboardHeight
     }
 
-    /**
-     * Specialized spec for fixed mode.
-     */
     data class Fixed(
         val fixedMode: ImeWindowMode.Fixed,
         override val props: ImeWindowProps.Fixed,
@@ -126,33 +90,26 @@ sealed class ImeWindowSpec {
         ): ImeWindowSpec {
             var paddingLeft = props.paddingLeft
             var paddingRight = props.paddingRight
-            var paddingBottom = props.paddingBottom
 
             if (offset.x < 0.dp) {
-                // move to left
-                val newPaddingLeft = (paddingLeft + offset.x)
-                    .coerceAtLeast(0.dp)
-                paddingRight -= (newPaddingLeft - paddingLeft)
-                paddingLeft = newPaddingLeft
+                paddingLeft = (props.paddingLeft + offset.x).coerceAtLeast(0.dp)
+                paddingRight -= paddingLeft - props.paddingLeft
             } else {
-                // move to right
-                val newPaddingRight = (paddingRight - offset.x)
-                    .coerceAtLeast(0.dp)
-                paddingLeft -= (newPaddingRight - paddingRight)
-                paddingRight = newPaddingRight
+                paddingRight = (props.paddingRight - offset.x).coerceAtLeast(0.dp)
+                paddingLeft -= paddingRight - props.paddingRight
             }
 
-            if (fixedMode == ImeWindowMode.Fixed.NORMAL && paddingLeft != 0.dp && paddingRight != 0.dp) {
-                // maybe snap to center
-                if (abs((paddingLeft - paddingRight).value).dp <= constraints.snapToCenterWidth) {
-                    val avgPadding = (paddingLeft + paddingRight) / 2
-                    paddingLeft = avgPadding
-                    paddingRight = avgPadding
-                }
+            if (fixedMode == ImeWindowMode.Fixed.NORMAL && paddingLeft != 0.dp && paddingRight != 0.dp &&
+                abs((paddingLeft - paddingRight).value).dp <= constraints.snapToCenterWidth
+            ) {
+                val average = (paddingLeft + paddingRight) / 2
+                paddingLeft = average
+                paddingRight = average
             }
 
-            paddingBottom = (paddingBottom - offset.y)
-                .coerceAtMost(constraints.maxKeyboardHeight - props.keyboardHeight.toEffective(rowCount, smartbarRowCount))
+            val height = props.keyboardHeight.toEffective(rowCount, smartbarRowCount)
+            val paddingBottom = (props.paddingBottom - offset.y)
+                .coerceAtMost(constraints.maxKeyboardHeight - height)
                 .coerceAtLeast(0.dp)
 
             val newProps = props.copy(
@@ -160,8 +117,7 @@ sealed class ImeWindowSpec {
                 paddingRight = paddingRight,
                 paddingBottom = paddingBottom,
             ).constrained(constraints)
-            val newSpec = copy(props = newProps)
-            return newSpec
+            return copy(props = newProps)
         }
 
         override fun resizedBy(
@@ -170,51 +126,38 @@ sealed class ImeWindowSpec {
             rowCount: Int,
             smartbarRowCount: Int,
         ): ImeWindowSpec {
-            var keyboardHeight = props.keyboardHeight.toEffective(rowCount, smartbarRowCount)
-            var paddingLeft = props.paddingLeft
-            var paddingRight = props.paddingRight
-            var paddingBottom = props.paddingBottom
-
-            if (handle.top) {
-                keyboardHeight = (keyboardHeight - offset.y)
+            val height = props.keyboardHeight.toEffective(rowCount, smartbarRowCount)
+            val resizedHeight = when {
+                handle.top -> (height - offset.y)
                     .coerceAtLeast(constraints.minKeyboardHeight.toEffective(rowCount, smartbarRowCount))
-                    .coerceAtMost(constraints.maxKeyboardHeight - paddingBottom)
-            } else if (handle.bottom) {
-                val newKeyboardHeight = (keyboardHeight + offset.y)
+                    .coerceAtMost(constraints.maxKeyboardHeight - props.paddingBottom)
+                handle.bottom -> (height + offset.y)
                     .coerceAtLeast(constraints.minKeyboardHeight.toEffective(rowCount, smartbarRowCount))
-                    .coerceAtMost(keyboardHeight + paddingBottom)
-                paddingBottom += (keyboardHeight - newKeyboardHeight)
-                keyboardHeight = newKeyboardHeight
+                    .coerceAtMost(height + props.paddingBottom)
+                else -> height
             }
 
-            if (handle.left) {
-                val newPaddingLeft = (paddingLeft + offset.x)
-                    .coerceAtLeast(constraints.minPaddingHorizontal - paddingRight)
-                    .coerceAtLeast(0.dp)
-                    .coerceAtMost(max(constraints.rootBounds.width - paddingRight - constraints.minKeyboardWidth, 0.dp))
-                paddingLeft = newPaddingLeft
-            } else if (handle.right) {
-                val newPaddingRight = (paddingRight - offset.x)
-                    .coerceAtLeast(constraints.minPaddingHorizontal - paddingLeft)
-                    .coerceAtLeast(0.dp)
-                    .coerceAtMost(max(constraints.rootBounds.width - paddingLeft - constraints.minKeyboardWidth, 0.dp))
-                paddingRight = newPaddingRight
-            }
+            fun boundedPadding(requested: Dp, opposite: Dp) = requested
+                .coerceAtLeast(constraints.minPaddingHorizontal - opposite)
+                .coerceAtLeast(0.dp)
+                .coerceAtMost(max(constraints.rootBounds.width - opposite - constraints.minKeyboardWidth, 0.dp))
 
             val newProps = ImeWindowProps.Fixed(
-                keyboardHeight = keyboardHeight.toBaseline(rowCount, smartbarRowCount),
-                paddingLeft = paddingLeft,
-                paddingRight = paddingRight,
-                paddingBottom = paddingBottom,
+                keyboardHeight = resizedHeight.toBaseline(rowCount, smartbarRowCount),
+                paddingLeft = if (handle.left) {
+                    boundedPadding(props.paddingLeft + offset.x, props.paddingRight)
+                } else props.paddingLeft,
+                paddingRight = if (handle.right) {
+                    boundedPadding(props.paddingRight - offset.x, props.paddingLeft)
+                } else props.paddingRight,
+                paddingBottom = if (handle.bottom) {
+                    props.paddingBottom + (height - resizedHeight)
+                } else props.paddingBottom,
             ).constrained(constraints)
-            val newSpec = copy(props = newProps)
-            return newSpec
+            return copy(props = newProps)
         }
     }
 
-    /**
-     * Specialized spec for floating mode.
-     */
     data class Floating(
         val floatingMode: ImeWindowMode.Floating,
         override val props: ImeWindowProps.Floating,
@@ -230,8 +173,7 @@ sealed class ImeWindowSpec {
                 offsetLeft = props.offsetLeft + offset.x,
                 offsetBottom = props.offsetBottom - offset.y,
             ).constrained(constraints)
-            val newSpec = copy(props = newProps)
-            return newSpec
+            return copy(props = newProps)
         }
 
         override fun resizedBy(
@@ -240,44 +182,40 @@ sealed class ImeWindowSpec {
             rowCount: Int,
             smartbarRowCount: Int,
         ): ImeWindowSpec {
-            var keyboardHeight = props.keyboardHeight.toEffective(rowCount, smartbarRowCount)
-            var keyboardWidth = props.keyboardWidth
-            var offsetLeft = props.offsetLeft
-            var offsetBottom = props.offsetBottom
-
-            if (handle.top) {
-                val offsetTop = constraints.rootBounds.height - keyboardHeight - offsetBottom
-                keyboardHeight = (keyboardHeight - offset.y.coerceAtLeast(-offsetTop))
+            val height = props.keyboardHeight.toEffective(rowCount, smartbarRowCount)
+            var resizedHeight = height
+            if (handle.top || handle.bottom) {
+                val requested = if (handle.top) {
+                    val offsetTop = constraints.rootBounds.height - height - props.offsetBottom
+                    height - offset.y.coerceAtLeast(-offsetTop)
+                } else {
+                    height + offset.y.coerceAtLeast(-props.offsetBottom)
+                }
+                resizedHeight = requested
                     .coerceAtLeast(constraints.minKeyboardHeight.toEffective(rowCount, smartbarRowCount))
                     .coerceAtMost(constraints.maxKeyboardHeight)
-            } else if (handle.bottom) {
-                val newKeyboardHeight = (keyboardHeight + offset.y.coerceAtLeast(-offsetBottom))
-                    .coerceAtLeast(constraints.minKeyboardHeight.toEffective(rowCount, smartbarRowCount))
-                    .coerceAtMost(constraints.maxKeyboardHeight)
-                offsetBottom -= (newKeyboardHeight - keyboardHeight)
-                keyboardHeight = newKeyboardHeight
             }
 
-            if (handle.left) {
-                val newKeyboardWidth = (keyboardWidth - offset.x.coerceAtLeast(-offsetLeft))
-                    .coerceIn(constraints.minKeyboardWidth..constraints.maxKeyboardWidth)
-                    .coerceAtMost(constraints.rootBounds.width - offsetLeft)
-                offsetLeft -= (newKeyboardWidth - keyboardWidth)
-                keyboardWidth = newKeyboardWidth
-            } else if (handle.right) {
-                keyboardWidth = (keyboardWidth + offset.x)
-                    .coerceIn(constraints.minKeyboardWidth..constraints.maxKeyboardWidth)
-                    .coerceAtMost(constraints.rootBounds.width - offsetLeft)
+            val width = props.keyboardWidth
+            var resizedWidth = width
+            if (handle.left || handle.right) {
+                val requested = if (handle.left) {
+                    width - offset.x.coerceAtLeast(-props.offsetLeft)
+                } else {
+                    width + offset.x
+                }
+                resizedWidth = requested.coerceIn(constraints.minKeyboardWidth..constraints.maxKeyboardWidth)
+                    .coerceAtMost(constraints.rootBounds.width - props.offsetLeft)
             }
 
+            // Anchor the opposite corner in visible units, before converting back to the saved height.
             val newProps = ImeWindowProps.Floating(
-                keyboardHeight = keyboardHeight.toBaseline(rowCount, smartbarRowCount),
-                keyboardWidth = keyboardWidth,
-                offsetLeft = offsetLeft,
-                offsetBottom = offsetBottom,
+                keyboardHeight = resizedHeight.toBaseline(rowCount, smartbarRowCount),
+                keyboardWidth = resizedWidth,
+                offsetLeft = if (handle.left) props.offsetLeft - (resizedWidth - width) else props.offsetLeft,
+                offsetBottom = if (handle.bottom) props.offsetBottom - (resizedHeight - height) else props.offsetBottom,
             ).constrained(constraints)
-            val newSpec = copy(props = newProps)
-            return newSpec
+            return copy(props = newProps)
         }
     }
 
@@ -289,11 +227,7 @@ sealed class ImeWindowSpec {
     )
 
     companion object {
-        /**
-         * The fallback window spec. It does not guarantee the window fits into the root window, and assumes
-         * the root window is zero-sized. In practice this is never used, but allows for always having rootInsets,
-         * simplifying sme of the calculation logic.
-         */
+        /** Used until the root is measured; its size need not fit the zero-sized root. */
         val Fallback: ImeWindowSpec = Fixed(
             fixedMode = ImeWindowMode.Fixed.NORMAL,
             props = ImeWindowProps.Fixed(

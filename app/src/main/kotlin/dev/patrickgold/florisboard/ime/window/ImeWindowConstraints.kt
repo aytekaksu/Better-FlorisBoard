@@ -16,9 +16,11 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.width
 
-private fun scaledMin(baseline: Dp, factor: Float, limit: Dp) = (baseline * factor).coerceAtMost(limit)
-
-private fun scaledIn(baseline: Dp, factor: Float, min: Dp, max: Dp) = (baseline * factor).coerceIn(min, max)
+private class ScaledAxis(baseline: Dp, limit: Dp, minFactor: Float, maxFactor: Float, defaultFactor: Float) {
+    val minimum = (baseline * minFactor).coerceAtMost(limit)
+    val maximum = (baseline * maxFactor).coerceIn(minimum, limit)
+    val default = (baseline * defaultFactor).coerceIn(minimum, maximum)
+}
 
 private class FixedSizing(
     val minHeightFactor: Float,
@@ -29,7 +31,7 @@ private class FixedSizing(
 )
 
 private fun ImeFormFactor.Type.fixedSizing(): FixedSizing = when (this) {
-    ImeFormFactor.Type.DESKTOP -> FixedSizing(0.27f, 0.64f, 0.35f, 6.dp, 6.dp)
+    ImeFormFactor.Type.DESKTOP,
     ImeFormFactor.Type.LARGE_TABLET -> FixedSizing(0.27f, 0.64f, 0.35f, 6.dp, 6.dp)
     ImeFormFactor.Type.TABLET_LANDSCAPE -> FixedSizing(0.27f, 0.64f, 0.35f, 2.dp, 5.dp)
     ImeFormFactor.Type.TABLET_PORTRAIT -> FixedSizing(0.17f, 0.38f, 0.22f, 5.dp, 5.dp)
@@ -49,7 +51,7 @@ private class FloatingSizing(
 )
 
 private fun ImeFormFactor.Type.floatingSizing(): FloatingSizing = when (this) {
-    ImeFormFactor.Type.DESKTOP -> FloatingSizing(0.25f, 0.48f, 0.30f, 0.25f, 0.55f, 0.35f, 2.dp, 5.dp)
+    ImeFormFactor.Type.DESKTOP,
     ImeFormFactor.Type.LARGE_TABLET -> FloatingSizing(0.25f, 0.48f, 0.30f, 0.25f, 0.55f, 0.35f, 2.dp, 5.dp)
     ImeFormFactor.Type.TABLET_LANDSCAPE -> FloatingSizing(0.25f, 0.48f, 0.30f, 0.30f, 0.55f, 0.35f, 2.dp, 5.dp)
     ImeFormFactor.Type.TABLET_PORTRAIT -> FloatingSizing(0.40f, 0.70f, 0.45f, 0.18f, 0.35f, 0.22f, 2.dp, 5.dp)
@@ -58,9 +60,8 @@ private fun ImeFormFactor.Type.floatingSizing(): FloatingSizing = when (this) {
 }
 
 /**
- * Sizing limits and defaults for the current root bounds and window mode.
- * Use [calculation] for derived values. Keep `0dp <= min <= def <= max` even when the root is zero-sized.
- * Negative or non-finite root bounds are unsupported.
+ * Limits and defaults for finite, non-negative root bounds.
+ * Clamp in order so `0dp <= min <= default <= max` even for an empty root.
  */
 sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
     val rootBounds = rootInsets.boundsDp
@@ -79,127 +80,90 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
     abstract val defKeyMarginH: Dp
     abstract val defKeyMarginV: Dp
 
-    open val baselineRowCount: Float = 4f
-    open val smartbarDynamicScalingFactor = 0.20f
-    open val smartbarStaticScalingFactor by calculation { 0.753f - smartbarDynamicScalingFactor }
+    val baselineRowCount = 4f
+    val smartbarDynamicScalingFactor = 0.20f
+    val smartbarStaticScalingFactor = 0.753f - smartbarDynamicScalingFactor
 
-    open val resizeHandleTouchSize: Dp = 48.dp
-    open val resizeHandleTouchOffsetFloating: Dp by calculation { resizeHandleTouchSize / 2 }
-    open val resizeHandleDrawSize: Dp = 32.dp
-    open val resizeHandleDrawPadding: Dp by calculation { (resizeHandleTouchSize - resizeHandleDrawSize) / 2 }
-    open val resizeHandleDrawThickness: Dp by calculation { resizeHandleDrawSize / 4 }
-    open val resizeHandleDrawCornerRadius: Dp by calculation { resizeHandleDrawSize / 2 }
+    val resizeHandleTouchSize = 48.dp
+    val resizeHandleTouchOffsetFloating = resizeHandleTouchSize / 2
+    val resizeHandleDrawSize = 32.dp
+    val resizeHandleDrawPadding = (resizeHandleTouchSize - resizeHandleDrawSize) / 2
+    val resizeHandleDrawThickness = resizeHandleDrawSize / 4
+    val resizeHandleDrawCornerRadius = resizeHandleDrawSize / 2
 
-    open val dockToFixedHeight: Dp by calculation {
-        when (formFactor.typeGuess) {
-            ImeFormFactor.Type.DESKTOP,
-            ImeFormFactor.Type.LARGE_TABLET,
-            ImeFormFactor.Type.TABLET_LANDSCAPE,
-            ImeFormFactor.Type.TABLET_PORTRAIT -> 80.dp
-            ImeFormFactor.Type.PHONE_LANDSCAPE -> 50.dp
-            ImeFormFactor.Type.PHONE_PORTRAIT -> 80.dp
-        }
-    }
-    open val dockToFixedBorder: Dp = 2.dp
+    val dockToFixedHeight = if (formFactor.typeGuess == ImeFormFactor.Type.PHONE_LANDSCAPE) 50.dp else 80.dp
+    val dockToFixedBorder = 2.dp
 
     abstract val defaultProps: ImeWindowProps
 
-    protected fun <T> calculation(initializer: () -> T) = lazy(LazyThreadSafetyMode.PUBLICATION, initializer)
-
-    class Fixed internal constructor(rootInsets: ImeInsets.Root, private val compact: Boolean) :
+    class Fixed internal constructor(rootInsets: ImeInsets.Root, compact: Boolean) :
         ImeWindowConstraints(rootInsets) {
-        private val sizing by calculation { formFactor.typeGuess.fixedSizing() }
+        private val availableWidth = rootBounds.width - if (compact) 50.dp else 0.dp
+        private val widthFloor = if (formFactor.typeGuess == ImeFormFactor.Type.TABLET_PORTRAIT) 400.dp else 250.dp
+        override val minKeyboardWidth = min(availableWidth, widthFloor).coerceIn(0.dp, rootBounds.width)
+        override val maxKeyboardWidth = availableWidth.coerceAtLeast(minKeyboardWidth)
+        override val defKeyboardWidth = (rootBounds.width - if (compact) 70.dp else 0.dp)
+            .coerceAtLeast(minKeyboardWidth)
 
-        private val desiredMinPaddingHorizontal = if (compact) 50.dp else 0.dp
-        private val desiredDefPaddingHorizontal = if (compact) 70.dp else 0.dp
-        val minPaddingHorizontal by calculation { rootBounds.width - maxKeyboardWidth }
-        val maxPaddingHorizontal by calculation { rootBounds.width - minKeyboardWidth }
-        val defPaddingHorizontal by calculation { rootBounds.width - defKeyboardWidth }
+        val minPaddingHorizontal = rootBounds.width - maxKeyboardWidth
+        val maxPaddingHorizontal = rootBounds.width - minKeyboardWidth
+        val defPaddingHorizontal = rootBounds.width - defKeyboardWidth
 
-        override val minKeyboardWidth by calculation {
-            when (formFactor.typeGuess) {
-                ImeFormFactor.Type.TABLET_PORTRAIT -> min(rootBounds.width - desiredMinPaddingHorizontal, 400.dp)
-                else -> min(rootBounds.width - desiredMinPaddingHorizontal, 250.dp)
-            }.coerceIn(0.dp, rootBounds.width)
-        }
-        override val maxKeyboardWidth by calculation {
-            (rootBounds.width - desiredMinPaddingHorizontal).coerceAtLeast(minKeyboardWidth)
-        }
-        override val defKeyboardWidth by calculation {
-            (rootBounds.width - desiredDefPaddingHorizontal).coerceAtLeast(minKeyboardWidth)
-        }
+        private val sizing = formFactor.typeGuess.fixedSizing()
+        private val height = ScaledAxis(
+            baselineScreen.height, rootBounds.height,
+            sizing.minHeightFactor, sizing.maxHeightFactor, sizing.defHeightFactor,
+        )
+        override val minKeyboardHeight = height.minimum
+        override val maxKeyboardHeight = height.maximum
+        override val defKeyboardHeight = if (compact) {
+            (height.default * 0.8f).coerceAtLeast(minKeyboardHeight)
+        } else height.default
+        override val defKeyMarginH = sizing.keyMarginH
+        override val defKeyMarginV = sizing.keyMarginV
 
-        override val minKeyboardHeight by calculation {
-            scaledMin(baselineScreen.height, sizing.minHeightFactor, rootBounds.height)
-        }
-        override val maxKeyboardHeight by calculation {
-            scaledIn(baselineScreen.height, sizing.maxHeightFactor, minKeyboardHeight, rootBounds.height)
-        }
-        private val normalKeyboardHeight = calculation {
-            scaledIn(baselineScreen.height, sizing.defHeightFactor, minKeyboardHeight, maxKeyboardHeight)
-        }
-        override val defKeyboardHeight by if (compact) calculation {
-            (normalKeyboardHeight.value * 0.8f).coerceAtLeast(minKeyboardHeight)
-        } else normalKeyboardHeight
-
-        override val defKeyMarginH by calculation { sizing.keyMarginH }
-        override val defKeyMarginV by calculation { sizing.keyMarginV }
-
-        val snapToCenterWidth: Dp by lazy {
-            when (formFactor.typeGuess) {
-                ImeFormFactor.Type.DESKTOP -> 80.dp
-                ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE,
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 64.dp
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 48.dp
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 32.dp
-            }
+        val snapToCenterWidth = when (formFactor.typeGuess) {
+            ImeFormFactor.Type.DESKTOP -> 80.dp
+            ImeFormFactor.Type.LARGE_TABLET,
+            ImeFormFactor.Type.TABLET_LANDSCAPE,
+            ImeFormFactor.Type.TABLET_PORTRAIT -> 64.dp
+            ImeFormFactor.Type.PHONE_LANDSCAPE -> 48.dp
+            ImeFormFactor.Type.PHONE_PORTRAIT -> 32.dp
         }
 
-        override val defaultProps by calculation {
-            ImeWindowProps.Fixed(
-                keyboardHeight = defKeyboardHeight,
-                paddingLeft = if (compact) defPaddingHorizontal else 0.dp,
-                paddingRight = 0.dp,
-                paddingBottom = if (compact) normalKeyboardHeight.value - defKeyboardHeight else 0.dp,
-            )
-        }
+        override val defaultProps = ImeWindowProps.Fixed(
+            keyboardHeight = defKeyboardHeight,
+            paddingLeft = if (compact) defPaddingHorizontal else 0.dp,
+            paddingRight = 0.dp,
+            paddingBottom = if (compact) height.default - defKeyboardHeight else 0.dp,
+        )
     }
 
     class Floating internal constructor(rootInsets: ImeInsets.Root) : ImeWindowConstraints(rootInsets) {
-        private val sizing by calculation { formFactor.typeGuess.floatingSizing() }
+        private val sizing = formFactor.typeGuess.floatingSizing()
+        private val width = ScaledAxis(
+            baselineScreen.width, rootBounds.width,
+            sizing.minWidthFactor, sizing.maxWidthFactor, sizing.defWidthFactor,
+        )
+        private val height = ScaledAxis(
+            baselineScreen.height, rootBounds.height,
+            sizing.minHeightFactor, sizing.maxHeightFactor, sizing.defHeightFactor,
+        )
+        override val minKeyboardWidth = width.minimum
+        override val maxKeyboardWidth = width.maximum
+        override val defKeyboardWidth = width.default
+        override val minKeyboardHeight = height.minimum
+        override val maxKeyboardHeight = height.maximum
+        override val defKeyboardHeight = height.default
+        override val defKeyMarginH = sizing.keyMarginH
+        override val defKeyMarginV = sizing.keyMarginV
 
-        override val minKeyboardWidth by calculation {
-            scaledMin(baselineScreen.width, sizing.minWidthFactor, rootBounds.width)
-        }
-        override val maxKeyboardWidth by calculation {
-            scaledIn(baselineScreen.width, sizing.maxWidthFactor, minKeyboardWidth, rootBounds.width)
-        }
-        override val defKeyboardWidth by calculation {
-            scaledIn(baselineScreen.width, sizing.defWidthFactor, minKeyboardWidth, maxKeyboardWidth)
-        }
-
-        override val minKeyboardHeight by calculation {
-            scaledMin(baselineScreen.height, sizing.minHeightFactor, rootBounds.height)
-        }
-        override val maxKeyboardHeight by calculation {
-            scaledIn(baselineScreen.height, sizing.maxHeightFactor, minKeyboardHeight, rootBounds.height)
-        }
-        override val defKeyboardHeight by calculation {
-            scaledIn(baselineScreen.height, sizing.defHeightFactor, minKeyboardHeight, maxKeyboardHeight)
-        }
-
-        override val defKeyMarginH by calculation { sizing.keyMarginH }
-        override val defKeyMarginV by calculation { sizing.keyMarginV }
-
-        override val defaultProps by calculation {
-            ImeWindowProps.Floating(
-                keyboardHeight = defKeyboardHeight,
-                keyboardWidth = defKeyboardWidth,
-                offsetLeft = 60.dp.coerceAtMost(rootBounds.width - defKeyboardWidth),
-                offsetBottom = 60.dp.coerceAtMost(rootBounds.height - defKeyboardHeight),
-            )
-        }
+        override val defaultProps = ImeWindowProps.Floating(
+            keyboardHeight = defKeyboardHeight,
+            keyboardWidth = defKeyboardWidth,
+            offsetLeft = 60.dp.coerceAtMost(rootBounds.width - defKeyboardWidth),
+            offsetBottom = 60.dp.coerceAtMost(rootBounds.height - defKeyboardHeight),
+        )
     }
 
     companion object {
