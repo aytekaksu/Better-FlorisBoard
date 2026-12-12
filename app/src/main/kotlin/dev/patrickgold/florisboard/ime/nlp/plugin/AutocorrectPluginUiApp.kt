@@ -30,7 +30,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,14 +52,8 @@ internal fun AppPluginUiPage(
     page: AutocorrectPluginUiPage,
     showPageTitle: Boolean,
     preferenceGroup: @Composable (String, @Composable () -> Unit) -> Unit,
-    onNavigate: (String) -> Unit,
-    onSetValue: (String, String) -> Unit,
-    onInvoke: (String) -> Unit,
-    onAction: (AutocorrectPluginUiItem, () -> Unit) -> Unit,
-    onDocument: (String, Uri, Boolean, PluginUiPickerLease) -> Unit,
-    onDocumentPickerOpen: () -> PluginUiPickerLease?,
-    onDocumentPickerClosed: (PluginUiPickerLease) -> Unit,
-    onDocumentPickerFailed: () -> Unit,
+    actions: PluginUiActions,
+    documents: PluginUiDocuments,
 ) {
     var editorId by remember(page.id) { mutableStateOf<String?>(null) }
     val editor = editorId?.let { id ->
@@ -89,18 +82,7 @@ internal fun AppPluginUiPage(
         preferenceGroup(page.title.takeIf { showPageTitle }.orEmpty()) {
             page.items.forEach { item ->
                 key(item.id) {
-                    AppPluginUiItem(
-                        item = item,
-                        onNavigate = onNavigate,
-                        onSetValue = onSetValue,
-                        onInvoke = onInvoke,
-                        onEdit = { editorId = it.id },
-                        onAction = onAction,
-                        onDocument = onDocument,
-                        onDocumentPickerOpen = onDocumentPickerOpen,
-                        onDocumentPickerClosed = onDocumentPickerClosed,
-                        onDocumentPickerFailed = onDocumentPickerFailed,
-                    )
+                    AppPluginUiItem(item, actions, documents, onEdit = { editorId = item.id })
                 }
             }
         }
@@ -112,7 +94,7 @@ internal fun AppPluginUiPage(
             onDismiss = { editorId = null },
             onSetValue = { value ->
                 editorId = null
-                onSetValue(item.id, value)
+                actions.setValue(item.id, value)
             },
         )
     }
@@ -121,15 +103,9 @@ internal fun AppPluginUiPage(
 @Composable
 private fun AppPluginUiItem(
     item: AutocorrectPluginUiItem,
-    onNavigate: (String) -> Unit,
-    onSetValue: (String, String) -> Unit,
-    onInvoke: (String) -> Unit,
-    onEdit: (AutocorrectPluginUiItem) -> Unit,
-    onAction: (AutocorrectPluginUiItem, () -> Unit) -> Unit,
-    onDocument: (String, Uri, Boolean, PluginUiPickerLease) -> Unit,
-    onDocumentPickerOpen: () -> PluginUiPickerLease?,
-    onDocumentPickerClosed: (PluginUiPickerLease) -> Unit,
-    onDocumentPickerFailed: () -> Unit,
+    actions: PluginUiActions,
+    documents: PluginUiDocuments,
+    onEdit: () -> Unit,
 ) {
     when (item.kind) {
         AutocorrectPluginUiItemKind.SLIDER,
@@ -143,24 +119,17 @@ private fun AppPluginUiItem(
                 else -> item.summary
             },
             trailing = { PluginItemArrow() },
-            onClick = { onEdit(item) },
+            onClick = onEdit,
         )
 
-        AutocorrectPluginUiItemKind.CHOICE -> AppPluginChoiceListItem(
-            item = item,
-            onClick = { onEdit(item) },
-        )
+        AutocorrectPluginUiItemKind.CHOICE -> AppPluginChoiceListItem(item, onClick = onEdit)
 
         AutocorrectPluginUiItemKind.DOCUMENT_IMPORT -> AppPluginDocumentItem(
             item = item,
             write = false,
             contract = ActivityResultContracts.OpenDocument(),
             input = item.documentMimeTypes.ifEmpty { listOf("*/*") }.toTypedArray(),
-            onAction = onAction,
-            onDocument = onDocument,
-            onDocumentPickerOpen = onDocumentPickerOpen,
-            onDocumentPickerClosed = onDocumentPickerClosed,
-            onDocumentPickerFailed = onDocumentPickerFailed,
+            documents = documents,
         )
 
         AutocorrectPluginUiItemKind.DOCUMENT_EXPORT -> AppPluginDocumentItem(
@@ -170,11 +139,7 @@ private fun AppPluginUiItem(
                 item.documentMimeTypes.firstOrNull() ?: "*/*",
             ),
             input = item.documentSuggestedName ?: item.title,
-            onAction = onAction,
-            onDocument = onDocument,
-            onDocumentPickerOpen = onDocumentPickerOpen,
-            onDocumentPickerClosed = onDocumentPickerClosed,
-            onDocumentPickerFailed = onDocumentPickerFailed,
+            documents = documents,
         )
 
         AutocorrectPluginUiItemKind.PROGRESS -> {
@@ -189,13 +154,7 @@ private fun AppPluginUiItem(
         AutocorrectPluginUiItemKind.ACTION,
         AutocorrectPluginUiItemKind.INFO,
         AutocorrectPluginUiItemKind.EXTERNAL_LINK,
-        -> CommonPluginUiItem(
-            item = item,
-            inSettings = true,
-            onNavigate = onNavigate,
-            onSetValue = onSetValue,
-            onAction = { onAction(item) { onInvoke(item.id) } },
-        )
+        -> CommonPluginUiItem(item, inSettings = true, actions = actions)
     }
 }
 
@@ -205,16 +164,12 @@ private fun <I> AppPluginDocumentItem(
     write: Boolean,
     contract: ActivityResultContract<I, Uri?>,
     input: I,
-    onAction: (AutocorrectPluginUiItem, () -> Unit) -> Unit,
-    onDocument: (String, Uri, Boolean, PluginUiPickerLease) -> Unit,
-    onDocumentPickerOpen: () -> PluginUiPickerLease?,
-    onDocumentPickerClosed: (PluginUiPickerLease) -> Unit,
-    onDocumentPickerFailed: () -> Unit,
+    documents: PluginUiDocuments,
 ) {
     val pickerLease = remember(item.id, item.kind) {
         mutableStateOf<PluginUiPickerLease?>(null)
     }
-    val releasePickerLease by rememberUpdatedState(onDocumentPickerClosed)
+    val releasePickerLease by rememberUpdatedState(documents.release)
     DisposableEffect(item.id, item.kind) {
         onDispose {
             pickerLease.value?.let { lease ->
@@ -228,9 +183,9 @@ private fun <I> AppPluginDocumentItem(
         pickerLease.value = null
         if (lease != null) {
             try {
-                uri?.let { onDocument(item.id, it, write, lease) }
+                uri?.let { documents.send(item.id, it, write, lease) }
             } finally {
-                onDocumentPickerClosed(lease)
+                documents.release(lease)
             }
         }
     }
@@ -238,21 +193,16 @@ private fun <I> AppPluginDocumentItem(
         item = item,
         inSettings = true,
         onClick = {
-            onAction(item) {
-                if (pickerLease.value == null) {
-                    val lease = onDocumentPickerOpen()
-                    if (lease == null) {
-                        onDocumentPickerFailed()
-                    } else {
-                        pickerLease.value = lease
-                        try {
-                            launcher.launch(input)
-                        } catch (_: RuntimeException) {
-                            pickerLease.value = null
-                            onDocumentPickerClosed(lease)
-                            onDocumentPickerFailed()
-                        }
-                    }
+            documents.requestAction(item) launch@{
+                if (pickerLease.value != null) return@launch
+                val lease = documents.acquire() ?: return@launch documents.reportFailure()
+                pickerLease.value = lease
+                try {
+                    launcher.launch(input)
+                } catch (_: RuntimeException) {
+                    pickerLease.value = null
+                    documents.release(lease)
+                    documents.reportFailure()
                 }
             }
         },
@@ -281,14 +231,7 @@ private fun AppPluginValueDialog(item: AutocorrectPluginUiItem, onDismiss: () ->
         AutocorrectPluginUiItemKind.SLIDER -> {
             val minimum = item.minimum.toFloat()
             val maximum = item.maximum.toFloat().coerceAtLeast(minimum)
-            var value by remember(item.id, item.value) {
-                mutableFloatStateOf(
-                    item.value?.toFloatOrNull()
-                        ?.takeIf(Float::isFinite)
-                        ?.let(item::normalizedSliderValue)
-                        ?: minimum,
-                )
-            }
+            var value by rememberSliderValue(item)
             dialog({ item.formattedSliderValue(value) }) {
                 Slider(
                     value = value,

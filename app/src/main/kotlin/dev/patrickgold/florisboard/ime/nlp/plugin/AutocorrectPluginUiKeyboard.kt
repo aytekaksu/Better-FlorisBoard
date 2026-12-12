@@ -19,8 +19,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -30,46 +28,24 @@ import org.florisboard.autocorrect.api.AutocorrectPluginUiItemKind
 import org.florisboard.autocorrect.api.AutocorrectPluginUiPage
 
 @Composable
-internal fun KeyboardPluginUiPage(
-    page: AutocorrectPluginUiPage,
-    onNavigate: (String) -> Unit,
-    onSetValue: (String, String) -> Unit,
-    onAction: (AutocorrectPluginUiItem) -> Unit,
-) {
+internal fun KeyboardPluginUiPage(page: AutocorrectPluginUiPage, actions: PluginUiActions) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         page.summary?.let { summary ->
             item { Text(summary, modifier = Modifier.padding(16.dp)) }
         }
         items(page.items, key = AutocorrectPluginUiItem::id) { item ->
-            KeyboardPluginUiItem(
-                item = item,
-                onNavigate = onNavigate,
-                onSetValue = onSetValue,
-                onAction = onAction,
-            )
+            KeyboardPluginUiItem(item, actions)
         }
     }
 }
 
 @Composable
-private fun KeyboardPluginUiItem(
-    item: AutocorrectPluginUiItem,
-    onNavigate: (String) -> Unit,
-    onSetValue: (String, String) -> Unit,
-    onAction: (AutocorrectPluginUiItem) -> Unit,
-) {
+private fun KeyboardPluginUiItem(item: AutocorrectPluginUiItem, actions: PluginUiActions) {
     when (item.kind) {
         AutocorrectPluginUiItemKind.SLIDER -> {
             val minimum = item.minimum.toFloat()
             val maximum = item.maximum.toFloat().coerceAtLeast(minimum)
-            var value by remember(item.id, item.value) {
-                mutableFloatStateOf(
-                    item.value?.toFloatOrNull()
-                        ?.takeIf(Float::isFinite)
-                        ?.let(item::normalizedSliderValue)
-                        ?: minimum,
-                )
-            }
+            var value by rememberSliderValue(item)
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text(item.title)
                 item.summary?.let { Text(it) }
@@ -80,7 +56,7 @@ private fun KeyboardPluginUiItem(
                     steps = item.sliderSteps(),
                     onValueChange = { value = item.normalizedSliderValue(it) },
                     onValueChangeFinished = {
-                        onSetValue(item.id, item.formattedSliderValue(value))
+                        actions.setValue(item.id, item.formattedSliderValue(value))
                     },
                 )
             }
@@ -106,7 +82,7 @@ private fun KeyboardPluginUiItem(
                             selected = option.value == item.value,
                             enabled = item.enabled,
                             role = Role.RadioButton,
-                            onClick = { onSetValue(item.id, option.value) },
+                            onClick = { actions.setValue(item.id, option.value) },
                         ),
                     )
                 }
@@ -136,12 +112,6 @@ private fun KeyboardPluginUiItem(
         AutocorrectPluginUiItemKind.ACTION,
         AutocorrectPluginUiItemKind.INFO,
         AutocorrectPluginUiItemKind.EXTERNAL_LINK,
-        -> CommonPluginUiItem(
-            item = item,
-            inSettings = false,
-            onNavigate = onNavigate,
-            onSetValue = onSetValue,
-            onAction = { onAction(item) },
-        )
+        -> CommonPluginUiItem(item, inSettings = false, actions = actions)
     }
 }

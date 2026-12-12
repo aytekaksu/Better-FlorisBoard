@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.ime.nlp.plugin
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,20 @@ private data class PendingPluginAction(
     val itemId: String,
     val kind: AutocorrectPluginUiItemKind,
     val invoke: () -> Unit,
+)
+
+internal class PluginUiActions(
+    val navigate: (String) -> Unit,
+    val setValue: (String, String) -> Unit,
+    val invokeAction: (AutocorrectPluginUiItem) -> Unit,
+)
+
+internal class PluginUiDocuments(
+    val requestAction: (AutocorrectPluginUiItem, () -> Unit) -> Unit,
+    val send: (String, Uri, Boolean, PluginUiPickerLease) -> Unit,
+    val acquire: () -> PluginUiPickerLease?,
+    val release: (PluginUiPickerLease) -> Unit,
+    val reportFailure: () -> Unit,
 )
 
 @Composable
@@ -188,31 +203,32 @@ fun AutocorrectPluginUiHost(
                 val onNavigate: (String) -> Unit = { target ->
                     if (ui.page(target, surface) != null) pageStack.add(target)
                 }
+                val actions = remember(manager, onNavigate, requestAction) {
+                    PluginUiActions(onNavigate, manager::setPluginUiValue) { item ->
+                        requestAction(item) { manager.invokePluginUiAction(item.id) }
+                    }
+                }
                 if (surface == AutocorrectPluginUiSurface.APP) {
                     key(providerId, rootPageId) {
+                        val documents = remember(manager, requestAction) {
+                            PluginUiDocuments(
+                                requestAction = requestAction,
+                                send = manager::sendPluginUiDocument,
+                                acquire = manager::acquirePluginUiPickerLease,
+                                release = manager::releasePluginUiPickerLease,
+                                reportFailure = manager::reportPluginUiFailure,
+                            )
+                        }
                         AppPluginUiPage(
                             page = page,
                             showPageTitle = pageStack.size <= 1,
                             preferenceGroup = appPreferenceGroup,
-                            onNavigate = onNavigate,
-                            onSetValue = manager::setPluginUiValue,
-                            onInvoke = manager::invokePluginUiAction,
-                            onAction = requestAction,
-                            onDocument = manager::sendPluginUiDocument,
-                            onDocumentPickerOpen = manager::acquirePluginUiPickerLease,
-                            onDocumentPickerClosed = manager::releasePluginUiPickerLease,
-                            onDocumentPickerFailed = manager::reportPluginUiFailure,
+                            actions = actions,
+                            documents = documents,
                         )
                     }
                 } else {
-                    KeyboardPluginUiPage(
-                        page = page,
-                        onNavigate = onNavigate,
-                        onSetValue = manager::setPluginUiValue,
-                        onAction = { item ->
-                            requestAction(item) { manager.invokePluginUiAction(item.id) }
-                        },
-                    )
+                    KeyboardPluginUiPage(page, actions)
                 }
             }
 

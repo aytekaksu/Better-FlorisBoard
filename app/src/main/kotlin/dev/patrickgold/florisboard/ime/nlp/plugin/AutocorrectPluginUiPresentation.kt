@@ -26,6 +26,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -38,19 +40,19 @@ import org.florisboard.autocorrect.api.AutocorrectPluginUiItem
 import org.florisboard.autocorrect.api.AutocorrectPluginUiItemKind
 
 @Composable
-internal fun CommonPluginUiItem(
-    item: AutocorrectPluginUiItem,
-    inSettings: Boolean,
-    onNavigate: (String) -> Unit,
-    onSetValue: (String, String) -> Unit,
-    onAction: () -> Unit,
-) {
+internal fun rememberSliderValue(item: AutocorrectPluginUiItem) = remember(item.id, item.value) {
+    val initial = item.value?.toFloatOrNull()?.takeIf(Float::isFinite)
+    mutableFloatStateOf(initial?.let(item::normalizedSliderValue) ?: item.minimum.toFloat())
+}
+
+@Composable
+internal fun CommonPluginUiItem(item: AutocorrectPluginUiItem, inSettings: Boolean, actions: PluginUiActions) {
     when (item.kind) {
         AutocorrectPluginUiItemKind.NAVIGATION -> PluginListItem(
             item,
             inSettings,
             trailing = { PluginItemArrow() },
-            onClick = { item.target?.let(onNavigate) },
+            onClick = { item.target?.let(actions.navigate) },
         )
 
         AutocorrectPluginUiItemKind.SWITCH -> PluginListItem(
@@ -63,10 +65,10 @@ internal fun CommonPluginUiItem(
                     onCheckedChange = null,
                 )
             },
-            onToggle = { onSetValue(item.id, it.toString()) },
+            onToggle = { actions.setValue(item.id, it.toString()) },
         )
 
-        AutocorrectPluginUiItemKind.ACTION -> PluginListItem(item, inSettings, onClick = onAction)
+        AutocorrectPluginUiItemKind.ACTION -> PluginListItem(item, inSettings, onClick = { actions.invokeAction(item) })
 
         AutocorrectPluginUiItemKind.INFO -> PluginListItem(item, inSettings)
 
