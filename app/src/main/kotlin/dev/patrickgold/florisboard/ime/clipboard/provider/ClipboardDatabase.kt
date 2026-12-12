@@ -52,12 +52,7 @@ internal fun isValidClipboardTimestamp(
     nowMs: Long = System.currentTimeMillis(),
 ): Boolean {
     if (timestampMs < 0L || nowMs < 0L) return false
-    val latest = if (nowMs > Long.MAX_VALUE - MAX_CLIPBOARD_FUTURE_SKEW_MS) {
-        Long.MAX_VALUE
-    } else {
-        nowMs + MAX_CLIPBOARD_FUTURE_SKEW_MS
-    }
-    return timestampMs <= latest
+    return timestampMs <= clipboardDeadline(nowMs, MAX_CLIPBOARD_FUTURE_SKEW_MS)
 }
 
 enum class ItemType(val value: Int) {
@@ -688,31 +683,15 @@ abstract class ClipboardFilesDatabase : RoomDatabase() {
 
         internal val MIGRATION_5_TO_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    """
-                    ALTER TABLE `$CLIPBOARD_FILES_TABLE`
-                    ADD COLUMN `share_operation_token` TEXT
-                    """.trimIndent(),
+                val columns = listOf(
+                    "`share_operation_token` TEXT",
+                    "`share_request_fingerprint` TEXT",
+                    "`share_pending_boot_count` INTEGER",
+                    "`share_pending_deadline_elapsed_realtime_ms` INTEGER NOT NULL DEFAULT 0",
                 )
-                db.execSQL(
-                    """
-                    ALTER TABLE `$CLIPBOARD_FILES_TABLE`
-                    ADD COLUMN `share_request_fingerprint` TEXT
-                    """.trimIndent(),
-                )
-                db.execSQL(
-                    """
-                    ALTER TABLE `$CLIPBOARD_FILES_TABLE`
-                    ADD COLUMN `share_pending_boot_count` INTEGER
-                    """.trimIndent(),
-                )
-                db.execSQL(
-                    """
-                    ALTER TABLE `$CLIPBOARD_FILES_TABLE`
-                    ADD COLUMN `share_pending_deadline_elapsed_realtime_ms`
-                        INTEGER NOT NULL DEFAULT 0
-                    """.trimIndent(),
-                )
+                for (column in columns) {
+                    db.execSQL("ALTER TABLE `$CLIPBOARD_FILES_TABLE` ADD COLUMN $column")
+                }
                 db.execSQL(
                     """
                     CREATE UNIQUE INDEX IF NOT EXISTS

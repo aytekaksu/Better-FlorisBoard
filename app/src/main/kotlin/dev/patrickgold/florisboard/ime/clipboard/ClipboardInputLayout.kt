@@ -82,7 +82,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -258,25 +257,12 @@ internal fun rememberClipboardAccessLocked(
 ): Boolean {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val appContext = remember(context) { context.applicationContext }
-    val locked = remember(keyguardManager, lifecycle) {
-        mutableStateOf(
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                keyguardManager.isClipboardAccessLocked()
-            } else {
-                true
-            },
-        )
-    }
+    fun isLocked() = !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+        keyguardManager.isClipboardAccessLocked()
+
+    val locked = remember(keyguardManager, lifecycle) { mutableStateOf(isLocked()) }
 
     DisposableEffect(appContext, keyguardManager, lifecycle) {
-        fun refresh() {
-            locked.value = if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                keyguardManager.isClipboardAccessLocked()
-            } else {
-                true
-            }
-        }
-
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 when (intent?.action) {
@@ -284,7 +270,7 @@ internal fun rememberClipboardAccessLocked(
                     Intent.ACTION_SCREEN_ON,
                     Intent.ACTION_USER_PRESENT,
                     Intent.ACTION_USER_UNLOCKED,
-                    -> refresh()
+                    -> locked.value = isLocked()
                 }
             }
         }
@@ -307,13 +293,7 @@ internal fun rememberClipboardAccessLocked(
         }
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> {
-                    locked.value = if (receiverRegistered) {
-                        keyguardManager.isClipboardAccessLocked()
-                    } else {
-                        true
-                    }
-                }
+                Lifecycle.Event.ON_RESUME -> locked.value = !receiverRegistered || keyguardManager.isClipboardAccessLocked()
                 Lifecycle.Event.ON_PAUSE,
                 Lifecycle.Event.ON_STOP,
                 Lifecycle.Event.ON_DESTROY,
@@ -322,9 +302,7 @@ internal fun rememberClipboardAccessLocked(
             }
         }
         lifecycle.addObserver(lifecycleObserver)
-        if (receiverRegistered) {
-            refresh()
-        }
+        if (receiverRegistered) locked.value = isLocked()
 
         onDispose {
             lifecycle.removeObserver(lifecycleObserver)
@@ -403,57 +381,51 @@ fun ClipboardInputLayout(
             val sizeModifier = Modifier
                 .sizeIn(maxHeight = FlorisImeSizing.smartbarHeight)
                 .aspectRatio(1f)
-            SnyggIconButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                onClick = { keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT },
-                modifier = sizeModifier,
+            @Composable
+            fun HeaderButton(
+                icon: ImageVector,
+                enabled: Boolean = true,
+                mirrorForRtl: Boolean = false,
+                onClick: () -> Unit,
             ) {
-                SnyggIcon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                )
+                SnyggIconButton(
+                    elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
+                    modifier = if (mirrorForRtl) sizeModifier.autoMirrorForRtl() else sizeModifier,
+                    enabled = enabled,
+                    onClick = onClick,
+                ) {
+                    SnyggIcon(imageVector = icon)
+                }
+            }
+
+            val canEdit = !deviceLocked && !isPopupSurfaceActive()
+            HeaderButton(Icons.AutoMirrored.Filled.ArrowBack) {
+                keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
             }
             SnyggText(
                 elementName = FlorisImeUi.ClipboardHeaderText.elementName,
                 modifier = Modifier.weight(1f),
                 text = stringRes(R.string.clipboard__header_title),
             )
-            SnyggIconButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                onClick = { scope.launch { prefs.clipboard.historyEnabled.set(!historyEnabled) } },
-                modifier = sizeModifier.autoMirrorForRtl(),
-                enabled = !deviceLocked && !isPopupSurfaceActive(),
+            HeaderButton(
+                icon = if (historyEnabled) Icons.Default.ToggleOn else Icons.Default.ToggleOff,
+                enabled = canEdit,
+                mirrorForRtl = true,
             ) {
-                SnyggIcon(
-                    imageVector = if (historyEnabled) {
-                        Icons.Default.ToggleOn
-                    } else {
-                        Icons.Default.ToggleOff
-                    },
-                )
+                scope.launch { prefs.clipboard.historyEnabled.set(!historyEnabled) }
             }
-            SnyggIconButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                onClick = { showClearAllHistory = true },
-                modifier = sizeModifier.autoMirrorForRtl(),
-                enabled = !deviceLocked && historyEnabled && filteredHistory.all.isNotEmpty() && !isPopupSurfaceActive(),
+            HeaderButton(
+                icon = Icons.Default.DeleteSweep,
+                enabled = canEdit && historyEnabled && filteredHistory.all.isNotEmpty(),
+                mirrorForRtl = true,
             ) {
-                SnyggIcon(
-                    imageVector = Icons.Default.DeleteSweep,
-                )
+                showClearAllHistory = true
             }
-            SnyggIconButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                onClick = { isFilterRowShown = !isFilterRowShown },
-                modifier = sizeModifier,
-                enabled = !deviceLocked && historyEnabled && unfilteredHistory.all.isNotEmpty() && !isPopupSurfaceActive(),
+            HeaderButton(
+                icon = if (isFilterRowShown) Icons.Default.FilterListOff else Icons.Default.FilterList,
+                enabled = canEdit && historyEnabled && unfilteredHistory.all.isNotEmpty(),
             ) {
-                SnyggIcon(
-                    imageVector = if (!isFilterRowShown) {
-                        Icons.Default.FilterList
-                    } else {
-                        Icons.Default.FilterListOff
-                    },
-                )
+                isFilterRowShown = !isFilterRowShown
             }
             KeyboardLikeButton(
                 modifier = sizeModifier,
@@ -538,11 +510,7 @@ fun ClipboardInputLayout(
                     val text = item.stringRepresentation()
                     val previewText = text.toClipboardPreview()
                     Column {
-                        ClipTextItemDescription(
-                            elementName = FlorisImeUi.ClipboardItemDescription.elementName,
-                            attributes = attributes,
-                            text = text,
-                        )
+                        ClipTextItemDescription(text, attributes)
                         SnyggText(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -817,16 +785,18 @@ fun ClipboardInputLayout(
     }
 
     @Composable
-    fun HistoryEmptyView() {
+    fun HistoryNotice(locked: Boolean) {
         SnyggColumn(elementName = FlorisImeUi.ClipboardContent.elementName,
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SnyggText(
-                text = stringRes(R.string.clipboard__empty__title),
+                elementName = if (locked) FlorisImeUi.ClipboardHistoryLockedTitle.elementName else null,
+                text = stringRes(if (locked) R.string.clipboard__locked__title else R.string.clipboard__empty__title),
             )
             SnyggText(
-                text = stringRes(R.string.clipboard__empty__message),
+                elementName = if (locked) FlorisImeUi.ClipboardHistoryLockedMessage.elementName else null,
+                text = stringRes(if (locked) R.string.clipboard__locked__message else R.string.clipboard__empty__message),
             )
         }
     }
@@ -856,41 +826,17 @@ fun ClipboardInputLayout(
         }
     }
 
-    @Composable
-    fun HistoryLockedView() {
-        SnyggColumn(elementName = FlorisImeUi.ClipboardContent.elementName,
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            SnyggText(
-                elementName = FlorisImeUi.ClipboardHistoryLockedTitle.elementName,
-                text = stringRes(R.string.clipboard__locked__title),
-            )
-            SnyggText(
-                elementName = FlorisImeUi.ClipboardHistoryLockedMessage.elementName,
-                text = stringRes(R.string.clipboard__locked__message),
-            )
-        }
-    }
-
     SnyggColumn(
         modifier = modifier
             .fillMaxWidth()
             .height(FlorisImeSizing.imeUiHeight()),
     ) {
         HeaderRow()
-        if (deviceLocked) {
-            HistoryLockedView()
-        } else {
-            if (historyEnabled) {
-                if (filteredHistory.all.isNotEmpty() || !activeFilterTypes.isEmpty()) {
-                    HistoryMainView()
-                } else {
-                    HistoryEmptyView()
-                }
-            } else {
-                HistoryDisabledView()
-            }
+        when {
+            deviceLocked -> HistoryNotice(locked = true)
+            !historyEnabled -> HistoryDisabledView()
+            filteredHistory.all.isEmpty() && activeFilterTypes.isEmpty() -> HistoryNotice(locked = false)
+            else -> HistoryMainView()
         }
     }
 }
@@ -907,48 +853,25 @@ private fun ClipCategoryTitle(
 }
 
 @Composable
-private fun ClipTextItemDescription(
-    elementName: String,
-    attributes: SnyggQueryAttributes,
-    text: String,
-    modifier: Modifier = Modifier,
-): Unit = with(LocalDensity.current) {
-    val icon: ImageVector?
-    val description: String?
-    val classifiableText = text.takeIf { it.length <= MAX_CLASSIFIED_TEXT_CHARS }
-    when {
-        classifiableText != null && NetworkUtils.isEmailAddress(classifiableText) -> {
-            icon = Icons.Outlined.Email
-            description = stringRes(R.string.clipboard__item_description_email)
-        }
-        classifiableText != null && NetworkUtils.isUrl(classifiableText) -> {
-            icon = Icons.Default.Link
-            description = stringRes(R.string.clipboard__item_description_url)
-        }
-        classifiableText != null && NetworkUtils.isPhoneNumber(classifiableText) -> {
-            icon = Icons.Default.Phone
-            description = stringRes(R.string.clipboard__item_description_phone)
-        }
-        else -> {
-            icon = null
-            description = null
-        }
-    }
-    if (icon != null && description != null) {
+private fun ClipTextItemDescription(text: String, attributes: SnyggQueryAttributes) {
+    if (text.length > MAX_CLASSIFIED_TEXT_CHARS) return
+
+    @Composable
+    fun Label(icon: ImageVector, @StringRes description: Int) {
         SnyggRow(
-            elementName = elementName,
+            elementName = FlorisImeUi.ClipboardItemDescription.elementName,
             attributes = attributes,
-            modifier = modifier,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SnyggIcon(
-                imageVector = icon,
-            )
-            SnyggText(
-                modifier = Modifier.weight(1f),
-                text = description,
-            )
+            SnyggIcon(imageVector = icon)
+            SnyggText(text = stringRes(description), modifier = Modifier.weight(1f))
         }
+    }
+
+    when {
+        NetworkUtils.isEmailAddress(text) -> Label(Icons.Outlined.Email, R.string.clipboard__item_description_email)
+        NetworkUtils.isUrl(text) -> Label(Icons.Default.Link, R.string.clipboard__item_description_url)
+        NetworkUtils.isPhoneNumber(text) -> Label(Icons.Default.Phone, R.string.clipboard__item_description_phone)
     }
 }
 

@@ -10,7 +10,6 @@ import android.app.AppOpsManager
 import android.content.ClipData
 import android.content.ClipboardManager.OnPrimaryClipChangedListener
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -39,7 +38,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +54,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.florisboard.lib.android.AndroidClipboardManager
 import org.florisboard.lib.android.AndroidKeyguardManager
-import org.florisboard.lib.android.clearPrimaryClipAnyApi
 import org.florisboard.lib.android.setOrClearPrimaryClip
 import org.florisboard.lib.android.showShortToast
 import org.florisboard.lib.android.systemService
@@ -128,13 +125,8 @@ internal fun readClipboardAppOpMode(
     }
 }
 
-private sealed interface SystemClipboardEvent {
-    data class Observed(val clipData: ClipData?) : SystemClipboardEvent
-
-    data object OpaqueChange : SystemClipboardEvent
-
-    data object Unavailable : SystemClipboardEvent
-}
+/** A missing observation means unreadable. An observed null clip means confirmed empty. */
+private class ObservedClipboard(val clipData: ClipData?)
 
 private data class SystemClipboardSignal(
     val callbackSequence: Long,
@@ -1318,11 +1310,7 @@ private class ClipboardActorState(
     suspend fun initialize() {
         trimExpiredPasteRoots()
         normalizeHistoryMetadata()
-        try {
-            enforceHistoryLimit()
-        } catch (_: Exception) {
-            // The initial history is still published below.
-        }
+        enforceHistoryLimit()
         val knownRoots = runCatching {
             dao.getAll().mapNotNullTo(mutableSetOf(), ::ownedMediaFromItem).apply {
                 ownedMediaFromItem(readPrimaryClip())?.let(::add)
@@ -1342,11 +1330,7 @@ private class ClipboardActorState(
         if (exactObservationNeeded) {
             refreshSystemClipboardOwnershipForCleanup()
         }
-        try {
-            enforceHistoryLimit()
-        } catch (_: Exception) {
-            // Polling may already have inserted the system item.
-        }
+        enforceHistoryLimit()
         publishHistory()
         retryOwnershipReconciliation()
     }
@@ -1402,31 +1386,16 @@ private class ClipboardActorState(
         ) {
             return
         }
-        val systemPrimaryClip = when (val event = observeSystemClipboardOwnership()) {
-            is SystemClipboardEvent.Observed -> event.clipData
-            SystemClipboardEvent.OpaqueChange,
-            SystemClipboardEvent.Unavailable,
-            -> {
-                systemSyncPollingRequested = shouldSync
-                markSystemClipboardUnknown()
-                return
-            }
+        val observed = observeSystemClipboardOwnership() ?: run {
+            systemSyncPollingRequested = shouldSync
+            markSystemClipboardUnknown()
+            return
         }
         if (!systemEventGate.isCurrent(signal)) return
-        if (!updateSystemPrimaryMedia(systemPrimaryClip, confirmsDurableRoots = true)) {
-            systemSyncPollingRequested = shouldSync
-            return
-        }
-        if (!shouldSync) {
-            systemSyncPollingRequested = false
-            return
-        }
-        systemSyncPollingRequested = true
-        if (
-            syncInternalClipboardFromSystem(systemPrimaryClip) {
-                systemEventGate.isCurrent(signal)
-            }
-        ) {
+        val updated = updateSystemPrimaryMedia(observed.clipData)
+        systemSyncPollingRequested = shouldSync
+        if (!updated || !shouldSync) return
+        if (syncInternalClipboardFromSystem(observed.clipData) { systemEventGate.isCurrent(signal) }) {
             systemSyncPollingRequested = false
         } else {
             systemObservationRequested = true
@@ -1439,15 +1408,9 @@ private class ClipboardActorState(
     ): Boolean {
         if (!shouldReadSystemClipboard() || !isCurrent()) return false
         val syncBehavior = effectiveSyncToFloris()
-        if (systemPrimaryClip == null) {
-            if (syncBehavior.shouldSyncClear) {
-                setInternalPrimaryClip(null, syncToSystem = false)
-            }
-            return isCurrent()
-        }
         val dataItem = systemPrimaryClip.firstItemOrNull()
         return when {
-            dataItem == null || dataItem.text == null && dataItem.uri == null -> {
+            systemPrimaryClip == null || dataItem == null || dataItem.text == null && dataItem.uri == null -> {
                 if (syncBehavior.shouldSyncClear) {
                     setInternalPrimaryClip(null, syncToSystem = false)
                 }
@@ -1537,11 +1500,11 @@ private class ClipboardActorState(
         )
     }
 
-    private fun observeSystemClipboardOwnership(): SystemClipboardEvent {
+    private fun observeSystemClipboardOwnership(): ObservedClipboard? {
         return try {
             val clipData = systemClipboardManager.primaryClip
             when {
-                clipData != null -> SystemClipboardEvent.Observed(clipData)
+                clipData != null -> ObservedClipboard(clipData)
                 canConfirmEmptySystemClipboard(
                     isFlorisboardSelected = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
                         InputMethodUtils.isFlorisboardSelected(context),
@@ -1549,12 +1512,11 @@ private class ClipboardActorState(
                     isKeyguardLocked = keyguardManager.isKeyguardLocked,
                     isReadAllowed = canReadSystemClipboard(),
                     hasPrimaryClip = systemClipboardManager.hasPrimaryClip(),
-                ) ->
-                    SystemClipboardEvent.Observed(null)
-                else -> SystemClipboardEvent.OpaqueChange
+                ) -> ObservedClipboard(null)
+                else -> null
             }
         } catch (_: Exception) {
-            SystemClipboardEvent.Unavailable
+            null
         }
     }
 
@@ -1586,12 +1548,14 @@ private class ClipboardActorState(
     }
 
     suspend fun clearExactHistory(itemIds: Set<Long>) {
-        val storedItems = dao.getAll().filter { it.id in itemIds }
-        if (storedItems.isNotEmpty()) {
-            prepareItemRetirement(storedItems)
-            dao.delete(storedItems)
-        }
+        deleteHistoryItems(dao.getAll().filter { it.id in itemIds })
         finishHistoryMutation()
+    }
+
+    private fun deleteHistoryItems(items: List<ClipboardItem>) {
+        if (items.isEmpty()) return
+        prepareItemRetirement(items)
+        dao.delete(items)
     }
 
     suspend fun clearHistory() {
@@ -1643,33 +1607,22 @@ private class ClipboardActorState(
         canonicalItems.forEach(::requireValidRestoreItem)
 
         val previousItems = dao.getAll()
-        val retainedItems = if (replaceSelected) {
-            previousItems.filterNot { it.type in selectedTypes }
+        val (removedItems, retainedItems) = if (replaceSelected) {
+            previousItems.partition { it.type in selectedTypes }
         } else {
-            previousItems
+            emptyList<ClipboardItem>() to previousItems
         }
-        val identities = retainedItems
-            .mapTo(mutableSetOf()) { it.copy(id = 0) }
-        val pendingItems = buildList {
-            for (item in canonicalItems) {
-                val normalized = item.copy(id = 0)
-                if (identities.add(normalized)) {
-                    add(normalized.copy())
-                }
-            }
+        val identities = retainedItems.mapTo(mutableSetOf()) { it.copy(id = 0) }
+        val pendingItems = canonicalItems.mapNotNull { item ->
+            val identity = item.copy(id = 0)
+            // Room assigns IDs to the insertion copies, not the hash keys.
+            if (identities.add(identity)) identity.copy() else null
         }
         if (prefs.clipboard.historySizeLimitEnabled.get()) {
-            require(
-                (retainedItems + pendingItems).count { !it.isPinned } <=
-                    prefs.clipboard.historySizeLimit.get(),
-            ) {
+            val unpinned = retainedItems.count { !it.isPinned } + pendingItems.count { !it.isPinned }
+            require(unpinned <= prefs.clipboard.historySizeLimit.get()) {
                 "Clipboard restore exceeds the configured history limit."
             }
-        }
-        val removedItems = if (replaceSelected) {
-            previousItems.filter { it.type in selectedTypes }
-        } else {
-            emptyList()
         }
 
         prepareItemRetirement(removedItems)
@@ -1779,27 +1732,23 @@ private class ClipboardActorState(
     }
 
     private fun enforceExpiryDate() {
-        val clipHistory = ClipboardHistory(loadSortedHistory())
+        val items = loadSortedHistory()
         val itemsToRemove = mutableSetOf<ClipboardItem>()
         if (prefs.clipboard.historyAutoCleanOldEnabled.get()) {
             val expiryTime = System.currentTimeMillis() -
                 (prefs.clipboard.historyAutoCleanOldAfter.get().toLong() * MILLIS_PER_MINUTE)
-            itemsToRemove += clipHistory.unpinned.filter {
-                it.creationTimestampMs < expiryTime
+            items.filterTo(itemsToRemove) {
+                !it.isPinned && it.creationTimestampMs < expiryTime
             }
         }
         if (prefs.clipboard.historyAutoCleanSensitiveEnabled.get()) {
             val expiryTime = System.currentTimeMillis() -
                 (prefs.clipboard.historyAutoCleanSensitiveAfter.get().toLong() * MILLIS_PER_SECOND)
-            itemsToRemove += clipHistory.all.filter {
+            items.filterTo(itemsToRemove) {
                 it.isSensitive && it.creationTimestampMs < expiryTime
             }
         }
-        if (itemsToRemove.isNotEmpty()) {
-            val removedItems = itemsToRemove.toList()
-            prepareItemRetirement(removedItems)
-            dao.delete(removedItems)
-        }
+        deleteHistoryItems(itemsToRemove.toList())
     }
 
     private fun insertOrMoveBeginning(newItem: ClipboardItem): ClipboardItem {
@@ -1844,24 +1793,15 @@ private class ClipboardActorState(
             } else {
                 emptySet()
             }
-            if (prefs.clipboard.useInternalClipboard.get()) {
-                val syncBehavior = prefs.clipboard.syncToSystem.get()
-                when {
-                    clipData != null && syncBehavior.shouldSyncSet -> {
-                        writeSystemClipboard(trustedMedia) {
-                            systemClipboardManager.setPrimaryClip(clipData)
-                        }
-                    }
-                    clipData == null && syncBehavior.shouldSyncClear -> {
-                        writeSystemClipboard(emptySet()) {
-                            systemClipboardManager.clearPrimaryClipAnyApi()
-                        }
-                    }
-                }
+            val behavior = if (prefs.clipboard.useInternalClipboard.get()) {
+                prefs.clipboard.syncToSystem.get()
             } else {
-                writeSystemClipboard(trustedMedia) {
-                    systemClipboardManager.setOrClearPrimaryClip(clipData)
-                }
+                ClipboardSyncBehavior.ALL_EVENTS
+            }
+            val shouldSync = if (clipData == null) behavior.shouldSyncClear else behavior.shouldSyncSet
+            if (!shouldSync) return
+            writeSystemClipboard(trustedMedia) {
+                systemClipboardManager.setOrClearPrimaryClip(clipData)
             }
         } catch (_: Exception) {
             // Keep the previously observed system root when synchronization
@@ -1936,10 +1876,7 @@ private class ClipboardActorState(
         return true
     }
 
-    private fun updateSystemPrimaryMedia(
-        clipData: ClipData?,
-        confirmsDurableRoots: Boolean,
-    ): Boolean {
+    private fun updateSystemPrimaryMedia(clipData: ClipData?): Boolean {
         val previousMedia = systemPrimaryMedia
         val observedMedia = inspectOwnedSystemMedia(
             context = context,
@@ -1964,11 +1901,9 @@ private class ClipboardActorState(
         }
         systemPrimaryKnown = true
         systemPrimaryMedia = currentMedia
-        if (confirmsDurableRoots) {
-            retireObservedMedia(previousMedia - currentMedia)
-        }
-        systemObservationConfirmed = confirmsDurableRoots
-        systemObservationRequested = !confirmsDurableRoots
+        retireObservedMedia(previousMedia - currentMedia)
+        systemObservationConfirmed = true
+        systemObservationRequested = false
         ownershipReconciliationRequested = true
         return true
     }
@@ -1996,19 +1931,11 @@ private class ClipboardActorState(
     }
 
     suspend fun finishHistoryMutation() {
-        try {
-            enforceHistoryLimit()
-        } catch (_: Exception) {
-            // The requested mutation has already completed.
-        }
+        enforceHistoryLimit()
         retryPasteAdmissionAborts()
         retryPendingInstalls()
         refreshSystemClipboardOwnershipForCleanup()
-        try {
-            enforceHistoryLimit()
-        } catch (_: Exception) {
-            // Polling may already have inserted the system item.
-        }
+        enforceHistoryLimit() // Polling may have inserted the system item.
         try {
             publishHistory()
         } catch (_: Exception) {
@@ -2026,17 +1953,11 @@ private class ClipboardActorState(
         if (!syncPollRequested) {
             systemSyncPollingRequested = false
         }
-        val firstObservation = when (val event = observeSystemClipboardOwnership()) {
-            is SystemClipboardEvent.Observed ->
-                updateSystemPrimaryMedia(event.clipData, confirmsDurableRoots = true)
-            SystemClipboardEvent.OpaqueChange,
-            SystemClipboardEvent.Unavailable,
-            -> {
-                markSystemClipboardUnknown()
-                false
-            }
+        val firstObservation = observeSystemClipboardOwnership() ?: run {
+            markSystemClipboardUnknown()
+            return
         }
-        if (!firstObservation) return
+        if (!updateSystemPrimaryMedia(firstObservation.clipData)) return
 
         // Android posts clipboard listener callbacks to the main loop. Fence
         // that queue, then observe again so a notification already in flight
@@ -2051,26 +1972,16 @@ private class ClipboardActorState(
                 },
                 awaitFence = systemEventGate.awaitMainFence,
                 observe = ::observeSystemClipboardOwnership,
-            ) { event ->
-                when (event) {
-                    is SystemClipboardEvent.Observed -> {
-                        val ownershipUpdated = updateSystemPrimaryMedia(
-                            event.clipData,
-                            confirmsDurableRoots = true,
-                        )
-                        if (ownershipUpdated && syncPollRequested) {
-                            syncConverged = syncInternalClipboardFromSystem(
-                                event.clipData,
-                            ) {
-                                systemEventGate.isStable(lastAppliedCallbackSequence)
-                            }
-                        }
-                        ownershipUpdated
-                    }
-                    SystemClipboardEvent.OpaqueChange,
-                    SystemClipboardEvent.Unavailable,
-                    -> false
+            ) { observed ->
+                if (observed == null || !updateSystemPrimaryMedia(observed.clipData)) {
+                    return@convergeSystemClipboardPoll false
                 }
+                if (syncPollRequested) {
+                    syncConverged = syncInternalClipboardFromSystem(observed.clipData) {
+                        systemEventGate.isStable(lastAppliedCallbackSequence)
+                    }
+                }
+                true
             }
         } catch (_: Exception) {
             false
@@ -2182,16 +2093,13 @@ private class ClipboardActorState(
     }
 
     private fun enforceHistoryLimit() {
-        if (!prefs.clipboard.historySizeLimitEnabled.get()) return
-
-        val clipHistory = ClipboardHistory(loadSortedHistory())
-        val itemsToRemove = clipHistory.unpinned.takeLast(
-            (clipHistory.unpinned.size - prefs.clipboard.historySizeLimit.get())
-                .coerceAtLeast(0),
-        )
-        if (itemsToRemove.isNotEmpty()) {
-            prepareItemRetirement(itemsToRemove)
-            dao.delete(itemsToRemove)
+        try {
+            if (!prefs.clipboard.historySizeLimitEnabled.get()) return
+            val unpinned = loadSortedHistory().filterNot(ClipboardItem::isPinned)
+            val excess = (unpinned.size - prefs.clipboard.historySizeLimit.get()).coerceAtLeast(0)
+            deleteHistoryItems(unpinned.takeLast(excess))
+        } catch (_: Exception) {
+            // A failed trim must not prevent publication of an already committed history.
         }
     }
 

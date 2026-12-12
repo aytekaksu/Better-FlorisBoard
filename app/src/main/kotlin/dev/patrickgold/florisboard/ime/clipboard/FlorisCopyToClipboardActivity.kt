@@ -18,11 +18,9 @@ import android.os.Process
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -185,16 +183,14 @@ internal class ClipboardShareViewModel : ViewModel() {
     var copyState by mutableStateOf<ClipboardShareCopyState>(ClipboardShareCopyState.Loading)
         private set
 
-    private var started = false
+    var hasBegun = false
+        private set
     private var terminalFailure = false
     private var loadJob: Job? = null
 
-    val hasBegun: Boolean
-        get() = started
-
     fun begin(): Boolean {
-        if (started) return false
-        started = true
+        if (hasBegun) return false
+        hasBegun = true
         return true
     }
 
@@ -271,18 +267,9 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
         }
     }
 
-    internal enum class CopyToClipboardError {
-        UNKNOWN_ERROR,
-        TYPE_NOT_SUPPORTED_ERROR;
-
-        @Composable
-        fun showError(): String {
-            val textId = when (this) {
-                UNKNOWN_ERROR -> R.string.send_to_clipboard__unknown_error
-                TYPE_NOT_SUPPORTED_ERROR -> R.string.send_to_clipboard__type_not_supported_error
-            }
-            return stringRes(id = textId)
-        }
+    internal enum class CopyToClipboardError(@param:StringRes val messageRes: Int) {
+        UNKNOWN_ERROR(R.string.send_to_clipboard__unknown_error),
+        TYPE_NOT_SUPPORTED_ERROR(R.string.send_to_clipboard__type_not_supported_error),
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -384,16 +371,12 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         if (!shareViewModel.begin()) return
-        if (restoredOperationStateInvalid) {
-            shareViewModel.fail(CopyToClipboardError.UNKNOWN_ERROR)
-            return
-        }
+        if (restoredOperationStateInvalid) return shareViewModel.fail(CopyToClipboardError.UNKNOWN_ERROR)
+
         val header = intent.clipboardShareHeaderOrNull()
         val type = header?.type
-
         if (Intent.ACTION_SEND != header?.action || type == null) {
-            shareViewModel.fail(CopyToClipboardError.UNKNOWN_ERROR)
-            return
+            return shareViewModel.fail(CopyToClipboardError.UNKNOWN_ERROR)
         }
         val typeMatches = try {
             filter.matches(type)
@@ -401,33 +384,23 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
             false
         }
         if (type.length > MAX_SHARE_MIME_TYPE_LENGTH || !typeMatches) {
-            shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
-            return
+            return shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
         }
 
         val stream = intent.clipboardShareStreamOrNull()
         val uri = stream?.uri
         if (uri == null || !isExternalClipboardShareUri(uri, stream.flags)) {
-            shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
-            return
+            return shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
         }
-        val restoredState = restoredOperationState
         val resolution = resolveClipboardShareOperation(
             sourceUri = uri.toString(),
             declaredMimeType = type,
-            restoredState = restoredState,
+            restoredState = restoredOperationState,
             restoredStateInvalid = restoredOperationStateInvalid,
-        )
-        if (resolution == null) {
-            shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
-            return
-        }
+        ) ?: return shareViewModel.fail(CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR)
         shareOperation = resolution.operation
         restoredOperationState = null
-        if (!resolution.requiresPublication) {
-            shareViewModel.completeRestored()
-            return
-        }
+        if (!resolution.requiresPublication) return shareViewModel.completeRestored()
 
         // Resolve the app manager on Main; the awaited publication itself runs
         // through its isolated clipboard actor.
@@ -468,71 +441,31 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun CopyStateContent(state: ClipboardShareCopyState) {
-        BottomSheet {
-            when (state) {
-                ClipboardShareCopyState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-                is ClipboardShareCopyState.Failed -> {
-                    Row {
-                        Text(
-                            text = state.error.showError(),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-                is ClipboardShareCopyState.Ready -> {
-                    Row {
-                        Text(
-                            text = stringRes(
-                                id = R.string.send_to_clipboard__description__copied_image_to_clipboard,
-                            ),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    state.preview.bitmap?.let { bitmap ->
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center,
-                        ) {
+        ModalBottomSheet(
+            modifier = Modifier.navigationBarsPadding(),
+            onDismissRequest = ::closeShare,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                when (state) {
+                    ClipboardShareCopyState.Loading -> CircularProgressIndicator()
+                    is ClipboardShareCopyState.Failed -> ShareMessage(state.error.messageRes)
+                    is ClipboardShareCopyState.Ready -> {
+                        ShareMessage(R.string.send_to_clipboard__description__copied_image_to_clipboard)
+                        state.preview.bitmap?.let { bitmap ->
                             Image(
-                                modifier = Modifier
-                                    .padding(
-                                        start = 64.dp,
-                                        end = 64.dp,
-                                        top = 32.dp,
-                                        bottom = 8.dp,
-                                    ),
+                                modifier = Modifier.padding(start = 64.dp, end = 64.dp, top = 32.dp, bottom = 8.dp),
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = null,
                             )
                         }
                     }
                 }
-            }
-        }
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    private fun BottomSheet(
-        content: @Composable ColumnScope.() -> Unit,
-    ) {
-        ModalBottomSheet(
-            modifier = Modifier.navigationBarsPadding(),
-            onDismissRequest = ::closeShare,
-        ) {
-            Column {
-                content()
                 Button(
                     modifier = Modifier
                         .align(Alignment.End)
@@ -544,6 +477,11 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun ShareMessage(@StringRes message: Int) {
+        Text(text = stringRes(message), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 

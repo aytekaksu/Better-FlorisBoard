@@ -30,16 +30,19 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.annotation.RequiresApi
 import dev.patrickgold.florisboard.BuildConfig
-import java.io.FileDescriptor
 import java.io.FileNotFoundException
+
+private val CLIPBOARD_MEDIA_COLUMNS = listOf(
+    BaseColumns._ID,
+    OpenableColumns.DISPLAY_NAME,
+    OpenableColumns.SIZE,
+    MediaStore.Images.Media.ORIENTATION,
+)
 
 internal fun clipboardMediaProjectionIsAllowed(
     projection: Array<out String>?,
 ): Boolean = projection == null ||
-    (
-        projection.size <= CLIPBOARD_MEDIA_MAX_PROJECTION_COLUMNS &&
-            projection.all { it in CLIPBOARD_MEDIA_ALLOWED_PROJECTION }
-        )
+    (projection.size <= CLIPBOARD_MEDIA_COLUMNS.size && projection.all { it in CLIPBOARD_MEDIA_COLUMNS })
 
 internal fun clipboardMediaStreamTypeFilterIsAllowed(filter: String): Boolean =
     filter.length <= ClipboardFileStorage.MAX_MEDIA_MIME_TYPE_LENGTH
@@ -50,15 +53,6 @@ internal fun clipboardMediaStreamTypeFilterIsAllowed(filter: String): Boolean =
 abstract class ExactClipboardMediaProvider : ContentProvider() {
     protected abstract val mediaAuthority: String
     protected abstract val currentSystemRootsOnly: Boolean
-
-    companion object {
-        private val DEFAULT_PROJECTION = arrayOf(
-            BaseColumns._ID,
-            OpenableColumns.DISPLAY_NAME,
-            OpenableColumns.SIZE,
-            MediaStore.Images.Media.ORIENTATION,
-        )
-    }
 
     override fun onCreate(): Boolean = context != null
 
@@ -74,7 +68,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         if (!isReadAuthorized(uri)) return null
         val requested = projection?.let { source ->
             Array(source.size) { index -> source[index] }
-        } ?: DEFAULT_PROJECTION
+        } ?: CLIPBOARD_MEDIA_COLUMNS.toTypedArray()
         val info = resolveFileInfo(ownedUri) ?: return null
         return MatrixCursor(requested, 1).apply {
             addRow(
@@ -139,14 +133,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         } catch (_: ClipboardMediaStorageException) {
             null
         } ?: throw FileNotFoundException("Clipboard media is unavailable.")
-        val descriptor = openNoFollow(file.path)
-        return try {
-            ParcelFileDescriptor.dup(descriptor)
-        } catch (_: Exception) {
-            throw FileNotFoundException("Clipboard media is unavailable.")
-        } finally {
-            runCatching { Os.close(descriptor) }
-        }
+        return openNoFollow(file.path)
     }
 
     override fun openTypedAssetFile(
@@ -217,7 +204,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         }
     }
 
-    private fun openNoFollow(path: String): FileDescriptor {
+    private fun openNoFollow(path: String): ParcelFileDescriptor {
         val closeOnExec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             OsConstants.O_CLOEXEC
         } else {
@@ -225,23 +212,17 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         }
         val flags = OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or closeOnExec
         val descriptor = try {
-            Os.open(
-                path,
-                flags,
-                0,
-            )
+            Os.open(path, flags, 0)
         } catch (_: Exception) {
             throw FileNotFoundException("Clipboard media is unavailable.")
         }
         return try {
-            if (!OsConstants.S_ISREG(Os.fstat(descriptor).st_mode)) {
-                throw FileNotFoundException("Clipboard media is unavailable.")
-            }
-            descriptor
-        } catch (error: Exception) {
-            runCatching { Os.close(descriptor) }
-            if (error is FileNotFoundException) throw error
+            check(OsConstants.S_ISREG(Os.fstat(descriptor).st_mode))
+            ParcelFileDescriptor.dup(descriptor)
+        } catch (_: Exception) {
             throw FileNotFoundException("Clipboard media is unavailable.")
+        } finally {
+            runCatching { Os.close(descriptor) }
         }
     }
 }
@@ -322,11 +303,3 @@ class OreoSystemClipboardMediaProvider : ExactClipboardMediaProvider() {
         private const val MAX_LIVE_CLIP_ITEMS = 32
     }
 }
-
-private val CLIPBOARD_MEDIA_ALLOWED_PROJECTION = setOf(
-    BaseColumns._ID,
-    OpenableColumns.DISPLAY_NAME,
-    OpenableColumns.SIZE,
-    MediaStore.Images.Media.ORIENTATION,
-)
-private const val CLIPBOARD_MEDIA_MAX_PROJECTION_COLUMNS = 4

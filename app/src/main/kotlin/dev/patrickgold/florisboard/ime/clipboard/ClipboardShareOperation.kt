@@ -33,26 +33,15 @@ internal class ClipboardShareOperation private constructor(
             restoredToken: String? = null,
             restoredRequestFingerprint: String? = null,
         ): ClipboardShareOperation? {
-            val fingerprint =
-                clipboardShareRequestFingerprint(sourceUri, declaredMimeType) ?: return null
-            val hasRestoredIdentity =
-                restoredToken != null || restoredRequestFingerprint != null
-            if (!hasRestoredIdentity) {
-                return ClipboardShareOperation(
-                    token = ClipboardShareOperationToken.create(),
-                    requestFingerprint = fingerprint,
-                    isRestored = false,
-                )
+            val fingerprint = clipboardShareRequestFingerprint(sourceUri, declaredMimeType) ?: return null
+            val restoring = restoredToken != null || restoredRequestFingerprint != null
+            val token = if (restoring) {
+                if (ClipboardShareRequestFingerprint.parse(restoredRequestFingerprint) != fingerprint) return null
+                ClipboardShareOperationToken.parse(restoredToken) ?: return null
+            } else {
+                ClipboardShareOperationToken.create()
             }
-            val token = ClipboardShareOperationToken.parse(restoredToken) ?: return null
-            if (ClipboardShareRequestFingerprint.parse(restoredRequestFingerprint) != fingerprint) {
-                return null
-            }
-            return ClipboardShareOperation(
-                token = token,
-                requestFingerprint = fingerprint,
-                isRestored = true,
-            )
+            return ClipboardShareOperation(token, fingerprint, isRestored = restoring)
         }
     }
 }
@@ -88,15 +77,7 @@ internal fun clipboardShareRequestFingerprint(
     digest.update(declaredMimeType.orEmpty().toByteArray(Charsets.UTF_8))
     digest.update(0.toByte())
     digest.update(sourceUri.toByteArray(Charsets.UTF_8))
-    return ClipboardShareRequestFingerprint.create(buildString(SHA_256_HEX_LENGTH) {
-        digest.digest().forEach { byte ->
-            val value = byte.toInt() and 0xff
-            append(HEX_DIGITS[value ushr 4])
-            append(HEX_DIGITS[value and 0x0f])
-        }
-    })
+    return ClipboardShareRequestFingerprint.create(digest.digest().toHexString())
 }
 
 private const val MAX_SHARE_SOURCE_URI_LENGTH = 32 * 1024
-private const val SHA_256_HEX_LENGTH = 64
-private const val HEX_DIGITS = "0123456789abcdef"
