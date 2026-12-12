@@ -85,7 +85,7 @@ internal object BackupArchiveSnapshot {
                 awaitCancellation()
             } finally {
                 cancellationSignal.cancel()
-                closeQuietly(activeResource.getAndSet(null))
+                activeResource.getAndSet(null).closeBackupResourceQuietly()
             }
         }
         try {
@@ -97,12 +97,9 @@ internal object BackupArchiveSnapshot {
                 val partial = destination.resolveSibling("${destination.fileName}.partial")
                 val descriptor = contentResolver.openAssetFileDescriptor(uri, "r", cancellationSignal)
                     ?: return@withContext ArchiveSnapshotResult.Invalid(ArchiveSnapshotFailure.SOURCE_UNAVAILABLE)
-                activeResource.set(descriptor)
-                descriptor.use {
-                    val input = descriptor.createInputStream()
-                    activeResource.set(input)
-                    input.use {
-                        copyToSnapshot(it, partial, destination, maxBytes)
+                descriptor.also(activeResource::set).use {
+                    descriptor.createInputStream().also(activeResource::set).use { input ->
+                        copyToSnapshot(input, partial, destination, maxBytes)
                     }
                 }
             }
@@ -131,10 +128,10 @@ internal object BackupArchiveSnapshot {
         Files.createDirectories(partial.parent)
         var ownsPartial = false
         return try {
-            val copiedBytes = copyBounded(input, partial, maxBytes) {
+            val copiedBytes = FileChannel.open(partial, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
                 ownsPartial = true
-            }
-                ?: return ArchiveSnapshotResult.Invalid(ArchiveSnapshotFailure.ARCHIVE_TOO_LARGE)
+                copyBounded(input, it, maxBytes)
+            } ?: return ArchiveSnapshotResult.Invalid(ArchiveSnapshotFailure.ARCHIVE_TOO_LARGE)
             publishStagedFile(partial, destination)
             ownsPartial = false
             ArchiveSnapshotResult.Valid(ArchiveSnapshot(destination, copiedBytes))
@@ -143,42 +140,28 @@ internal object BackupArchiveSnapshot {
         } catch (_: Exception) {
             ArchiveSnapshotResult.Invalid(ArchiveSnapshotFailure.IO_FAILURE)
         } finally {
-            if (ownsPartial) {
-                deleteQuietly(partial)
-            }
+            if (ownsPartial) deleteQuietly(partial)
         }
     }
 
-    private suspend fun copyBounded(
-        input: InputStream,
-        partial: Path,
-        maxBytes: Long,
-        onPartialCreated: () -> Unit,
-    ): Long? {
-        FileChannel.open(
-            partial,
-            StandardOpenOption.CREATE_NEW,
-            StandardOpenOption.WRITE,
-        ).use { output ->
-            onPartialCreated()
-            val bytes = ByteArray(COPY_BUFFER_BYTES)
-            var total = 0L
-            while (true) {
+    private suspend fun copyBounded(input: InputStream, output: FileChannel, maxBytes: Long): Long? {
+        val bytes = ByteArray(COPY_BUFFER_BYTES)
+        var total = 0L
+        while (true) {
+            coroutineContext.ensureActive()
+            val read = input.read(bytes)
+            if (read < 0) break
+            check(read > 0) { "Input stream made no progress." }
+            if (read.toLong() > maxBytes - total) return null
+            val buffer = ByteBuffer.wrap(bytes, 0, read)
+            while (buffer.hasRemaining()) {
                 coroutineContext.ensureActive()
-                val read = input.read(bytes)
-                if (read < 0) break
-                check(read > 0) { "Input stream made no progress." }
-                if (read.toLong() > maxBytes - total) return null
-                var buffer = ByteBuffer.wrap(bytes, 0, read)
-                while (buffer.hasRemaining()) {
-                    coroutineContext.ensureActive()
-                    output.write(buffer)
-                }
-                total += read
+                output.write(buffer)
             }
-            output.force(true)
-            return total
+            total += read
         }
+        output.force(true)
+        return total
     }
 
     // Keep this check conservative instead of evicting unrelated cached data.
@@ -187,14 +170,6 @@ internal object BackupArchiveSnapshot {
         val usableBytes = workspaceDir.toFile().conservativeUsableSpace()
         if (usableBytes <= PRIVATE_SPACE_RESERVE_BYTES) return null
         return min(configuredLimit, usableBytes - PRIVATE_SPACE_RESERVE_BYTES)
-    }
-
-    private fun closeQuietly(resource: Closeable?) {
-        try {
-            resource?.close()
-        } catch (_: Exception) {
-            // The caller reports the original cancellation or I/O failure.
-        }
     }
 
     private fun deleteQuietly(path: Path) {
