@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelStore
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryDao
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryDatabase
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
+import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryValidation
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -202,13 +203,25 @@ class UserDictionaryScreenModelTest : FunSpec({
         }
     }
 
+    test("editing a word saves the padded frequency accepted by the dialog") {
+        val original = entry(1, "word")
+        val frequency = " 42 "
+        withDictionaryFixture(seed = { entries += original }) { io, dao, model ->
+            drain(io)
+            UserDictionaryValidation.Freq.validate(frequency).isValid() shouldBe true
+            model.save(original, original.word, frequency, "", "") shouldBe true
+            drain(io)
+            dao.entries.single() shouldBe original.copy(freq = 42)
+        }
+    }
+
     test("a second write is rejected synchronously, then the list refreshes") {
         withDictionaryFixture { io, dao, model ->
             drain(io)
 
-            model.save(entry(0, "first"), isAdd = true) shouldBe true
+            model.add("first") shouldBe true
             model.state.busy shouldBe true
-            model.save(entry(0, "second"), isAdd = true) shouldBe false
+            model.add("second") shouldBe false
             drain(io)
 
             dao.entries.map { it.word } shouldBe listOf("first")
@@ -221,7 +234,7 @@ class UserDictionaryScreenModelTest : FunSpec({
         withDictionaryFixture { io, _, model ->
             drain(io)
 
-            model.save(entry(0, "bonjour", "fr"), isAdd = true) shouldBe true
+            model.add("bonjour", "fr") shouldBe true
             model.selectLocale(standard("fr"))
             model.state.currentLocale shouldBe standard("fr")
             model.state.loading shouldBe true
@@ -238,7 +251,7 @@ class UserDictionaryScreenModelTest : FunSpec({
         withDictionaryFixture(seed = { insertFailure = IllegalStateException("write failed") }) { io, _, model ->
             drain(io)
 
-            model.save(entry(0, "word"), isAdd = true) shouldBe true
+            model.add("word") shouldBe true
             drain(io)
             model.state.busy shouldBe false
             model.state.loading shouldBe false
@@ -277,7 +290,7 @@ class UserDictionaryScreenModelTest : FunSpec({
             val store = ViewModelStore().apply { put("dictionary", model) }
             drain(io)
 
-            model.save(entry(0, "persist"), isAdd = true) shouldBe true
+            model.add("persist") shouldBe true
             store.clear()
             drain(io)
 
@@ -304,6 +317,9 @@ private fun withDictionaryFixture(
 }
 
 private fun standard(tag: String) = UserDictionaryLocaleChoice.Standard(FlorisLocale.fromTag(tag))
+
+private fun UserDictionaryScreenModel.add(word: String, locale: String = "") =
+    save(UserDictionaryEntryToAdd, word, "255", "", locale)
 
 private fun model(
     io: QueuedIoDispatcher,

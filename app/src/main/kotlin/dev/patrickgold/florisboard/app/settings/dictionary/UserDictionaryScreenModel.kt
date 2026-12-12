@@ -30,6 +30,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+internal val UserDictionaryEntryToAdd = UserDictionaryEntry(0, "", 255, null, null)
+
 internal sealed interface UserDictionaryLocaleChoice {
     data object All : UserDictionaryLocaleChoice
     data class Standard(val locale: FlorisLocale) : UserDictionaryLocaleChoice
@@ -99,9 +101,18 @@ internal class UserDictionaryScreenModel(
         if (!state.busy) refresh()
     }
 
-    fun save(entry: UserDictionaryEntry, isAdd: Boolean): Boolean = submit {
-        if (isAdd) userDictionaryDao().insert(entry) else userDictionaryDao().update(entry)
-        null
+    fun save(original: UserDictionaryEntry, word: String, freq: String, shortcut: String, locale: String): Boolean {
+        val entry = original.copy(
+            word = word.trim(),
+            freq = freq.trim().toInt(10),
+            shortcut = shortcut.trim().ifBlank { null },
+            locale = normalizeEditedUserDictionaryLocale(locale, type, original.locale),
+        )
+        val isAdd = original === UserDictionaryEntryToAdd
+        return submit {
+            if (isAdd) userDictionaryDao().insert(entry) else userDictionaryDao().update(entry)
+            null
+        }
     }
 
     fun delete(entry: UserDictionaryEntry): Boolean = submit {

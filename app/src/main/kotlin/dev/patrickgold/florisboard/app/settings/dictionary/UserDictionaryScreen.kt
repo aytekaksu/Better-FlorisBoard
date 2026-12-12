@@ -9,6 +9,7 @@ package dev.patrickgold.florisboard.app.settings.dictionary
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,6 +48,7 @@ import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MAX
 import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MIN
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryValidation
+import dev.patrickgold.florisboard.lib.ValidationResult
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.compose.Validation
 import dev.patrickgold.florisboard.lib.rememberValidationResult
@@ -62,7 +64,6 @@ import org.florisboard.lib.compose.FlorisIconButton
 import org.florisboard.lib.compose.rippleClickable
 import org.florisboard.lib.compose.stringRes
 
-private val UserDictionaryEntryToAdd = UserDictionaryEntry(id = 0, "", 255, null, null)
 private const val SystemUserDictionaryUiIntentAction = "android.settings.USER_DICTIONARY_SETTINGS"
 
 enum class UserDictionaryType {
@@ -103,28 +104,19 @@ fun UserDictionaryScreen(type: UserDictionaryType, routeEntry: NavBackStackEntry
 
     var userDictionaryEntryForDialog by remember { mutableStateOf<UserDictionaryEntry?>(null) }
 
-    fun getDisplayNameForLocale(locale: UserDictionaryLocaleChoice): String {
-        return when (locale) {
-            UserDictionaryLocaleChoice.All -> context.stringRes(R.string.settings__udm__all_languages)
-            is UserDictionaryLocaleChoice.Standard -> locale.locale.displayName()
-            is UserDictionaryLocaleChoice.RawAliases -> locale.canonicalTag
-            is UserDictionaryLocaleChoice.Exact -> locale.tag.ifBlank { "\"${locale.tag}\"" }
-        }
+    fun getDisplayNameForLocale(locale: UserDictionaryLocaleChoice) = when (locale) {
+        UserDictionaryLocaleChoice.All -> context.stringRes(R.string.settings__udm__all_languages)
+        is UserDictionaryLocaleChoice.Standard -> locale.locale.displayName()
+        is UserDictionaryLocaleChoice.RawAliases -> locale.canonicalTag
+        is UserDictionaryLocaleChoice.Exact -> locale.tag.ifBlank { "\"${locale.tag}\"" }
     }
 
-    val importDictionary = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent(),
-        onResult = { uri ->
-            if (uri != null) model.importFrom(uri)
-        },
-    )
-
-    val exportDictionary = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("*/*"),
-        onResult = { uri ->
-            if (uri != null) model.exportTo(uri)
-        },
-    )
+    val importDictionary = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
+        if (it != null) model.importFrom(it)
+    }
+    val exportDictionary = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) {
+        if (it != null) model.exportTo(it)
+    }
 
     LaunchedEffect(state.notice) {
         val notice = state.notice ?: return@LaunchedEffect
@@ -143,54 +135,36 @@ fun UserDictionaryScreen(type: UserDictionaryType, routeEntry: NavBackStackEntry
     navigationIcon {
         FlorisIconButton(
             onClick = {
-                if (currentLocale != null) {
-                    model.selectLocale(null)
-                } else {
-                    navController.popBackStack()
-                }
+                if (currentLocale != null) model.selectLocale(null) else navController.popBackStack()
             },
-            icon = if (currentLocale != null) {
-                Icons.Default.Close
-            } else {
-                Icons.AutoMirrored.Filled.ArrowBack
-            },
+            icon = if (currentLocale != null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
         )
     }
 
     actions {
         var expanded by remember { mutableStateOf(false) }
-        FlorisIconButton(
-            onClick = { expanded = !expanded },
-            icon = Icons.Default.MoreVert,
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            DropdownMenuItem(
-                onClick = {
-                    importDictionary.launch("*/*")
-                    expanded = false
-                },
-                enabled = !state.busy,
-                text = { Text(text = stringRes(R.string.action__import)) },
-            )
-            DropdownMenuItem(
-                onClick = {
-                    exportDictionary.launch("my-personal-dictionary.clb")
-                    expanded = false
-                },
-                enabled = !state.busy,
-                text = { Text(text = stringRes(R.string.action__export)) },
-            )
-            if (type == UserDictionaryType.SYSTEM) {
+        FlorisIconButton(onClick = { expanded = !expanded }, icon = Icons.Default.MoreVert)
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            @Composable
+            fun Action(@StringRes label: Int, enabled: Boolean = true, onClick: () -> Unit) {
                 DropdownMenuItem(
+                    text = { Text(stringRes(label)) },
+                    enabled = enabled,
                     onClick = {
-                        context.launchActivity { it.action = SystemUserDictionaryUiIntentAction }
+                        onClick()
                         expanded = false
                     },
-                    text = { Text(text = stringRes(R.string.settings__udm__open_system_manager_ui)) },
                 )
+            }
+
+            Action(R.string.action__import, enabled = !state.busy) { importDictionary.launch("*/*") }
+            Action(R.string.action__export, enabled = !state.busy) {
+                exportDictionary.launch("my-personal-dictionary.clb")
+            }
+            if (type == UserDictionaryType.SYSTEM) {
+                Action(R.string.settings__udm__open_system_manager_ui) {
+                    context.launchActivity { it.action = SystemUserDictionaryUiIntentAction }
+                }
             }
         }
     }
@@ -269,83 +243,48 @@ fun UserDictionaryScreen(type: UserDictionaryType, routeEntry: NavBackStackEntry
             var locale by rememberSaveable { mutableStateOf(wordEntry.locale ?: "") }
             val localeValidation = rememberValidationResult(UserDictionaryValidation.Locale, locale)
 
+            @Composable
+            fun Field(label: String, value: String, validation: ValidationResult, onChange: (String) -> Unit) {
+                DialogProperty(text = label) {
+                    JetPrefTextField(value = value, onValueChange = onChange)
+                    Validation(showValidationErrors, validation)
+                }
+            }
+
             JetPrefAlertDialog(
-                title = stringRes(if (isAddWord) {
-                    R.string.settings__udm__dialog__title_add
-                } else {
-                    R.string.settings__udm__dialog__title_edit
-                }),
-                confirmLabel = stringRes(if (isAddWord) {
-                    R.string.action__add
-                } else {
-                    R.string.action__apply
-                }),
+                title = stringRes(
+                    if (isAddWord) R.string.settings__udm__dialog__title_add
+                    else R.string.settings__udm__dialog__title_edit,
+                ),
+                confirmLabel = stringRes(if (isAddWord) R.string.action__add else R.string.action__apply),
                 onConfirm = {
-                    val isInvalid = wordValidation.isInvalid() ||
-                        freqValidation.isInvalid() ||
-                        shortcutValidation.isInvalid() ||
-                        localeValidation.isInvalid()
-                    if (isInvalid) {
+                    if (wordValidation.isInvalid() || freqValidation.isInvalid() ||
+                        shortcutValidation.isInvalid() || localeValidation.isInvalid()
+                    ) {
                         showValidationErrors = true
-                    } else {
-                        val entry = UserDictionaryEntry(
-                            id = wordEntry.id,
-                            word = word.trim(),
-                            freq = freq.toInt(10),
-                            shortcut = shortcut.trim().takeIf { it.isNotBlank() },
-                            locale = normalizeEditedUserDictionaryLocale(locale, type, wordEntry.locale),
-                        )
-                        if (model.save(entry, isAddWord)) {
-                            userDictionaryEntryForDialog = null
-                        }
-                    }
-                },
-                dismissLabel = stringRes(R.string.action__cancel),
-                onDismiss = {
-                    userDictionaryEntryForDialog = null
-                },
-                neutralLabel = if (isAddWord) {
-                    null
-                } else {
-                    stringRes(R.string.action__delete)
-                },
-                onNeutral = {
-                    if (model.delete(wordEntry)) {
+                    } else if (model.save(wordEntry, word, freq, shortcut, locale)) {
                         userDictionaryEntryForDialog = null
                     }
                 },
+                dismissLabel = stringRes(R.string.action__cancel),
+                onDismiss = { userDictionaryEntryForDialog = null },
+                neutralLabel = if (isAddWord) null else stringRes(R.string.action__delete),
+                onNeutral = {
+                    if (model.delete(wordEntry)) userDictionaryEntryForDialog = null
+                },
             ) {
                 Column {
-                    DialogProperty(text = stringRes(R.string.settings__udm__dialog__word_label)) {
-                        JetPrefTextField(
-                            value = word,
-                            onValueChange = { word = it },
-                        )
-                        Validation(showValidationErrors, wordValidation)
-                    }
-                    DialogProperty(text = stringRes(
+                    Field(stringRes(R.string.settings__udm__dialog__word_label), word, wordValidation) { word = it }
+                    val freqLabel = stringRes(
                         R.string.settings__udm__dialog__freq_label,
                         "f_min" to FREQUENCY_MIN, "f_max" to FREQUENCY_MAX,
-                    )) {
-                        JetPrefTextField(
-                            value = freq,
-                            onValueChange = { freq = it },
-                        )
-                        Validation(showValidationErrors, freqValidation)
+                    )
+                    Field(freqLabel, freq, freqValidation) { freq = it }
+                    Field(stringRes(R.string.settings__udm__dialog__shortcut_label), shortcut, shortcutValidation) {
+                        shortcut = it
                     }
-                    DialogProperty(text = stringRes(R.string.settings__udm__dialog__shortcut_label)) {
-                        JetPrefTextField(
-                            value = shortcut,
-                            onValueChange = { shortcut = it },
-                        )
-                        Validation(showValidationErrors, shortcutValidation)
-                    }
-                    DialogProperty(text = stringRes(R.string.settings__udm__dialog__locale_label)) {
-                        JetPrefTextField(
-                            value = locale,
-                            onValueChange = { locale = it },
-                        )
-                        Validation(showValidationErrors, localeValidation)
+                    Field(stringRes(R.string.settings__udm__dialog__locale_label), locale, localeValidation) {
+                        locale = it
                     }
                 }
             }
