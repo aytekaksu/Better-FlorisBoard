@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app.devtools
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangeme
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangementSave
 import dev.patrickgold.florisboard.lib.compose.FlorisConfirmDeleteDialog
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
@@ -162,33 +164,18 @@ fun DevtoolsScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = stringRes(R.string.devtools__group_android__title)) {
-            Preference(
-                title = stringRes(R.string.devtools__android_settings_global__title),
-                onClick = {
-                    navController.navigate(
-                        Routes.Devtools.AndroidSettings(AndroidSettings.Global.groupId)
-                    )
-                },
-                enabledIf = { prefs.devtools.enabled isEqualTo true },
-            )
-            Preference(
-                title = stringRes(R.string.devtools__android_settings_secure__title),
-                onClick = {
-                    navController.navigate(
-                        Routes.Devtools.AndroidSettings(AndroidSettings.Secure.groupId)
-                    )
-                },
-                enabledIf = { prefs.devtools.enabled isEqualTo true },
-            )
-            Preference(
-                title = stringRes(R.string.devtools__android_settings_system__title),
-                onClick = {
-                    navController.navigate(
-                        Routes.Devtools.AndroidSettings(AndroidSettings.System.groupId)
-                    )
-                },
-                enabledIf = { prefs.devtools.enabled isEqualTo true },
-            )
+            @Composable
+            fun SettingsLink(@StringRes title: Int, groupId: String) {
+                Preference(
+                    title = stringRes(title),
+                    onClick = { navController.navigate(Routes.Devtools.AndroidSettings(groupId)) },
+                    enabledIf = { prefs.devtools.enabled isEqualTo true },
+                )
+            }
+
+            SettingsLink(R.string.devtools__android_settings_global__title, AndroidSettings.Global.groupId)
+            SettingsLink(R.string.devtools__android_settings_secure__title, AndroidSettings.Secure.groupId)
+            SettingsLink(R.string.devtools__android_settings_system__title, AndroidSettings.System.groupId)
             Preference(
                 title = stringRes(R.string.devtools__android_locales__title),
                 onClick = { navController.navigate(Routes.Devtools.AndroidLocales) },
@@ -197,21 +184,15 @@ fun DevtoolsScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = "prefs.internal.version*") {
-            val versionOnInstall by prefs.internal.versionOnInstall.collectAsState()
-            Preference(
-                title = "prefs.internal.versionOnInstall",
-                summary = versionOnInstall,
-            )
-            val versionLastUse by prefs.internal.versionLastUse.collectAsState()
-            Preference(
-                title = "prefs.internal.versionLastUse",
-                summary = versionLastUse,
-            )
-            val versionLastChangelog by prefs.internal.versionLastChangelog.collectAsState()
-            Preference(
-                title = "prefs.internal.versionLastChangelog",
-                summary = versionLastChangelog,
-            )
+            @Composable
+            fun Version(title: String, pref: PreferenceData<String>) {
+                val version by pref.collectAsState()
+                Preference(title = title, summary = version)
+            }
+
+            Version("prefs.internal.versionOnInstall", prefs.internal.versionOnInstall)
+            Version("prefs.internal.versionLastUse", prefs.internal.versionLastUse)
+            Version("prefs.internal.versionLastChangelog", prefs.internal.versionLastChangelog)
         }
 
         if (showDialog) {

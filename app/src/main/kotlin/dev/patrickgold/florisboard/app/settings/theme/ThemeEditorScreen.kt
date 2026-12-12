@@ -58,6 +58,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
@@ -313,23 +315,11 @@ private fun ThemeEditorReadyScreen(
     val previewFieldController = rememberPreviewFieldController().also { it.isVisible = true }
 
     val definedVariables = remember(stylesheetEditor.rules, workspace.version) {
-        stylesheetEditor.rules.firstNotNullOfOrNull { (rule, propertySet) ->
-            if (rule is SnyggAnnotationRule.Defines && propertySet is SnyggSinglePropertySetEditor) {
-                propertySet.properties.toMap()
-            } else {
-                null
-            }
-        } ?: emptyMap()
+        val variables = stylesheetEditor.rules[SnyggAnnotationRule.Defines] as? SnyggSinglePropertySetEditor
+        variables?.properties?.toMap().orEmpty()
     }
-
     val fontNames = remember(stylesheetEditor.rules, workspace.version) {
-        stylesheetEditor.rules.mapNotNull { (rule, _) ->
-            if (rule is SnyggAnnotationRule.Font) {
-                rule.fontName
-            } else {
-                null
-            }
-        }
+        stylesheetEditor.rules.keys.mapNotNull { (it as? SnyggAnnotationRule.Font)?.fontName }
     }
 
     val snyggLevel by prefs.theme.editorLevel.collectAsState()
@@ -449,6 +439,13 @@ private fun ThemeEditorReadyScreen(
             items(ruleEntries) { (rule, propertySet) -> key(rule) {
                 val propertySetSpec = SnyggSpec.propertySetSpecOf(rule)
                 val isVariablesRule = rule == SnyggAnnotationRule.Defines
+
+                fun addProperty(set: SnyggSinglePropertySetEditor) {
+                    action.propertyEditSession = ThemePropertyEditSession(
+                        SnyggEmptyPropertyInfoForAdding.copy(rule = rule),
+                        set,
+                    )
+                }
                 FlorisOutlinedBox(
                     modifier = Modifier
                         .padding(vertical = 8.dp, horizontal = 16.dp)
@@ -459,22 +456,13 @@ private fun ThemeEditorReadyScreen(
                             rule = rule,
                             level = snyggLevel,
                             showEditBtn = !isVariablesRule,
-                            onEditRuleBtnClick = {
-                                snyggRuleToEdit = rule
-                            },
+                            onEditRuleBtnClick = { snyggRuleToEdit = rule },
                             onAddPropertyBtnClick = {
-                                when(propertySet) {
-                                    is SnyggMultiplePropertySetsEditor -> {
-                                        workspace.update {
-                                            propertySet.sets.add(SnyggSinglePropertySetEditor())
-                                        }
+                                when (propertySet) {
+                                    is SnyggMultiplePropertySetsEditor -> workspace.update {
+                                        propertySet.sets.add(SnyggSinglePropertySetEditor())
                                     }
-                                    is SnyggSinglePropertySetEditor -> {
-                                        action.propertyEditSession = ThemePropertyEditSession(
-                                            SnyggEmptyPropertyInfoForAdding.copy(rule = rule),
-                                            propertySet,
-                                        )
-                                    }
+                                    is SnyggSinglePropertySetEditor -> addProperty(propertySet)
                                 }
                             },
                         )
@@ -527,65 +515,36 @@ private fun ThemeEditorReadyScreen(
                             }
                             is SnyggMultiplePropertySetsEditor -> {
                                 val sets = propertySet.sets
-                                sets.forEachIndexed { propertySetIndex, propertySet ->
-                                    key(propertySet.uuid) {
+                                sets.forEachIndexed { index, set ->
+                                    key(set.uuid) {
+                                        fun moveTo(target: Int) {
+                                            if (target !in sets.indices || sets.getOrNull(index) !== set) return
+                                            workspace.update { sets.add(target, sets.removeAt(index)) }
+                                        }
+
                                         FlorisOutlinedBox(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
                                             Row {
                                                 Text("Source set", Modifier
                                                     .padding(start = 16.dp)
                                                     .align(Alignment.CenterVertically))
                                                 Spacer(Modifier.weight(1f))
-                                                FlorisIconButton(
-                                                    onClick = {
-                                                        workspace.update {
-                                                            if (propertySetIndex > 0) {
-                                                                val set = sets.removeAt(propertySetIndex)
-                                                                sets.add(propertySetIndex - 1, set)
-                                                            }
-                                                        }
-                                                    },
-                                                    icon = Icons.Default.KeyboardArrowUp,
-                                                    iconColor = MaterialTheme.colorScheme.primary,
-                                                    iconModifier = Modifier.size(ButtonDefaults.IconSize),
-                                                    enabled = propertySetIndex > 0,
-                                                )
-                                                FlorisIconButton(
-                                                    onClick = {
-                                                        workspace.update {
-                                                            if (propertySetIndex + 1 < sets.size) {
-                                                                val set = sets.removeAt(propertySetIndex)
-                                                                sets.add(propertySetIndex + 1, set)
-                                                            }
-                                                        }
-                                                    },
-                                                    icon = Icons.Default.KeyboardArrowDown,
-                                                    iconColor = MaterialTheme.colorScheme.primary,
-                                                    iconModifier = Modifier.size(ButtonDefaults.IconSize),
-                                                    enabled = propertySetIndex + 1 < sets.size,
-                                                )
-                                                FlorisIconButton(
-                                                    onClick = {
-                                                        workspace.update {
-                                                            sets.removeAt(propertySetIndex)
-                                                        }
-                                                    },
-                                                    icon = Icons.Default.Delete,
-                                                    iconColor = MaterialTheme.colorScheme.primary,
-                                                    iconModifier = Modifier.size(ButtonDefaults.IconSize),
-                                                )
-                                                FlorisIconButton(
-                                                    onClick = {
-                                                        action.propertyEditSession = ThemePropertyEditSession(
-                                                            SnyggEmptyPropertyInfoForAdding.copy(rule = rule),
-                                                            propertySet,
-                                                        )
-                                                    },
-                                                    icon = Icons.Default.Add,
-                                                    iconColor = MaterialTheme.colorScheme.primary,
-                                                    iconModifier = Modifier.size(ButtonDefaults.IconSize),
-                                                )
+                                                RuleButton(Icons.Default.KeyboardArrowUp, enabled = index > 0) {
+                                                    moveTo(index - 1)
+                                                }
+                                                RuleButton(
+                                                    Icons.Default.KeyboardArrowDown,
+                                                    enabled = index < sets.lastIndex,
+                                                ) {
+                                                    moveTo(index + 1)
+                                                }
+                                                RuleButton(Icons.Default.Delete) {
+                                                    if (sets.getOrNull(index) === set) {
+                                                        workspace.update { sets.removeAt(index) }
+                                                    }
+                                                }
+                                                RuleButton(Icons.Default.Add) { addProperty(set) }
                                             }
-                                            SinglePropertySetEditor(propertySet)
+                                            SinglePropertySetEditor(set)
                                         }
                                     }
                                 }
@@ -789,46 +748,52 @@ private fun ComponentMetaEditorDialog(
             }
 
             DialogProperty(text = stringRes(R.string.settings__theme_editor__component_meta_material_you__title)) {
-                JetPrefDropdown(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    labelText = stringRes(R.string.settings__theme_editor__component_meta_material_you__palette_style),
-                    optionsLabelProvider = {
-                        it.name
-                    },
-                    options = PaletteStyle.entries,
-                    onSelectOption = {
-                        materialYouFlags = materialYouFlags.copy(paletteStyle = PaletteStyle.entries[it])
-                    },
-                    selectedOptionIndex = materialYouFlags.paletteStyle.ordinal
-                )
-                JetPrefDropdown(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    labelText = stringRes(R.string.settings__theme_editor__component_meta_material_you__color_contrast),
-                    optionsLabelProvider = {
-                        it.name
-                    },
-                    options = Contrast.entries,
-                    onSelectOption = {
-                        materialYouFlags = materialYouFlags.copy(contrastLevel = Contrast.entries[it])
-                    },
-                    selectedOptionIndex = materialYouFlags.contrastLevel.ordinal
-                )
-                JetPrefDropdown(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    labelText = stringRes(R.string.settings__theme_editor__component_meta_material_you__spec_version),
-                    optionsLabelProvider = {
-                        it.name
-                    },
-                    options = ColorSpec.SpecVersion.entries,
-                    onSelectOption = {
-                        materialYouFlags =
-                            materialYouFlags.copy(specVersion = ColorSpec.SpecVersion.entries[it])
-                    },
-                    selectedOptionIndex = materialYouFlags.specVersion.ordinal
-                )
+                MaterialOption(
+                    stringRes(R.string.settings__theme_editor__component_meta_material_you__palette_style),
+                    PaletteStyle.entries,
+                    materialYouFlags.paletteStyle,
+                ) { materialYouFlags = materialYouFlags.copy(paletteStyle = it) }
+                MaterialOption(
+                    stringRes(R.string.settings__theme_editor__component_meta_material_you__color_contrast),
+                    Contrast.entries,
+                    materialYouFlags.contrastLevel,
+                ) { materialYouFlags = materialYouFlags.copy(contrastLevel = it) }
+                MaterialOption(
+                    stringRes(R.string.settings__theme_editor__component_meta_material_you__spec_version),
+                    ColorSpec.SpecVersion.entries,
+                    materialYouFlags.specVersion,
+                ) { materialYouFlags = materialYouFlags.copy(specVersion = it) }
             }
         }
     }
+}
+
+@Composable
+private fun <E : Enum<E>> MaterialOption(label: String, options: List<E>, selected: E, onSelect: (E) -> Unit) {
+    JetPrefDropdown(
+        modifier = Modifier.padding(bottom = 8.dp),
+        labelText = label,
+        optionsLabelProvider = { it.name },
+        options = options,
+        selectedOptionIndex = selected.ordinal,
+        onSelectOption = { onSelect(options[it]) },
+    )
+}
+
+@Composable
+private fun RuleButton(
+    icon: ImageVector,
+    enabled: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.primary,
+    onClick: () -> Unit,
+) {
+    FlorisIconButton(
+        onClick = onClick,
+        icon = icon,
+        enabled = enabled,
+        iconColor = color,
+        iconModifier = Modifier.size(ButtonDefaults.IconSize),
+    )
 }
 
 private val RuleSelectorShape = RoundedCornerShape(4.dp)
@@ -899,19 +864,9 @@ private fun SnyggRuleRow(
             }
         }
         if (showEditBtn) {
-            FlorisIconButton(
-                onClick = onEditRuleBtnClick,
-                icon = Icons.Default.Edit,
-                iconColor = MaterialTheme.colorScheme.primary,
-                iconModifier = Modifier.size(ButtonDefaults.IconSize),
-            )
+            RuleButton(Icons.Default.Edit, onClick = onEditRuleBtnClick)
         }
-        FlorisIconButton(
-            onClick = onAddPropertyBtnClick,
-            icon = Icons.Default.Add,
-            iconColor = MaterialTheme.colorScheme.secondary,
-            iconModifier = Modifier.size(ButtonDefaults.IconSize),
-        )
+        RuleButton(Icons.Default.Add, color = MaterialTheme.colorScheme.secondary, onClick = onAddPropertyBtnClick)
     }
 }
 

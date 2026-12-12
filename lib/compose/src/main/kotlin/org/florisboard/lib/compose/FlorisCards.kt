@@ -34,12 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -51,11 +49,7 @@ object FlorisCardDefaults {
     val ContentPadding = PaddingValues(start = 0.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
 }
 
-object BoxDefaults {
-    val OutlinedBoxShape = RoundedCornerShape(8.dp)
-
-    val ContentPadding = PaddingValues(all = 0.dp)
-}
+private val OutlinedBoxShape = RoundedCornerShape(8.dp)
 
 @Composable
 fun FlorisSimpleCard(
@@ -77,9 +71,7 @@ fun FlorisSimpleCard(
             containerColor = backgroundColor,
             disabledContainerColor = backgroundColor,
             disabledContentColor = contentColor,
-        )
-        //backgroundColor = backgroundColor,
-        //contentColor = contentColor,
+        ),
     ) {
         Row(
             modifier = Modifier.padding(contentPadding),
@@ -115,7 +107,6 @@ fun FlorisErrorCard(
     text: String,
     modifier: Modifier = Modifier,
     showIcon: Boolean = true,
-    contentPadding: PaddingValues = FlorisCardDefaults.ContentPadding,
     onClick: (() -> Unit)? = null,
 ) {
     FlorisSimpleCard(
@@ -125,7 +116,6 @@ fun FlorisErrorCard(
         onClick = onClick,
         icon = if (showIcon) ({ FlorisStatusCardIcon(Icons.Default.ErrorOutline) }) else null,
         text = text,
-        contentPadding = contentPadding,
     )
 }
 
@@ -134,7 +124,6 @@ fun FlorisWarningCard(
     text: String,
     modifier: Modifier = Modifier,
     showIcon: Boolean = true,
-    contentPadding: PaddingValues = FlorisCardDefaults.ContentPadding,
     onClick: (() -> Unit)? = null,
 ) {
     FlorisSimpleCard(
@@ -144,7 +133,6 @@ fun FlorisWarningCard(
         onClick = onClick,
         icon = if (showIcon) ({ FlorisStatusCardIcon(Icons.Outlined.Warning) }) else null,
         text = text,
-        contentPadding = contentPadding,
     )
 }
 
@@ -152,16 +140,11 @@ fun FlorisWarningCard(
 fun FlorisInfoCard(
     text: String,
     modifier: Modifier = Modifier,
-    showIcon: Boolean = true,
-    contentPadding: PaddingValues = FlorisCardDefaults.ContentPadding,
-    onClick: (() -> Unit)? = null,
 ) {
     FlorisSimpleCard(
         modifier = modifier,
-        onClick = onClick,
-        icon = if (showIcon) ({ FlorisStatusCardIcon(Icons.Default.Info) }) else null,
+        icon = { FlorisStatusCardIcon(Icons.Default.Info) },
         text = text,
-        contentPadding = contentPadding,
     )
 }
 
@@ -183,10 +166,6 @@ fun FlorisOutlinedBox(
     onTitleClick: (() -> Unit)? = null,
     subtitle: String? = null,
     onSubtitleClick: (() -> Unit)? = null,
-    borderWidth: Dp = 1.dp,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
-    shape: Shape = BoxDefaults.OutlinedBoxShape,
-    contentPadding: PaddingValues = BoxDefaults.ContentPadding,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
@@ -195,8 +174,8 @@ fun FlorisOutlinedBox(
     ) {
         Column(
             modifier = Modifier
-                .border(borderWidth, borderColor, shape)
-                .clip(shape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, OutlinedBoxShape)
+                .clip(OutlinedBoxShape)
                 .padding(top = if (title != null) 11.dp else 0.dp),
         ) {
             if (title != null && subtitle != null) {
@@ -218,9 +197,7 @@ fun FlorisOutlinedBox(
                 }
             }
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(contentPadding),
+                modifier = Modifier.fillMaxWidth(),
                 content = content,
             )
         }

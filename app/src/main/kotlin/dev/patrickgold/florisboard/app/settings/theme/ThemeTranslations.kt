@@ -45,16 +45,14 @@ import org.florisboard.lib.snygg.value.SnyggValue
 import org.florisboard.lib.snygg.value.SnyggValueEncoder
 import org.florisboard.lib.snygg.value.SnyggYesValue
 
-internal fun Context.translateElementName(rule: SnyggElementRule, level: SnyggLevel): String {
-    return translateElementName(rule.elementName, level) ?: rule.elementName
-}
+private inline fun Context.translation(level: SnyggLevel, lookup: () -> Int?): String? =
+    if (level == SnyggLevel.DEVELOPER) null else lookup()?.let { getString(it) }
 
-internal fun Context.translateElementName(element: String, level: SnyggLevel): String? {
-    return when (level) {
-        SnyggLevel.DEVELOPER -> null
-        else -> FlorisImeUi.elementNamesToTranslation[element]?.let { getString(it) }
-    }
-}
+internal fun Context.translateElementName(rule: SnyggElementRule, level: SnyggLevel): String =
+    translateElementName(rule.elementName, level) ?: rule.elementName
+
+internal fun Context.translateElementName(element: String, level: SnyggLevel): String? =
+    translation(level) { FlorisImeUi.elementNamesToTranslation[element] }
 
 private val SelectorNameMap: Map<SnyggSelector, Int> = linkedMapOf(
     SnyggSelector.PRESSED to R.string.snygg__rule_selector__pressed,
@@ -65,12 +63,8 @@ private val SelectorNameMap: Map<SnyggSelector, Int> = linkedMapOf(
 
 internal val SelectableSnyggSelectors = SelectorNameMap.keys
 
-internal fun Context.translateSelectorName(selector: SnyggSelector, level: SnyggLevel): String {
-    return when (level) {
-        SnyggLevel.DEVELOPER -> null
-        else -> SelectorNameMap[selector]
-    }?.let { getString(it) } ?: selector.id
-}
+internal fun Context.translateSelectorName(selector: SnyggSelector, level: SnyggLevel): String =
+    translation(level) { SelectorNameMap[selector] } ?: selector.id
 
 private val PropertyNameMap = mapOf(
     Snygg.Background to R.string.snygg__property_name__background,
@@ -113,45 +107,22 @@ private val PropertyNameMap = mapOf(
     "--shape-variant" to R.string.snygg__property_name__var_shape_variant
 )
 
-internal fun Context.translatePropertyName(propertyName: String, level: SnyggLevel): String {
-    return when (level) {
-        SnyggLevel.DEVELOPER -> null
-        else -> PropertyNameMap[propertyName]
-    }.let { resId ->
-        when {
-            resId != null -> {
-                getString(resId)
-            }
-            propertyName.isBlank() -> {
-                getString(R.string.general__select_dropdown_value_placeholder)
-            }
-            else -> {
-                propertyName
-            }
-        }
-    }
-}
+internal fun Context.translatePropertyName(propertyName: String, level: SnyggLevel): String =
+    translation(level) { PropertyNameMap[propertyName] }
+        ?: propertyName.ifBlank { getString(R.string.general__select_dropdown_value_placeholder) }
 
 internal fun Context.translatePropertyValue(
     propertyValue: SnyggValue,
     level: SnyggLevel,
     colorRepresentation: ColorRepresentation,
-): String {
-    return when (propertyValue) {
-        is SnyggStaticColorValue -> {
-            colorRepresentation.formatColor(propertyValue.color, withAlpha = true)
-        }
-        else -> when (level) {
-            SnyggLevel.DEVELOPER -> null
-            else -> when (propertyValue) {
-                is SnyggDefinedVarValue -> translatePropertyName(propertyValue.key, level)
-                else -> null
-            }
-        } ?: buildString {
-            append(UnicodeCtrlChar.LeftToRightIsolate)
-            append(propertyValue.encoder().serialize(propertyValue).getOrElse { propertyValue.toString() })
-            append(UnicodeCtrlChar.PopDirectionalIsolate)
-        }
+): String = when {
+    propertyValue is SnyggStaticColorValue -> colorRepresentation.formatColor(propertyValue.color, withAlpha = true)
+    propertyValue is SnyggDefinedVarValue && level != SnyggLevel.DEVELOPER ->
+        translatePropertyName(propertyValue.key, level)
+    else -> buildString {
+        append(UnicodeCtrlChar.LeftToRightIsolate)
+        append(propertyValue.encoder().serialize(propertyValue).getOrElse { propertyValue.toString() })
+        append(UnicodeCtrlChar.PopDirectionalIsolate)
     }
 }
 

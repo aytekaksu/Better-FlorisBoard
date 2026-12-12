@@ -102,6 +102,9 @@ private val TransparentTextSelectionColors = TextSelectionColors(
 )
 internal val SnyggEmptyRuleForAdding = SnyggElementRule(elementName = "--select--")
 
+private val SnyggRule.templateName: String
+    get() = if (this is SnyggElementRule) elementName else decl().name
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditRuleDialog(
@@ -126,27 +129,11 @@ internal fun EditRuleDialog(
         }
     }
     val possibleRuleLabels = possibleRuleTemplates.map { rule ->
-        val elementName = when (rule) {
-            is SnyggElementRule -> rule.elementName
-            else -> rule.decl().name
-        }
-        context.translateElementName(elementName, level) ?: rule
+        context.translateElementName(rule.templateName, level) ?: rule
     }
     var elementsSelectedIndex by rememberSaveable {
-        val index = possibleRuleTemplates
-            .indexOfFirst {  rule ->
-                val elementName = when (rule) {
-                    is SnyggElementRule -> rule.elementName
-                    else -> rule.decl().name
-                }
-                val initElementName = when (initRule) {
-                    is SnyggElementRule -> initRule.elementName
-                    else -> initRule.decl().name
-                }
-                elementName == initElementName
-            }
-            .coerceIn(possibleRuleTemplates.indices)
-        mutableIntStateOf(index)
+        val template = initRule.templateName
+        mutableIntStateOf(possibleRuleTemplates.indexOfFirst { it.templateName == template }.coerceAtLeast(0))
     }
     var currentRule by rememberSaveable(elementsSelectedIndex, stateSaver = SnyggRule.NonNullSaver) {
         mutableStateOf(
@@ -156,19 +143,10 @@ internal fun EditRuleDialog(
 
     JetPrefAlertDialog(
         title = stringRes(
-            if (isAddRuleDialog) {
-                R.string.settings__theme_editor__add_rule
-            } else {
-                R.string.settings__theme_editor__edit_rule
-            }
+            if (isAddRuleDialog) R.string.settings__theme_editor__add_rule
+            else R.string.settings__theme_editor__edit_rule,
         ),
-        confirmLabel = stringRes(
-            if (isAddRuleDialog) {
-                R.string.action__add
-            } else {
-                R.string.action__apply
-            }
-        ),
+        confirmLabel = stringRes(if (isAddRuleDialog) R.string.action__add else R.string.action__apply),
         onConfirm = {
             if (isAddRuleDialog && elementsSelectedIndex == 0) {
                 showSelectAsError = true
@@ -178,11 +156,7 @@ internal fun EditRuleDialog(
         },
         dismissLabel = stringRes(R.string.action__cancel),
         onDismiss = onDismiss,
-        neutralLabel = if (!isAddRuleDialog) {
-            stringRes(R.string.action__delete)
-        } else {
-            null
-        },
+        neutralLabel = if (isAddRuleDialog) null else stringRes(R.string.action__delete),
         neutralColors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
         onNeutral = { onDeleteRule(initRule) },
     ) {
@@ -223,13 +197,6 @@ internal fun EditRuleDialog(
                 if (elementName == SnyggEmptyRuleForAdding.elementName) {
                     return@apply
                 }
-                fun updateCurrentRule(newSelector: SnyggSelector) {
-                    currentRule = if (selector == newSelector) {
-                        copy(selector = SnyggSelector.NONE)
-                    } else {
-                        copy(selector = newSelector)
-                    }
-                }
                 DialogProperty(text = stringRes(R.string.settings__theme_editor__rule_selectors)) {
                     Row(
                         modifier = Modifier.florisHorizontalScroll(),
@@ -237,7 +204,10 @@ internal fun EditRuleDialog(
                     ) {
                         SelectableSnyggSelectors.forEach { candidate ->
                             FlorisChip(
-                                onClick = { updateCurrentRule(candidate) },
+                                onClick = {
+                                    val next = if (selector == candidate) SnyggSelector.NONE else candidate
+                                    currentRule = copy(selector = next)
+                                },
                                 text = context.translateSelectorName(candidate, level),
                                 selected = selector == candidate,
                             )
@@ -245,37 +215,24 @@ internal fun EditRuleDialog(
                     }
                 }
 
-                val codes = remember(currentRule) {
-                    attributes[FlorisImeUi.Attr.Code] ?: emptyList()
+                fun setAttributes(next: SnyggAttributes) {
+                    currentRule = copy(attributes = next)
                 }
+                val codes = attributes[FlorisImeUi.Attr.Code].orEmpty()
                 var editCodeDialogValue by rememberSaveable { mutableStateOf<String?>(null) }
                 val initCodeValue = editCodeDialogValue
                 if (initCodeValue != null) {
                     EditCodeValueDialog(
                         codeValue = initCodeValue,
-                        checkExisting = { codes.contains(it) },
-                        onAdd = {
-                            currentRule = copy(
-                                attributes = attributes.including(FlorisImeUi.Attr.Code to it)
-                            )
-                        },
-                        onDelete = {
-                            currentRule = copy(
-                                attributes = attributes.excluding(FlorisImeUi.Attr.Code to it)
-                            )
-                        },
+                        checkExisting = codes::contains,
+                        onAdd = { setAttributes(attributes.including(FlorisImeUi.Attr.Code to it)) },
+                        onDelete = { setAttributes(attributes.excluding(FlorisImeUi.Attr.Code to it)) },
                         onDismiss = { editCodeDialogValue = null },
                     )
                 }
-                DialogProperty(
+                AttributeSection(
                     text = stringRes(R.string.settings__theme_editor__rule_codes),
-                    trailingIconTitle = {
-                        FlorisIconButton(
-                            onClick = { editCodeDialogValue = KeyCode.UNSPECIFIED.toString() },
-                            modifier = Modifier.offset(x = 12.dp),
-                            icon = Icons.Default.Add,
-                        )
-                    },
+                    onAdd = { editCodeDialogValue = KeyCode.UNSPECIFIED.toString() },
                 ) {
                     if (codes.isEmpty()) {
                         Text(
@@ -295,32 +252,21 @@ internal fun EditRuleDialog(
                     }
                 }
 
-                EnumLikeAttributeBox(
-                    text = stringRes(R.string.settings__theme_editor__rule_modes),
-                    enumClass = KeyboardMode::class,
-                    attribute = FlorisImeUi.Attr.Mode,
-                    attributes = attributes,
-                    setAttributes = { currentRule = copy(attributes = it) },
-                    level = level,
+                @Composable
+                fun <V : Any> AttributePicker(text: String, enumClass: KClass<V>, attribute: String) {
+                    EnumLikeAttributeBox(text, enumClass, attribute, attributes, ::setAttributes, level)
+                }
+                AttributePicker(
+                    stringRes(R.string.settings__theme_editor__rule_modes),
+                    KeyboardMode::class,
+                    FlorisImeUi.Attr.Mode,
                 )
-
-                EnumLikeAttributeBox(
-                    text = stringRes(R.string.settings__theme_editor__rule_shift_states),
-                    enumClass = InputShiftState::class,
-                    attribute = FlorisImeUi.Attr.ShiftState,
-                    attributes = attributes,
-                    setAttributes = { currentRule = copy(attributes = it) },
-                    level = level,
+                AttributePicker(
+                    stringRes(R.string.settings__theme_editor__rule_shift_states),
+                    InputShiftState::class,
+                    FlorisImeUi.Attr.ShiftState,
                 )
-
-                EnumLikeAttributeBox(
-                    text = "Target ime window mode",
-                    enumClass = ImeWindowMode::class,
-                    attribute = FlorisImeUi.Attr.WindowMode,
-                    attributes = attributes,
-                    setAttributes = { currentRule = copy(attributes = it) },
-                    level = level,
-                )
+                AttributePicker("Target ime window mode", ImeWindowMode::class, FlorisImeUi.Attr.WindowMode)
             }
         }
     }
@@ -633,6 +579,21 @@ private fun TextKeyDataPreviewBox(
     }
 }
 
+@Composable
+private fun AttributeSection(text: String, onAdd: () -> Unit, content: @Composable () -> Unit) {
+    DialogProperty(
+        text = text,
+        trailingIconTitle = {
+            FlorisIconButton(
+                onClick = onAdd,
+                modifier = Modifier.offset(x = 12.dp),
+                icon = Icons.Default.Add,
+            )
+        },
+        content = content,
+    )
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <V : Any> EnumLikeAttributeBox(
@@ -651,16 +612,7 @@ private fun <V : Any> EnumLikeAttributeBox(
     }
     var showAddDialog by remember { mutableStateOf(false) }
 
-    DialogProperty(
-        text = text,
-        trailingIconTitle = {
-            FlorisIconButton(
-                onClick = { showAddDialog = true },
-                modifier = Modifier.offset(x = 12.dp),
-                icon = Icons.Default.Add,
-            )
-        },
-    ) {
+    AttributeSection(text, onAdd = { showAddDialog = true }) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (entry in alreadyAddedEntries) {
                 FlorisChip(

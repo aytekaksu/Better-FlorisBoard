@@ -101,80 +101,39 @@ data class SnyggFloatValueSpec(
     override val packTemplate = numberPackTemplate(id, prefix, suffix, unit)
 }
 
+private inline fun capturePattern(id: String, expression: () -> String): Regex {
+    require(id.isNotBlank()) { "id cannot be blank" }
+    return buildPattern { append("(?<$id>${expression()})") }
+}
+
 data class SnyggKeywordValueSpec(override val id: String, val keywords: List<String>) : SnyggValueSpec {
-    init {
-        require(id.isNotBlank()) { "id cannot be blank" }
-    }
-
-    override val parsePattern = buildPattern {
-        append("(?<$id>")
-        append(keywords.joinToString("|"))
-        append(")")
-    }
-
-    override val packTemplate = buildString {
-        append("{$id}")
-    }
+    override val parsePattern = capturePattern(id) { keywords.joinToString("|") }
+    override val packTemplate = "{$id}"
 }
 
 data class SnyggStringValueSpec(override val id: String, private val pattern: Regex) : SnyggValueSpec {
-    init {
-        require(id.isNotBlank()) { "id cannot be blank" }
-    }
-
-    override val parsePattern = buildPattern {
-        append("(?<$id>")
-        append(pattern)
-        append(")")
-    }
-
-    override val packTemplate = buildString {
-        append("{$id}")
-    }
+    override val parsePattern = capturePattern(id) { pattern.pattern }
+    override val packTemplate = "{$id}"
 }
 
 data class SnyggFunctionValueSpec(val name: String, val innerSpec: SnyggValueSpec) : SnyggValueSpec {
     override val id = null
-
-    override val parsePattern = buildPattern {
-        append(name)
-        append("[(]")
-        append(innerSpec.parsePattern)
-        append("[)]")
-    }
-
-    override val packTemplate = buildString {
-        append(name)
-        append("(")
-        append(innerSpec.packTemplate)
-        append(")")
-    }
+    override val parsePattern = buildPattern { append("$name[(]${innerSpec.parsePattern}[)]") }
+    override val packTemplate = "$name(${innerSpec.packTemplate})"
 }
 
 data class SnyggListValueSpec(val separator: String, val valueSpecs: List<SnyggValueSpec>) : SnyggValueSpec {
     override val id = null
-
     override val parsePattern = buildPattern {
-        for ((index, valueSpec) in valueSpecs.withIndex()) {
-            if (index != 0) append(separator)
-            append(valueSpec.parsePattern)
-        }
+        valueSpecs.joinTo(this, separator) { it.parsePattern.pattern }
     }
-
-    override val packTemplate = buildString {
-        for ((index, valueSpec) in valueSpecs.withIndex()) {
-            if (index != 0) append(separator)
-            append(valueSpec.packTemplate)
-        }
-    }
+    override val packTemplate = valueSpecs.joinToString(separator) { it.packTemplate }
 }
 
 object SnyggNothingValueSpec : SnyggValueSpec {
     override val id = null
-
     override val parsePattern = buildPattern {}
-
-    override val packTemplate = buildString {}
+    override val packTemplate = ""
 }
 
 class SnyggValueFormatListBuilder {
@@ -192,21 +151,11 @@ class SnyggValueSpecBuilder {
         val Instance = SnyggValueSpecBuilder()
     }
 
-    inline fun spacedList(valueFormatsBlock: SnyggValueFormatListBuilder.() -> Unit) = SnyggListValueSpec(
-        separator = " ",
-        valueSpecs = SnyggValueFormatListBuilder().let {
-            valueFormatsBlock(it)
-            it.build()
-        },
-    )
+    inline fun spacedList(valueFormatsBlock: SnyggValueFormatListBuilder.() -> Unit) =
+        SnyggListValueSpec(" ", SnyggValueFormatListBuilder().apply(valueFormatsBlock).build())
 
-    inline fun commaList(valueFormatsBlock: SnyggValueFormatListBuilder.() -> Unit) = SnyggListValueSpec(
-        separator = ",",
-        valueSpecs = SnyggValueFormatListBuilder().let {
-            valueFormatsBlock(it)
-            it.build()
-        },
-    )
+    inline fun commaList(valueFormatsBlock: SnyggValueFormatListBuilder.() -> Unit) =
+        SnyggListValueSpec(",", SnyggValueFormatListBuilder().apply(valueFormatsBlock).build())
 
     inline fun function(name: String, innerSpecBuilder: SnyggValueSpecBuilder.() -> SnyggValueSpec) =
         SnyggFunctionValueSpec(name, innerSpecBuilder(Instance))

@@ -44,31 +44,20 @@ fun FlorisChip(
             )
         },
         modifier = modifier,
-        leadingIcon = {
-            Row {
-                for (leadingIcon in leadingIcons) {
-                    Icon(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(16.dp),
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                    )
-                }
-            }
-        },
-        trailingIcon = {
-            Row {
-                for (trailingIcon in trailingIcons) {
-                    Icon(
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .size(16.dp),
-                        imageVector = trailingIcon,
-                        contentDescription = null,
-                    )
-                }
-            }
-        }
+        leadingIcon = { ChipIcons(leadingIcons, Modifier.padding(end = 8.dp)) },
+        trailingIcon = { ChipIcons(trailingIcons, Modifier.padding(start = 8.dp)) },
     )
+}
+
+@Composable
+private fun ChipIcons(icons: List<ImageVector>, iconModifier: Modifier) {
+    Row {
+        for (icon in icons) {
+            Icon(
+                modifier = iconModifier.size(16.dp),
+                imageVector = icon,
+                contentDescription = null,
+            )
+        }
+    }
 }
