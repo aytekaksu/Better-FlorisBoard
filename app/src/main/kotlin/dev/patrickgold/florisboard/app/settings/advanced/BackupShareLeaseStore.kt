@@ -39,17 +39,13 @@ internal class BackupShareLeaseStore(context: Context) {
     fun publish(validatedZip: File): Lease = synchronized(lock) {
         val source = validatedZip.toPath()
         val name = validatedZip.name
-        if (!isSafeArchiveName(name) || !Files.isRegularFile(source, NOFOLLOW_LINKS)) {
-            throw IOException("Backup share source is unavailable.")
-        }
+        if (!isSafeArchiveName(name) || !Files.isRegularFile(source, NOFOLLOW_LINKS)) unavailableSource()
         val size = Files.size(source)
-        if (size <= 0L || size > ArchiveLimits.Default.maxArchiveBytes) {
-            throw IOException("Backup share source is unavailable.")
-        }
+        if (size <= 0L || size > ArchiveLimits.Default.maxArchiveBytes) unavailableSource()
         ensureRoot()
         val now = System.currentTimeMillis()
         pruneExpiredLocked(now)
-        val active = ownedDirectories().toList()
+        val active = withOwnedDirectories { it.toList() }
         val usedBytes = active.sumOf { dir ->
             Files.newDirectoryStream(dir).use { children ->
                 children.sumOf { child ->
@@ -79,13 +75,11 @@ internal class BackupShareLeaseStore(context: Context) {
 
     /** Extends a pending share just before chooser launch; its URI stays unchanged. */
     fun renewPending(lease: Lease): Uri = synchronized(lock) {
-        val parsed = parseUri(lease.uri)
-        if (parsed?.first != lease.id || !Files.isDirectory(root.resolve(lease.id), NOFOLLOW_LINKS)) {
-            throw IOException("Backup share source is unavailable.")
-        }
-        val dir = root.resolve(lease.id)
-        if (!Files.isRegularFile(dir.resolve(parsed.second), NOFOLLOW_LINKS)) {
-            throw IOException("Backup share source is unavailable.")
+        val (id, name) = parseUri(lease.uri) ?: unavailableSource()
+        if (id != lease.id) unavailableSource()
+        val dir = root.resolve(id)
+        if (!Files.isDirectory(dir, NOFOLLOW_LINKS) || !Files.isRegularFile(dir.resolve(name), NOFOLLOW_LINKS)) {
+            unavailableSource()
         }
         val expiry = System.currentTimeMillis() + LEASE_DURATION_MS
         try {
@@ -138,16 +132,13 @@ internal class BackupShareLeaseStore(context: Context) {
         pruneExpiredLocked(System.currentTimeMillis())
     }
 
-    private fun pruneExpiredLocked(now: Long): Int {
-        var removed = 0
-        for (dir in ownedDirectories()) {
-            if ((readExpiry(dir) ?: Long.MIN_VALUE) <= now || !hasArchive(dir)) {
-                deleteDirectory(dir)
-                removed++
-            }
-        }
-        return removed
+    private fun pruneExpiredLocked(now: Long): Int = withOwnedDirectories { directories ->
+        directories.filter { (readExpiry(it) ?: Long.MIN_VALUE) <= now || !hasArchive(it) }
+            .onEach(::deleteDirectory)
+            .count()
     }
+
+    private fun unavailableSource(): Nothing = throw IOException("Backup share source is unavailable.")
 
     private fun ensureRoot() {
         if (Files.exists(root, NOFOLLOW_LINKS) && !Files.isDirectory(root, NOFOLLOW_LINKS)) {
@@ -157,14 +148,12 @@ internal class BackupShareLeaseStore(context: Context) {
         if (!Files.isDirectory(root, NOFOLLOW_LINKS)) throw IOException("Backup share storage is unavailable.")
     }
 
-    private fun ownedDirectories(): Sequence<Path> = sequence {
-        if (!Files.isDirectory(root, NOFOLLOW_LINKS)) return@sequence
-        Files.newDirectoryStream(root).use { children ->
-            for (dir in children) {
-                if (isCanonicalUuid(dir.fileName.toString()) && Files.isDirectory(dir, NOFOLLOW_LINKS)) {
-                    yield(dir)
-                }
-            }
+    private inline fun <T> withOwnedDirectories(block: (Sequence<Path>) -> T): T {
+        if (!Files.isDirectory(root, NOFOLLOW_LINKS)) return block(emptySequence())
+        return Files.newDirectoryStream(root).use { children ->
+            block(children.asSequence().filter { dir ->
+                isCanonicalUuid(dir.fileName.toString()) && Files.isDirectory(dir, NOFOLLOW_LINKS)
+            })
         }
     }
 

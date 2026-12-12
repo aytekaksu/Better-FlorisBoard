@@ -466,7 +466,7 @@ private class ArchivePreflightInspector(
         if (manifest != null && manifest.kind != ArchiveEntryKind.FILE) {
             return ArchiveValidation.Invalid(ArchiveFailure.INVALID_MANIFEST)
         }
-        return ArchiveValidation.Valid(buildInventory(entries).toPreflight(metadata, manifest))
+        return ArchiveValidation.Valid(buildInventory(entries, metadata, manifest))
     }
 
     private fun scanEntries(): EntryScan? {
@@ -537,21 +537,31 @@ private class ArchivePreflightInspector(
             ?: ENTRY_FAILURE_ORDER.firstOrNull { it in scan.failures }
             ?: ArchiveFailure.INVALID_ARCHIVE_SIZE.takeIf { scan.compressedBytes > archiveSize }
 
-    private fun buildInventory(entries: List<ValidatedArchiveEntry>): ArchiveInventory {
-        val inventory = ArchiveInventory()
-        entries.forEach { entry ->
+    private fun buildInventory(
+        entries: List<ValidatedArchiveEntry>,
+        metadata: ValidatedArchiveEntry,
+        manifest: ValidatedArchiveEntry?,
+    ): ArchivePreflight {
+        val byComponent = mutableMapOf<BackupComponent, MutableList<ValidatedArchiveEntry>>()
+        val mediaEntries = mutableListOf<ValidatedArchiveEntry>()
+        for (entry in entries) {
             val component = entry.component()
             when {
-                component != null -> inventory.add(component, entry)
-                entry.isClipboardMedia() -> inventory.clipboardMediaEntries += entry
+                component != null -> byComponent.getOrPut(component) { mutableListOf() } += entry
+                entry.isClipboardMedia() -> mediaEntries += entry
             }
         }
-        if (inventory.clipboardMediaEntries.isNotEmpty() &&
-            inventory.components.keys.none { it.clipboardMediaType != null }
-        ) {
-            inventory.clipboardMediaEntries.clear()
+        val payloads = BackupComponent.entries.mapNotNull { component ->
+            byComponent[component]?.let {
+                ValidatedComponent(ArchiveValidationAuthority, component, it.sortedBy { entry -> entry.archivePath })
+            }
         }
-        return inventory
+        val referencedMedia = if (byComponent.keys.any { it.clipboardMediaType != null }) {
+            mediaEntries.sortedBy { it.archivePath }
+        } else {
+            emptyList()
+        }
+        return ArchivePreflight(ArchiveValidationAuthority, payloads, referencedMedia, metadata, manifest)
     }
 
     companion object {
@@ -649,30 +659,6 @@ private class ArchiveDescriptorInspector(
 
             else -> false
         }
-    }
-}
-
-private class ArchiveInventory {
-    val components = linkedMapOf<BackupComponent, MutableList<ValidatedArchiveEntry>>()
-    val clipboardMediaEntries = mutableListOf<ValidatedArchiveEntry>()
-
-    fun add(component: BackupComponent, entry: ValidatedArchiveEntry) {
-        components.getOrPut(component) { mutableListOf() } += entry
-    }
-
-    fun toPreflight(metadataEntry: ValidatedArchiveEntry, manifestEntry: ValidatedArchiveEntry?): ArchivePreflight {
-        val payloads = BackupComponent.entries.mapNotNull { component ->
-            components[component]?.let { entries ->
-                ValidatedComponent(ArchiveValidationAuthority, component, entries.sortedBy { it.archivePath })
-            }
-        }
-        return ArchivePreflight(
-            authority = ArchiveValidationAuthority,
-            components = payloads,
-            clipboardMediaEntries = clipboardMediaEntries.sortedBy { it.archivePath },
-            metadataEntry = metadataEntry,
-            manifestEntry = manifestEntry,
-        )
     }
 }
 
