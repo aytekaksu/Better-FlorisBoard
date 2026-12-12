@@ -351,9 +351,7 @@ abstract class AutocorrectPluginService : Service() {
                 .takeWireChars(AutocorrectPluginContract.MAX_CANDIDATE_ID_CHARS)
             when (message.what) {
                 AutocorrectPluginContract.MSG_ACCEPTED -> {
-                    val kind = message.data.getString(Keys.ACCEPTANCE_KIND)?.let { value ->
-                        AutocorrectAcceptanceKind.entries.firstOrNull { it.name == value }
-                    } ?: AutocorrectAcceptanceKind.MANUAL
+                    val kind = message.data.enumValueOrDefault(Keys.ACCEPTANCE_KIND, AutocorrectAcceptanceKind.MANUAL)
                     enqueueSessionOperation { onSuggestionAccepted(sessionId, candidateId, kind) }
                 }
                 AutocorrectPluginContract.MSG_REVERTED ->
@@ -695,39 +693,25 @@ private class HostUserDictionaryClient(
         ) = if (open.get()) {
             this@HostUserDictionaryClient.queryUserDictionary(languageTags, afterId, limit)
         } else {
-            deniedPage()
+            AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.DENIED)
         }
 
         override suspend fun upsertUserDictionaryEntry(
             entry: AutocorrectUserDictionaryEntry,
-        ) = if (open.get()) {
-            request(
-                userDictionaryUpsertBundle(
-                    requestId = nextRequestId.getAndIncrement(),
-                    originUiRequestId = originUiRequestId,
-                    entry = entry,
-                ),
-            ).toMutationResult()
-        } else {
-            deniedPage().toMutationResult()
+        ) = mutate {
+            userDictionaryUpsertBundle(nextRequestId.getAndIncrement(), originUiRequestId, entry)
         }
 
-        override suspend fun deleteUserDictionaryEntry(
-            id: Long,
-        ) = if (!open.get()) {
-            deniedPage().toMutationResult()
-        } else if (id <= 0L) {
-            AutocorrectUserDictionaryMutationResult(
-                AutocorrectUserDictionaryStatus.INVALID,
-            )
-        } else {
-            request(
-                userDictionaryDeleteBundle(
-                    requestId = nextRequestId.getAndIncrement(),
-                    originUiRequestId = originUiRequestId,
-                    id = id,
-                ),
-            ).toMutationResult()
+        override suspend fun deleteUserDictionaryEntry(id: Long) = mutate {
+            if (id <= 0L) null else userDictionaryDeleteBundle(nextRequestId.getAndIncrement(), originUiRequestId, id)
+        }
+
+        private suspend inline fun mutate(create: () -> Bundle?): AutocorrectUserDictionaryMutationResult {
+            if (!open.get()) return AutocorrectUserDictionaryMutationResult(AutocorrectUserDictionaryStatus.DENIED)
+            val data = create()
+                ?: return AutocorrectUserDictionaryMutationResult(AutocorrectUserDictionaryStatus.INVALID)
+            val page = request(data)
+            return AutocorrectUserDictionaryMutationResult(page.status, page.entries.firstOrNull())
         }
     }
 
@@ -735,14 +719,7 @@ private class HostUserDictionaryClient(
         languageTags: List<String>,
         afterId: Long,
         limit: Int,
-    ) = request(
-        userDictionaryQueryBundle(
-            requestId = nextRequestId.getAndIncrement(),
-            languageTags = languageTags,
-            afterId = afterId,
-            limit = limit,
-        ),
-    )
+    ) = request(userDictionaryQueryBundle(nextRequestId.getAndIncrement(), languageTags, afterId, limit))
 
     fun complete(uid: Int, bundle: Bundle) {
         val (requestId, result) = runCatching {
@@ -794,43 +771,31 @@ private class HostUserDictionaryClient(
         return result.validatedFor(request)
     }
 
-    private fun deniedPage() =
-        AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.DENIED)
-
     private fun AutocorrectUserDictionaryPage.validatedFor(
         request: AutocorrectUserDictionaryRequest,
     ): AutocorrectUserDictionaryPage {
         if (!successful) return AutocorrectUserDictionaryPage(status)
-        return when (request.operation) {
-            AutocorrectUserDictionaryOperation.QUERY -> {
-                val ordered = entries.size <= request.limit &&
-                    entries.all { it.id > request.afterId } &&
-                    entries.zipWithNext().all { (first, second) -> first.id < second.id }
-                val cursorValid = nextAfterId == null || (
-                    nextAfterId > request.afterId &&
-                        nextAfterId >= (entries.lastOrNull()?.id ?: 0L)
-                    )
-                takeIf { ordered && cursorValid }
-                    ?: AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
-            }
+        val valid = when (request.operation) {
+            AutocorrectUserDictionaryOperation.QUERY -> isOrderedPage(request)
             AutocorrectUserDictionaryOperation.UPSERT -> {
-                val entry = entries.singleOrNull()
-                takeIf {
-                    nextAfterId == null &&
-                        entry != null &&
-                        entry.id > 0L &&
-                        (request.entry?.id == 0L || request.entry?.id == entry.id)
-                } ?: AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
+                val id = entries.singleOrNull()?.id
+                nextAfterId == null && id != null && id > 0L &&
+                    (request.entry?.id == 0L || request.entry?.id == id)
             }
-            AutocorrectUserDictionaryOperation.DELETE -> {
-                takeIf { entries.isEmpty() && nextAfterId == null }
-                    ?: AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
-            }
+            AutocorrectUserDictionaryOperation.DELETE -> entries.isEmpty() && nextAfterId == null
         }
+        return if (valid) this else AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.INVALID)
     }
 
-    private fun AutocorrectUserDictionaryPage.toMutationResult() =
-        AutocorrectUserDictionaryMutationResult(status, entries.firstOrNull())
+    private fun AutocorrectUserDictionaryPage.isOrderedPage(request: AutocorrectUserDictionaryRequest): Boolean {
+        if (entries.size > request.limit) return false
+        var previousId = request.afterId
+        for (entry in entries) {
+            if (entry.id <= previousId) return false
+            previousId = entry.id
+        }
+        return nextAfterId == null || (nextAfterId > request.afterId && nextAfterId >= previousId)
+    }
 }
 
 private fun rejectMessage(message: Message) {

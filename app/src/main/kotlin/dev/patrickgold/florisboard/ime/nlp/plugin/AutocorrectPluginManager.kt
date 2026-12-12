@@ -1646,116 +1646,77 @@ class AutocorrectPluginManager internal constructor(
         bindingEpoch: Long,
         message: Message,
     ) {
-        val request = runCatching {
-            userDictionaryRequestFromBundle(message.data)
-        }.getOrNull()
+        fun reject(error: AutocorrectPluginDiagnosticError) =
+            diagnostics.recordRejectedReply(bindingEpoch, AutocorrectPluginDiagnosticOperation.USER_DICTIONARY, error)
+
+        val request = runCatching { userDictionaryRequestFromBundle(message.data) }.getOrNull()
         val replyTo = message.replyTo
         if (request == null || replyTo == null) {
-            diagnostics.recordRejectedReply(
-                bindingEpoch = bindingEpoch,
-                operation = AutocorrectPluginDiagnosticOperation.USER_DICTIONARY,
-                error = AutocorrectPluginDiagnosticError.MALFORMED_MESSAGE,
-            )
-            return
+            return reject(AutocorrectPluginDiagnosticError.MALFORMED_MESSAGE)
         }
         val providerBinder = replyTo.binder
         if (!isCurrentProviderBinding(providerId, bindingEpoch, providerBinder)) {
-            diagnostics.recordRejectedReply(
-                bindingEpoch = bindingEpoch,
-                operation = AutocorrectPluginDiagnosticOperation.USER_DICTIONARY,
-                error = AutocorrectPluginDiagnosticError.STALE_BINDING,
-            )
-            return
+            return reject(AutocorrectPluginDiagnosticError.STALE_BINDING)
         }
         scope.launch(Dispatchers.IO) {
             val result = userDictionaryRequestGuard.withLock {
-                val access = synchronized(this@AutocorrectPluginManager) {
-                    userDictionaryAccess(
-                        providerId,
-                        bindingEpoch,
-                        providerBinder,
-                        request,
-                    )
-                }
-                if (access == null) {
-                    AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.DENIED)
-                } else {
-                    runCatching {
-                        performUserDictionaryRequest(request, access) { dictionaryManager.systemUserDictionary }
-                    }.getOrElse {
-                        AutocorrectUserDictionaryPage(
-                            AutocorrectUserDictionaryStatus.UNAVAILABLE,
-                        )
-                    }
+                val access = userDictionaryAccess(providerId, bindingEpoch, providerBinder, request)
+                    ?: return@withLock AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.DENIED)
+                runCatching {
+                    performUserDictionaryRequest(request, access) { dictionaryManager.systemUserDictionary }
+                }.getOrElse {
+                    AutocorrectUserDictionaryPage(AutocorrectUserDictionaryStatus.UNAVAILABLE)
                 }
             }
             synchronized(this@AutocorrectPluginManager) {
-                if (isCurrentProviderBinding(providerId, bindingEpoch, providerBinder)) {
-                    runCatching {
-                        replyTo.send(
-                            Message.obtain(
-                                null,
-                                AutocorrectPluginContract.MSG_HOST_USER_DICTIONARY_RESULT,
-                            ).apply {
-                                data = userDictionaryResultBundle(
-                                    requestId = request.requestId,
-                                    status = result.status,
-                                    entries = result.entries,
-                                    nextAfterId = result.nextAfterId,
-                                )
-                            },
-                        )
-                    }
+                if (!isCurrentProviderBinding(providerId, bindingEpoch, providerBinder)) return@synchronized
+                runCatching {
+                    val reply = Message.obtain(null, AutocorrectPluginContract.MSG_HOST_USER_DICTIONARY_RESULT)
+                    reply.data = userDictionaryResultBundle(
+                        request.requestId, result.status, result.entries, result.nextAfterId,
+                    )
+                    replyTo.send(reply)
                 }
             }
         }
     }
 
+    @Synchronized
     private fun userDictionaryAccess(
         providerId: String,
         bindingEpoch: Long,
         providerBinder: IBinder,
         request: AutocorrectUserDictionaryRequest,
     ): List<String>? {
+        fun deny(): List<String>? {
+            if (request.operation != AutocorrectUserDictionaryOperation.QUERY) {
+                pluginUiOperations.revokeGrant(request.originUiRequestId, providerId)
+            }
+            return null
+        }
+
         if (
             !prefs.dictionary.enableSystemUserDictionary.get() ||
             !isCurrentProviderBinding(providerId, bindingEpoch, providerBinder)
-        ) {
-            revokeDeniedDictionaryMutation(providerId, request)
-            return null
-        }
+        ) return deny()
+
         val selectedProviderId = prefs.suggestion.autocorrectPluginComponent.get()
         return when (request.operation) {
             AutocorrectUserDictionaryOperation.QUERY -> {
                 val session = activeSession
                 when {
-                    uiClientCount > 0 && providerId == selectedProviderId -> {
-                        request.languageTags
-                    }
-                    session != null &&
-                        providerId == selectedProviderId &&
-                        providerId == activeProviderId &&
-                        admittedSessionId == session.sessionId -> {
+                    providerId != selectedProviderId -> null
+                    uiClientCount > 0 -> request.languageTags
+                    session != null && providerId == activeProviderId && admittedSessionId == session.sessionId ->
                         listOf(session.primaryLanguageTag) + session.secondaryLanguageTags
-                    }
                     else -> null
                 }
             }
             AutocorrectUserDictionaryOperation.UPSERT,
             AutocorrectUserDictionaryOperation.DELETE -> {
-                if (
-                    hasDictionaryMutationAccess(
-                        uiClientCount = uiClientCount,
-                        selectedProviderId = selectedProviderId,
-                        providerId = providerId,
-                        grantProviderId = pluginUiOperations.grantFor(request.originUiRequestId),
-                    )
-                ) {
-                    emptyList()
-                } else {
-                    revokeDeniedDictionaryMutation(providerId, request)
-                    null
-                }
+                val grant = pluginUiOperations.grantFor(request.originUiRequestId)
+                if (!hasDictionaryMutationAccess(uiClientCount, selectedProviderId, providerId, grant)) return deny()
+                emptyList()
             }
         }
     }
@@ -1768,15 +1729,6 @@ class AutocorrectPluginManager internal constructor(
     ) = bindingEpoch == providerBindingEpoch &&
         providerId == boundProviderId &&
         currentPhysicalRemote()?.binder == providerBinder
-
-    private fun revokeDeniedDictionaryMutation(
-        providerId: String,
-        request: AutocorrectUserDictionaryRequest,
-    ) {
-        if (request.operation != AutocorrectUserDictionaryOperation.QUERY) {
-            pluginUiOperations.revokeGrant(request.originUiRequestId, providerId)
-        }
-    }
 
     @Synchronized
     private fun handleProviderQueryFailure() {

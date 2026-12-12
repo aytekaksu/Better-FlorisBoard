@@ -174,7 +174,9 @@ internal fun Bundle.pluginUiLanguageTags() =
     getStringArrayList(UiKeys.LANGUAGE_TAGS).orEmpty().boundedUiLanguageTags()
 
 private fun List<String>.boundedUiLanguageTags() =
-    map { it.takeWireChars(UiLimits.LANGUAGE_TAG_CHARS) }.distinct().take(UiLimits.LANGUAGES)
+    distinctUiStrings(UiLimits.LANGUAGE_TAG_CHARS).take(UiLimits.LANGUAGES)
+
+private fun List<String>.distinctUiStrings(maxChars: Int) = map { it.takeWireChars(maxChars) }.distinct()
 
 internal fun Bundle.pluginUiItemId() =
     getString(UiKeys.ITEM_ID).orEmpty().takeWireChars(UiLimits.ID_CHARS)
@@ -198,14 +200,13 @@ internal fun Bundle.pluginUiDocument(): AutocorrectPluginDocument? {
     )
 }
 
+private inline fun <T> List<T>.asUiBundles(write: (T) -> Bundle) = mapTo(ArrayList(size), write)
+
 private fun AutocorrectPluginUi.toBundle() = Bundle().apply {
     val budget = UiBudget()
     putString(UiKeys.APP_ROOT, appRootPageId?.takeWireChars(UiLimits.ID_CHARS))
     putString(UiKeys.KEYBOARD_ROOT, keyboardRootPageId?.takeWireChars(UiLimits.ID_CHARS))
-    putParcelableArrayList(
-        UiKeys.PAGES,
-        ArrayList(pages.take(UiLimits.PAGES).map { it.toBundle(budget) }),
-    )
+    putParcelableArrayList(UiKeys.PAGES, pages.take(UiLimits.PAGES).asUiBundles { it.toBundle(budget) })
 }
 
 private fun AutocorrectPluginUiPage.toBundle(budget: UiBudget) = Bundle().apply {
@@ -215,10 +216,7 @@ private fun AutocorrectPluginUiPage.toBundle(budget: UiBudget) = Bundle().apply 
     putString(UiKeys.TITLE, title.takeWireChars(UiLimits.TEXT_CHARS))
     putString(UiKeys.SUMMARY, summary?.takeWireChars(UiLimits.TEXT_CHARS))
     putString(UiKeys.SURFACE, surface.name)
-    putParcelableArrayList(
-        UiKeys.ITEMS,
-        ArrayList(pageItems.map { it.toBundle(budget) }),
-    )
+    putParcelableArrayList(UiKeys.ITEMS, pageItems.asUiBundles { it.toBundle(budget) })
 }
 
 private fun AutocorrectPluginUiItem.toBundle(budget: UiBudget) = Bundle().apply {
@@ -229,10 +227,7 @@ private fun AutocorrectPluginUiItem.toBundle(budget: UiBudget) = Bundle().apply 
     putString(UiKeys.TITLE, title.takeWireChars(UiLimits.TEXT_CHARS))
     putString(UiKeys.SUMMARY, summary?.takeWireChars(UiLimits.TEXT_CHARS))
     putString(UiKeys.VALUE, value?.takeWireChars(UiLimits.VALUE_CHARS))
-    putParcelableArrayList(
-        UiKeys.OPTIONS,
-        ArrayList(itemOptions.map(AutocorrectPluginUiOption::toBundle)),
-    )
+    putParcelableArrayList(UiKeys.OPTIONS, itemOptions.asUiBundles(AutocorrectPluginUiOption::toBundle))
     putDouble(UiKeys.MINIMUM, minimum)
     putDouble(UiKeys.MAXIMUM, maximum)
     putDouble(UiKeys.STEP, step)
@@ -242,12 +237,7 @@ private fun AutocorrectPluginUiItem.toBundle(budget: UiBudget) = Bundle().apply 
     putString(UiKeys.CONFIRMATION, confirmation?.takeWireChars(UiLimits.TEXT_CHARS))
     putStringArrayList(
         UiKeys.DOCUMENT_MIME_TYPES,
-        ArrayList(
-            documentMimeTypes
-                .map { it.takeWireChars(UiLimits.MIME_TYPE_CHARS) }
-                .distinct()
-                .take(UiLimits.MIME_TYPES),
-        ),
+        ArrayList(documentMimeTypes.distinctUiStrings(UiLimits.MIME_TYPE_CHARS).take(UiLimits.MIME_TYPES)),
     )
     putString(
         UiKeys.DOCUMENT_SUGGESTED_NAME,
@@ -286,10 +276,7 @@ private fun Bundle.toPluginUiPage(budget: UiBudget): AutocorrectPluginUiPage? {
         id = id,
         title = title,
         summary = getString(UiKeys.SUMMARY)?.takeWireChars(UiLimits.TEXT_CHARS),
-        surface = enumValueOrDefault(
-            getString(UiKeys.SURFACE),
-            AutocorrectPluginUiSurface.APP,
-        ),
+        surface = enumValueOrDefault(UiKeys.SURFACE, AutocorrectPluginUiSurface.APP),
         items = pageItems,
     )
 }
@@ -318,10 +305,7 @@ private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
             )
         }
         .distinctBy(AutocorrectPluginUiOption::value)
-    val kind = enumValueOrDefault(
-        getString(UiKeys.KIND),
-        AutocorrectPluginUiItemKind.INFO,
-    )
+    val kind = enumValueOrDefault(UiKeys.KIND, AutocorrectPluginUiItemKind.INFO)
     return AutocorrectPluginUiItem(
         id = id,
         kind = kind,
@@ -337,21 +321,15 @@ private fun Bundle.toPluginUiItem(budget: UiBudget): AutocorrectPluginUiItem? {
                 (floatSpan / it.toFloat()).isFinite()
         } ?: 0.0,
         target = getString(UiKeys.TARGET).boundedTarget(kind),
-        icon = enumValueOrDefault(getString(UiKeys.ICON), AutocorrectPluginUiIcon.NONE),
+        icon = enumValueOrDefault(UiKeys.ICON, AutocorrectPluginUiIcon.NONE),
         enabled = getBoolean(UiKeys.ENABLED, true),
         confirmation = getString(UiKeys.CONFIRMATION)?.takeWireChars(UiLimits.TEXT_CHARS),
         documentMimeTypes = boundedUiList<String>(UiKeys.DOCUMENT_MIME_TYPES, UiLimits.MIME_TYPES)
-            .asSequence()
-            .map { it.takeWireChars(UiLimits.MIME_TYPE_CHARS) }
-            .distinct()
-            .toList(),
+            .distinctUiStrings(UiLimits.MIME_TYPE_CHARS),
         documentSuggestedName = getString(UiKeys.DOCUMENT_SUGGESTED_NAME)
             ?.takeWireChars(UiLimits.FILE_NAME_CHARS),
         hostSetting = if (kind == AutocorrectPluginUiItemKind.SWITCH) {
-            enumValueOrDefault(
-                getString(UiKeys.HOST_SETTING),
-                AutocorrectPluginHostSetting.NONE,
-            )
+            enumValueOrDefault(UiKeys.HOST_SETTING, AutocorrectPluginHostSetting.NONE)
         } else {
             AutocorrectPluginHostSetting.NONE
         },
@@ -390,10 +368,6 @@ private fun String?.boundedTarget(kind: AutocorrectPluginUiItemKind) =
             it.orEmpty().length <= UiLimits.TARGET_CHARS
     }
         ?.takeWireChars(UiLimits.TARGET_CHARS)
-
-private inline fun <reified T : Enum<T>> enumValueOrDefault(value: String?, default: T): T {
-    return enumValues<T>().firstOrNull { it.name == value } ?: default
-}
 
 private object UiLimits {
     const val PAGES = 16

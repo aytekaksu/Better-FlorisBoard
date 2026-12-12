@@ -158,26 +158,19 @@ private fun userDictionaryRequestBundle(
 fun userDictionaryRequestFromBundle(bundle: Bundle): AutocorrectUserDictionaryRequest? {
     val requestId = (bundle.raw(DictionaryKeys.REQUEST_ID) as? Long)
         ?.takeIf { it > 0L } ?: return null
-    val operation = enumValues<AutocorrectUserDictionaryOperation>().firstOrNull {
-        it.name == bundle.raw(DictionaryKeys.OPERATION)
-    } ?: return null
-    val rawLanguageTags = (bundle.raw(DictionaryKeys.LANGUAGE_TAGS) as? ArrayList<*>)
-        ?: return null
-    if (rawLanguageTags.size > AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAGS) {
-        return null
-    }
+    val operationName = bundle.raw(DictionaryKeys.OPERATION)
+    val operation = AutocorrectUserDictionaryOperation.entries.firstOrNull { it.name == operationName } ?: return null
+    val rawLanguageTags = bundle.raw(DictionaryKeys.LANGUAGE_TAGS) as? ArrayList<*> ?: return null
+    if (rawLanguageTags.size > AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAGS) return null
     val languageTags = rawLanguageTags
         .map { (it as? String)?.canonicalLanguageTag() ?: return null }
         .distinct()
-    val originUiRequestId = (bundle.raw(DictionaryKeys.ORIGIN_UI_REQUEST_ID) as? Long)
-        ?.coerceAtLeast(0L) ?: return null
-    val entryId = (bundle.raw(DictionaryKeys.ID) as? Long)
-        ?.coerceAtLeast(0L) ?: return null
+    val originUiRequestId = bundle.nonNegativeLong(DictionaryKeys.ORIGIN_UI_REQUEST_ID) ?: return null
+    val entryId = bundle.nonNegativeLong(DictionaryKeys.ID) ?: return null
     val rawEntry = bundle.raw(DictionaryKeys.ENTRY)
     if (rawEntry != null && rawEntry !is Bundle) return null
     val entry = rawEntry?.toDictionaryEntry()
-    val afterId = (bundle.raw(DictionaryKeys.AFTER_ID) as? Long)
-        ?.coerceAtLeast(0L) ?: return null
+    val afterId = bundle.nonNegativeLong(DictionaryKeys.AFTER_ID) ?: return null
     val limit = (bundle.raw(DictionaryKeys.LIMIT) as? Int)
         ?.coerceIn(1, AutocorrectPluginContract.MAX_USER_DICTIONARY_PAGE_SIZE)
         ?: return null
@@ -221,9 +214,9 @@ fun userDictionaryResultFromBundle(
     bundle: Bundle,
 ): Pair<Long, AutocorrectUserDictionaryPage> {
     val requestId = bundle.raw(DictionaryKeys.REQUEST_ID) as? Long ?: 0L
-    val status = enumValues<AutocorrectUserDictionaryStatus>().firstOrNull {
-        it.name == bundle.raw(DictionaryKeys.STATUS)
-    } ?: AutocorrectUserDictionaryStatus.INVALID
+    val statusName = bundle.raw(DictionaryKeys.STATUS)
+    val status = AutocorrectUserDictionaryStatus.entries.firstOrNull { it.name == statusName }
+        ?: AutocorrectUserDictionaryStatus.INVALID
     val rawEntries = bundle.raw(DictionaryKeys.ENTRIES) as? ArrayList<*>
     val entries = rawEntries.orEmpty().asSequence()
         .filterIsInstance<Bundle>()
@@ -266,43 +259,28 @@ private fun Bundle.toDictionaryEntry(): AutocorrectUserDictionaryEntry? {
     ).validated()
 }
 
+private fun String.validDictionaryText(limit: Int = AutocorrectPluginContract.MAX_USER_DICTIONARY_TEXT_CHARS) =
+    length <= limit && '\u0000' !in this
+
 private fun AutocorrectUserDictionaryEntry.validated(): AutocorrectUserDictionaryEntry? {
-    val validWord = word.takeIf {
-        it.isNotBlank() &&
-            it.length <= AutocorrectPluginContract.MAX_USER_DICTIONARY_TEXT_CHARS &&
-            '\u0000' !in it
-    } ?: return null
-    if (id < 0L || frequency !in DictionaryLimits.FREQUENCY) return null
-    val validLanguageTag = languageTag?.canonicalLanguageTag()
-    if (languageTag != null && validLanguageTag == null) return null
-    val validShortcut = shortcut?.takeIf {
-        it.length <= AutocorrectPluginContract.MAX_USER_DICTIONARY_TEXT_CHARS &&
-            '\u0000' !in it
+    if (word.isBlank() || !word.validDictionaryText() || id < 0L || frequency !in DictionaryLimits.FREQUENCY) {
+        return null
     }
-    if (shortcut != null && validShortcut == null) return null
-    return copy(
-        word = validWord,
-        languageTag = validLanguageTag,
-        shortcut = validShortcut?.takeIf(String::isNotEmpty),
-    )
+    val canonicalTag = languageTag?.let { it.canonicalLanguageTag() ?: return null }
+    if (shortcut?.validDictionaryText() == false) return null
+    return copy(languageTag = canonicalTag, shortcut = shortcut?.takeIf(String::isNotEmpty))
 }
 
 private fun String.canonicalLanguageTag(): String? {
-    if (
-        isBlank() ||
-        length > AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAG_CHARS ||
-        '\u0000' in this
-    ) {
-        return null
-    }
+    if (isBlank() || !validDictionaryText(AutocorrectPluginContract.MAX_USER_DICTIONARY_LANGUAGE_TAG_CHARS)) return null
     return runCatching {
         Locale.Builder().setLanguageTag(this).build()
-    }.getOrNull()?.takeIf {
-        it.language.isNotEmpty()
-    }?.toLanguageTag()
+    }.getOrNull()?.takeIf { it.language.isNotEmpty() }?.toLanguageTag()
 }
 
 private const val INVALID_LANGUAGE_TAG = "!"
+
+private fun Bundle.nonNegativeLong(key: String) = (raw(key) as? Long)?.coerceAtLeast(0L)
 
 @Suppress("DEPRECATION")
 private fun Bundle.raw(key: String): Any? = get(key)
