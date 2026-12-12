@@ -131,49 +131,38 @@ fun QuickActionButton(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Render foreground
-                when (action) {
-                    is QuickAction.InsertKey -> {
-                        val (imageVector, label) = remember(action, evaluator) {
+                val (imageVector, label) = remember(action, evaluator) {
+                    when (action) {
+                        is QuickAction.InsertKey ->
                             evaluator.computeImageVector(action.data) to evaluator.computeLabel(action.data)
-                        }
-                        if (imageVector != null) {
-                            val iconElementName = "$elementName-icon"
-                            SnyggBox(
-                                elementName = iconElementName,
-                                attributes = attributes,
-                                selector = selector,
-                            ) {
-                                SnyggIcon(
-                                    modifier = if (isSnyggThemeElementDefined(iconElementName)) {
-                                        Modifier
-                                    } else {
-                                        Modifier.size(FlorisImeSizing.smartbarHeight * 0.5f)
-                                    },
-                                    imageVector = imageVector,
-                                )
-                            }
-                        } else if (label != null) {
-                            SnyggText(
-                                elementName = "$elementName-text",
-                                attributes = attributes,
-                                selector = selector,
-                                text = label,
-                            )
-                        }
-                    }
-
-                    is QuickAction.InsertText -> {
-                        SnyggText(
-                            elementName = "$elementName-text",
-                            attributes = attributes,
-                            selector = selector,
-                            text = action.previewText(),
-                        )
+                        is QuickAction.InsertText -> null to action.previewText()
                     }
                 }
+                if (imageVector != null) {
+                    val iconElementName = "$elementName-icon"
+                    SnyggBox(
+                        elementName = iconElementName,
+                        attributes = attributes,
+                        selector = selector,
+                    ) {
+                        SnyggIcon(
+                            modifier = if (isSnyggThemeElementDefined(iconElementName)) {
+                                Modifier
+                            } else {
+                                Modifier.size(FlorisImeSizing.smartbarHeight * 0.5f)
+                            },
+                            imageVector = imageVector,
+                        )
+                    }
+                } else if (label != null) {
+                    SnyggText(
+                        elementName = "$elementName-text",
+                        attributes = attributes,
+                        selector = selector,
+                        text = label,
+                    )
+                }
 
-                // Render additional info if this is a tile
                 if (isTile) {
                     val textElementName = "$elementName-text"
                     val textFontSize = rememberSnyggThemeQuery(
