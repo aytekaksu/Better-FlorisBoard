@@ -6,6 +6,7 @@
 
 package dev.patrickgold.florisboard.app.settings.keyboard
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import dev.patrickgold.florisboard.R
@@ -13,6 +14,7 @@ import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.ime.input.HapticVibrationMode
 import dev.patrickgold.florisboard.ime.input.InputFeedbackActivationMode
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
@@ -90,57 +92,57 @@ fun InputFeedbackScreen() = FlorisScreen {
                 enabledIf = { prefs.inputFeedback.hapticEnabled isEqualTo true },
                 entries = enumDisplayEntriesOf(HapticVibrationMode::class),
             )
-            DialogSliderPreference(
+            @Composable
+            fun HapticSlider(
+                pref: PreferenceData<Int>,
+                @StringRes label: Int,
+                @StringRes unit: Int,
+                requiresAmplitude: Boolean,
+                preview: (Int) -> Unit,
+            ) {
+                DialogSliderPreference(
+                    pref,
+                    title = stringRes(label),
+                    valueLabel = { stringRes(unit, "v" to it) },
+                    summary = {
+                        when {
+                            vibrator == null || !vibrator.hasVibrator() ->
+                                stringRes(R.string.pref__input_feedback__haptic_vibration_strength__summary_no_vibrator)
+                            requiresAmplitude && !vibrator.hasAmplitudeControl() ->
+                                stringRes(R.string.pref__input_feedback__haptic_vibration_strength__summary_no_amplitude_ctrl)
+                            else -> stringRes(unit, "v" to it)
+                        }
+                    },
+                    min = 1,
+                    max = 100,
+                    stepIncrement = 1,
+                    onPreviewSelectedValue = preview,
+                    enabledIf = {
+                        prefs.inputFeedback.hapticEnabled isEqualTo true &&
+                            prefs.inputFeedback.hapticVibrationMode isEqualTo HapticVibrationMode.USE_VIBRATOR_DIRECTLY &&
+                            vibrator != null && vibrator.hasVibrator() && (!requiresAmplitude || vibrator.hasAmplitudeControl())
+                    },
+                )
+            }
+
+            HapticSlider(
                 prefs.inputFeedback.hapticVibrationDuration,
-                title = stringRes(R.string.pref__input_feedback__haptic_vibration_duration__label),
-                valueLabel = { stringRes(R.string.unit__milliseconds__symbol, "v" to it) },
-                summary = {
-                    if (vibrator == null || !vibrator.hasVibrator()) {
-                        stringRes(R.string.pref__input_feedback__haptic_vibration_strength__summary_no_vibrator)
-                    } else {
-                        stringRes(R.string.unit__milliseconds__symbol, "v" to it)
-                    }
-                },
-                min = 1,
-                max = 100,
-                stepIncrement = 1,
-                onPreviewSelectedValue = { duration ->
-                    val strength = prefs.inputFeedback.hapticVibrationStrength.get()
-                    vibrator?.vibrate(duration, strength)
-                },
-                enabledIf = {
-                    prefs.inputFeedback.hapticEnabled isEqualTo true &&
-                        prefs.inputFeedback.hapticVibrationMode isEqualTo HapticVibrationMode.USE_VIBRATOR_DIRECTLY &&
-                        vibrator != null && vibrator.hasVibrator()
-                },
-            )
-            DialogSliderPreference(
+                R.string.pref__input_feedback__haptic_vibration_duration__label,
+                R.string.unit__milliseconds__symbol,
+                requiresAmplitude = false,
+            ) { duration ->
+                val strength = prefs.inputFeedback.hapticVibrationStrength.get()
+                vibrator?.vibrate(duration, strength)
+            }
+            HapticSlider(
                 prefs.inputFeedback.hapticVibrationStrength,
-                title = stringRes(R.string.pref__input_feedback__haptic_vibration_strength__label),
-                valueLabel = { stringRes(R.string.unit__percent__symbol, "v" to it) },
-                summary = { strength ->
-                    if (vibrator == null || !vibrator.hasVibrator()) {
-                        stringRes(R.string.pref__input_feedback__haptic_vibration_strength__summary_no_vibrator)
-                    } else if (!vibrator.hasAmplitudeControl()) {
-                        stringRes(R.string.pref__input_feedback__haptic_vibration_strength__summary_no_amplitude_ctrl)
-                    } else {
-                        stringRes(R.string.unit__percent__symbol, "v" to strength)
-                    }
-                },
-                min = 1,
-                max = 100,
-                stepIncrement = 1,
-                onPreviewSelectedValue = { strength ->
-                    val duration = prefs.inputFeedback.hapticVibrationDuration.get()
-                    vibrator?.vibrate(duration, strength)
-                },
-                enabledIf = {
-                    prefs.inputFeedback.hapticEnabled isEqualTo true &&
-                        prefs.inputFeedback.hapticVibrationMode isEqualTo HapticVibrationMode.USE_VIBRATOR_DIRECTLY &&
-                        vibrator != null && vibrator.hasVibrator() &&
-                        vibrator.hasAmplitudeControl()
-                },
-            )
+                R.string.pref__input_feedback__haptic_vibration_strength__label,
+                R.string.unit__percent__symbol,
+                requiresAmplitude = true,
+            ) { strength ->
+                val duration = prefs.inputFeedback.hapticVibrationDuration.get()
+                vibrator?.vibrate(duration, strength)
+            }
             SwitchPreference(
                 prefs.inputFeedback.hapticFeatKeyPress,
                 title = stringRes(R.string.pref__input_feedback__haptic_feat_key_press__label),

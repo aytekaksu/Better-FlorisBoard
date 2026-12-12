@@ -24,6 +24,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import org.florisboard.lib.snygg.SnyggSpecDecl.PropertySet.Type
 import org.florisboard.lib.snygg.value.SnyggCustomFontFamilyValue
 import org.florisboard.lib.snygg.value.SnyggFontStyleValue
 import org.florisboard.lib.snygg.value.SnyggFontWeightValue
@@ -39,54 +40,44 @@ import org.florisboard.lib.snygg.value.SnyggTextMaxLinesValue
 import org.florisboard.lib.snygg.value.SnyggTextOverflowValue
 import org.florisboard.lib.snygg.value.SnyggUndefinedValue
 import org.florisboard.lib.snygg.value.SnyggValue
-import kotlin.collections.contains
+
+private fun Map<String, *>.missingRequiredProperty(rule: SnyggRule): String? =
+    SnyggSpec.propertySetSpecOf(rule)!!.properties.entries.firstOrNull { (name, spec) ->
+        spec.required && name !in this
+    }?.key
 
 sealed class SnyggPropertySet {
     abstract fun edit(): SnyggPropertySetEditor
 
     internal fun toJsonElement(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement {
-        val spec = SnyggSpec.propertySetSpecOf(rule)
-        checkNotNull(spec) {
-            "Encoder passed rule '$rule' for which no property spec is associated. Please report this bug in the " +
-                "florisboard issue tracker."
+        val expected = propertySetType(rule, "Encoder")
+        val actual = when (this) {
+            is SnyggSinglePropertySet -> Type.SINGLE_SET
+            is SnyggMultiplePropertySets -> Type.MULTIPLE_SETS
         }
-        return when (spec.type) {
-            SnyggSpecDecl.PropertySet.Type.SINGLE_SET -> {
-                check(this is SnyggSinglePropertySet) {
-                    "Encoder called toJsonElement() for rule '$rule' on a MULTIPLE_SETS instance, even though the " +
-                        "spec requires a SINGLE_SET. Please report this bug in the florisboard issue tracker."
-                }
-                this.toJsonElementSpecialized(rule, config)
-            }
-            SnyggSpecDecl.PropertySet.Type.MULTIPLE_SETS -> {
-                check(this is SnyggMultiplePropertySets) {
-                    "Encoder called toJsonElement() for rule '$rule' on a SINGLE_SET instance, even though the " +
-                        "spec requires a MULTIPLE_SETS. Please report this bug in the florisboard issue tracker."
-                }
-                this.toJsonElementSpecialized(rule, config)
-            }
+        check(actual == expected) {
+            "Encoder called toJsonElement() for rule '$rule' on a $actual instance, even though the " +
+                "spec requires a $expected. Please report this bug in the florisboard issue tracker."
         }
+        return toJsonElementSpecialized(rule, config)
     }
 
+    internal abstract fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement
+
     companion object {
+        private fun propertySetType(rule: SnyggRule, operation: String): Type =
+            checkNotNull(SnyggSpec.propertySetSpecOf(rule)) {
+                "$operation passed rule '$rule' for which no property spec is associated. " +
+                    "Please report this bug in the florisboard issue tracker."
+            }.type
+
         internal fun fromJsonElement(
             rule: SnyggRule,
             config: SnyggJsonConfiguration,
             jsonElement: JsonElement,
-        ): SnyggPropertySet {
-            val spec = SnyggSpec.propertySetSpecOf(rule)
-            checkNotNull(spec) {
-                "Decoder passed rule '$rule' for which no property spec is associated. Please report this bug in the " +
-                    "florisboard issue tracker."
-            }
-            return when (spec.type) {
-                SnyggSpecDecl.PropertySet.Type.SINGLE_SET -> {
-                    SnyggSinglePropertySet.fromJsonElementSpecialized(rule, config, jsonElement)
-                }
-                SnyggSpecDecl.PropertySet.Type.MULTIPLE_SETS -> {
-                    SnyggMultiplePropertySets.fromJsonElementSpecialized(rule, config, jsonElement)
-                }
-            }
+        ): SnyggPropertySet = when (propertySetType(rule, "Decoder")) {
+            Type.SINGLE_SET -> SnyggSinglePropertySet.fromJsonElementSpecialized(rule, config, jsonElement)
+            Type.MULTIPLE_SETS -> SnyggMultiplePropertySets.fromJsonElementSpecialized(rule, config, jsonElement)
         }
     }
 }
@@ -130,19 +121,15 @@ data class SnyggSinglePropertySet internal constructor(
 
     override fun edit() = SnyggSinglePropertySetEditor(properties)
 
-    override fun toString(): String {
-        return properties.toString()
-    }
+    override fun toString() = properties.toString()
 
-    internal fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement {
+    internal override fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement {
         val rawProperties = properties.mapValues { (_, value) ->
             val valueStr = value.encoder().serialize(value).getOrThrow()
             config.json.encodeToJsonElement(valueStr)
         }
-        SnyggSpec.propertySetSpecOf(rule)!!.properties.forEach { (propKey, propSpec) ->
-            if (propSpec.required && !rawProperties.contains(propKey)) {
-                throw SerializationException("Rule '$rule' is missing required property '$propKey'")
-            }
+        rawProperties.missingRequiredProperty(rule)?.let {
+            throw SerializationException("Rule '$rule' is missing required property '$it'")
         }
         return config.json.encodeToJsonElement(JsonObject(rawProperties))
     }
@@ -170,11 +157,7 @@ data class SnyggSinglePropertySet internal constructor(
                     }
                     put(property, value)
                 }
-                for ((property, spec) in SnyggSpec.propertySetSpecOf(rule)!!.properties) {
-                    if (spec.required && !containsKey(property)) {
-                        throw SnyggMissingRequiredPropertyException(rule, property)
-                    }
-                }
+                missingRequiredProperty(rule)?.let { throw SnyggMissingRequiredPropertyException(rule, it) }
             }
             return SnyggSinglePropertySet(properties)
         }
@@ -238,12 +221,8 @@ data class SnyggMultiplePropertySets internal constructor(
 ) : SnyggPropertySet() {
     override fun edit() = SnyggMultiplePropertySetsEditor(sets)
 
-    internal fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement {
-        val rawSets = sets.map { set ->
-            set.toJsonElementSpecialized(rule, config)
-        }
-        return config.json.encodeToJsonElement(JsonArray(rawSets))
-    }
+    internal override fun toJsonElementSpecialized(rule: SnyggRule, config: SnyggJsonConfiguration): JsonElement =
+        config.json.encodeToJsonElement(JsonArray(sets.map { it.toJsonElementSpecialized(rule, config) }))
 
     companion object {
         internal fun fromJsonElementSpecialized(

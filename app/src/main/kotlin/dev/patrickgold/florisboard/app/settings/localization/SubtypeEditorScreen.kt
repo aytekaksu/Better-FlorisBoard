@@ -55,7 +55,6 @@ import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.core.SubtypeJsonConfig
 import dev.patrickgold.florisboard.ime.core.SubtypeLayoutMap
 import dev.patrickgold.florisboard.ime.core.SubtypeNlpProviderMap
-import dev.patrickgold.florisboard.ime.core.SubtypePreset
 import dev.patrickgold.florisboard.ime.keyboard.LayoutType
 import dev.patrickgold.florisboard.ime.keyboard.extCorePopupMapping
 import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
@@ -177,23 +176,42 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
         onDispose { selectLocaleScreenResult?.removeObserver(observer) }
     }
 
-
     @Composable
-    fun SubtypePropertyDropdown(
+    fun <Id, Option> SubtypeOptionDropdown(
         title: String,
-        layoutType: LayoutType,
+        options: Map<Id, Option>,
+        labelOf: (Option) -> String,
+        placeholderId: Id,
+        selectedId: Id?,
+        errorOnMissingSelection: Boolean = true,
+        onSelect: (Id) -> Unit,
     ) {
         SubtypeProperty(title) {
-            SubtypeOptionDropdown(
-                options = layoutExtensions[layoutType].orEmpty(),
-                labelOf = { it.label },
-                placeholderId = SelectComponentName,
-                placeholderLabel = selectValue,
-                selectedId = draft.layoutMap[layoutType],
-                showSelectAsError = showSelectAsError,
-                onSelect = { draft = draft.copy(layoutMap = draft.layoutMap.copy(layoutType, it)!!) },
+            val ids = remember(options, placeholderId) { listOf(placeholderId) + options.keys }
+            val labels = remember(options, selectValue) { listOf(selectValue) + options.values.map(labelOf) }
+            val selectedIndex = ids.indexOf(selectedId).coerceAtLeast(0)
+            JetPrefDropdown(
+                options = labels,
+                expanded = remember { mutableStateOf(false) },
+                selectedOptionIndex = selectedIndex,
+                isError = showSelectAsError && selectedIndex == 0 &&
+                    (errorOnMissingSelection || selectedId == placeholderId),
+                onSelectOption = { onSelect(ids[it]) },
+                appearance = JetPrefDropdownMenuDefaults.outlined(shape = ShapeDefaults.Small),
             )
         }
+    }
+
+    @Composable
+    fun SubtypePropertyDropdown(title: String, layoutType: LayoutType) {
+        SubtypeOptionDropdown(
+            title = title,
+            options = layoutExtensions[layoutType].orEmpty(),
+            labelOf = { it.label },
+            placeholderId = SelectComponentName,
+            selectedId = draft.layoutMap[layoutType],
+            onSelect = { draft = draft.copy(layoutMap = draft.layoutMap.copy(layoutType, it)!!) },
+        )
     }
 
     actions {
@@ -255,19 +273,11 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             overflow = TextOverflow.Ellipsis,
                         )
                         val systemLocales = remember {
-                            val list = mutableListOf<FlorisLocale>()
-                            val localeList = configuration.locales
-                            for (n in 0 until localeList.size()) {
-                                list.add(FlorisLocale.from(localeList.get(n)))
-                            }
-                            list
+                            val locales = configuration.locales
+                            List(locales.size()) { FlorisLocale.from(locales[it]) }
                         }
                         val suggestedPresets = remember(subtypePresets) {
-                            val presets = mutableListOf<SubtypePreset>()
-                            for (systemLocale in systemLocales) {
-                                subtypePresets.find { it.locale == systemLocale }?.let { presets.add(it) }
-                            }
-                            presets
+                            systemLocales.mapNotNull { locale -> subtypePresets.find { it.locale == locale } }
                         }
                         if (suggestedPresets.isNotEmpty()) {
                             for (suggestedPreset in suggestedPresets) {
@@ -311,62 +321,50 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                     appearance = JetPrefDropdownMenuDefaults.outlined(shape = ShapeDefaults.Small),
                 )
             }
-            SubtypeProperty(stringRes(R.string.settings__localization__subtype_popup_mapping)) {
-                SubtypeOptionDropdown(
-                    options = popupMappings,
-                    labelOf = { it.label },
-                    placeholderId = SelectComponentName,
-                    placeholderLabel = selectValue,
-                    selectedId = draft.popupMapping,
-                    showSelectAsError = showSelectAsError,
-                    onSelect = { draft = draft.copy(popupMapping = it) },
-                )
-            }
+            SubtypeOptionDropdown(
+                title = stringRes(R.string.settings__localization__subtype_popup_mapping),
+                options = popupMappings,
+                labelOf = { it.label },
+                placeholderId = SelectComponentName,
+                selectedId = draft.popupMapping,
+                onSelect = { draft = draft.copy(popupMapping = it) },
+            )
             SubtypePropertyDropdown(stringRes(R.string.settings__localization__subtype_characters_layout), LayoutType.CHARACTERS)
 
             SubtypeGroupSpacer()
 
-            SubtypeProperty(stringRes(R.string.settings__localization__subtype_suggestion_provider)) {
-                SubtypeOptionDropdown(
-                    options = SuggestionProviders,
-                    labelOf = { it },
-                    placeholderId = SelectNlpProviderId,
-                    placeholderLabel = selectValue,
-                    selectedId = draft.nlpProviders.suggestion,
-                    showSelectAsError = showSelectAsError,
-                    onSelect = { draft = draft.copy(nlpProviders = SubtypeNlpProviderMap(suggestion = it, spelling = it)) },
-                )
-            }
+            SubtypeOptionDropdown(
+                title = stringRes(R.string.settings__localization__subtype_suggestion_provider),
+                options = SuggestionProviders,
+                labelOf = { it },
+                placeholderId = SelectNlpProviderId,
+                selectedId = draft.nlpProviders.suggestion,
+                onSelect = { draft = draft.copy(nlpProviders = SubtypeNlpProviderMap(suggestion = it, spelling = it)) },
+            )
 
             SubtypeGroupSpacer()
 
             SubtypePropertyDropdown(stringRes(R.string.settings__localization__subtype_symbols_layout), LayoutType.SYMBOLS)
             SubtypePropertyDropdown(stringRes(R.string.settings__localization__subtype_symbols2_layout), LayoutType.SYMBOLS2)
 
-            SubtypeProperty(stringRes(R.string.settings__localization__subtype_composer)) {
-                SubtypeOptionDropdown(
-                    options = composers,
-                    labelOf = { it.label },
-                    placeholderId = SelectComponentName,
-                    placeholderLabel = selectValue,
-                    selectedId = draft.composer,
-                    showSelectAsError = showSelectAsError,
-                    errorOnMissingSelection = false,
-                    onSelect = { draft = draft.copy(composer = it) },
-                )
-            }
-            SubtypeProperty(stringRes(R.string.settings__localization__subtype_currency_set)) {
-                SubtypeOptionDropdown(
-                    options = currencySets,
-                    labelOf = { it.label },
-                    placeholderId = SelectComponentName,
-                    placeholderLabel = selectValue,
-                    selectedId = draft.currencySet,
-                    showSelectAsError = showSelectAsError,
-                    errorOnMissingSelection = false,
-                    onSelect = { draft = draft.copy(currencySet = it) },
-                )
-            }
+            SubtypeOptionDropdown(
+                title = stringRes(R.string.settings__localization__subtype_composer),
+                options = composers,
+                labelOf = { it.label },
+                placeholderId = SelectComponentName,
+                selectedId = draft.composer,
+                errorOnMissingSelection = false,
+                onSelect = { draft = draft.copy(composer = it) },
+            )
+            SubtypeOptionDropdown(
+                title = stringRes(R.string.settings__localization__subtype_currency_set),
+                options = currencySets,
+                labelOf = { it.label },
+                placeholderId = SelectComponentName,
+                selectedId = draft.currencySet,
+                errorOnMissingSelection = false,
+                onSelect = { draft = draft.copy(currencySet = it) },
+            )
 
             SubtypeGroupSpacer()
 
@@ -445,34 +443,6 @@ private fun SubtypeProperty(text: String, content: @Composable () -> Unit) {
         )
         content()
     }
-}
-
-@Composable
-private fun <Id, Option> SubtypeOptionDropdown(
-    options: Map<Id, Option>,
-    labelOf: (Option) -> String,
-    placeholderId: Id,
-    placeholderLabel: String,
-    selectedId: Id?,
-    showSelectAsError: Boolean,
-    errorOnMissingSelection: Boolean = true,
-    onSelect: (Id) -> Unit,
-) {
-    val ids = remember(options, placeholderId) { listOf(placeholderId) + options.keys }
-    val labels = remember(options, placeholderLabel) {
-        listOf(placeholderLabel) + options.values.map(labelOf)
-    }
-    val selectedIndex = ids.indexOf(selectedId).coerceAtLeast(0)
-    val expanded = remember { mutableStateOf(false) }
-    JetPrefDropdown(
-        options = labels,
-        expanded = expanded,
-        selectedOptionIndex = selectedIndex,
-        isError = showSelectAsError && selectedIndex == 0 &&
-            (errorOnMissingSelection || selectedId == placeholderId),
-        onSelectOption = { onSelect(ids[it]) },
-        appearance = JetPrefDropdownMenuDefaults.outlined(shape = ShapeDefaults.Small),
-    )
 }
 
 @Composable

@@ -213,51 +213,29 @@ internal fun EditPropertyDialog(
     val propertyValue = session.value
     val propertyValueEncoder = propertyValue.encoder()
 
-    fun isPropertyNameValid(): Boolean {
-        return when (initProperty.rule) {
-            is SnyggAnnotationRule.Defines -> {
-                propertyNameValidation.isValid() && propertyName != SnyggEmptyPropertyInfoForAdding.name
-            }
-
-            else -> propertyName.isNotEmpty() && propertyName != SnyggEmptyPropertyInfoForAdding.name
+    val hasValidName = propertyName != SnyggEmptyPropertyInfoForAdding.name &&
+        when (initProperty.rule) {
+            is SnyggAnnotationRule.Defines -> propertyNameValidation.isValid()
+            else -> propertyName.isNotEmpty()
         }
-    }
-
-    fun isPropertyValueValid(): Boolean {
-        return propertyValue.let { it.encoder().serialize(it).isSuccess }
-    }
+    val hasValidValue = propertyValueEncoder.serialize(propertyValue).isSuccess
 
     JetPrefAlertDialog(
         title = stringRes(
-            if (isAddPropertyDialog) {
-                R.string.settings__theme_editor__add_property
-            } else {
-                R.string.settings__theme_editor__edit_property
-            }
+            if (isAddPropertyDialog) R.string.settings__theme_editor__add_property
+            else R.string.settings__theme_editor__edit_property,
         ),
-        confirmLabel = stringRes(
-            if (isAddPropertyDialog) {
-                R.string.action__add
-            } else {
-                R.string.action__apply
-            }
-        ),
+        confirmLabel = stringRes(if (isAddPropertyDialog) R.string.action__add else R.string.action__apply),
         onConfirm = {
-            if (!isPropertyNameValid() || !isPropertyValueValid()) {
+            if (!hasValidName || !hasValidValue) {
                 showSelectAsError = true
-            } else {
-                if (!onConfirmNewValue(propertyName, propertyValue)) {
-                    showAlreadyExistsError = true
-                }
+            } else if (!onConfirmNewValue(propertyName, propertyValue)) {
+                showAlreadyExistsError = true
             }
         },
         dismissLabel = stringRes(R.string.action__cancel),
         onDismiss = onDismiss,
-        neutralLabel = if (!isAddPropertyDialog) {
-            stringRes(R.string.action__delete)
-        } else {
-            null
-        },
+        neutralLabel = if (isAddPropertyDialog) null else stringRes(R.string.action__delete),
         onNeutral = onDelete,
         neutralColors = ButtonDefaults.textButtonColors(
             contentColor = MaterialTheme.colorScheme.error,
@@ -289,7 +267,7 @@ internal fun EditPropertyDialog(
                     supportedEncoders = encoders.orEmpty(),
                     encoder = propertyValueEncoder,
                     onEncoderChange = session::selectEncoder,
-                    enabled = isPropertyNameValid(),
+                    enabled = hasValidName,
                     isError = showSelectAsError && propertyValueEncoder == SnyggUndefinedValue,
                 )
 
@@ -302,7 +280,7 @@ internal fun EditPropertyDialog(
                     definedVariables = definedVariables,
                     fontNames = fontNames,
                     workspace = workspace,
-                    isError = !isPropertyValueValid(),
+                    isError = !hasValidValue,
                 )
             }
         }
@@ -398,32 +376,28 @@ private fun PropertyValueEditor(
     isError: Boolean = false,
 ) {
     val context = LocalContext.current
+
+    @Composable
+    fun PreviewDropdown(options: List<String>, selected: String, createValue: (String) -> SnyggValue) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            JetPrefDropdown(
+                modifier = Modifier.padding(end = 12.dp).weight(1f),
+                options = options,
+                optionsLabelProvider = { context.translatePropertyName(it, level) },
+                selectedOptionIndex = remember(options, selected) {
+                    options.indexOf(selected).coerceIn(options.indices)
+                },
+                isError = isError,
+                onSelectOption = { onValueChange(createValue(options[it])) },
+            )
+            SnyggValueIcon(value, definedVariables)
+        }
+    }
+
     when (value) {
         is SnyggDefinedVarValue -> {
-            val variableKeys = remember(definedVariables) {
-                listOf("") + definedVariables.keys.toList()
-            }
-            val selectedIndex = remember(variableKeys, value.key) {
-                variableKeys.indexOf(value.key).coerceIn(variableKeys.indices)
-            }
-            Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-                JetPrefDropdown(
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .weight(1f),
-                    options = variableKeys,
-                    optionsLabelProvider = { context.translatePropertyName(it, level) },
-                    selectedOptionIndex = selectedIndex,
-                    isError = isError,
-                    onSelectOption = { index ->
-                        onValueChange(SnyggDefinedVarValue(variableKeys[index]))
-                    },
-                )
-                SnyggValueIcon(
-                    value = value,
-                    definedVariables = definedVariables,
-                )
-            }
+            val keys = remember(definedVariables) { listOf("") + definedVariables.keys }
+            PreviewDropdown(keys, value.key, ::SnyggDefinedVarValue)
         }
 
         is SnyggStaticColorValue -> {
@@ -438,41 +412,23 @@ private fun PropertyValueEditor(
             }
         }
 
-        is SnyggDynamicColorValue -> {
-            val onSelectItem: (Int) -> Unit = when (value) {
-                is SnyggDynamicDarkColorValue -> { index ->
-                    onValueChange(SnyggDynamicDarkColorValue(ColorPalette.colorNames[index]))
-                }
-
-                is SnyggDynamicLightColorValue -> { index ->
-                    onValueChange(SnyggDynamicLightColorValue(ColorPalette.colorNames[index]))
-                }
-            }
-
-            val selectedIndex = remember(value.colorName) {
-                ColorPalette.colorNames.indexOf(value.colorName).coerceIn(ColorPalette.colorNames.indices)
-            }
-            Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-                JetPrefDropdown(
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .weight(1f),
-                    options = ColorPalette.colorNames,
-                    selectedOptionIndex = selectedIndex,
-                    onSelectOption = onSelectItem,
-                    isError = isError,
-                    optionsLabelProvider = { context.translatePropertyName(it, level) },
-                )
-                SnyggValueIcon(
-                    value = value,
-                    definedVariables = definedVariables,
-                )
+        is SnyggDynamicColorValue -> PreviewDropdown(ColorPalette.colorNames, value.colorName) { name ->
+            when (value) {
+                is SnyggDynamicDarkColorValue -> SnyggDynamicDarkColorValue(name)
+                is SnyggDynamicLightColorValue -> SnyggDynamicLightColorValue(name)
             }
         }
 
-        is SnyggCustomFontFamilyValue -> {
-            CustomFontFamilyValueEditor(value, onValueChange, fontNames, isError, modifier)
-        }
+        is SnyggCustomFontFamilyValue -> JetPrefDropdown(
+            modifier = modifier,
+            options = remember(fontNames) { listOf("-select-") + fontNames },
+            selectedOptionIndex = fontNames.indexOf(value.fontName) + 1,
+            onSelectOption = { index ->
+                val name = if (index == 0) "```" else fontNames[index - 1]
+                onValueChange(SnyggCustomFontFamilyValue(name))
+            },
+            isError = isError,
+        )
 
         is SnyggPaddingValue -> {
             PaddingValueEditor(value, onValueChange, modifier)
@@ -650,48 +606,8 @@ private fun <T> EnumLikeValueEditor(
         options = options,
         selectedOptionIndex = selectedIndex,
         onSelectOption = { index ->
-            val innerValue = encoder.serializationMapping.values.elementAt(index)
-            val value = encoder.construct(innerValue)
-            onValueChange(value)
+            onValueChange(encoder.construct(encoder.serializationMapping.values.elementAt(index)))
         },
-    )
-}
-
-@Composable
-private fun CustomFontFamilyValueEditor(
-    value: SnyggCustomFontFamilyValue,
-    onValueChange: (SnyggValue) -> Unit,
-    fontNames: List<String>,
-    isError: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val options = remember(fontNames) {
-        listOf("-select-") + fontNames
-    }
-    val selectedIndex = remember(value) {
-        val index = fontNames.indexOf(value.fontName)
-        if (index == -1) {
-            0
-        } else {
-            index + 1
-        }
-    }
-
-    JetPrefDropdown(
-        modifier = modifier,
-        options = options,
-        selectedOptionIndex = selectedIndex,
-        onSelectOption = { index ->
-            if (index == 0) {
-                val value = SnyggCustomFontFamilyValue("```")
-                onValueChange(value)
-            } else {
-                val fontName = fontNames.elementAt(index - 1)
-                val value = SnyggCustomFontFamilyValue(fontName)
-                onValueChange(value)
-            }
-        },
-        isError = isError,
     )
 }
 
