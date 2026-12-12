@@ -448,14 +448,11 @@ private class ArchivePreflightInspector(
 ) {
     fun preflight(): ArchiveValidation<ArchivePreflight> {
         validateArchiveSize()?.let { return ArchiveValidation.Invalid(it) }
-        val scan = scanEntries() ?: return ArchiveValidation.Invalid(ArchiveFailure.TOO_MANY_ENTRIES)
-        return preflight(scan)
-    }
-
-    private fun preflight(scan: EntryScan): ArchiveValidation<ArchivePreflight> {
-        val entryFailure = validateEntries(scan)
-        if (entryFailure != null) return ArchiveValidation.Invalid(entryFailure)
-        return finishPreflight(scan.entries)
+        val entries = ArrayList<ValidatedArchiveEntry>(
+            minOf(limits.maxEntries.coerceAtLeast(0), INITIAL_ENTRY_CAPACITY),
+        )
+        scanAndValidateEntries(entries)?.let { return ArchiveValidation.Invalid(it) }
+        return finishPreflight(entries)
     }
 
     private fun finishPreflight(entries: List<ValidatedArchiveEntry>): ArchiveValidation<ArchivePreflight> {
@@ -469,17 +466,14 @@ private class ArchivePreflightInspector(
         return ArchiveValidation.Valid(buildInventory(entries, metadata, manifest))
     }
 
-    private fun scanEntries(): EntryScan? {
-        val entries = ArrayList<ValidatedArchiveEntry>(
-            minOf(limits.maxEntries.coerceAtLeast(0), INITIAL_ENTRY_CAPACITY),
-        )
+    private fun scanAndValidateEntries(entries: MutableList<ValidatedArchiveEntry>): ArchiveFailure? {
         val failures = linkedSetOf<ArchiveFailure>()
         var entryCount = 0
         var compressedTotal = 0L
         var expandedTotal = 0L
         val iterator = factSequence.iterator()
         while (iterator.hasNext()) {
-            if (entryCount >= limits.maxEntries) return null
+            if (entryCount >= limits.maxEntries) return ArchiveFailure.TOO_MANY_ENTRIES
             val sourceOrdinal = entryCount++
             val fact = iterator.next()
             val path = SafeArchivePath.parse(fact.path, fact.kind, limits)
@@ -510,7 +504,7 @@ private class ArchivePreflightInspector(
                 }
             }
         }
-        return EntryScan(entries, failures, compressedTotal)
+        return validateEntries(entries, failures, compressedTotal)
     }
 
     private fun validateArchiveSize(): ArchiveFailure? = when {
@@ -531,11 +525,14 @@ private class ArchivePreflightInspector(
         return ArchiveFailure.CONFLICTING_ENTRY.takeIf { fileUsedAsParent }
     }
 
-    private fun validateEntries(scan: EntryScan): ArchiveFailure? =
-        ArchiveFailure.UNSAFE_ENTRY.takeIf { it in scan.failures }
-            ?: validateStructure(scan.entries)
-            ?: ENTRY_FAILURE_ORDER.firstOrNull { it in scan.failures }
-            ?: ArchiveFailure.INVALID_ARCHIVE_SIZE.takeIf { scan.compressedBytes > archiveSize }
+    private fun validateEntries(
+        entries: List<ValidatedArchiveEntry>,
+        failures: Set<ArchiveFailure>,
+        compressedTotal: Long,
+    ): ArchiveFailure? = ArchiveFailure.UNSAFE_ENTRY.takeIf { it in failures }
+        ?: validateStructure(entries)
+        ?: ENTRY_FAILURE_ORDER.firstOrNull { it in failures }
+        ?: ArchiveFailure.INVALID_ARCHIVE_SIZE.takeIf { compressedTotal > archiveSize }
 
     private fun buildInventory(
         entries: List<ValidatedArchiveEntry>,
@@ -574,12 +571,6 @@ private class ArchivePreflightInspector(
             ArchiveFailure.ARCHIVE_TOO_LARGE,
         )
     }
-
-    private class EntryScan(
-        val entries: List<ValidatedArchiveEntry>,
-        val failures: Set<ArchiveFailure>,
-        val compressedBytes: Long,
-    )
 }
 
 private class ArchiveDescriptorInspector(
@@ -637,18 +628,10 @@ private class ArchiveDescriptorInspector(
         private const val MAX_VERSION_NAME_LENGTH = 128
         private val COMPONENT_ID = Regex("""[a-z][a-z0-9_.-]*""")
 
-        private fun String.containsUnsafeDisplayCharacter(): Boolean {
-            var index = 0
-            while (index < length) {
-                val codePoint = codePointAt(index)
-                val type = Character.getType(codePoint)
-                if (Character.isISOControl(codePoint) || isUnsafeDisplayType(type)) {
-                    return true
-                }
-                index += Character.charCount(codePoint)
+        private fun String.containsUnsafeDisplayCharacter(): Boolean =
+            codePoints().anyMatch { codePoint ->
+                Character.isISOControl(codePoint) || isUnsafeDisplayType(Character.getType(codePoint))
             }
-            return false
-        }
 
         private fun isUnsafeDisplayType(type: Int): Boolean = when (type) {
             Character.FORMAT.toInt(),
