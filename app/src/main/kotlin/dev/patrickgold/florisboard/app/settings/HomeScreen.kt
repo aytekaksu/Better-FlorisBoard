@@ -26,46 +26,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
+import dev.patrickgold.jetpref.datastore.model.PreferenceDataEvaluator
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import org.florisboard.lib.compose.FlorisErrorCard
 import org.florisboard.lib.compose.FlorisWarningCard
 import org.florisboard.lib.compose.stringRes
 
-private class HomeDestination(
-    val icon: ImageVector,
-    @param:StringRes val titleRes: Int,
-    val navigate: NavController.() -> Unit,
-)
-
-private fun <T : Any> homeDestination(
-    icon: ImageVector,
-    @StringRes titleRes: Int,
+@Composable
+internal fun <T : Any> RoutePreference(
     route: T,
-) = HomeDestination(icon, titleRes) { navigate(route) }
-
-private val HomeDestinations = listOf(
-    homeDestination(Icons.Default.Language, R.string.settings__localization__title, Routes.Settings.Localization),
-    homeDestination(Icons.Outlined.Palette, R.string.settings__theme__title, Routes.Settings.Theme),
-    homeDestination(Icons.Outlined.Keyboard, R.string.settings__keyboard__title, Routes.Settings.Keyboard),
-    homeDestination(Icons.Default.SmartButton, R.string.settings__smartbar__title, Routes.Settings.Smartbar),
-    homeDestination(Icons.Default.Spellcheck, R.string.settings__typing__title, Routes.Settings.Typing),
-    homeDestination(Icons.Default.Gesture, R.string.settings__gestures__title, Routes.Settings.Gestures),
-    homeDestination(
-        Icons.AutoMirrored.Outlined.Assignment,
-        R.string.settings__clipboard__title,
-        Routes.Settings.Clipboard,
-    ),
-    homeDestination(Icons.Default.SentimentSatisfiedAlt, R.string.settings__media__title, Routes.Settings.Media),
-    homeDestination(Icons.Default.Extension, R.string.ext__home__title, Routes.Ext.Home),
-    homeDestination(Icons.Outlined.Build, R.string.settings__other__title, Routes.Settings.Other),
-    homeDestination(Icons.Outlined.Info, R.string.about__title, Routes.Settings.About),
-)
+    @StringRes title: Int,
+    icon: ImageVector? = null,
+    summary: String? = null,
+    enabledIf: PreferenceDataEvaluator = { true },
+) {
+    val navController = LocalNavController.current
+    Preference(
+        title = stringRes(title),
+        icon = icon,
+        summary = summary,
+        enabledIf = enabledIf,
+        onClick = { navController.navigate(route) },
+    )
+}
 
 @Composable
 fun HomeScreen() = FlorisScreen {
@@ -73,7 +61,6 @@ fun HomeScreen() = FlorisScreen {
     navigationIconVisible = false
     previewFieldVisible = true
 
-    val navController = LocalNavController.current
     val context = LocalContext.current
 
     content {
@@ -95,12 +82,19 @@ fun HomeScreen() = FlorisScreen {
             )
         }
 
-        HomeDestinations.forEach { destination ->
-            Preference(
-                icon = destination.icon,
-                title = stringRes(destination.titleRes),
-                onClick = { destination.navigate(navController) },
-            )
-        }
+        RoutePreference(Routes.Settings.Localization, R.string.settings__localization__title, Icons.Default.Language)
+        RoutePreference(Routes.Settings.Theme, R.string.settings__theme__title, Icons.Outlined.Palette)
+        RoutePreference(Routes.Settings.Keyboard, R.string.settings__keyboard__title, Icons.Outlined.Keyboard)
+        RoutePreference(Routes.Settings.Smartbar, R.string.settings__smartbar__title, Icons.Default.SmartButton)
+        RoutePreference(Routes.Settings.Typing, R.string.settings__typing__title, Icons.Default.Spellcheck)
+        RoutePreference(Routes.Settings.Gestures, R.string.settings__gestures__title, Icons.Default.Gesture)
+        RoutePreference(
+            Routes.Settings.Clipboard, R.string.settings__clipboard__title,
+            Icons.AutoMirrored.Outlined.Assignment,
+        )
+        RoutePreference(Routes.Settings.Media, R.string.settings__media__title, Icons.Default.SentimentSatisfiedAlt)
+        RoutePreference(Routes.Ext.Home, R.string.ext__home__title, Icons.Default.Extension)
+        RoutePreference(Routes.Settings.Other, R.string.settings__other__title, Icons.Outlined.Build)
+        RoutePreference(Routes.Settings.About, R.string.about__title, Icons.Outlined.Info)
     }
 }

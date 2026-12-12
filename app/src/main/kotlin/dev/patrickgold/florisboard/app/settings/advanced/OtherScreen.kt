@@ -22,15 +22,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.AppTheme
-import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.ColorPickerPreference
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import dev.patrickgold.jetpref.datastore.ui.isMaterialYou
@@ -53,7 +52,6 @@ fun OtherScreen() = FlorisScreen {
     title = stringRes(R.string.settings__other__title)
     previewFieldVisible = false
 
-    val navController = LocalNavController.current
     val context = LocalContext.current
 
     content {
@@ -108,28 +106,20 @@ fun OtherScreen() = FlorisScreen {
             },
             enabledIf = { AndroidVersion.ATMOST_API28_P },
         )
-        Preference(
-            icon = ImageVector.vectorResource(R.drawable.ic_keyboard_keys),
-            title = stringRes(R.string.physical_keyboard__title),
-            onClick = { navController.navigate(Routes.Settings.PhysicalKeyboard) },
+        RoutePreference(
+            Routes.Settings.PhysicalKeyboard, R.string.physical_keyboard__title,
+            ImageVector.vectorResource(R.drawable.ic_keyboard_keys),
         )
-        Preference(
-            icon = Icons.Default.Adb,
-            title = stringRes(R.string.devtools__title),
-            onClick = { navController.navigate(Routes.Devtools.Home) },
-        )
+        RoutePreference(Routes.Devtools.Home, R.string.devtools__title, Icons.Default.Adb)
 
         PreferenceGroup(title = stringRes(R.string.backup_and_restore__title)) {
-            Preference(
-                onClick = { navController.navigate(Routes.Settings.Backup) },
-                icon = Icons.Default.Archive,
-                title = stringRes(R.string.backup_and_restore__back_up__title),
+            RoutePreference(
+                Routes.Settings.Backup, R.string.backup_and_restore__back_up__title, Icons.Default.Archive,
                 summary = stringRes(R.string.backup_and_restore__back_up__summary),
             )
-            Preference(
-                onClick = { navController.navigate(Routes.Settings.Restore) },
-                icon = Icons.Default.SettingsBackupRestore,
-                title = stringRes(R.string.backup_and_restore__restore__title),
+            RoutePreference(
+                Routes.Settings.Restore, R.string.backup_and_restore__restore__title,
+                Icons.Default.SettingsBackupRestore,
                 summary = stringRes(R.string.backup_and_restore__restore__summary),
             )
         }

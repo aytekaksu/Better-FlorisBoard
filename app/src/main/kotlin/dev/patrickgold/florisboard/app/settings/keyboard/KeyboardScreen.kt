@@ -9,16 +9,15 @@ package dev.patrickgold.florisboard.app.settings.keyboard
 import androidx.compose.runtime.Composable
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.EnumSetting
-import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
 import dev.patrickgold.florisboard.ime.text.key.KeyHintMode
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.compose.stringRes
@@ -28,8 +27,6 @@ import org.florisboard.lib.compose.stringRes
 fun KeyboardScreen() = FlorisScreen {
     title = stringRes(R.string.settings__keyboard__title)
     previewFieldVisible = true
-
-    val navController = LocalNavController.current
 
     content {
         SwitchPreference(
@@ -98,10 +95,7 @@ fun KeyboardScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = stringRes(R.string.pref__keyboard__group_keypress__label)) {
-            Preference(
-                title = stringRes(R.string.settings__input_feedback__title),
-                onClick = { navController.navigate(Routes.Settings.InputFeedback) },
-            )
+            RoutePreference(Routes.Settings.InputFeedback, R.string.settings__input_feedback__title)
             SwitchPreference(
                 prefs.keyboard.popupEnabled,
                 title = stringRes(R.string.pref__keyboard__popup_enabled__label),

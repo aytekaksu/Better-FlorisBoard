@@ -30,6 +30,7 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.EnumSetting
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.keyboard.LayoutType
 import dev.patrickgold.florisboard.keyboardExtensionRepository
@@ -93,12 +94,10 @@ fun LocalizationScreen() = FlorisScreen {
             prefs.localization.displayKeyboardLabelsInSubtypeLanguage,
             title = stringRes(R.string.settings__localization__display_keyboard_labels_in_subtype_language),
         )
-        Preference(
-            title = stringRes(R.string.settings__localization__language_pack_title),
+        RoutePreference(
+            Routes.Settings.LanguagePackManager(LanguagePackManagerScreenAction.MANAGE),
+            R.string.settings__localization__language_pack_title,
             summary = stringRes(R.string.settings__localization__language_pack_summary),
-            onClick = {
-                navController.navigate(Routes.Settings.LanguagePackManager(LanguagePackManagerScreenAction.MANAGE))
-            },
         )
         PreferenceGroup(title = stringRes(R.string.settings__localization__group_subtypes__label)) {
             val subtypes by subtypeManager.subtypesFlow.collectAsState()

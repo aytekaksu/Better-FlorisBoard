@@ -24,9 +24,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
-import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
+import dev.patrickgold.florisboard.app.settings.RoutePreference
 import dev.patrickgold.florisboard.autocorrectPluginManager
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.lib.compose.FlorisHyperlinkText
@@ -34,7 +34,6 @@ import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.android.AndroidVersion
@@ -47,7 +46,6 @@ fun TypingScreen() = FlorisScreen {
     title = stringRes(R.string.settings__typing__title)
     previewFieldVisible = true
 
-    val navController = LocalNavController.current
     val prefs by FlorisPreferenceStore
     val context = androidx.compose.ui.platform.LocalContext.current
     val autocorrectPluginManager by context.autocorrectPluginManager()
@@ -92,11 +90,9 @@ fun TypingScreen() = FlorisScreen {
                 summary = stringRes(R.string.pref__suggestion__api30_inline_suggestions_enabled__summary),
                 visibleIf = { AndroidVersion.ATLEAST_API30_R },
             )
-            Preference(
-                icon = Icons.Default.Extension,
-                title = stringRes(R.string.settings__autocorrect_plugins__title),
-                summary = selectedAutocorrectPluginLabel,
-                onClick = { navController.navigate(Routes.Settings.AutocorrectPlugins) },
+            RoutePreference(
+                Routes.Settings.AutocorrectPlugins, R.string.settings__autocorrect_plugins__title,
+                Icons.Default.Extension, summary = selectedAutocorrectPluginLabel,
             )
             ListPreference(
                 prefs.suggestion.incognitoMode,
@@ -153,10 +149,9 @@ fun TypingScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = stringRes(R.string.settings__dictionary__title)) {
-            Preference(
-                icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                title = stringRes(R.string.settings__dictionary__title),
-                onClick = { navController.navigate(Routes.Settings.Dictionary) },
+            RoutePreference(
+                Routes.Settings.Dictionary, R.string.settings__dictionary__title,
+                Icons.AutoMirrored.Filled.LibraryBooks,
             )
         }
     }
