@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1022 methods=6078 sha256=464a6028377a6efd4608ba6644a7b7cfe965a515647507f6e40416c4c6078864
+# wildcard-coverage-v1 classes=1022 methods=6079 sha256=7f7fef663e014eb799fbe96d28b1f9c339f6d195c911393cdb396753c249345a
 @class Landroidx/activity/ActivityFlags; HSP **(**)**
 @lambda Landroidx/activity/ComponentActivity; 10 HSP <init>(Landroidx/activity/ComponentActivity;)V
 @lambda Landroidx/activity/ComponentActivity; 11 HSP <init>(Landroidx/activity/ComponentActivity;)V invoke/0
@@ -5072,6 +5072,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->access$*(**)
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->canReadSystemClipboard()Z
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->effectiveSyncToFloris()Ldev/patrickgold/florisboard/ime/clipboard/ClipboardSyncBehavior;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->enforceHistoryLimit()V
+HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->historyAndPrimaryRoots()Ljava/util/Set;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->initialize(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->loadSortedHistory()Ljava/util/List;
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->normalizeHistoryMetadata()V
@@ -5084,7 +5085,7 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->retryOwnersh
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->setInternalPrimaryClip(Ldev/patrickgold/florisboard/ime/clipboard/provider/ClipboardItem;Z)V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->shouldReadSystemClipboard()Z
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->syncInternalClipboardFromSystem(Landroid/content/ClipData;Lkotlin/jvm/functions/Function0;)Z
-HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->queueMediaCleanup(Ljava/util/Set;)V
+HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->queueMediaCleanup()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->trimExpiredPasteRoots()V
 HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->updateSystemPrimaryMedia(Landroid/content/ClipData;)Z
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardHistory$Companion; HSP **(**)**
@@ -5096,11 +5097,11 @@ HSPLdev/patrickgold/florisboard/ime/clipboard/ClipboardActorState;->updateSystem
 Ldev/patrickgold/florisboard/ime/clipboard/ClipboardInputSink;
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardInputSinkKt$asClipboardInputSink$1; HSP <init>(Ldev/patrickgold/florisboard/ime/input/InputEventDispatcher;)V
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardInputSinkKt; HSP asClipboardInputSink(Ldev/patrickgold/florisboard/ime/input/InputEventDispatcher;)Ldev/patrickgold/florisboard/ime/clipboard/ClipboardInputSink;
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 0 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V invoke/0
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 11 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V
-@class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager$$ExternalSyntheticLambda12; HSP <init>(Lkotlinx/coroutines/CompletableDeferred;)V
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 11 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V invoke/0
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 9 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V
+@class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager$$ExternalSyntheticLambda10; HSP <init>(Lkotlinx/coroutines/CompletableDeferred;)V
   HSP run()V
-@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 1,2 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V invoke/1
+@lambda Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager; 0,1 HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;)V invoke/1
 @class Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager$1; HSP <init>(Ldev/patrickgold/florisboard/ime/clipboard/ClipboardManager;Lkotlin/coroutines/Continuation;)V
   HSP create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
   HSP invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5395,7 +5396,7 @@ HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->cursorCapsMo
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->expectedContent()Ldev/patrickgold/florisboard/ime/editor/EditorContent;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->generateContent$app(Ldev/patrickgold/florisboard/ime/editor/FlorisEditorInfo;Ldev/patrickgold/florisboard/ime/editor/EditorRange;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ldev/patrickgold/florisboard/ime/editor/EditorContent;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->getActiveContentFlow()Lkotlinx/coroutines/flow/StateFlow;
-HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->getActiveCursorCapsModeFlow()Lkotlinx/coroutines/flow/StateFlow;
+HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->getActiveCursorCapsMode()Ldev/patrickgold/florisboard/ime/editor/InputAttributes$CapsMode;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->getActiveInfoFlow()Lkotlinx/coroutines/flow/StateFlow;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->getCurrentSubtype()Lkotlin/jvm/functions/Function0;
 HSPLdev/patrickgold/florisboard/ime/editor/AbstractEditorInstance;->handleFinishInput()V
@@ -6265,23 +6266,22 @@ Ldev/patrickgold/florisboard/ime/smartbar/SharedActionsAnimationSuppression;
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 10 HSP <init>(Landroidx/compose/ui/Modifier;II)V invoke/2
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 11 HSP <init>(Landroidx/compose/animation/core/TweenSpec;)V invoke/3
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 12 HSP <init>(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;)V
-@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 13 HSP <init>(Landroidx/compose/ui/Modifier;)V invoke/2
+@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 13 HSP <init>(Landroidx/compose/ui/Modifier;)V invoke/3
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 16 HSP <init>(Landroidx/compose/ui/Modifier;J)V
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 17 HSP <init>(Landroidx/compose/ui/Modifier;II)V invoke/2
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 1 HSP <init>(Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;)V
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 2 HSP <init>(Landroidx/compose/runtime/State;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;Lkotlin/Lazy;)V invoke/2
-@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 3 HSP <init>(Lkotlin/jvm/functions/Function2;)V invoke/3
+@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 3 HSP <init>(Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;)V invoke/2
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 7 HSP <init>(Landroidx/compose/runtime/State;)V invoke/3
 @lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 8 HSP <init>(I)V
-@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 9 HSP <init>(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;ILandroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/animation/core/FiniteAnimationSpec;)V invoke/3
+@lambda Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; 9 HSP <init>(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;ILandroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/animation/core/FiniteAnimationSpec;)V invoke/3
 Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt$SmartbarMainRow$SharedActionsToggle$*;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt$SmartbarMainRow$SharedActionsToggle$lambda$15$$inlined$animateFloat$1;->**(**)**
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt$SmartbarMainRow$SharedActionsToggle$lambda$15$$inlined$animateFloat$2;->**(**)**
 @class Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt$WhenMappings; HSP <clinit>()V
 @class Ldev/patrickgold/florisboard/ime/smartbar/SmartbarKt; HSP $r8$lambda$AjYFxVeoVDzdAbnV61JWhaT6OOE(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;)Lkotlin/Unit;
   HSP $r8$lambda$Wv9dkUDy5LmVS9hK9vb8hOWjRg4(Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/animation/core/Transition$Segment;Landroidx/compose/runtime/Composer;I)Landroidx/compose/animation/core/FiniteAnimationSpec;
-  HSP $r8$lambda$dUx7HvF1k4OuyhOKH24kUrgveAg(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
-  HSP $r8$lambda$nZANB5QBQPELtIqYQhpR9KwU3qE(Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/AnimatedVisibilityScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
+  HSP $r8$lambda$9TyZorTpQXU1_jCFEC7TcW_ZF74(Landroidx/compose/ui/Modifier;Landroidx/compose/animation/AnimatedVisibilityScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
   HSP <clinit>()V
   HSP Smartbar(Landroidx/compose/runtime/Composer;I)V
   HSP Smartbar$lambda$0(Ldev/patrickgold/jetpref/datastore/runtime/DataStore;)Ldev/patrickgold/florisboard/app/FlorisPreferenceModel;
@@ -6291,9 +6291,10 @@ HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt$SmartbarMainRow$SharedAc
   HSP Smartbar$lambda$4(Landroidx/compose/runtime/State;Landroidx/compose/animation/AnimatedVisibilityScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
   HSP SmartbarMainRow(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   HSP SmartbarMainRow$CenterContent(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;IZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
-  HSP SmartbarMainRow$CenterContent$lambda$16$3(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
-  HSP SmartbarMainRow$CenterContent$lambda$16$SharedActionsVisibility(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/animation/EnterTransition;Landroidx/compose/animation/ExitTransition;Landroidx/compose/runtime/State;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
-  HSP SmartbarMainRow$CenterContent$lambda$16$SharedActionsVisibility$0(Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/AnimatedVisibilityScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
+  HSP SmartbarMainRow$Suggestions(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/Composer;I)V
+  HSP SmartbarMainRow$WithToggle(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;IZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;Lkotlin/Lazy;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+  HSP SmartbarMainRow$CenterContent$lambda$16$1(Landroidx/compose/ui/Modifier;Landroidx/compose/animation/AnimatedVisibilityScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
+  HSP SmartbarMainRow$CenterContent$lambda$16$SharedActionsVisibility(Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/animation/EnterTransition;Landroidx/compose/animation/ExitTransition;Landroidx/compose/runtime/State;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
   HSP SmartbarMainRow$SharedActionsToggle(Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;Landroidx/compose/runtime/Composer;I)V
   HSP SmartbarMainRow$SharedActionsToggle$lambda$15(Landroidx/compose/runtime/State;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;Lkotlin/Lazy;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
   HSP SmartbarMainRow$SharedActionsToggle$lambda$15$0(Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/animation/core/Transition$Segment;Landroidx/compose/runtime/Composer;I)Landroidx/compose/animation/core/FiniteAnimationSpec;
@@ -6306,7 +6307,7 @@ HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$12(Landroidx/compose/runtime/State;)Ldev/patrickgold/florisboard/ime/smartbar/SmartbarMotionMode;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$2(Lkotlin/Lazy;)Ldev/patrickgold/florisboard/ime/smartbar/SmartbarCandidateController;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$21$0(Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;)Lkotlin/Unit;
-HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$22(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;ILandroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/animation/core/FiniteAnimationSpec;Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
+HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$22(ZLandroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Landroidx/compose/runtime/State;Lkotlin/Lazy;Lkotlin/Lazy;Landroidx/compose/animation/core/TweenSpec;Landroidx/compose/runtime/State;Ldev/patrickgold/jetpref/datastore/runtime/DataStore;ILandroidx/compose/runtime/State;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/State;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/animation/core/FiniteAnimationSpec;Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$23(Landroidx/compose/ui/Modifier;IILandroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$3(Lkotlin/Lazy;)Ldev/patrickgold/florisboard/ime/smartbar/SharedActionsController;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarMainRow$lambda$4(Landroidx/compose/runtime/State;)Ljava/util/List;
@@ -6320,7 +6321,7 @@ HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$l
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$lambda$1(Landroidx/compose/runtime/State;)Ldev/patrickgold/florisboard/ime/smartbar/SmartbarLayout;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$lambda$3(Landroidx/compose/runtime/State;)Ldev/patrickgold/florisboard/ime/smartbar/ExtendedActionsPlacement;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$lambda$4(Landroidx/compose/runtime/State;)Ldev/patrickgold/florisboard/ime/smartbar/SmartbarMotionMode;
-HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$lambda$7(Landroidx/compose/ui/Modifier;IILandroidx/compose/runtime/Composer;I)Lkotlin/Unit;
+HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->SmartbarSecondaryRow$lambda$6(Landroidx/compose/ui/Modifier;IILandroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->access$SmartbarMainRow(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 HSPLdev/patrickgold/florisboard/ime/smartbar/SmartbarKt;->access$SmartbarSecondaryRow(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 @class Ldev/patrickgold/florisboard/ime/smartbar/SmartbarLayout; HSP $values()[Ldev/patrickgold/florisboard/ime/smartbar/SmartbarLayout;
