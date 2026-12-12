@@ -201,7 +201,7 @@ internal class DisposableExternalContentImporter(
         private val released = CountDownLatch(1)
         private val activeResource = AtomicReference<Closeable?>()
         private val partialPath = AtomicReference<Path?>()
-        private val remoteSession = AtomicReference<RemoteImportSession?>()
+        private val activeAdmission = AtomicReference<WorkerAdmission?>()
         private val completedStage = AtomicReference<StagedExternalContent?>()
         private val runnerLock = Any()
         private var runner: Thread? = null
@@ -303,7 +303,7 @@ internal class DisposableExternalContentImporter(
             future.cancel(false)
             try {
                 cleanupExecutor.execute {
-                    cancelRemoteSession(remoteSession.get())
+                    cancelWorker(activeAdmission.get())
                     cancelLocalWork()
                 }
             } catch (_: RejectedExecutionException) {
@@ -395,35 +395,29 @@ internal class DisposableExternalContentImporter(
             destination: ParcelFileDescriptor,
             maximumBytes: Long,
         ): Wire.ImportResult {
-            val session = registerRemoteSession()
+            val admission = admitWorker()
+            // Cancellation needs a generation. If it raced begin, stageAndPoll checks again before staging.
+            activeAdmission.set(admission)
             var needsCancellation = true
             try {
-                val admission = admitWorker(session)
-                try {
-                    val result = admission.stageAndPoll(sourceUri, destination, maximumBytes)
-                    needsCancellation = false
-                    return result
-                } catch (error: WorkerTerminatedException) {
-                    needsCancellation = false
-                    throw error
-                } finally {
-                    admission.client.close()
-                }
+                val result = admission.stageAndPoll(sourceUri, destination, maximumBytes)
+                needsCancellation = false
+                return result
+            } catch (error: WorkerTerminatedException) {
+                needsCancellation = false
+                throw error
             } finally {
-                remoteSession.compareAndSet(session, null)
-                if (needsCancellation) cancelRemoteSession(session)
+                try {
+                    admission.client.close()
+                } finally {
+                    activeAdmission.set(null)
+                    if (needsCancellation) cancelWorker(admission)
+                }
             }
         }
 
-        private fun registerRemoteSession(): RemoteImportSession {
-            val session = RemoteImportSession(UUID.randomUUID().toString())
-            if (!remoteSession.compareAndSet(null, session)) {
-                workerUnavailable()
-            }
-            return session
-        }
-
-        private fun admitWorker(session: RemoteImportSession): WorkerAdmission {
+        private fun admitWorker(): WorkerAdmission {
+            val requestToken = UUID.randomUUID().toString()
             while (true) {
                 ensureRunning()
                 requireWorkerTimeRemaining()
@@ -431,10 +425,9 @@ internal class DisposableExternalContentImporter(
                 var retainClient = false
                 try {
                     requireIsolatedWorker(client)
-                    val generation = beginWorker(client, session.requestToken)
+                    val generation = beginWorker(client, requestToken)
                     if (generation != null) {
-                        session.generation.set(generation)
-                        val admission = WorkerAdmission(client, session.requestToken, generation)
+                        val admission = WorkerAdmission(client, requestToken, generation)
                         retainClient = true
                         return admission
                     }
@@ -509,20 +502,12 @@ internal class DisposableExternalContentImporter(
         appContext.contentResolver.acquireUnstableContentProviderClient(Wire.AUTHORITY)
             ?: throw IOException("Clipboard import worker is unavailable.")
 
-    private fun cancelRemoteSession(session: RemoteImportSession?) {
-        val active = session ?: return
-        val generation = active.generation.get() ?: return
+    private fun cancelWorker(admission: WorkerAdmission?) {
+        if (admission == null) return
         try {
-            val client = acquireWorkerClient()
-            try {
+            acquireWorkerClient().use { client ->
                 if (client.localContentProvider != null) return
-                client.call(
-                    Wire.METHOD_CANCEL,
-                    active.requestToken,
-                    Wire.generationRequest(generation),
-                )
-            } finally {
-                client.close()
+                client.call(Wire.METHOD_CANCEL, admission.requestToken, Wire.generationRequest(admission.generation))
             }
         } catch (_: Exception) {
             // DeadObjectException is the expected successful termination path.
@@ -567,13 +552,9 @@ internal class DisposableExternalContentImporter(
         ABANDONED,
     }
 
-    private class RemoteImportSession(val requestToken: String) {
-        val generation = AtomicReference<String?>()
-    }
-
     private class WorkerAdmission(
         val client: ContentProviderClient,
-        private val requestToken: String,
+        val requestToken: String,
         val generation: String,
     ) {
         fun request(method: String, payload: Bundle): Bundle = try {

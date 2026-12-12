@@ -8,28 +8,20 @@ package dev.patrickgold.florisboard.ime.clipboard.provider
 
 import android.content.ClipDescription
 import android.content.ClipboardManager
-import android.content.ContentProvider
-import android.content.ContentValues
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
-import android.os.Process
 import android.provider.BaseColumns
 import android.provider.MediaStore
 import android.provider.OpenableColumns
-import android.system.Os
-import android.system.OsConstants
-import androidx.annotation.RequiresApi
 import dev.patrickgold.florisboard.BuildConfig
+import dev.patrickgold.florisboard.lib.io.ReadOnlyFileProvider
 import java.io.FileNotFoundException
 
 private val CLIPBOARD_MEDIA_COLUMNS = listOf(
@@ -50,11 +42,9 @@ internal fun clipboardMediaStreamTypeFilterIsAllowed(filter: String): Boolean =
 /**
  * Shared exact-URI, read-only surface for clipboard media providers.
  */
-abstract class ExactClipboardMediaProvider : ContentProvider() {
+abstract class ExactClipboardMediaProvider : ReadOnlyFileProvider("Clipboard media is unavailable.") {
     protected abstract val mediaAuthority: String
     protected abstract val currentSystemRootsOnly: Boolean
-
-    override fun onCreate(): Boolean = context != null
 
     override fun query(
         uri: Uri,
@@ -85,9 +75,11 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         }
     }
 
+    private fun authorizedMedia(uri: Uri): OwnedClipboardMediaUri? =
+        OwnedClipboardMediaUri.parseProviderUri(uri, mediaAuthority)?.takeIf { isReadAuthorized(uri) }
+
     override fun getType(uri: Uri): String? {
-        val ownedUri = OwnedClipboardMediaUri.parseProviderUri(uri, mediaAuthority) ?: return null
-        if (!isReadAuthorized(uri)) return null
+        val ownedUri = authorizedMedia(uri) ?: return null
         val prefix = when (ownedUri.type) {
             ItemType.IMAGE -> "image/"
             ItemType.VIDEO -> "video/"
@@ -99,13 +91,9 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
             ?.lowercase()
     }
 
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    override fun getTypeAnonymous(uri: Uri): String? = null
-
     override fun getStreamTypes(uri: Uri, mimeTypeFilter: String): Array<String>? {
         if (!clipboardMediaStreamTypeFilterIsAllowed(mimeTypeFilter)) return null
-        val ownedUri = OwnedClipboardMediaUri.parseProviderUri(uri, mediaAuthority) ?: return null
-        if (!isReadAuthorized(uri)) return null
+        val ownedUri = authorizedMedia(uri) ?: return null
         val matching = try {
             resolveFileInfo(ownedUri)
                 ?.mimeTypes
@@ -119,11 +107,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw FileNotFoundException("Clipboard media is read-only.")
-        val ownedUri = OwnedClipboardMediaUri.parseProviderUri(uri, mediaAuthority)
-            ?: throw FileNotFoundException("Clipboard media is unavailable.")
-        if (!isReadAuthorized(uri)) {
-            throw FileNotFoundException("Clipboard media is unavailable.")
-        }
+        val ownedUri = authorizedMedia(uri) ?: throw unavailable()
         val file = try {
             if (currentSystemRootsOnly) {
                 ClipboardFileStorage.ownedCurrentSystemRootFile(providerContext(), ownedUri)
@@ -132,7 +116,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
             }
         } catch (_: ClipboardMediaStorageException) {
             null
-        } ?: throw FileNotFoundException("Clipboard media is unavailable.")
+        } ?: throw unavailable()
         return openNoFollow(file.path)
     }
 
@@ -152,7 +136,7 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         if (opts?.isEmpty == false ||
             getStreamTypes(uri, mimeTypeFilter).isNullOrEmpty()
         ) {
-            throw FileNotFoundException("Clipboard media is unavailable.")
+            throw unavailable()
         }
         signal?.throwIfCanceled()
         val descriptor = openFile(uri, "r")
@@ -169,25 +153,6 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
         }
     }
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri {
-        throw UnsupportedOperationException("Clipboard media cannot be inserted through the provider.")
-    }
-
-    override fun delete(
-        uri: Uri,
-        selection: String?,
-        selectionArgs: Array<out String>?,
-    ): Int = throw UnsupportedOperationException("Clipboard media cannot be deleted through the provider.")
-
-    override fun update(
-        uri: Uri,
-        values: ContentValues?,
-        selection: String?,
-        selectionArgs: Array<out String>?,
-    ): Int {
-        throw UnsupportedOperationException("Clipboard media cannot be updated.")
-    }
-
     protected abstract fun isReadAuthorized(providerUri: Uri): Boolean
 
     private fun providerContext() = context ?: throw IllegalStateException("Clipboard media provider is unavailable.")
@@ -201,28 +166,6 @@ abstract class ExactClipboardMediaProvider : ContentProvider() {
             }
         } catch (_: ClipboardMediaStorageException) {
             null
-        }
-    }
-
-    private fun openNoFollow(path: String): ParcelFileDescriptor {
-        val closeOnExec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            OsConstants.O_CLOEXEC
-        } else {
-            0
-        }
-        val flags = OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or closeOnExec
-        val descriptor = try {
-            Os.open(path, flags, 0)
-        } catch (_: Exception) {
-            throw FileNotFoundException("Clipboard media is unavailable.")
-        }
-        return try {
-            check(OsConstants.S_ISREG(Os.fstat(descriptor).st_mode))
-            ParcelFileDescriptor.dup(descriptor)
-        } catch (_: Exception) {
-            throw FileNotFoundException("Clipboard media is unavailable.")
-        } finally {
-            runCatching { Os.close(descriptor) }
         }
     }
 }
@@ -242,17 +185,7 @@ class ClipboardMediaProvider : ExactClipboardMediaProvider() {
         return super.getType(uri)
     }
 
-    override fun isReadAuthorized(providerUri: Uri): Boolean {
-        val callerUid = Binder.getCallingUid()
-        if (callerUid == Process.myUid()) return true
-        val providerContext = context ?: return false
-        return providerContext.checkUriPermission(
-            providerUri,
-            Binder.getCallingPid(),
-            callerUid,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    override fun isReadAuthorized(providerUri: Uri): Boolean = hasReadGrant(providerUri)
 
     companion object {
         const val AUTHORITY = "${BuildConfig.APPLICATION_ID}.provider.clipboard"
