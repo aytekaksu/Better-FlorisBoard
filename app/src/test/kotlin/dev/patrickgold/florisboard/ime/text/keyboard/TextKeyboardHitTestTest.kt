@@ -79,6 +79,20 @@ class TextKeyboardHitTestTest : FunSpec({
         ) shouldBe fixture.b
     }
 
+    test("equal touch scores prefer the larger code point, even when one key is directly touched") {
+        for (directChar in listOf('a', 'z')) {
+            val direct = TextKey(textKeyData(directChar.code))
+            val neighbor = TextKey(textKeyData('b'.code))
+            val keyboard = textKeyboard(KeyboardMode.CHARACTERS, direct, neighbor)
+            direct.setTestBounds(0f, 0f, 40f, 40f)
+            neighbor.setTestBounds(50f, 0f, 90f, 40f)
+            val expected = if (directChar < 'b') neighbor else direct
+
+            keyboard.getKeyForPos(35f, 20f, setOf('b'.code)) shouldBe expected
+            keyboard.getKeyForPos(45f, 20f, setOf(directChar.code, 'b'.code)) shouldBe expected
+        }
+    }
+
     test("predictive boosts never override directly touched space or period") {
         val fixture = hitTestFixture()
 

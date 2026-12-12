@@ -62,10 +62,18 @@ class GlideTypingGestureDetectorTest {
         val downTime = 1_000L
         assertFalse(detector.onTouchEvent(event(downTime, downTime, MotionEvent.ACTION_DOWN, 17, 0f), letter, letter))
         assertEquals(17, detector.activePointerId)
-        assertTrue(detector.onTouchEvent(event(downTime, downTime + 10, MotionEvent.ACTION_MOVE, 17, glideDistancePx()), letter, letter))
+        // Recognition starts in the middle of a batch. Replay the earlier points only once.
+        val move = event(downTime, downTime + 5, MotionEvent.ACTION_MOVE, 17, 0f)
+        try {
+            move.addBatch(downTime + 10, glideDistancePx(), 0f, 1f, 1f, 0)
+            move.addBatch(downTime + 15, glideDistancePx(), 0f, 1f, 1f, 0)
+            assertTrue(detector.onTouchEvent(move, letter, letter))
+        } finally {
+            move.recycle()
+        }
         assertFalse(detector.onTouchEvent(event(downTime, downTime + 20, MotionEvent.ACTION_UP, 17, glideDistancePx()), letter, letter))
 
-        assertTrue(listener.points > 0)
+        assertEquals(listOf(0, 5, 10, 15), listener.elapsedTimes)
         assertEquals(1, listener.completions)
         assertEquals(0, listener.cancellations)
         assertEquals(-1, detector.activePointerId)
@@ -345,12 +353,13 @@ class GlideTypingGestureDetectorTest {
     }
 
     private class RecordingListener : GlideTypingGesture.Listener {
-        var points = 0
+        val elapsedTimes = mutableListOf<Int>()
+        val points get() = elapsedTimes.size
         var completions = 0
         var cancellations = 0
 
         override fun onGlideAddPoint(point: GlideTypingGesture.Detector.Position) {
-            points++
+            elapsedTimes.add(point.elapsedTimeMillis)
         }
 
         override fun onGlideComplete(data: GlideTypingGesture.Detector.PointerData) {

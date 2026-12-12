@@ -66,46 +66,46 @@ class KeyDataWordInputTest : FunSpec({
 
         characterConnector.isWordInput(KeyboardMode.CHARACTERS) shouldBe false
         numericConnector.isWordInput(KeyboardMode.CHARACTERS) shouldBe false
-        characterConnector.isPredictiveInput(
+        characterConnector.predictedCodePoint(
             KeyboardMode.CHARACTERS,
             predictedCodePoints = setOf(characterConnector.code),
-        ) shouldBe true
-        numericConnector.isPredictiveInput(
+        ) shouldBe characterConnector.code
+        numericConnector.predictedCodePoint(
             KeyboardMode.CHARACTERS,
             predictedCodePoints = setOf(numericConnector.code),
-        ) shouldBe true
+        ) shouldBe numericConnector.code
     }
 
     test("provider predictions cannot turn controls or spaces into predictive input") {
         val positiveFunction = key('a', KeyType.FUNCTION)
         val delete = TextKeyData.DELETE
 
-        positiveFunction.isPredictiveInput(
+        positiveFunction.predictedCodePoint(
             KeyboardMode.CHARACTERS,
             predictedCodePoints = setOf(positiveFunction.code),
-        ) shouldBe false
-        delete.isPredictiveInput(
+        ) shouldBe null
+        delete.predictedCodePoint(
             KeyboardMode.CHARACTERS,
             predictedCodePoints = setOf(delete.code),
-        ) shouldBe false
+        ) shouldBe null
     }
 
     test("word-separator spaces never become predictive input") {
         for (code in listOf(KeyCode.SPACE, KeyCode.CJK_SPACE)) {
-            key(code).isPredictiveInput(
+            key(code).predictedCodePoint(
                 KeyboardMode.CHARACTERS,
                 predictedCodePoints = setOf(code),
-            ) shouldBe false
+            ) shouldBe null
         }
     }
 
     for (mode in KeyboardMode.entries.filterNot { it == KeyboardMode.CHARACTERS }) {
         test("predictive input is disabled in $mode mode") {
             val data = key('a')
-            data.isPredictiveInput(
+            data.predictedCodePoint(
                 mode,
                 predictedCodePoints = setOf(data.code),
-            ) shouldBe false
+            ) shouldBe null
         }
     }
 

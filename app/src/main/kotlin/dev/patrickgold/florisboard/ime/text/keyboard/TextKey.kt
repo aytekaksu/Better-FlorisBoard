@@ -25,6 +25,8 @@ import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.lib.FlorisRect
 import dev.patrickgold.florisboard.lib.lowercase
 
+private val PhoneHintLabels = listOf("+", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ")
+
 /** One computed key, including its render state and keyboard-local bounds. */
 class TextKey(val data: AbstractKeyData) {
     var isEnabled: Boolean by mutableStateOf(true)
@@ -188,9 +190,7 @@ class TextKey(val data: AbstractKeyData) {
     ): PopupSet<AbstractKeyData>? = keyboard.extendedPopupMapping?.get(variation)?.get(label)
         ?: keyboard.extendedPopupMappingDefault?.get(variation)?.get(label)
 
-    /**
-     * Computes the label, hintedLabel and iconResId for [computedData] based on given [evaluator].
-     */
+    /** Updates the key's text, hint, and icon. */
     fun computeLabelsAndDrawables(evaluator: ComputingEvaluator) {
         label = evaluator.computeLabel(computedData)
         hintedLabel = null
@@ -198,32 +198,13 @@ class TextKey(val data: AbstractKeyData) {
 
         val data = computedData
         if (data.type == KeyType.NUMERIC && evaluator.keyboard.mode == KeyboardMode.PHONE) {
-            hintedLabel = when (data.code) {
-                48 /* 0 */ -> "+"
-                49 /* 1 */ -> ""
-                50 /* 2 */ -> "ABC"
-                51 /* 3 */ -> "DEF"
-                52 /* 4 */ -> "GHI"
-                53 /* 5 */ -> "JKL"
-                54 /* 6 */ -> "MNO"
-                55 /* 7 */ -> "PQRS"
-                56 /* 8 */ -> "TUV"
-                57 /* 9 */ -> "WXYZ"
-                else -> null
-            }
+            hintedLabel = PhoneHintLabels.getOrNull(data.code - '0'.code)
         } else if (!data.isSpaceKey() || data.type == KeyType.NUMERIC) {
             val prefs by FlorisPreferenceStore
-            computedPopups.getPopupKeys(prefs.keyboard.keyHintConfiguration()).hint.let { hintData ->
-                if (hintData?.isSpaceKey() == false) {
-                    hintedLabel = hintData.asString(isForDisplay = true)
-                } else {
-                    hintedLabel = null
-                }
-            }
+            val hint = computedPopups.getPopupKeys(prefs.keyboard.keyHintConfiguration()).hint
+            hintedLabel = hint?.takeUnless { it.isSpaceKey() }?.asString(isForDisplay = true)
         }
     }
 
-    override fun toString(): String {
-        return computedData.toString()
-    }
+    override fun toString(): String = computedData.toString()
 }

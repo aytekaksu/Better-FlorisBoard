@@ -8,8 +8,8 @@ package dev.patrickgold.florisboard.ime.text.keyboard
 
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
 import dev.patrickgold.florisboard.ime.keyboard.isAutocorrectTraceInput
-import dev.patrickgold.florisboard.ime.keyboard.isPredictiveInput
 import dev.patrickgold.florisboard.ime.keyboard.isWordInput
+import dev.patrickgold.florisboard.ime.keyboard.predictedCodePoint
 import dev.patrickgold.florisboard.ime.keyboard.primaryCodePoint
 import dev.patrickgold.florisboard.ime.popup.PopupMapping
 import dev.patrickgold.florisboard.lib.FlorisRect
@@ -60,40 +60,24 @@ class TextKeyboard(
 
         var primaryKey: TextKey? = null
         var minDistance = Float.POSITIVE_INFINITY
+        var bestCodePoint = Int.MIN_VALUE
         for (key in keys()) {
-            val keyCodePoint = key.computedData.primaryCodePoint()
-            if (
-                !key.isEnabled ||
-                keyCodePoint == null ||
-                !key.computedData.isPredictiveInput(mode, boostedCodePoints)
-            ) {
-                continue
-            }
+            if (!key.isEnabled) continue
+            val keyCodePoint = key.computedData.predictedCodePoint(mode, boostedCodePoints) ?: continue
             val bounds = key.hitTestBounds()
             val distance = bounds.distanceToEdge(pointerX, pointerY)
-            if (distance > bounds.minDimension * 0.5f) {
-                continue
-            }
-            if (
-                distance < minDistance ||
-                distance == minDistance &&
-                (primaryKey == null ||
-                    keyCodePoint > (primaryKey.computedData.primaryCodePoint() ?: Int.MIN_VALUE))
-            ) {
+            if (distance > bounds.minDimension * 0.5f) continue
+            if (outranks(distance, keyCodePoint, minDistance, bestCodePoint)) {
                 primaryKey = key
                 minDistance = distance
+                bestCodePoint = keyCodePoint
             }
         }
 
         if (regularKey != null && regularKey.isEnabled) {
             val distance = regularKey.hitTestBounds().distanceToCenter(pointerX, pointerY)
-            if (
-                distance < minDistance ||
-                distance == minDistance &&
-                (primaryKey == null ||
-                    (regularKey.computedData.primaryCodePoint() ?: Int.MIN_VALUE) >
-                    (primaryKey.computedData.primaryCodePoint() ?: Int.MIN_VALUE))
-            ) {
+            val codePoint = regularKey.computedData.primaryCodePoint() ?: Int.MIN_VALUE
+            if (outranks(distance, codePoint, minDistance, bestCodePoint)) {
                 primaryKey = regularKey
             }
         }
@@ -266,6 +250,9 @@ internal fun TextKeyboard.snapshotAutocorrectInputLayout(
 internal fun TextKey.containsWithHysteresis(x: Float, y: Float, distance: Float): Boolean {
     return hitTestBounds().distanceToEdge(x, y) < distance
 }
+
+private fun outranks(distance: Float, codePoint: Int, bestDistance: Float, bestCodePoint: Int): Boolean =
+    distance < bestDistance || distance == bestDistance && codePoint > bestCodePoint
 
 private fun FlorisRect.distanceToEdge(x: Float, y: Float): Float {
     val dx = maxOf(left - x, 0f, x - right)

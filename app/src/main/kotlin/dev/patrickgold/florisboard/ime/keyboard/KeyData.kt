@@ -70,9 +70,7 @@ internal fun KeyData.contentFreeString(): String {
  * Returns whether this key can participate in predictive word input on the given keyboard.
  */
 fun KeyData.isWordInput(keyboardMode: KeyboardMode): Boolean {
-    if (keyboardMode != KeyboardMode.CHARACTERS || isWordSeparatorSpace()) return false
-    if (type != KeyType.CHARACTER && type != KeyType.NUMERIC) return false
-    val codePoint = primaryCodePoint() ?: return false
+    val codePoint = textCodePointFor(keyboardMode) ?: return false
     if (type == KeyType.NUMERIC) return Character.isDigit(codePoint)
     val category = Character.getType(codePoint)
     return Character.isAlphabetic(codePoint) ||
@@ -87,26 +85,24 @@ fun KeyData.isWordInput(keyboardMode: KeyboardMode): Boolean {
         category == Character.COMBINING_SPACING_MARK.toInt()
 }
 
-/** Returns whether this key is eligible for a provider's predictive touch adjustment. */
-fun KeyData.isPredictiveInput(
+/** Returns the code point for a matching provider touch adjustment. */
+internal fun KeyData.predictedCodePoint(
     keyboardMode: KeyboardMode,
     predictedCodePoints: Set<Int>,
-): Boolean {
-    if (keyboardMode != KeyboardMode.CHARACTERS || isWordSeparatorSpace()) return false
-    return (type == KeyType.CHARACTER || type == KeyType.NUMERIC) &&
-        primaryCodePoint() in predictedCodePoints
-}
+): Int? = textCodePointFor(keyboardMode)?.takeIf { it in predictedCodePoints }
 
 /** Returns whether admitting this key makes prediction hints for the next key obsolete. */
 internal fun KeyData.invalidatesPredictionHints() = type != KeyType.MODIFIER
 
 /** Returns whether this key should be represented in an autocorrect provider's touch geometry. */
 fun KeyData.isAutocorrectTraceInput(keyboardMode: KeyboardMode): Boolean {
-    if (keyboardMode != KeyboardMode.CHARACTERS || isWordSeparatorSpace()) return false
-    if (type != KeyType.CHARACTER && type != KeyType.NUMERIC) return false
-    val codePoint = primaryCodePoint() ?: return false
-    return type == KeyType.CHARACTER || type == KeyType.NUMERIC && Character.isDigit(codePoint)
+    val codePoint = textCodePointFor(keyboardMode) ?: return false
+    return type == KeyType.CHARACTER || Character.isDigit(codePoint)
 }
+
+private fun KeyData.textCodePointFor(mode: KeyboardMode): Int? =
+    if (mode == KeyboardMode.CHARACTERS && !isWordSeparatorSpace() &&
+        (type == KeyType.CHARACTER || type == KeyType.NUMERIC)) primaryCodePoint() else null
 
 internal fun KeyData.primaryCodePoint(): Int? {
     if (code > 0) return code
@@ -173,12 +169,13 @@ class ShiftStateSelector(
     val default: AbstractKeyData? = null,
 ) : AbstractKeyData {
     override fun compute(evaluator: ComputingEvaluator): KeyData? {
-        return when (evaluator.state.inputShiftState) {
-            InputShiftState.UNSHIFTED -> unshifted ?: default
-            InputShiftState.SHIFTED_MANUAL -> shiftedManual ?: shifted ?: default
-            InputShiftState.SHIFTED_AUTOMATIC -> shiftedAutomatic ?: shifted ?: default
-            InputShiftState.CAPS_LOCK -> capsLock ?: default
-        }?.compute(evaluator)
+        val selected = when (evaluator.state.inputShiftState) {
+            InputShiftState.UNSHIFTED -> unshifted
+            InputShiftState.SHIFTED_MANUAL -> shiftedManual ?: shifted
+            InputShiftState.SHIFTED_AUTOMATIC -> shiftedAutomatic ?: shifted
+            InputShiftState.CAPS_LOCK -> capsLock
+        }
+        return (selected ?: default)?.compute(evaluator)
     }
 }
 
@@ -200,13 +197,14 @@ data class VariationSelector(
     val password: AbstractKeyData? = null,
 ) : AbstractKeyData {
     override fun compute(evaluator: ComputingEvaluator): KeyData? {
-        return when (evaluator.state.keyVariation) {
-            KeyVariation.ALL -> default
-            KeyVariation.EMAIL_ADDRESS -> email ?: default
-            KeyVariation.NORMAL -> normal ?: default
-            KeyVariation.PASSWORD -> password ?: default
-            KeyVariation.URI -> uri ?: default
-        }?.compute(evaluator)
+        val selected = when (evaluator.state.keyVariation) {
+            KeyVariation.ALL -> null
+            KeyVariation.EMAIL_ADDRESS -> email
+            KeyVariation.NORMAL -> normal
+            KeyVariation.PASSWORD -> password
+            KeyVariation.URI -> uri
+        }
+        return (selected ?: default)?.compute(evaluator)
     }
 }
 
