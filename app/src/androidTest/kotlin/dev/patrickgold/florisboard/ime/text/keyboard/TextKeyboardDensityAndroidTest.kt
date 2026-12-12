@@ -28,6 +28,7 @@ import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.DefaultComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
 import dev.patrickgold.florisboard.ime.keyboard.LocalKeyboardRowBaseHeight
+import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.theme.FlorisImeTheme
 import dev.patrickgold.florisboard.ime.window.ImeInsets
 import dev.patrickgold.florisboard.ime.window.ImeWindowController
@@ -46,6 +47,24 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TextKeyboardDensityAndroidTest {
     @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun phoneHintsFollowTheDigitAndLeaveOtherKeysUnlabeled() {
+        val keys = "0123456789*".map {
+            TextKey(TextKeyData(type = KeyType.NUMERIC, code = it.code, label = it.toString()))
+        }.toTypedArray()
+        val evaluator = object : ComputingEvaluator by DefaultComputingEvaluator {
+            override val keyboard = TextKeyboard(arrayOf(keys), KeyboardMode.PHONE, null, null)
+        }
+        keys.forEach { key ->
+            key.compute(evaluator)
+            key.computeLabelsAndDrawables(evaluator)
+        }
+        assertEquals(
+            listOf("+", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ", null),
+            keys.map { it.hintedLabel },
+        )
+    }
 
     @Test
     fun mountedKeyboardUpdatesVisibleKeysAtFixedPixelSize() {

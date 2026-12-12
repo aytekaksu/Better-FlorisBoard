@@ -16,25 +16,15 @@ import dev.patrickgold.florisboard.lib.util.ViewUtils
 import kotlin.math.abs
 import kotlin.math.atan2
 
-/**
- * Wrapper class which holds all enums, interfaces and classes for detecting a swipe gesture.
- */
 abstract class SwipeGesture {
-    /**
-     * Class which detects swipes based on given [MotionEvent]s. Only supports single-finger swipes
-     * and ignores additional pointers provided, if any.
-     *
-     * @property listener The listener to report detected swipes to.
-     */
+    /** Each active pointer keeps its own start and last reported movement. */
     class Detector(private val listener: Listener) {
         private val prefs by FlorisPreferenceStore
 
-        var isEnabled: Boolean = true
-        private var pointerMap: PointerMap<GesturePointer> = PointerMap { GesturePointer() }
+        private val pointerMap = PointerMap { GesturePointer() }
         private val velocityTracker: VelocityTracker = VelocityTracker.obtain()
 
         fun onTouchEvent(event: MotionEvent) {
-            if (!isEnabled) return
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                 resetState()
             }
@@ -42,7 +32,6 @@ abstract class SwipeGesture {
         }
 
         fun onTouchDown(event: MotionEvent, pointer: Pointer) {
-            if (!isEnabled) return
             pointerMap.add(pointer.id, pointer.index)?.let { gesturePointer ->
                 gesturePointer.firstX = ViewUtils.px2dp(event.getX(pointer.index))
                 gesturePointer.firstY = ViewUtils.px2dp(event.getY(pointer.index))
@@ -52,102 +41,82 @@ abstract class SwipeGesture {
         }
 
         fun onTouchMove(event: MotionEvent, pointer: Pointer, alwaysTriggerOnMove: Boolean): Boolean {
-            if (!isEnabled) return false
-            pointerMap.findById(pointer.id)?.let { gesturePointer ->
-                gesturePointer.index = pointer.index
-                val currentX = ViewUtils.px2dp(event.getX(pointer.index))
-                val currentY = ViewUtils.px2dp(event.getY(pointer.index))
-                val absDiffX = currentX - gesturePointer.firstX
-                val absDiffY = currentY - gesturePointer.firstY
-                val relDiffX = currentX - gesturePointer.lastX
-                val relDiffY = currentY - gesturePointer.lastY
-                val thresholdWidth = prefs.gestures.swipeDistanceThreshold.get().dp.value.toDouble()
-                val unitWidth = thresholdWidth / 4.0
-                return if (alwaysTriggerOnMove || abs(relDiffX) > (thresholdWidth / 2.0) || abs(relDiffY) > (thresholdWidth / 2.0)) {
-                    gesturePointer.lastX = currentX
-                    gesturePointer.lastY = currentY
-                    val direction = detectDirection(relDiffX.toDouble(), relDiffY.toDouble())
-                    val newAbsUnitCountX = (absDiffX / unitWidth).toInt()
-                    val newAbsUnitCountY = (absDiffY / unitWidth).toInt()
-                    val relUnitCountX = newAbsUnitCountX - gesturePointer.absUnitCountX
-                    val relUnitCountY = newAbsUnitCountY - gesturePointer.absUnitCountY
-                    gesturePointer.absUnitCountX = newAbsUnitCountX
-                    gesturePointer.absUnitCountY = newAbsUnitCountY
-                    listener.onSwipe(Event(
-                        direction = direction,
-                        type = Type.TOUCH_MOVE,
-                        pointer.id,
-                        gesturePointer.absUnitCountX,
-                        gesturePointer.absUnitCountY,
-                        relUnitCountX,
-                        relUnitCountY,
-                    ))
-                } else {
-                    false
-                }
-            }
-            return false
+            val gesture = pointerMap.findById(pointer.id) ?: return false
+            gesture.index = pointer.index
+            val currentX = ViewUtils.px2dp(event.getX(pointer.index))
+            val currentY = ViewUtils.px2dp(event.getY(pointer.index))
+            val absDiffX = currentX - gesture.firstX
+            val absDiffY = currentY - gesture.firstY
+            val relDiffX = currentX - gesture.lastX
+            val relDiffY = currentY - gesture.lastY
+            val threshold = distanceThreshold()
+            if (!alwaysTriggerOnMove && !exceeds(relDiffX, relDiffY, threshold / 2.0)) return false
+
+            gesture.lastX = currentX
+            gesture.lastY = currentY
+            val direction = detectDirection(relDiffX.toDouble(), relDiffY.toDouble())
+            val unitWidth = threshold / 4.0
+            val previousX = gesture.absUnitCountX
+            val previousY = gesture.absUnitCountY
+            gesture.absUnitCountX = (absDiffX / unitWidth).toInt()
+            gesture.absUnitCountY = (absDiffY / unitWidth).toInt()
+            return listener.onSwipe(
+                Event(
+                    direction = direction,
+                    type = Type.TOUCH_MOVE,
+                    pointerId = pointer.id,
+                    absUnitCountX = gesture.absUnitCountX,
+                    absUnitCountY = gesture.absUnitCountY,
+                    relUnitCountX = gesture.absUnitCountX - previousX,
+                    relUnitCountY = gesture.absUnitCountY - previousY,
+                ),
+            )
         }
 
         fun onTouchUp(event: MotionEvent, pointer: Pointer): Boolean {
-            if (!isEnabled) return false
-            pointerMap.findById(pointer.id)?.let { gesturePointer ->
-                val currentX = ViewUtils.px2dp(event.getX(pointer.index))
-                val currentY = ViewUtils.px2dp(event.getY(pointer.index))
-                val absDiffX = currentX - gesturePointer.firstX
-                val absDiffY = currentY - gesturePointer.firstY
-                velocityTracker.computeCurrentVelocity(1000)
-                val velocityX = ViewUtils.px2dp(velocityTracker.getXVelocity(pointer.id))
-                val velocityY = ViewUtils.px2dp(velocityTracker.getYVelocity(pointer.id))
-                val thresholdSpeed = prefs.gestures.swipeVelocityThreshold.get().toDouble()
-                val thresholdWidth = prefs.gestures.swipeDistanceThreshold.get().dp.value.toDouble()
-                val unitWidth = thresholdWidth / 4.0
-                val swipeEvent = if ((abs(absDiffX) > thresholdWidth || abs(absDiffY) > thresholdWidth) && (abs(velocityX) > thresholdSpeed || abs(velocityY) > thresholdSpeed)) {
-                    val direction = detectDirection(absDiffX.toDouble(), absDiffY.toDouble())
-                    val absUnitCountX = (absDiffX / unitWidth).toInt()
-                    val absUnitCountY = (absDiffY / unitWidth).toInt()
-                    Event(
-                        direction = direction,
-                        type = Type.TOUCH_UP,
-                        pointer.id,
-                        absUnitCountX,
-                        absUnitCountY,
-                        absUnitCountX,
-                        absUnitCountY,
-                    )
-                } else {
-                    null
-                }
-                pointerMap.removeById(pointer.id)
-                return swipeEvent?.let(listener::onSwipe) ?: false
+            val gesture = pointerMap.findById(pointer.id) ?: return false
+            val diffX = ViewUtils.px2dp(event.getX(pointer.index)) - gesture.firstX
+            val diffY = ViewUtils.px2dp(event.getY(pointer.index)) - gesture.firstY
+            velocityTracker.computeCurrentVelocity(1000)
+            val velocityX = ViewUtils.px2dp(velocityTracker.getXVelocity(pointer.id))
+            val velocityY = ViewUtils.px2dp(velocityTracker.getYVelocity(pointer.id))
+            val speedThreshold = prefs.gestures.swipeVelocityThreshold.get().toDouble()
+            val threshold = distanceThreshold()
+            val swipeEvent = if (exceeds(diffX, diffY, threshold) && exceeds(velocityX, velocityY, speedThreshold)) {
+                val direction = detectDirection(diffX.toDouble(), diffY.toDouble())
+                val unitWidth = threshold / 4.0
+                val unitsX = (diffX / unitWidth).toInt()
+                val unitsY = (diffY / unitWidth).toInt()
+                Event(
+                    direction = direction,
+                    type = Type.TOUCH_UP,
+                    pointerId = pointer.id,
+                    absUnitCountX = unitsX,
+                    absUnitCountY = unitsY,
+                    relUnitCountX = unitsX,
+                    relUnitCountY = unitsY,
+                )
+            } else {
+                null
             }
-            return false
+            // A listener can reuse this pointer immediately.
+            pointerMap.removeById(pointer.id)
+            return swipeEvent?.let(listener::onSwipe) ?: false
         }
 
         @Suppress("UNUSED_PARAMETER")
         fun onTouchCancel(event: MotionEvent, pointer: Pointer) {
-            if (!isEnabled) return
             pointerMap.removeById(pointer.id)
         }
 
-        /**
-         * Calculates the angle based on the given x any y lengths. The returned angle is in degree
-         * and goes clockwise, beginning with 0° at +x, 90° at +y, 180° at -y and 270° at -y.
-         *
-         * Coordinate system (based on the Android display coordinate system):
-         *    -y
-         * -x 00 +x
-         *    +y
-         */
-        private fun angle(diffX: Double, diffY: Double): Double {
-            return (Math.toDegrees(atan2(diffY, diffX)) + 360) % 360
-        }
+        private fun distanceThreshold() = prefs.gestures.swipeDistanceThreshold.get().dp.value.toDouble()
 
-        /**
-         * Detects the direction of a finger swipe by two given events.
-         */
+        private fun exceeds(x: Float, y: Float, threshold: Double) = abs(x) > threshold || abs(y) > threshold
+
+        /** Clockwise from the positive x-axis in Android screen coordinates. */
         private fun detectDirection(diffX: Double, diffY: Double): Direction {
-            val diffAngle = angle(diffX, diffY) / 360.0
+            val degrees = (Math.toDegrees(atan2(diffY, diffX)) + 360) % 360
+            val diffAngle = degrees / 360.0
             return when {
                 diffAngle >= (1/16.0) && diffAngle < (3/16.0) ->        Direction.DOWN_RIGHT
                 diffAngle >= (3/16.0) && diffAngle < (5/16.0) ->        Direction.DOWN
@@ -160,9 +129,6 @@ abstract class SwipeGesture {
             }
         }
 
-        /**
-         * Resets the state.
-         */
         private fun resetState() {
             pointerMap.clear()
             velocityTracker.clear()
@@ -188,37 +154,24 @@ abstract class SwipeGesture {
         }
     }
 
-    /**
-     * An interface which provides an abstract callback function, which will be called for any
-     * detected swipe event.
-     */
     interface Listener {
         fun onSwipe(event: Event): Boolean
     }
 
     /**
-     * Data class which describes a single gesture event.
+     * Absolute units count from touch down. Relative units count from the last reported move;
+     * on release both describe the entire swipe.
      */
     data class Event(
-        /** The direction of the swipe. */
         val direction: Direction,
-        /** The type of the swipe. */
         val type: Type,
-        /** The pointer ID of this event, corresponds to the value reported by the original MotionEvent. */
         val pointerId: Int,
-        /** The unit count on the x-axis, measured from the first event (ACTION_DOWN). */
         val absUnitCountX: Int,
-        /** The unit count on the y-axis, measured from the first event (ACTION_DOWN). */
         val absUnitCountY: Int,
-        /** The unit count on the x-axis, measured from the last event (ACTION_MOVE). */
         val relUnitCountX: Int,
-        /** The unit count on the y-axis, measured from the last event (ACTION_MOVE). */
         val relUnitCountY: Int,
     )
 
-    /**
-     * ENum which defines the direction of the detected swipe.
-     */
     enum class Direction {
         UP_LEFT,
         UP,
@@ -230,9 +183,6 @@ abstract class SwipeGesture {
         LEFT;
     }
 
-    /**
-     * Enum which defines the type of the gesture.
-     */
     enum class Type {
         TOUCH_UP,
         TOUCH_MOVE;

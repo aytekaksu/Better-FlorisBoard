@@ -242,18 +242,12 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     }
 
     private suspend fun completeWithBuiltInClassifier(pending: PendingGlide) {
-        val suggestions = try {
-            classifyWithBuiltInClassifier(
-                points = pending.points,
-                expectedRevision = pending.revision,
-                expectedEditorGeneration = pending.editorGeneration,
-                requireCurrentLayout = false,
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
+        val suggestions = classifyWithBuiltInClassifier(
+            points = pending.points,
+            expectedRevision = pending.revision,
+            expectedEditorGeneration = pending.editorGeneration,
+            requireCurrentLayout = false,
+        )
         withContext(Dispatchers.Main) {
             if (pendingGlide !== pending) return@withContext
             if (
@@ -262,11 +256,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 keyboardManager.commitGesture(suggestions.first())
             ) {
                 publishedPreviewGeneration = null
-                publishBuiltInSuggestions(
-                    suggestions = suggestions,
-                    maxSuggestionsToShow = MAX_SUGGESTION_COUNT,
-                    firstVisibleIndex = 1,
-                )
+                publishBuiltInSuggestions(suggestions, MAX_SUGGESTION_COUNT, firstVisibleIndex = 1)
             } else {
                 clearSuggestionsUnlessPreviewActive()
             }
@@ -291,69 +281,52 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val generation = previewGeneration
 
         val time = SystemClock.uptimeMillis()
-        if (
-            prefs.glide.showPreview.get() &&
-            previewJob?.isActive != true &&
-            time - lastTime > prefs.glide.previewRefreshDelay.get()
+        if (!prefs.glide.showPreview.get() || previewJob?.isActive == true ||
+            time - lastTime <= prefs.glide.previewRefreshDelay.get()
         ) {
-            val content = editorInstance.activeContent
-            val editorGeneration = autocorrectPluginManager.captureEditorGeneration()
-            val points = gesturePoints.toList()
-            val revision = layoutRevision
-            previewJob = scope.launch {
-                val suggestions = try {
-                    classifyWithBuiltInClassifier(
-                        points = points,
-                        expectedRevision = revision,
-                        expectedEditorGeneration = editorGeneration,
-                        requireCurrentLayout = true,
-                    )
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    null
-                }
-                if (suggestions != null) {
-                    withContext(Dispatchers.Main) {
-                        if (
-                            generation == previewGeneration &&
-                            revision == layoutRevision &&
-                            subtypeManager.activeSubtype == revision?.subtype &&
-                            autocorrectPluginManager.isCurrentEditorGeneration(editorGeneration) &&
-                            content.isStillActive()
-                        ) {
-                            publishBuiltInSuggestions(
-                                suggestions = suggestions,
-                                maxSuggestionsToShow = 1,
-                            )
-                            publishedPreviewGeneration = generation
-                        }
-                    }
+            return
+        }
+
+        val content = editorInstance.activeContent
+        val editorGeneration = autocorrectPluginManager.captureEditorGeneration()
+        val points = gesturePoints.toList()
+        val revision = layoutRevision
+        previewJob = scope.launch {
+            val suggestions = classifyWithBuiltInClassifier(
+                points = points,
+                expectedRevision = revision,
+                expectedEditorGeneration = editorGeneration,
+                requireCurrentLayout = true,
+            ) ?: return@launch
+            withContext(Dispatchers.Main) {
+                if (
+                    generation == previewGeneration &&
+                    revision == layoutRevision &&
+                    subtypeManager.activeSubtype == revision?.subtype &&
+                    autocorrectPluginManager.isCurrentEditorGeneration(editorGeneration) &&
+                    content.isStillActive()
+                ) {
+                    publishBuiltInSuggestions(suggestions, maxSuggestionsToShow = 1)
+                    publishedPreviewGeneration = generation
                 }
             }
-            lastTime = time
         }
+        lastTime = time
     }
 
-    /**
-     * Change the layout of the internal gesture classifier
-     */
+    /** A layout change invalidates previews, but queued completions keep their captured layout. */
     internal fun setLayout(keys: List<TextKey>, inputLayout: AutocorrectInputLayoutSnapshot): Boolean {
         val subtype = subtypeManager.activeSubtype
-        val classifierKeys = ArrayList<GlideTypingKey>(keys.size)
-        for (key in keys) {
-            val data = key.computedData
-            val bounds = key.hitTestBounds()
-            if (
-                key.isEnabled &&
-                key.isVisible &&
-                !bounds.isEmpty() &&
-                data.isWordInput(KeyboardMode.CHARACTERS)
-            ) {
+        val classifierKeys = buildList<GlideTypingKey>(keys.size) {
+            for (key in keys) {
+                val data = key.computedData
+                val bounds = key.hitTestBounds()
+                if (!key.isEnabled || !key.isVisible || bounds.isEmpty()) continue
+                if (!data.isWordInput(KeyboardMode.CHARACTERS)) continue
                 val output = key.glideTypingOutput(subtype) ?: continue
-                classifierKeys.add(
+                add(
                     GlideTypingKey(
-                        id = classifierKeys.size,
+                        id = size,
                         left = bounds.left,
                         top = bounds.top,
                         right = bounds.right,
@@ -363,11 +336,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 )
             }
         }
-        val revision = LayoutRevision(
-            subtype = subtype,
-            classifierKeys = classifierKeys.toList(),
-            inputLayout = inputLayout,
-        )
+        val revision = LayoutRevision(subtype, classifierKeys, inputLayout)
         if (revision == layoutRevision) return false
         layoutRevision = revision
         cancelActiveGesture()
@@ -405,32 +374,28 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         requireCurrentLayout: Boolean,
     ): List<String>? {
         if (expectedRevision == null) return null
-        if (
-            (requireCurrentLayout && expectedRevision != layoutRevision) ||
-            !autocorrectPluginManager.isCurrentEditorGeneration(expectedEditorGeneration)
-        ) {
-            return null
-        }
-        return classifierMutex.withLock {
-            if (
-                (requireCurrentLayout && expectedRevision != layoutRevision) ||
-                !autocorrectPluginManager.isCurrentEditorGeneration(expectedEditorGeneration) ||
-                expectedRevision.classifierKeys.isEmpty()
-            ) {
-                return@withLock null
-            }
-            glideTypingClassifier.setLayout(
-                expectedRevision.classifierKeys,
-                expectedRevision.subtype,
-            )
-            if (!glideTypingClassifier.ready) return@withLock null
-            glideTypingClassifier.clear()
-            try {
-                points.forEach(glideTypingClassifier::addGesturePoint)
-                glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT)
-            } finally {
+        fun isCurrent() = (!requireCurrentLayout || expectedRevision == layoutRevision) &&
+            autocorrectPluginManager.isCurrentEditorGeneration(expectedEditorGeneration)
+
+        return try {
+            if (!isCurrent()) return null
+            classifierMutex.withLock {
+                // A waiting preview can become stale before it acquires the classifier.
+                if (!isCurrent() || expectedRevision.classifierKeys.isEmpty()) return@withLock null
+                glideTypingClassifier.setLayout(expectedRevision.classifierKeys, expectedRevision.subtype)
+                if (!glideTypingClassifier.ready) return@withLock null
                 glideTypingClassifier.clear()
+                try {
+                    points.forEach(glideTypingClassifier::addGesturePoint)
+                    glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT)
+                } finally {
+                    glideTypingClassifier.clear()
+                }
             }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -439,18 +404,15 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         maxSuggestionsToShow: Int,
         firstVisibleIndex: Int = 0,
     ) {
-        val suggestionList = buildList {
-            for (index in firstVisibleIndex until minOf(maxSuggestionsToShow, suggestions.size)) {
-                add(
-                    WordSuggestionCandidate(
-                        text = keyboardManager.fixCase(suggestions[index]),
-                        confidence = 1.0,
-                        originContent = editorInstance.activeContent,
-                    ),
-                )
-            }
+        val indices = firstVisibleIndex until minOf(maxSuggestionsToShow, suggestions.size)
+        val candidates = indices.map { index ->
+            WordSuggestionCandidate(
+                text = keyboardManager.fixCase(suggestions[index]),
+                confidence = 1.0,
+                originContent = editorInstance.activeContent,
+            )
         }
-        nlpManager.suggestDirectly(suggestionList)
+        nlpManager.suggestDirectly(candidates)
     }
 
     private fun EditorContent.isStillActive(): Boolean {

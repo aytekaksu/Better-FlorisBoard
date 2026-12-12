@@ -31,19 +31,15 @@ import kotlinx.coroutines.withContext
  * raw touch handling, feedback, long presses, or key-repeat timers.
  */
 internal class OrderedInputEventQueue {
-    private sealed interface Entry
-
-    private class Event(val action: () -> Unit) : Entry
-
     private class Barrier(
         val onLaterInputQueued: () -> Unit,
         val onInvalidated: () -> Unit,
         val start: ((() -> Unit) -> Unit),
-    ) : Entry {
+    ) {
         var wasLaterInputSignalled = false
     }
 
-    private val entries = ArrayDeque<Entry>()
+    private val entries = ArrayDeque<() -> Unit>()
     private var activeBarrier: Barrier? = null
     private var isDraining = false
 
@@ -52,9 +48,7 @@ internal class OrderedInputEventQueue {
         if (activeBarrier == null && (entries.isEmpty() || isDraining)) {
             action()
         } else {
-            signalLaterInput()
-            entries.addLast(Event(action))
-            drain()
+            enqueue(action)
         }
     }
 
@@ -68,10 +62,14 @@ internal class OrderedInputEventQueue {
         if (isDraining && activeBarrier == null) {
             startBarrier(barrier)
         } else {
-            signalLaterInput()
-            entries.addLast(barrier)
-            drain()
+            enqueue { startBarrier(barrier) }
         }
+    }
+
+    private fun enqueue(action: () -> Unit) {
+        signalLaterInput()
+        entries.addLast(action)
+        drain()
     }
 
     @Synchronized
@@ -104,10 +102,7 @@ internal class OrderedInputEventQueue {
         try {
             while (activeBarrier == null && entries.isNotEmpty()) {
                 try {
-                    when (val entry = entries.removeFirst()) {
-                        is Event -> entry.action()
-                        is Barrier -> startBarrier(entry)
-                    }
+                    entries.removeFirst().invoke()
                 } catch (error: Throwable) {
                     if (firstError == null) {
                         firstError = error
@@ -162,10 +157,7 @@ class InputEventDispatcher internal constructor(
     private val receiverQueue = OrderedInputEventQueue()
     private val activeReceiverState = ThreadLocal<ReceiverState?>()
 
-    /**
-     * The input key event register. If null, the dispatcher will still process input, but won't dispatch them to an
-     * event receiver.
-     */
+    /** Physical key state and history still advance when no receiver is attached. */
     var keyEventReceiver: InputKeyEventReceiver? = null
     var keyRepeatFeedbackReceiver: ((KeyData) -> Unit)? = null
 
@@ -243,16 +235,13 @@ class InputEventDispatcher internal constructor(
     }
 
     private fun determineRepeatData(data: KeyData): KeyData {
-        return when (data.code) {
-            KeyCode.DELETE -> when (prefs.gestures.deleteKeyLongPress.get()) {
-                SwipeAction.DELETE_WORD -> TextKeyData.DELETE_WORD
-                else -> TextKeyData.DELETE
-            }
-            KeyCode.FORWARD_DELETE -> when (prefs.gestures.deleteKeyLongPress.get()) {
-                SwipeAction.DELETE_WORD -> TextKeyData.FORWARD_DELETE_WORD
-                else -> TextKeyData.FORWARD_DELETE
-            }
-            else -> data
+        val code = data.code
+        if (code != KeyCode.DELETE && code != KeyCode.FORWARD_DELETE) return data
+        val byWord = prefs.gestures.deleteKeyLongPress.get() == SwipeAction.DELETE_WORD
+        return if (code == KeyCode.DELETE) {
+            if (byWord) TextKeyData.DELETE_WORD else TextKeyData.DELETE
+        } else {
+            if (byWord) TextKeyData.FORWARD_DELETE_WORD else TextKeyData.FORWARD_DELETE
         }
     }
 
@@ -264,55 +253,49 @@ class InputEventDispatcher internal constructor(
         onRepeat: () -> Boolean = { true },
     ): PressedKeyInfo? {
         val eventTime = uptimeMillis()
-        val result = synchronized(pressedKeysLock) {
-            if (pressedKeys.containsKey(data.code)) return@synchronized null
-            val pressedKeyInfo = PressedKeyInfo(data).also { pressedKeyInfo ->
-                if (allowLongPress || allowRepeat) pressedKeyInfo.job = scope.launch {
-                    val longPressDelay = determineLongPressDelay(data)
-                    delay(longPressDelay)
-                    val longPressResult = if (allowLongPress) {
-                        withContext(Dispatchers.Main.immediate) {
-                            if (!isPressed(data, pressedKeyInfo)) return@withContext false
-                            onLongPress().also { handled ->
-                                if (handled) pressedKeyInfo.blockUp = true
-                            }
-                        }
-                    } else {
-                        false
-                    }
-                    if (!longPressResult && allowRepeat && repeatableKeyCodes.contains(data.code)) {
-                        val repeatData = determineRepeatData(data)
-                        val repeatDelay = determineRepeatDelay(repeatData)
-                        while (isActive) {
-                            withContext(Dispatchers.Main.immediate) {
-                                if (
-                                    isPressed(data, pressedKeyInfo) &&
-                                    onRepeat() &&
-                                    isPressed(data, pressedKeyInfo)
-                                ) {
-                                    keyRepeatFeedbackReceiver?.invoke(repeatData)
-                                    dispatchToReceiver(
-                                        isStillValid = {
-                                            isPressed(data, pressedKeyInfo)
-                                        },
-                                    ) {
-                                        pressedKeyInfo.blockUp = true
-                                        onInputKeyRepeat(repeatData)
-                                    }
-                                }
-                            }
-                            delay(repeatDelay)
-                        }
-                    }
+        val owner = synchronized(pressedKeysLock) {
+            if (pressedKeys.containsKey(data.code)) return null
+            val key = PressedKeyInfo(data)
+            if (allowLongPress || allowRepeat) {
+                key.job = startPressTimers(key, allowLongPress, allowRepeat, onLongPress, onRepeat)
+            }
+            pressedKeys[data.code] = key
+            key
+        }
+        dispatchToReceiver(eventTime, recordDown = EventData(eventTime, data)) { onInputKeyDown(data) }
+        return owner
+    }
+
+    private fun startPressTimers(
+        key: PressedKeyInfo,
+        allowLongPress: Boolean,
+        allowRepeat: Boolean,
+        onLongPress: () -> Boolean,
+        onRepeat: () -> Boolean,
+    ) = scope.launch {
+        val data = key.data
+        delay(determineLongPressDelay(data))
+        val longPressed = allowLongPress && withContext(Dispatchers.Main.immediate) {
+            val handled = isPressed(data, key) && onLongPress()
+            if (handled) key.blockUp = true
+            handled
+        }
+        if (longPressed || !allowRepeat || !isRepeatable(data)) return@launch
+
+        val repeatData = determineRepeatData(data)
+        val repeatDelay = determineRepeatDelay(repeatData)
+        while (isActive) {
+            withContext(Dispatchers.Main.immediate) {
+                // Both the callback and a wait behind a barrier can outlive this press.
+                if (!isPressed(data, key) || !onRepeat() || !isPressed(data, key)) return@withContext
+                keyRepeatFeedbackReceiver?.invoke(repeatData)
+                dispatchToReceiver(isStillValid = { isPressed(data, key) }) {
+                    key.blockUp = true
+                    onInputKeyRepeat(repeatData)
                 }
             }
-            pressedKeys[data.code] = pressedKeyInfo
-            pressedKeyInfo
+            delay(repeatDelay)
         }
-        if (result != null) {
-            dispatchToReceiver(eventTime, recordDown = EventData(eventTime, data)) { onInputKeyDown(data) }
-        }
-        return result
     }
 
     fun sendUp(
@@ -345,37 +328,26 @@ class InputEventDispatcher internal constructor(
         return true
     }
 
-    /**
-     * Checks if there's currently a key down with given [code].
-     *
-     * @param code The key code to check for.
-     *
-     * @return True if the given [code] is currently down, false otherwise.
-     */
-    fun isPressed(code: Int): Boolean {
-        activeReceiverState.get()?.pressedKeyCodes?.contains(code)
-            ?.let { return it }
-        return synchronized(pressedKeysLock) { pressedKeys.containsKey(code) }
-    }
+    /** Receivers see the keys held at the time of their event, even after a queue delay. */
+    fun isPressed(code: Int): Boolean = activeReceiverState.get()?.pressedKeyCodes?.contains(code)
+        ?: synchronized(pressedKeysLock) { pressedKeys.containsKey(code) }
 
-    fun isAnyPressed(): Boolean {
-        activeReceiverState.get()?.pressedKeyCodes?.isNotEmpty()
-            ?.let { return it }
-        return synchronized(pressedKeysLock) { pressedKeys.isNotEmpty() }
-    }
+    fun isAnyPressed(): Boolean = activeReceiverState.get()?.pressedKeyCodes?.isNotEmpty()
+        ?: synchronized(pressedKeysLock) { pressedKeys.isNotEmpty() }
 
-    fun isConsecutiveDown(data: KeyData): Boolean {
+    fun isConsecutiveDown(data: KeyData) = isConsecutive(data, down = true)
+
+    fun isConsecutiveUp(data: KeyData) = isConsecutive(data, down = false)
+
+    private fun isConsecutive(data: KeyData, down: Boolean): Boolean {
         val state = activeReceiverState.get()
-        val event = state?.lastKeyEventDown ?: lastKeyEventDown
+        val previous = if (down) {
+            state?.lastKeyEventDown ?: lastKeyEventDown
+        } else {
+            state?.lastKeyEventUp ?: lastKeyEventUp
+        }
         val eventTime = state?.eventTime ?: uptimeMillis()
-        return event.data.code == data.code && (eventTime - event.time) < doubleTapTimeout
-    }
-
-    fun isConsecutiveUp(data: KeyData): Boolean {
-        val state = activeReceiverState.get()
-        val event = state?.lastKeyEventUp ?: lastKeyEventUp
-        val eventTime = state?.eventTime ?: uptimeMillis()
-        return event.data.code == data.code && (eventTime - event.time) < doubleTapTimeout
+        return previous.data.code == data.code && eventTime - previous.time < doubleTapTimeout
     }
 
     fun isUninterruptedEventSequence(data: KeyData): Boolean {
@@ -397,18 +369,14 @@ class InputEventDispatcher internal constructor(
     }
 
     private fun removePressedKey(data: KeyData, expected: PressedKeyInfo? = null): Boolean? {
-        var removedKey: PressedKeyInfo? = null
+        val removedKey: PressedKeyInfo
         val blockUp = synchronized(pressedKeysLock) {
-            val pressedKey = pressedKeys[data.code]
-            if (pressedKey == null || expected != null && pressedKey !== expected) {
-                null
-            } else {
-                pressedKeys.remove(data.code)
-                removedKey = pressedKey
-                pressedKey.blockUp
-            }
+            removedKey = pressedKeys[data.code] ?: return null
+            if (expected != null && removedKey !== expected) return null
+            pressedKeys.remove(data.code)
+            removedKey.blockUp
         }
-        removedKey?.cancelJobs()
+        removedKey.cancelJobs()
         return blockUp
     }
 
@@ -421,9 +389,6 @@ class InputEventDispatcher internal constructor(
         return removedKeys
     }
 
-    /**
-     * Closes this dispatcher and cancels the local coroutine scope.
-     */
     fun close() {
         keyEventReceiver = null
         keyRepeatFeedbackReceiver = null
@@ -455,35 +420,10 @@ class InputEventDispatcher internal constructor(
     )
 }
 
-/**
- * Interface which represents an input key event receiver.
- */
+/** Ordered key callbacks. A handled long press or repeat replaces the ordinary release with cancellation. */
 interface InputKeyEventReceiver {
-    /**
-     * Event method which gets called when a key went down.
-     *
-     * @param data The associated input key data.
-     */
     fun onInputKeyDown(data: KeyData)
-
-    /**
-     * Event method which gets called when a key went up.
-     *
-     * @param data The associated input key data.
-     */
     fun onInputKeyUp(data: KeyData)
-
-    /**
-     * Event method which gets called when a key is called repeatedly while being pressed down.
-     *
-     * @param data The associated input key data.
-     */
     fun onInputKeyRepeat(data: KeyData)
-
-    /**
-     * Event method which gets called when a key press is cancelled.
-     *
-     * @param data The associated input key data.
-     */
     fun onInputKeyCancel(data: KeyData)
 }
