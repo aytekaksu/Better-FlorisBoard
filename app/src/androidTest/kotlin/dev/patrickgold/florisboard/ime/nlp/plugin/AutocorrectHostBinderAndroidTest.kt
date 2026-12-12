@@ -862,9 +862,11 @@ class AutocorrectHostBinderAndroidTest {
         },
     )
 
-    private fun control(method: String, extras: Bundle? = null): Bundle = checkNotNull(
-        targetContext.contentResolver.call(CONTROL_URI, method, null, extras),
-    )
+    private fun control(method: String, extras: Bundle? = null): Bundle {
+        // The fixture deliberately dies. A stable client can take the test process down with it.
+        val client = checkNotNull(targetContext.contentResolver.acquireUnstableContentProviderClient(CONTROL_URI))
+        return client.use { checkNotNull(it.call(method, null, extras)) }
+    }
 
     private fun releaseFixtureGates() {
         control("release_finish")
