@@ -11,6 +11,8 @@ ready. Rendering remains in `EmojiPaletteView`.
 
 The history page renders one saved snapshot, refreshed on page changes and
 history actions. The lock message takes precedence over empty or saved history.
+Each history edit saves both lists together. Pinned entries take priority when
+the same emoji is also in the recent list.
 
 `FlorisEmojiCompat` loads one default font through AndroidX's background loader
 and publishes it only after metadata is ready. Without a provider, or when
