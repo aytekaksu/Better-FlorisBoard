@@ -1,5 +1,5 @@
 # family-coverage-v1 beta=0da83df687624d705d1dd39be32c2f48c39a6f2c61b12765e874271e2baadbcc dex=d972a826434ccd825ed571d63a5c8b50dca7c313d79a5a58e8ebd7ad1bf21bdf
-# wildcard-coverage-v1 classes=1022 methods=6077 sha256=67bac03033e02cd098edec7e05d2e9c179b352e33829be4dd3794929d0c923ed
+# wildcard-coverage-v1 classes=1022 methods=6078 sha256=464a6028377a6efd4608ba6644a7b7cfe965a515647507f6e40416c4c6078864
 @class Landroidx/activity/ActivityFlags; HSP **(**)**
 @lambda Landroidx/activity/ComponentActivity; 10 HSP <init>(Landroidx/activity/ComponentActivity;)V
 @lambda Landroidx/activity/ComponentActivity; 11 HSP <init>(Landroidx/activity/ComponentActivity;)V invoke/0
