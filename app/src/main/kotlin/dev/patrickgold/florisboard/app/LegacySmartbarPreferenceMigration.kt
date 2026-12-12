@@ -230,10 +230,16 @@ internal object LegacySmartbarPreferenceMigration {
         if (major == 0 && minor == 0 && patch == 0) return null // Uninitialized version, not a release.
         return when {
             major != LEGACY_MAJOR_VERSION -> Schema.CURRENT
+
             minor < LEGACY_MINOR_VERSION -> Schema.UNSUPPORTED
+
             minor > CANONICAL_MINOR_VERSION -> Schema.CURRENT
+
             else -> rowSchema(
-                minor, patch, groups["qualifier"]?.value.orEmpty().lowercase(), groups["serial"]?.value?.toIntOrNull(),
+                minor,
+                patch,
+                groups["qualifier"]?.value.orEmpty().lowercase(),
+                groups["serial"]?.value?.toIntOrNull(),
             )
         }
     }
